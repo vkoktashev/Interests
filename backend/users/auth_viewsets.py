@@ -1,15 +1,17 @@
 import logging
 
+from django.utils.decorators import method_decorator
+from django.views.decorators.cache import never_cache
 from rest_framework import status
 from rest_framework.decorators import action
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework.viewsets import GenericViewSet
-from rest_framework_simplejwt.views import TokenObtainPairView
+from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
 from users.models import User
-from users.serializers import MyTokenObtainPairSerializer, UserSerializer
+from users.serializers import MyTokenObtainPairSerializer, MyTokenRefreshSerializer, UserSerializer
 from users.services.auth import (
     AuthServiceError,
     complete_google_signup,
@@ -36,10 +38,11 @@ from utils.constants import ERROR
 logger = logging.getLogger(__name__)
 
 
+@method_decorator(never_cache, name='dispatch')
 class AuthViewSet(GenericViewSet):
     serializer_class = UserSerializer
 
-    @action(detail=False, methods=['post'], permission_classes=[AllowAny])
+    @action(detail=False, methods=['post'], permission_classes=[AllowAny], authentication_classes=[])
     def signup(self, request):
         return _service_response(
             signup,
@@ -47,15 +50,15 @@ class AuthViewSet(GenericViewSet):
             success_status=status.HTTP_201_CREATED,
         )
 
-    @action(detail=False, methods=['post'], permission_classes=[AllowAny])
+    @action(detail=False, methods=['post'], permission_classes=[AllowAny], authentication_classes=[])
     def google_login(self, request):
         return _service_response(google_login, _get_google_token(request))
 
-    @action(detail=False, methods=['post'], permission_classes=[AllowAny])
+    @action(detail=False, methods=['post'], permission_classes=[AllowAny], authentication_classes=[])
     def google_signup_prepare(self, request):
         return _service_response(prepare_google_signup, _get_google_token(request))
 
-    @action(detail=False, methods=['post'], permission_classes=[AllowAny])
+    @action(detail=False, methods=['post'], permission_classes=[AllowAny], authentication_classes=[])
     def google_signup_complete(self, request):
         return _service_response(
             complete_google_signup,
@@ -98,7 +101,7 @@ class AuthViewSet(GenericViewSet):
         unlink_telegram_account(request.user)
         return Response(status=status.HTTP_204_NO_CONTENT)
 
-    @action(detail=False, methods=['patch'], permission_classes=[AllowAny])
+    @action(detail=False, methods=['patch'], permission_classes=[AllowAny], authentication_classes=[])
     def confirm_email(self, request):
         return _service_response(
             confirm_email,
@@ -106,7 +109,7 @@ class AuthViewSet(GenericViewSet):
             request.query_params.get('token') or request.data.get('token'),
         )
 
-    @action(detail=False, methods=['put'], permission_classes=[AllowAny])
+    @action(detail=False, methods=['put'], permission_classes=[AllowAny], authentication_classes=[])
     def password_reset(self, request):
         response = _service_response(
             request_password_reset,
@@ -116,7 +119,7 @@ class AuthViewSet(GenericViewSet):
             return Response(status=status.HTTP_200_OK)
         return response
 
-    @action(detail=False, methods=['patch'], permission_classes=[AllowAny])
+    @action(detail=False, methods=['patch'], permission_classes=[AllowAny], authentication_classes=[])
     def confirm_password_reset(self, request):
         return _service_response(
             confirm_password_reset,
@@ -142,8 +145,14 @@ class TelegramWebhookView(APIView):
         return Response(status=status.HTTP_200_OK)
 
 
+@method_decorator(never_cache, name='dispatch')
 class MyTokenObtainPairView(TokenObtainPairView):
     serializer_class = MyTokenObtainPairSerializer
+
+
+@method_decorator(never_cache, name='dispatch')
+class MyTokenRefreshView(TokenRefreshView):
+    serializer_class = MyTokenRefreshSerializer
 
 
 def _get_google_token(request):

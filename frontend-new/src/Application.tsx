@@ -3,7 +3,7 @@ import LocaleComponent from '@steroidsjs/core/components/LocaleComponent';
 import customIcons from 'icons/index';
 
 import 'style/index.scss';
-import SafeJwtHttpComponent from 'components/SafeJwtHttpComponent';
+import HttpComponent from 'components/HttpComponent';
 
 export const config = {
     reducers: require('reducers').default,
@@ -13,18 +13,8 @@ export const config = {
     components: {
         locale: LocaleComponent,
         http: {
-            http: SafeJwtHttpComponent,
-            className: SafeJwtHttpComponent,
+            className: HttpComponent,
             apiUrl: process.env.APP_BACKEND_URL,
-            clientStorageName: 'local',
-            refreshTokenRequest: {
-                url: '/users/auth/refresh-token/',
-                method: 'post',
-            },
-            refreshTokenIgnoredUrls: [
-                '/users/auth/login/',
-                '/users/auth/google_login/',
-            ],
         },
     },
     onInit: ({ui}) => {

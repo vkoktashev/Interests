@@ -1,19 +1,20 @@
 import * as React from 'react';
 
-import {useBem, useComponents, useSelector, useTheme} from '@steroidsjs/core/hooks';
-import useLayout, {STATUS_OK, STATUS_LOADING} from '@steroidsjs/core/hooks/useLayout';
+import {useBem, useSelector, useTheme} from '@steroidsjs/core/hooks';
 import {getRoute, getRouteParams} from '@steroidsjs/core/reducers/router';
 
+import {Button} from '@steroidsjs/core/ui/form';
 import {Notifications} from '@steroidsjs/core/ui/layout';
 import Portal from '@steroidsjs/core/ui/layout/Portal';
 import ModalPortal from '@steroidsjs/core/ui/modal/ModalPortal';
 
 import './Layout.scss';
+import {QueryParamProvider} from 'use-query-params';
+import {ReactRouter5Adapter} from 'use-query-params/adapters/react-router-5';
+import useSessionInitialization from 'hooks/useSessionInitialization';
 import Footer from '../app/Footer';
 import Navbar from '../app/Navbar';
 import Sidebar from '../app/Sidebar';
-import {QueryParamProvider} from 'use-query-params';
-import {ReactRouter5Adapter} from 'use-query-params/adapters/react-router-5';
 
 const APP_TITLE = 'Interests';
 const ROOT_PATH = '/';
@@ -59,7 +60,6 @@ function getDocumentTitle(route: any, routeParams: Record<string, unknown>, rout
 
 export default function Layout(props: React.PropsWithChildren<any>) {
     const bem = useBem('Layout');
-    const {http} = useComponents();
     const {setTheme} = useTheme();
     const route = useSelector(getRoute);
     const routeParams = useSelector(getRouteParams) || {};
@@ -68,27 +68,27 @@ export default function Layout(props: React.PropsWithChildren<any>) {
 
     setTheme('dark');
 
-    const components = useComponents();
-
-    const {status, data} = useLayout(async () => {
-        try {
-            return await components.http.post('/init');
-        } catch (error: any) {
-            if (error?.response?.status === 401) {
-                components.http.onLogout();
-                return components.http.post('/init');
-            }
-
-            throw error;
-        }
-    });
+    const {initialized, hasError, retry} = useSessionInitialization();
 
     React.useEffect(() => {
         document.title = documentTitle;
     }, [documentTitle, routePathname]);
 
-    if (status !== STATUS_OK) {
-        return status !== STATUS_LOADING ? status : null;
+    const connectionError = hasError && (
+        <div
+            className={bem.element('connection-error')}
+            role='alert'
+        >
+            <span>{__('Не удалось подключиться к серверу.')}</span>
+            <Button
+                label={__('Повторить')}
+                onClick={retry}
+            />
+        </div>
+    );
+
+    if (!initialized) {
+        return connectionError || null;
     }
 
     return (
@@ -99,7 +99,8 @@ export default function Layout(props: React.PropsWithChildren<any>) {
             <QueryParamProvider adapter={ReactRouter5Adapter}>
                 <div className={bem.element('content')}>
                     <Notifications />
-                        {props.children}
+                    {connectionError}
+                    {props.children}
                     {
                         process.env.IS_SSR
                             ? null

@@ -3,7 +3,6 @@ from rest_framework.decorators import action
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.viewsets import GenericViewSet
-from rest_framework_simplejwt.views import TokenRefreshView
 
 from users.functions import is_user_available
 from users.models import User, UserFollow
@@ -21,7 +20,6 @@ from users.selectors import (
 from users.serializers import (
     LogReactionSerializer,
     LogReactionUsersSerializer,
-    MyTokenRefreshSerializer,
     SettingsSerializer,
     UserSerializer,
 )
@@ -51,21 +49,6 @@ from utils.constants import (
 
 
 DEFAULT_LOG_FILTERS = (TYPE_GAME, TYPE_MOVIE, TYPE_SHOW, TYPE_USER, TYPE_PERSON)
-
-
-class MyTokenRefreshView(TokenRefreshView):
-    permission_classes = [AllowAny]
-    serializer_class = MyTokenRefreshSerializer
-
-    def post(self, request, *args, **kwargs):
-        data = request.data.copy()
-        if 'refreshToken' in data:
-            refresh_token = data.pop('refreshToken')
-            if isinstance(refresh_token, list):
-                refresh_token = refresh_token[0]
-            data['refresh'] = refresh_token
-        request._full_data = data
-        return super().post(request, *args, **kwargs)
 
 
 class UserViewSet(GenericViewSet, mixins.RetrieveModelMixin):

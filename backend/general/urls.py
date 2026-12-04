@@ -12,7 +12,6 @@ urlpatterns = [
         'init',
         GeneralViewSet.as_view(
             {'get': 'init', 'post': 'init'},
-            authentication_classes=[],
             permission_classes=[AllowAny],
         ),
         name='general-init-no-slash',
@@ -21,7 +20,6 @@ urlpatterns = [
         'init/',
         GeneralViewSet.as_view(
             {'get': 'init', 'post': 'init'},
-            authentication_classes=[],
             permission_classes=[AllowAny],
         ),
         name='general-init',

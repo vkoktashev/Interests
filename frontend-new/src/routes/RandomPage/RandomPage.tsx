@@ -121,7 +121,7 @@ function RandomPage() {
                     }
                 })
                 .catch(e => {
-                    dispatch(showNotification(`Ошибка сервера ${e.response.data?.error}`, 'error'));
+                    dispatch(showNotification(e.response?.data?.error || 'Не удалось получить рекомендации', 'error'));
                     setLoading(false);
                     setReelPhase('done');
                 });
