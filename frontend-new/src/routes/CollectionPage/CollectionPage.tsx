@@ -1,4 +1,8 @@
-import React, {useCallback, useMemo, useState} from 'react';
+import type {ICollectionDetail, ICollectionItem, ICollectionItems} from 'api/collectionsApi';
+import {getApiErrorMessage} from 'application/api';
+import {skipToken} from '@reduxjs/toolkit/query';
+import {collectionsApi, useCollectionQuery, useCloneCollectionMutation, useSubscribeCollectionMutation, useDeleteCollectionMutation} from 'api/collectionsApi';
+import React, {useCallback, useState} from 'react';
 import {useNavigate, useParams, useSearchParams} from 'react-router';
 import {Button} from 'ui/form';
 import Loader from 'ui/Loader/Loader';
@@ -6,7 +10,7 @@ import {Link} from 'ui/Link';
 import {useGoToRoute} from 'routing/navigation';
 import {showNotification} from 'reducers/notifications';
 import {getUser} from 'reducers/auth';
-import {useBem, useComponents, useDispatch, useFetch, useSelector} from 'application/hooks';
+import {useBem, useDispatch, useSelector} from 'application/hooks';
 
 import {getDefaultAvatarUrl} from '../../shared/avatar';
 import StatusBadge from '../../shared/StatusBadge';
@@ -23,55 +27,6 @@ import {
 } from 'routing/paths';
 import './collection-page.scss';
 
-type TDisplayMode = 'mixed' | 'grouped';
-type TPrivacy = 'public' | 'private';
-type TItemType = 'game' | 'movie' | 'show';
-
-interface ICollectionItem {
-	type: TItemType;
-	id: number | string;
-	order_id: number;
-	name: string;
-	cover_url: string;
-	user_status?: string;
-	game_status?: string | null;
-	caption?: string;
-}
-
-interface ICollectionItems {
-	games: ICollectionItem[];
-	movies: ICollectionItem[];
-	shows: ICollectionItem[];
-}
-
-interface ICollectionDetail {
-	id: number;
-	title: string;
-	description?: string;
-	is_subscribed: boolean;
-	display_mode: TDisplayMode;
-	privacy: TPrivacy;
-	created_at: string;
-	updated_at: string;
-	author: {
-		id: number | null;
-		username: string;
-		gender?: 'male' | 'female' | null;
-		is_system?: boolean;
-	};
-	counts: {
-		games: number;
-		movies: number;
-		shows: number;
-	};
-	progress?: {
-		completed: number;
-		total: number;
-		percent: number | null;
-	};
-	items: ICollectionItems;
-	ordered_items: ICollectionItem[];
-}
 const GROUPS = [
 	{key: 'games', title: 'Игры'},
 	{key: 'movies', title: 'Фильмы'},
@@ -188,7 +143,6 @@ function CollectionPage() {
 	const navigate = useNavigate();
 	const dispatch = useDispatch();
 	const goToRoute = useGoToRoute();
-	const {http} = useComponents();
 	const currentUser = useSelector(getUser);
 	const {collectionId} = useParams();
 	const [searchParams] = useSearchParams();
@@ -196,23 +150,15 @@ function CollectionPage() {
 	const [isDeleting, setDeleting] = useState(false);
 	const [isSubscribing, setSubscribing] = useState(false);
 	const [isCloning, setCloning] = useState(false);
-	const [subscriptionOverride, setSubscriptionOverride] = useState<{
-		collectionId: number;
-		isSubscribed: boolean;
-	}>();
 	const effectiveProgressUserId = progressUserId || currentUser?.id;
-	const fetchConfig = useMemo(() => collectionId && ({
-		url: `/collections/${collectionId}/${effectiveProgressUserId
-			? `?progress_user_id=${encodeURIComponent(effectiveProgressUserId)}`
-			: ''}`,
-		method: 'get',
-	}), [collectionId, effectiveProgressUserId]);
-	const {data, isLoading, axiosError} = useFetch(fetchConfig as any);
-	const collection = data as ICollectionDetail;
+	const {currentData: collection, isFetching: isLoading, isError} = useCollectionQuery(
+		collectionId ? {id: collectionId, progressUserId: effectiveProgressUserId} : skipToken,
+	);
+	const [cloneCollectionRequest] = useCloneCollectionMutation();
+	const [subscribeCollection] = useSubscribeCollectionMutation();
+	const [deleteCollectionRequest] = useDeleteCollectionMutation();
 	const isOwner = collection?.author?.id === currentUser?.id;
-	const isSubscribed = !!collection && subscriptionOverride?.collectionId === collection.id
-		? subscriptionOverride.isSubscribed
-		: !!collection?.is_subscribed;
+	const isSubscribed = Boolean(collection?.is_subscribed);
 	const cloneCollection = useCallback(async () => {
 		if (!collection || !currentUser?.id || isOwner || isCloning) {
 			return;
@@ -220,24 +166,23 @@ function CollectionPage() {
 
 		setCloning(true);
 		try {
-			const clonedCollection = await http.post(`/collections/${collection.id}/clone/`);
+			const clonedCollection = await cloneCollectionRequest(collection.id).unwrap();
 			if (!clonedCollection?.id) {
 				throw new Error('Cloned collection id is missing');
 			}
 			dispatch(showNotification('Подборка склонирована', 'success'));
 			goToRoute(ROUTE_COLLECTION, {collectionId: clonedCollection.id});
 		} catch (requestError) {
-			const responseData = requestError?.response?.data;
+
 			dispatch(showNotification(
-				responseData?.error
-					|| responseData?.detail
+				getApiErrorMessage(requestError, 'error', 'detail')
 					|| 'Не удалось склонировать подборку',
 				'error',
 			));
 		} finally {
 			setCloning(false);
 		}
-	}, [collection, currentUser?.id, dispatch, goToRoute, http, isCloning, isOwner]);
+	}, [collection, currentUser?.id, dispatch, goToRoute, cloneCollectionRequest, isCloning, isOwner]);
 	const toggleSubscription = useCallback(async () => {
 		if (!collection || !currentUser?.id || isOwner || isSubscribing) {
 			return;
@@ -245,11 +190,10 @@ function CollectionPage() {
 
 		setSubscribing(true);
 		try {
-			await http.post(`/collections/${collection.id}/${isSubscribed ? 'unsubscribe' : 'subscribe'}/`);
-			setSubscriptionOverride({
-				collectionId: collection.id,
-				isSubscribed: !isSubscribed,
-			});
+			const {subscribed} = await subscribeCollection({id: collection.id, subscribe: !isSubscribed}).unwrap();
+			dispatch(collectionsApi.util.updateQueryData('collection', {id: collectionId, progressUserId: effectiveProgressUserId}, current => {
+				current.is_subscribed = subscribed;
+			}));
 			dispatch(showNotification(
 				isSubscribed
 					? 'Вы отписались от подборки'
@@ -257,10 +201,9 @@ function CollectionPage() {
 				'success',
 			));
 		} catch (requestError) {
-			const responseData = requestError?.response?.data;
+
 			dispatch(showNotification(
-				responseData?.error
-					|| responseData?.detail
+				getApiErrorMessage(requestError, 'error', 'detail')
 					|| (isSubscribed
 						? 'Не удалось отписаться от подборки'
 						: 'Не удалось подписаться на подборку'),
@@ -269,7 +212,7 @@ function CollectionPage() {
 		} finally {
 			setSubscribing(false);
 		}
-	}, [collection, currentUser?.id, dispatch, http, isOwner, isSubscribed, isSubscribing]);
+	}, [collection, collectionId, currentUser?.id, dispatch, effectiveProgressUserId, isOwner, isSubscribed, isSubscribing, subscribeCollection]);
 	const deleteCollection = useCallback(async () => {
 		if (!collection || !isOwner || isDeleting) {
 			return;
@@ -281,23 +224,22 @@ function CollectionPage() {
 
 		setDeleting(true);
 		try {
-			await http.send('DELETE', `/collections/${collection.id}/`);
+			await deleteCollectionRequest(collection.id).unwrap();
 			dispatch(showNotification('Подборка удалена', 'success'));
 			goToRoute(ROUTE_USER, {
 				userId: currentUser.id,
 				tab: 'collections',
 			}, false, true);
 		} catch (requestError) {
-			const responseData = requestError?.response?.data;
+
 			dispatch(showNotification(
-				responseData?.error
-					|| responseData?.detail
+				getApiErrorMessage(requestError, 'error', 'detail')
 					|| 'Не удалось удалить подборку',
 				'error',
 			));
 			setDeleting(false);
 		}
-	}, [collection, currentUser?.id, dispatch, goToRoute, http, isDeleting, isOwner]);
+	}, [collection, currentUser?.id, dispatch, goToRoute, deleteCollectionRequest, isDeleting, isOwner]);
 
 	const backButton = (
 		<button
@@ -319,7 +261,7 @@ function CollectionPage() {
 		return <Loader />;
 	}
 
-	if (axiosError || !collection) {
+	if (isError || !collection) {
 		return (
 			<div className={bem.block()}>
 				{backButton}

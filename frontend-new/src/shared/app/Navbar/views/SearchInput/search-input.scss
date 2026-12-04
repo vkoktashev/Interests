@@ -1,4 +1,4 @@
-@import "style/colors";
+@use "style/colors";
 
 .search-input {
     position: relative;
@@ -6,7 +6,7 @@
     min-width: 0;
 
     &:focus-within &__icon {
-        color: $newText3;
+        color: colors.$newText3;
     }
 
     &__icon {
@@ -14,7 +14,7 @@
         left: 12px;
         top: 50%;
         transform: translateY(-50%);
-        color: $newText2;
+        color: colors.$newText2;
         font-size: 0.95rem;
         pointer-events: none;
         z-index: 2;
@@ -25,8 +25,8 @@
         box-sizing: border-box;
         background:
             linear-gradient(120deg, rgba(79, 93, 234, 0.14), rgba(79, 93, 234, 0.02) 45%),
-            $newBackground3;
-        color: $newText3;
+            colors.$newBackground3;
+        color: colors.$newText3;
         border: 1px solid rgba(255, 255, 255, 0.1);
         border-radius: 12px;
         width: 100%;
@@ -47,7 +47,7 @@
             box-shadow: 0 0 0 3px rgba(79, 93, 234, 0.2);
             background:
                 linear-gradient(120deg, rgba(79, 93, 234, 0.2), rgba(79, 93, 234, 0.05) 45%),
-                $newBackground2;
+                colors.$newBackground2;
         }
 
     }
@@ -65,12 +65,12 @@
         align-items: center;
         justify-content: center;
         background: rgba(255, 255, 255, 0.09);
-        color: $newText2;
+        color: colors.$newText2;
         cursor: pointer;
         transition: background-color 0.16s ease, color 0.16s ease, transform 0.16s ease;
 
         &:hover {
-            color: $newText3;
+            color: colors.$newText3;
             background: rgba(255, 255, 255, 0.16);
             transform: translateY(-50%) scale(1.05);
         }
@@ -123,7 +123,7 @@
         gap: 8px;
         font-size: 0.8rem;
         font-weight: 600;
-        color: $newText2;
+        color: colors.$newText2;
         letter-spacing: 0.02em;
         text-transform: uppercase;
         padding: 2px 4px;
@@ -132,7 +132,7 @@
     &__section-empty {
         border-radius: 8px;
         padding: 7px 10px;
-        color: $newText2;
+        color: colors.$newText2;
         font-size: 0.84rem;
         background: rgba(255, 255, 255, 0.03);
         border: 1px dashed rgba(255, 255, 255, 0.1);
@@ -140,7 +140,7 @@
 
     &__section-icon {
         display: inline-flex;
-        color: $newAccent2;
+        color: colors.$newAccent2;
         font-size: 1rem;
     }
 
@@ -155,7 +155,7 @@
         border-radius: 8px;
         padding: 8px 10px;
         background: transparent;
-        color: $newText3;
+        color: colors.$newText3;
         cursor: pointer;
         transition: transform 0.14s ease, background-color 0.14s ease, color 0.14s ease;
 
@@ -194,7 +194,7 @@
 
     &__hint-year {
         font-size: 0.78rem;
-        color: $newText2;
+        color: colors.$newText2;
     }
 
     &__hint-meta {
@@ -213,7 +213,7 @@
         background:
             linear-gradient(120deg, rgba(79, 93, 234, 0.16), rgba(79, 93, 234, 0.06)),
             rgba(255, 255, 255, 0.02);
-        color: $newText3;
+        color: colors.$newText3;
         text-align: left;
         padding: 10px 12px;
         cursor: pointer;
@@ -235,7 +235,7 @@
         border-radius: 8px;
         padding: 8px 10px;
         font-size: 0.9rem;
-        color: $newText2;
+        color: colors.$newText2;
     }
 
     &__loading {
@@ -251,7 +251,7 @@
             width: 10px;
             height: 10px;
             border-radius: 999px;
-            background: $newAccent2;
+            background: colors.$newAccent2;
             animation: searchInputPulse 1.1s ease-in-out infinite;
         }
     }

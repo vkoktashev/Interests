@@ -1,0 +1,13 @@
+@use 'style/colors';
+
+.request-state {
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 120px;
+    padding: 16px;
+    color: colors.$newText2;
+    text-align: center;
+}

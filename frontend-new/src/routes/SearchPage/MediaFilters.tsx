@@ -1,27 +1,23 @@
+import {skipToken} from '@reduxjs/toolkit/query';
 import {useEffect, useState} from 'react';
 
-import {useBem, useComponents} from 'application/hooks';
+import {useBem} from 'application/hooks';
 import {Button, DropDownField} from 'ui/form';
 import type {IOption} from 'ui/form/DropDownField/DropDownField';
 import Field from 'ui/form/Field';
 import InputFieldView from 'ui/form/InputField/InputFieldView';
 
 import SearchFiltersPanel from './SearchFiltersPanel';
+import {useMediaGenresQuery} from './searchApi';
 import {
 	EMPTY_MEDIA_FILTERS,
 	getMediaFilterEntries,
 	IMediaSearchFilters,
-	MEDIA_SEARCH_PATHS,
 	MEDIA_SORT_OPTIONS,
 	MIN_RATINGS,
 	ORIGINAL_LANGUAGES,
 	TMediaSearchCategory,
 } from './views/mediaSearchFilters';
-
-interface IGenre {
-	id: number;
-	name: string;
-}
 
 interface IMediaFiltersProps {
 	category: TMediaSearchCategory;
@@ -51,12 +47,10 @@ const MEDIA_SELECTS = [
 
 function MediaFilters({category, hasTitleQuery, filters, onChange, onBrowse}: IMediaFiltersProps) {
 	const bem = useBem('search-filters');
-	const {http} = useComponents();
 	const [isOpen, setOpen] = useState(false);
 	const [yearDraft, setYearDraft] = useState(filters.year);
 	const [yearInvalid, setYearInvalid] = useState(false);
-	const [genres, setGenres] = useState<IGenre[] | null>(null);
-	const [genresUnavailable, setGenresUnavailable] = useState(false);
+	const {currentData: genres, isError} = useMediaGenresQuery(isOpen && !hasTitleQuery ? category : skipToken);
 	const activeCount = getMediaFilterEntries(filters, hasTitleQuery).length;
 
 	useEffect(() => {
@@ -64,32 +58,9 @@ function MediaFilters({category, hasTitleQuery, filters, onChange, onBrowse}: IM
 		setYearInvalid(false);
 	}, [filters.year]);
 
-	useEffect(() => {
-		if (!isOpen || hasTitleQuery || genres !== null) {
-			return;
-		}
-
-		let active = true;
-		setGenresUnavailable(false);
-		http.get(`${MEDIA_SEARCH_PATHS[category]}/genres/`).then(response => {
-			if (active && Array.isArray(response)) {
-				setGenres((response as IGenre[]).slice().sort((a, b) => a.name.localeCompare(b.name, 'ru')));
-			} else if (active) {
-				setGenresUnavailable(true);
-			}
-		}).catch(() => {
-			if (active) {
-				setGenresUnavailable(true);
-			}
-		});
-		return () => {
-			active = false;
-		};
-	}, [category, hasTitleQuery, http, isOpen, genres]);
-
-	const genrePlaceholder = genresUnavailable ? 'Жанры недоступны' : 'Загрузка жанров…';
+	const genrePlaceholder = isError || genres === null ? 'Жанры недоступны' : 'Загрузка жанров…';
 	const genreItems = [
-		{id: '', label: genres === null ? genrePlaceholder : 'Любой жанр'},
+		{id: '', label: genres ? 'Любой жанр' : genrePlaceholder},
 		...(genres || []).map(genre => ({id: String(genre.id), label: genre.name})),
 	];
 	if (filters.genre && !genreItems.some(genre => genre.id === filters.genre)) {

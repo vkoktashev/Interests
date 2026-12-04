@@ -1,5 +1,6 @@
-@import "style/colors";
-@import "style/breakpoints";
+@use "sass:color";
+@use "style/colors";
+@use "style/breakpoints";
 
 .profile-people {
     display: grid;
@@ -16,15 +17,15 @@
         min-height: 174px;
         box-sizing: border-box;
         overflow: hidden;
-        border: 1px solid rgba($newText3, 0.1);
+        border: 1px solid rgba(colors.$newText3, 0.1);
         border-radius: 12px;
-        background: linear-gradient(145deg, rgba($newBackground3, 0.36), rgba($newBackground2, 0.6));
+        background: linear-gradient(145deg, rgba(colors.$newBackground3, 0.36), rgba(colors.$newBackground2, 0.6));
         transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
 
         &:hover,
         &:focus-within {
-            border-color: rgba($newAccent2, 0.55);
-            box-shadow: 0 10px 22px rgba($newBackground1, 0.38);
+            border-color: rgba(colors.$newAccent2, 0.55);
+            box-shadow: 0 10px 22px rgba(colors.$newBackground1, 0.38);
             transform: translateY(-2px);
         }
     }
@@ -35,11 +36,11 @@
         width: 116px;
         height: 174px;
         overflow: hidden;
-        background-color: rgba($newText3, 0.04);
+        background-color: rgba(colors.$newText3, 0.04);
         text-decoration: none;
 
         &:focus-visible {
-            outline: 2px solid $newAccent2;
+            outline: 2px solid colors.$newAccent2;
             outline-offset: -2px;
         }
     }
@@ -60,9 +61,9 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        color: $newText2;
+        color: colors.$newText2;
         font-size: 2.2rem;
-        background: linear-gradient(145deg, rgba($newText3, 0.09), rgba($newText3, 0.02));
+        background: linear-gradient(145deg, rgba(colors.$newText3, 0.09), rgba(colors.$newText3, 0.02));
     }
 
     &__content {
@@ -82,13 +83,13 @@
         flex-direction: column;
         gap: 4px;
         padding-bottom: 12px;
-        border-bottom: 1px solid rgba($newText3, 0.08);
+        border-bottom: 1px solid rgba(colors.$newText3, 0.08);
     }
 
     &__name {
         width: fit-content;
         max-width: 100%;
-        color: $newText3;
+        color: colors.$newText3;
         font-size: 1.125rem;
         font-weight: 700;
         line-height: 1.2;
@@ -96,12 +97,12 @@
         text-decoration: none;
 
         &:hover {
-            color: lighten($newAccent2, 18%);
+            color: color.adjust(colors.$newAccent2, $lightness: 18%);
         }
     }
 
     &__years {
-        color: $newText2;
+        color: colors.$newText2;
         font-size: 0.82rem;
         line-height: 1.3;
     }
@@ -122,7 +123,7 @@
     }
 
     &__known-for-title {
-        color: $newText2;
+        color: colors.$newText2;
         font-size: 0.72rem;
         font-weight: 600;
         letter-spacing: 0.04em;
@@ -131,7 +132,7 @@
 
     &__projects-count {
         flex-shrink: 0;
-        color: rgba($newText2, 0.72);
+        color: rgba(colors.$newText2, 0.72);
         font-size: 0.7rem;
         line-height: 1.2;
     }
@@ -156,32 +157,32 @@
     }
 
     &__project {
-        border: 1px solid rgba($newAccent2, 0.35);
-        color: $newText3;
-        background-color: rgba($newAccent2, 0.12);
+        border: 1px solid rgba(colors.$newAccent2, 0.35);
+        color: colors.$newText3;
+        background-color: rgba(colors.$newAccent2, 0.12);
         overflow-wrap: anywhere;
         text-decoration: none;
 
         &:hover {
-            border-color: rgba($newAccent2, 0.7);
-            background-color: rgba($newAccent2, 0.24);
+            border-color: rgba(colors.$newAccent2, 0.7);
+            background-color: rgba(colors.$newAccent2, 0.24);
         }
     }
 
     &__more {
         border: 0;
-        color: $newText2;
-        background-color: rgba($newText3, 0.05);
+        color: colors.$newText2;
+        background-color: rgba(colors.$newText3, 0.05);
         cursor: pointer;
 
         &:hover {
-            color: $newText3;
-            background-color: rgba($newText3, 0.1);
+            color: colors.$newText3;
+            background-color: rgba(colors.$newText3, 0.1);
         }
     }
 
     &__no-projects {
-        color: $newText2;
+        color: colors.$newText2;
         font-size: 0.86rem;
         line-height: 1.4;
     }
@@ -189,18 +190,18 @@
     &__empty {
         width: 100%;
         padding: 16px;
-        border: 1px dashed rgba($newText3, 0.14);
+        border: 1px dashed rgba(colors.$newText3, 0.14);
         border-radius: 12px;
-        color: $newText2;
+        color: colors.$newText2;
         text-align: center;
-        background: rgba($newText3, 0.02);
+        background: rgba(colors.$newText3, 0.02);
     }
 
-    @media (max-width: $tablet-width) {
+    @media (max-width: breakpoints.$tablet-width) {
         grid-template-columns: 1fr;
     }
 
-    @media (max-width: $mobile-width) {
+    @media (max-width: breakpoints.$mobile-width) {
         &__card {
             min-height: 138px;
         }

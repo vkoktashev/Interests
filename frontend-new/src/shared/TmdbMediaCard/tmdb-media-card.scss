@@ -1,4 +1,4 @@
-@import "style/colors";
+@use "style/colors";
 
 .tmdb-media-card {
   display: grid;
@@ -8,16 +8,16 @@
   border-radius: 12px;
   border: 1px solid rgba(255, 255, 255, 0.08);
   background:
-    linear-gradient(180deg, rgba($newAccent2, 0.06) 0%, rgba($newAccent1, 0.03) 100%),
-    rgba($newBackground2, 0.9);
+    linear-gradient(180deg, rgba(colors.$newAccent2, 0.06) 0%, rgba(colors.$newAccent1, 0.03) 100%),
+    rgba(colors.$newBackground2, 0.9);
   text-decoration: none;
   transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.15s ease;
 
   &:hover {
-    border-color: rgba($newAccent2, 0.28);
+    border-color: rgba(colors.$newAccent2, 0.28);
     background:
-      linear-gradient(180deg, rgba($newAccent2, 0.1) 0%, rgba($newAccent1, 0.04) 100%),
-      rgba($newBackground2, 0.95);
+      linear-gradient(180deg, rgba(colors.$newAccent2, 0.1) 0%, rgba(colors.$newAccent1, 0.04) 100%),
+      rgba(colors.$newBackground2, 0.95);
     transform: translateY(-1px);
   }
 
@@ -36,7 +36,7 @@
     position: absolute;
     top: 5px;
     left: 5px;
-    box-shadow: 0 3px 10px rgba($newBackground1, 0.55);
+    box-shadow: 0 3px 10px rgba(colors.$newBackground1, 0.55);
   }
 
   &__poster-img {
@@ -52,9 +52,9 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    color: $newText2;
+    color: colors.$newText2;
     font-weight: 600;
-    background: linear-gradient(180deg, rgba($newAccent2, 0.12), rgba($newAccent1, 0.06));
+    background: linear-gradient(180deg, rgba(colors.$newAccent2, 0.12), rgba(colors.$newAccent1, 0.06));
   }
 
   &__body {
@@ -79,13 +79,13 @@
     font-size: 0.72rem;
     line-height: 1.1;
     border: 1px solid rgba(255, 255, 255, 0.12);
-    color: $newText3;
+    color: colors.$newText3;
     background: rgba(255, 255, 255, 0.03);
 
     &_score {
       border-color: rgba(79, 93, 234, 0.28);
       background: rgba(79, 93, 234, 0.12);
-      color: $newText3;
+      color: colors.$newText3;
       font-weight: 600;
       min-width: 2.2rem;
       justify-content: center;
@@ -100,14 +100,14 @@
   }
 
   &__detail-row {
-    color: $newText2;
+    color: colors.$newText2;
     font-size: 0.8rem;
     line-height: 1.3;
     overflow-wrap: anywhere;
   }
 
   &__detail-label {
-    color: $newText3;
+    color: colors.$newText3;
     font-weight: 500;
   }
 
@@ -119,14 +119,14 @@
   }
 
   &__name {
-    color: $newText3;
+    color: colors.$newText3;
     font-weight: 500;
     line-height: 1.25;
     overflow-wrap: anywhere;
   }
 
   &__score {
-    color: rgba($newAccent2, 0.95);
+    color: rgba(colors.$newAccent2, 0.95);
     font-weight: 600;
     font-size: 0.92rem;
     line-height: 1.2;
@@ -137,13 +137,13 @@
     display: flex;
     flex-wrap: wrap;
     gap: 6px 10px;
-    color: $newText2;
+    color: colors.$newText2;
     font-size: 0.77rem;
     line-height: 1.2;
   }
 
   &__overview {
-    color: $newText2;
+    color: colors.$newText2;
     font-size: 0.86rem;
     line-height: 1.35;
     display: -webkit-box;

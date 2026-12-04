@@ -1,11 +1,13 @@
 import React, {useEffect, useId, useLayoutEffect, useRef, useState} from 'react';
 import {createPortal} from 'react-dom';
-import {useBem, useComponents, useDispatch, useSelector} from 'application/hooks';
+import {useBem, useDispatch, useSelector} from 'application/hooks';
 import {getUser} from 'reducers/auth';
 import {openModal} from 'reducers/dialogs';
 import {MdAddReaction} from 'react-icons/md';
 import LoginForm from '../../../../../modals/LoginForm';
 import ReactionPill from './ReactionPill';
+import {useSetLogReactionMutation} from '../../../profileApi';
+import type {ILogReaction} from '../../../profileApi';
 import './log-reactions.scss';
 
 const REACTIONS = [
@@ -67,12 +69,6 @@ const REACTIONS = [
     },
 ];
 
-interface ILogReaction {
-    emoji: string,
-    count: number,
-    selected: boolean,
-}
-
 interface ILogReactionsProps {
     log: {
         id: number,
@@ -83,7 +79,7 @@ interface ILogReactionsProps {
 
 function LogReactions({log}: ILogReactionsProps) {
     const bem = useBem('log-reactions');
-    const {http} = useComponents();
+    const [setLogReaction] = useSetLogReactionMutation();
     const dispatch = useDispatch();
     const user = useSelector(getUser);
     const pickerId = useId();
@@ -193,12 +189,12 @@ function LogReactions({log}: ILogReactionsProps) {
             triggerRef.current?.focus();
         }
         try {
-            const response = await http.send('PUT', '/users/user/log_reaction/', {
+            const response = await setLogReaction({
                 type: log.type,
                 id: log.id,
                 emoji: nextEmoji,
-            });
-            setReactions(response.data.reactions);
+            }).unwrap();
+            setReactions(response.reactions);
         } catch (e) {
             setReactions(previous);
             setError('Не удалось сохранить реакцию. Попробуйте ещё раз.');

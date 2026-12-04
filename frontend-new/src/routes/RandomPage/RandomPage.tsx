@@ -1,17 +1,18 @@
 import {useCallback, useState} from 'react';
-import axios from 'axios';
+import {getApiErrorMessage} from 'application/api';
 
-import {useBem, useComponents, useSelector} from 'application/hooks';
+import {useBem, useSelector} from 'application/hooks';
 import {getUser} from 'reducers/auth';
 
-import {IRandomizerValues, RANDOM_CATEGORIES, TRandomCandidate, TRandomDraw} from './randomizer';
+import {IRandomizerValues, RANDOM_CATEGORIES, TRandomDraw} from './randomizer';
+import {useRandomDrawMutation} from './randomizerApi';
 import RandomizerForm from './RandomizerForm';
 import RandomizerResult from './RandomizerResult';
 import './RandomPage.scss';
 
 export default function RandomPage() {
     const bem = useBem('RandomPage');
-    const {http} = useComponents();
+    const [randomDraw] = useRandomDrawMutation();
     const user = useSelector(getUser);
     const [draw, setDraw] = useState<TRandomDraw>({phase: 'idle'});
     const isBusy = draw.phase === 'loading' || draw.phase === 'spinning';
@@ -24,13 +25,13 @@ export default function RandomPage() {
 
         setDraw({phase: 'loading'});
         try {
-            const candidates: TRandomCandidate[] = await http.get('/users/user/random/', {
+            const candidates = await randomDraw({
                 categories: categories.map(category => category.id),
                 ...Object.fromEntries(categories.map(({genreField}) => [genreField, values[genreField]])),
                 endedOnly: values.shows && values.endedOnly,
                 allFromDb: !values.otherUserId && values.allFromDb,
                 otherUserId: values.otherUserId ?? undefined,
-            });
+            }).unwrap();
             if (!Array.isArray(candidates)) {
                 throw new Error('Invalid randomizer response');
             }
@@ -46,7 +47,7 @@ export default function RandomPage() {
             const skipAnimation = values.skipAnimation || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
             setDraw(skipAnimation ? {phase: 'result', winner: candidates[0]} : {phase: 'spinning', candidates});
         } catch (error) {
-            const message = axios.isAxiosError(error) ? error.response?.data?.error : undefined;
+            const message = getApiErrorMessage(error, 'error');
             setDraw({
                 phase: 'error',
                 message: typeof message === 'string' && message ? message : 'Не удалось получить результат. Попробуйте ещё раз.',

@@ -1,10 +1,10 @@
-@import "style/colors";
-@import "style/mixins";
+@use "style/colors";
+@use "style/mixins";
 
 .season-page {
   position: relative;
   max-width: 1300px;
-  color: $newText3;
+  color: colors.$newText3;
   border-radius: 16px;
   overflow: visible;
 
@@ -27,7 +27,7 @@
       position: absolute;
       inset: 0;
       background:
-        radial-gradient(circle at 18% 10%, rgba($newAccent2, 0.18), transparent 62%),
+        radial-gradient(circle at 18% 10%, rgba(colors.$newAccent2, 0.18), transparent 62%),
         linear-gradient(180deg, rgba(4, 4, 5, 0.26), rgba(4, 4, 5, 0.68));
     }
   }
@@ -47,7 +47,7 @@
     gap: 18px;
     align-items: stretch;
     padding: 16px;
-    background: rgba($newBackground1, 0.72);
+    background: rgba(colors.$newBackground1, 0.72);
     backdrop-filter: blur(10px);
     border-bottom: 1px solid rgba(255, 255, 255, 0.06);
   }
@@ -68,7 +68,7 @@
     height: 100%;
     display: block;
     object-fit: cover;
-    background: $newBackground2;
+    background: colors.$newBackground2;
   }
 
   &__info {
@@ -111,7 +111,7 @@
   }
 
   &__info-subheader {
-    color: $newText2;
+    color: colors.$newText2;
     font-size: 0.95rem;
     line-height: 1.25;
     overflow-wrap: anywhere;
@@ -124,8 +124,8 @@
     border-radius: 14px;
     border: 1px solid rgba(255, 255, 255, 0.08);
     background:
-      linear-gradient(160deg, rgba($newAccent2, 0.08), rgba($newAccent1, 0.03)),
-      rgba($newBackground2, 0.78);
+      linear-gradient(160deg, rgba(colors.$newAccent2, 0.08), rgba(colors.$newAccent1, 0.03)),
+      rgba(colors.$newBackground2, 0.78);
     padding: 14px;
   }
 
@@ -141,12 +141,12 @@
   }
 
   &__info-row-label {
-    color: $newText2;
+    color: colors.$newText2;
     font-size: 0.9rem;
   }
 
   &__info-row-value {
-    color: $newText3;
+    color: colors.$newText3;
     overflow-wrap: anywhere;
   }
 
@@ -156,7 +156,7 @@
     gap: 10px;
     border-radius: 14px;
     border: 1px solid rgba(255, 255, 255, 0.08);
-    background: rgba($newBackground2, 0.72);
+    background: rgba(colors.$newBackground2, 0.72);
     padding: 12px 14px;
   }
 
@@ -172,7 +172,7 @@
 
   &__overview {
     margin-top: 14px;
-    background: rgba($newBackground2, 0.8);
+    background: rgba(colors.$newBackground2, 0.8);
     padding: 16px;
     border-radius: 16px;
     backdrop-filter: blur(8px);
@@ -197,7 +197,7 @@
     border: 1px solid rgba(255, 255, 255, 0.07);
     background:
       linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0)),
-      rgba($newBackground1, 0.46);
+      rgba(colors.$newBackground1, 0.46);
     padding: 14px;
     min-width: 0;
   }
@@ -227,7 +227,7 @@
   }
 
   &__friends-empty {
-    color: $newText2;
+    color: colors.$newText2;
     font-size: 0.95rem;
     line-height: 1.45;
     border-radius: 12px;
@@ -237,7 +237,7 @@
   }
 
   &__overview-content {
-    color: $newText3;
+    color: colors.$newText3;
     line-height: 1.65;
     font-size: 0.98rem;
 
@@ -264,16 +264,16 @@
   &__overview-toggle {
     border: 1px solid rgba(255, 255, 255, 0.08);
     background: rgba(255, 255, 255, 0.03);
-    color: $newText2;
+    color: colors.$newText2;
     border-radius: 999px;
     padding: 7px 12px;
     font-size: 0.9rem;
     cursor: pointer;
 
     &:hover {
-      color: $newText3;
-      border-color: rgba($newAccent2, 0.35);
-      background: rgba($newAccent2, 0.12);
+      color: colors.$newText3;
+      border-color: rgba(colors.$newAccent2, 0.35);
+      background: rgba(colors.$newAccent2, 0.12);
     }
   }
 
@@ -291,25 +291,25 @@
 
   &__episodes-body {
     margin-bottom: 1rem;
-    color: $newText3;
+    color: colors.$newText3;
 
     summary {
       cursor: pointer;
-      color: $newText2;
+      color: colors.$newText2;
       margin-bottom: 8px;
     }
   }
 
   &__check-all {
     margin-bottom: 8px;
-    color: $newText2;
+    color: colors.$newText2;
 
     input {
       width: 16px;
       height: 16px;
       border-radius: 4px;
       border: 1px solid rgba(255, 255, 255, 0.18);
-      accent-color: $newAccent2;
+      accent-color: colors.$newAccent2;
       background: rgba(255, 255, 255, 0.03);
       cursor: pointer;
       vertical-align: middle;
@@ -340,7 +340,7 @@
     margin-top: 8px;
     border-radius: 10px;
     padding: 6px;
-    background: rgba($newBackground1, 0.45);
+    background: rgba(colors.$newBackground1, 0.45);
     border: 1px solid rgba(255, 255, 255, 0.08);
   }
 
@@ -348,7 +348,7 @@
     display: flex;
     flex-direction: column;
     gap: 4px;
-    color: $newText3;
+    color: colors.$newText3;
   }
 
   &__episodes-body {

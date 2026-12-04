@@ -1,4 +1,5 @@
-@import 'style/colors';
+@use "sass:color";
+@use 'style/colors';
 
 .friends-activity {
 		display: grid;
@@ -15,9 +16,9 @@
 		flex-direction: column;
 		gap: 12px;
 		background:
-			linear-gradient(180deg, rgba($newAccent2, 0.09) 0%, rgba($newAccent1, 0.03) 100%),
-			$newBackground2;
-		color: $newText3;
+			linear-gradient(180deg, rgba(colors.$newAccent2, 0.09) 0%, rgba(colors.$newAccent1, 0.03) 100%),
+			colors.$newBackground2;
+		color: colors.$newText3;
 		border: 1px solid rgba(255, 255, 255, 0.08);
 		border-radius: 14px;
 		padding: 14px;
@@ -42,7 +43,7 @@
 				height: 44px;
 				border-radius: 50%;
 				object-fit: cover;
-				background-color: $newBackground3;
+				background-color: colors.$newBackground3;
 				border: 1px solid rgba(255, 255, 255, 0.12);
 		}
 
@@ -62,11 +63,11 @@
 		}
 
 		&__user-link {
-				color: $newText3;
+				color: colors.$newText3;
 				text-decoration: none;
 
 				&:hover {
-						color: lighten($newAccent2, 18%);
+						color: color.adjust(colors.$newAccent2, $lightness: 18%);
 				}
 		}
 
@@ -82,11 +83,11 @@
 		}
 
 		&__label {
-				color: $newText2;
+				color: colors.$newText2;
 		}
 
 		&__value {
-				color: $newText3;
+				color: colors.$newText3;
 		}
 
 		&__content {
@@ -109,9 +110,9 @@
 				align-items: center;
 				padding: 5px 9px;
 				border-radius: 999px;
-				border: 1px solid rgba($newAccent2, 0.18);
-				background: rgba($newAccent2, 0.09);
-				color: $newText3;
+				border: 1px solid rgba(colors.$newAccent2, 0.18);
+				background: rgba(colors.$newAccent2, 0.09);
+				color: colors.$newText3;
 				font-size: 0.82rem;
 				line-height: 1.1;
 		}
@@ -123,7 +124,7 @@
 				border-radius: 999px;
 				border: 1px solid rgba(255, 255, 255, 0.08);
 				background: rgba(255, 255, 255, 0.05);
-				color: $newText2;
+				color: colors.$newText2;
 				font-size: 0.82rem;
 				line-height: 1.1;
 		}
@@ -138,7 +139,7 @@
 				margin: 0;
 				font-size: 0.92rem;
 				line-height: 1.45;
-				color: $newText3;
+				color: colors.$newText3;
 				white-space: pre-wrap;
 				overflow-wrap: anywhere;
 		}

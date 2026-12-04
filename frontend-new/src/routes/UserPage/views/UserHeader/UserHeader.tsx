@@ -1,12 +1,14 @@
 import React from 'react';
 import {useBem} from 'application/hooks';
 import {getDefaultAvatarUrl} from '../../../../shared/avatar';
+import type {IUserProfile} from '../../profileApi';
 import './user-header.scss';
 
 interface IUserHeaderProps {
-	user: any,
+	user: IUserProfile,
 	lastActivity: string,
 	isCurrentUser: boolean,
+	isFollowPending: boolean,
 	onToggleFollow: () => void,
 }
 
@@ -61,6 +63,7 @@ export function UserHeader(props: IUserHeaderProps) {
 
 			<button
 				hidden={isCurrentUser || !user?.is_available}
+				disabled={props.isFollowPending}
 				className={bem.element('subscribe-button')}
 				onClick={onToggleFollow}
 			>

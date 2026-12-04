@@ -1,14 +1,14 @@
-import React, {useMemo, useState} from 'react';
-import {useBem, useFetch} from 'application/hooks';
-import CollectionCard, {ICollection} from '../../shared/CollectionCard/CollectionCard';
+import {useEditorialCollectionsQuery} from 'api/collectionsApi';
+import React, {useState} from 'react';
+import {useBem} from 'application/hooks';
+import CollectionCard from '../../shared/CollectionCard/CollectionCard';
 import './editorial-collections-page.scss';
 
 function EditorialCollectionsPage() {
 	const bem = useBem('editorial-collections-page');
 	const [query, setQuery] = useState('');
-	const fetchConfig = useMemo(() => ({url: '/collections/system/', method: 'get'}), []);
-	const {data, isLoading, axiosError} = useFetch(fetchConfig as any);
-	const collections = (data || []) as ICollection[];
+	const {currentData: data, isLoading, isError} = useEditorialCollectionsQuery();
+	const collections = data || [];
 	const normalizedQuery = query.trim().toLocaleLowerCase('ru-RU');
 	const filteredCollections = collections.filter(collection =>
 		collection.title.toLocaleLowerCase('ru-RU').includes(normalizedQuery));
@@ -31,7 +31,7 @@ function EditorialCollectionsPage() {
 			</header>
 			{isLoading && !data ? (
 				<div className={bem.element('state')} role='status'>Загрузка подборок...</div>
-			) : axiosError ? (
+			) : isError ? (
 				<div className={bem.element('state')} role='status'>Не удалось загрузить подборки</div>
 			) : filteredCollections.length > 0 ? (
 				<div className={bem.element('grid')}>

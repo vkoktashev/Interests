@@ -1,6 +1,9 @@
+import {getApiErrorMessage} from 'application/api';
+import {skipToken} from '@reduxjs/toolkit/query';
+import {useCollectionQuery, useCollectionItemsMutation, useCollectionMetadataMutation, useReorderCollectionMutation} from 'api/collectionsApi';
 import {isEqual} from 'lodash-es';
 import useUnsavedChanges from 'hooks/useUnsavedChanges';
-import React, {useCallback, useEffect, useMemo, useState} from 'react';
+import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {useForm, useWatch} from 'react-hook-form';
 import {Button, DropDownField, Form, InputField, TextField} from 'ui/form';
 import Loader from 'ui/Loader/Loader';
@@ -8,7 +11,7 @@ import {useGoToRoute} from 'routing/navigation';
 import {showNotification} from 'reducers/notifications';
 import {getUser} from 'reducers/auth';
 import {useParams} from 'react-router';
-import {useBem, useComponents, useDispatch, useFetch, useSelector} from 'application/hooks';
+import {useBem, useDispatch, useSelector} from 'application/hooks';
 
 import {ROUTE_COLLECTION} from 'routing/paths';
 import CollectionItemsEditor, {ICollectionEditableItem} from '../../shared/CollectionItemsEditor';
@@ -18,19 +21,6 @@ import './collection-edit-page.scss';
 type TDisplayMode = 'mixed' | 'grouped';
 type TPrivacy = 'public' | 'private';
 type ICollectionItem = ICollectionEditableItem;
-
-interface ICollectionDetail {
-	id: number;
-	title: string;
-	description?: string;
-	display_mode: TDisplayMode;
-	privacy: TPrivacy;
-	updated_at: string;
-	author: {
-		id: number;
-	};
-	ordered_items: ICollectionItem[];
-}
 
 interface ICollectionFormValues {
 	title: string,
@@ -46,13 +36,11 @@ const PRIVACY_ITEMS = [
 	{id: 'public', label: 'Публичная'},
 	{id: 'private', label: 'Приватная'},
 ];
-function CollectionEditPage() {
+function CollectionEditForm({collectionId}: {collectionId?: string,}) {
 	const bem = useBem('collection-edit-page');
 	const dispatch = useDispatch();
 	const goToRoute = useGoToRoute();
-	const {http} = useComponents();
 	const currentUser = useSelector(getUser);
-	const {collectionId} = useParams();
 	const form = useForm<ICollectionFormValues>();
 	const {reset, formState: {isDirty}} = form;
 	const formValues = useWatch({control: form.control});
@@ -62,37 +50,32 @@ function CollectionEditPage() {
 	const [isAddingItem, setAddingItem] = useState(false);
 	const [removingItemKey, setRemovingItemKey] = useState('');
 	const [error, setError] = useState('');
-	const fetchConfig = useMemo(() => collectionId && ({
-		url: `/collections/${collectionId}/`,
-		method: 'get',
-	}), [collectionId]);
-	const {data, isLoading, axiosError} = useFetch(fetchConfig as any);
-	const collection = data as ICollectionDetail;
+	const {currentData: collection, isFetching: isLoading, isError} = useCollectionQuery(
+		collectionId ? {id: collectionId} : skipToken,
+		{refetchOnMountOrArgChange: true},
+	);
+	const [changeItems] = useCollectionItemsMutation();
+	const [updateMetadata] = useCollectionMetadataMutation();
+	const [reorderCollection] = useReorderCollectionMutation();
+	const initialized = useRef(false);
 	const isOwner = collection?.author?.id === currentUser?.id;
 	const title = formValues?.title?.trim() || '';
 	const displayMode = (formValues?.display_mode || collection?.display_mode) as TDisplayMode;
 
 	const clearUnsavedChanges = useUnsavedChanges(isOwner && !!collection && (isDirty || !isEqual(items, savedItems)));
 
-	const initialValues = useMemo(() => collection && ({
-		title: collection.title,
-		description: collection.description || '',
-		display_mode: collection.display_mode,
-		privacy: collection.privacy,
-	}), [collection]);
-
 	useEffect(() => {
-		if (initialValues) {
-			reset(initialValues);
-		}
-	}, [initialValues, reset]);
-
-	useEffect(() => {
-		if (collection?.ordered_items) {
-			setItems(collection.ordered_items);
-			setSavedItems(collection.ordered_items);
-		}
-	}, [collection?.id, collection?.updated_at]);
+		if (initialized.current || isLoading || !collection || !isOwner) return;
+		initialized.current = true;
+		reset({
+			title: collection.title,
+			description: collection.description || '',
+			display_mode: collection.display_mode,
+			privacy: collection.privacy,
+		});
+		setItems(collection.ordered_items || []);
+		setSavedItems(collection.ordered_items || []);
+	}, [collection, isLoading, isOwner, reset]);
 
 	const addItem = useCallback(async (item: ICollectionItem) => {
 		if (items.some(currentItem => (
@@ -104,24 +87,20 @@ function CollectionEditPage() {
 		setError('');
 		setAddingItem(true);
 		try {
-			await http.post(`/collections/${collection.id}/add_item/`, {
-				media_type: item.type,
-				object_id: item.order_id,
-			});
+			await changeItems({id: collection.id, action: 'add_item', item: {media_type: item.type, object_id: item.order_id}}).unwrap();
 			setItems(currentItems => [...currentItems, item]);
 			setSavedItems(currentItems => [...currentItems, item]);
 		} catch (requestError) {
-			const responseData = requestError?.response?.data;
+
 			setError(
-				responseData?.error
-					|| responseData?.detail
+				getApiErrorMessage(requestError, 'error', 'detail')
 					|| 'Не удалось добавить элемент',
 			);
 			throw requestError;
 		} finally {
 			setAddingItem(false);
 		}
-	}, [collection?.id, http, items]);
+	}, [changeItems, collection?.id, items]);
 
 	const removeItem = useCallback(async (item: ICollectionItem) => {
 		if (!window.confirm(`Удалить «${item.name}» из подборки?`)) {
@@ -132,10 +111,7 @@ function CollectionEditPage() {
 		setError('');
 		setRemovingItemKey(itemKey);
 		try {
-			await http.post(`/collections/${collection.id}/remove_item/`, {
-				media_type: item.type,
-				object_id: item.order_id,
-			});
+			await changeItems({id: collection.id, action: 'remove_item', item: {media_type: item.type, object_id: item.order_id}}).unwrap();
 			setItems(currentItems => currentItems.filter(currentItem => (
 				currentItem.type !== item.type || currentItem.order_id !== item.order_id
 			)));
@@ -144,16 +120,15 @@ function CollectionEditPage() {
 			)));
 			dispatch(showNotification('Элемент удалён из подборки', 'success'));
 		} catch (requestError) {
-			const responseData = requestError?.response?.data;
+
 			setError(
-				responseData?.error
-				|| responseData?.detail
+				getApiErrorMessage(requestError, 'error', 'detail')
 				|| 'Не удалось удалить элемент',
 			);
 		} finally {
 			setRemovingItemKey('');
 		}
-	}, [collection?.id, dispatch, http]);
+	}, [changeItems, collection?.id, dispatch]);
 
 	const onSubmit = useCallback(async (values: ICollectionFormValues) => {
 		if (!collection || !isOwner) {
@@ -163,13 +138,13 @@ function CollectionEditPage() {
 		setError('');
 		setSaving(true);
 		try {
-			await http.send('PATCH', `/collections/${collection.id}/`, {
+			await updateMetadata({id: collection.id, values: {
 				title: values.title.trim(),
 				description: (values.description || '').trim(),
 				display_mode: values.display_mode,
 				privacy: values.privacy,
-			});
-			await http.post(`/collections/${collection.id}/reorder/`, {
+			}}).unwrap();
+			await reorderCollection({id: collection.id,
 				items: items.map(item => ({
 					media_type: item.type,
 					object_id: item.order_id,
@@ -177,12 +152,9 @@ function CollectionEditPage() {
 				})),
 			});
 		} catch (requestError) {
-			const responseData = requestError?.response?.data;
+
 			setError(
-				responseData?.title?.[0]
-				|| responseData?.description?.[0]
-				|| responseData?.error
-				|| responseData?.detail
+				getApiErrorMessage(requestError, 'title', 'description', 'error', 'detail')
 				|| 'Не удалось сохранить подборку',
 			);
 			return;
@@ -193,13 +165,13 @@ function CollectionEditPage() {
 		clearUnsavedChanges();
 		dispatch(showNotification('Подборка обновлена!', 'success'));
 		goToRoute(ROUTE_COLLECTION, {collectionId: collection.id});
-	}, [clearUnsavedChanges, collection, dispatch, goToRoute, http, isOwner, items]);
+	}, [clearUnsavedChanges, collection, dispatch, goToRoute, isOwner, items, reorderCollection, updateMetadata]);
 
-	if (isLoading && !collection) {
+	if (isLoading && !initialized.current) {
 		return <Loader />;
 	}
 
-	if (axiosError || !collection || !isOwner) {
+	if (isError || !collection || !isOwner) {
 		return (
 			<div className={bem.block()}>
 				<div className={bem.element('state')}>
@@ -302,6 +274,12 @@ function CollectionEditPage() {
 			</div>
 		</div>
 	);
+}
+
+function CollectionEditPage() {
+	const currentUser = useSelector(getUser);
+	const {collectionId} = useParams();
+	return <CollectionEditForm key={`${currentUser?.id}:${collectionId}`} collectionId={collectionId} />;
 }
 
 export default CollectionEditPage;

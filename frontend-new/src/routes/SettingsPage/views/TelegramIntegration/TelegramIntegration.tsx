@@ -1,13 +1,10 @@
+import {useUnlinkTelegramMutation} from 'api/settingsApi';
+import type {ITelegramLinkStatus} from 'api/settingsApi';
+import {getApiErrorMessage} from 'application/api';
 import React, {useCallback, useEffect, useState} from 'react';
 import {useBem, useComponents, useDispatch} from 'application/hooks';
 import {showNotification} from 'reducers/notifications';
 import {Button} from 'ui/form';
-
-export interface ITelegramLinkStatus {
-	is_available: boolean,
-	is_linked: boolean,
-	telegram_username: string | null,
-}
 
 interface ITelegramIntegrationProps {
 	status: ITelegramLinkStatus | null,
@@ -24,6 +21,7 @@ const STATUS_POLL_INTERVAL_MS = 3000;
 function TelegramIntegration(props: ITelegramIntegrationProps) {
 	const bem = useBem('settings-page');
 	const {http} = useComponents();
+	const [unlinkTelegram] = useUnlinkTelegramMutation();
 	const dispatch = useDispatch();
 	const [pendingLink, setPendingLink] = useState<IPendingLink | null>(null);
 	const [isActionLoading, setActionLoading] = useState(false);
@@ -76,16 +74,16 @@ function TelegramIntegration(props: ITelegramIntegrationProps) {
 	const onUnlink = useCallback(async () => {
 		setActionLoading(true);
 		try {
-			await http.send('DELETE', '/users/auth/telegram_unlink/');
+			await unlinkTelegram().unwrap();
 			await props.onStatusRefresh();
 			dispatch(showNotification('Telegram отвязан.'));
 		} catch (e) {
-			const errorMessage = e?.response?.data?.error || 'Не удалось отвязать Telegram';
+			const errorMessage = getApiErrorMessage(e, 'error') || 'Не удалось отвязать Telegram';
 			dispatch(showNotification(errorMessage, 'error'));
 		} finally {
 			setActionLoading(false);
 		}
-	}, [dispatch, http, props.onStatusRefresh]);
+	}, [dispatch, props.onStatusRefresh, unlinkTelegram]);
 
 	if (!props.status?.is_available) {
 		return null;

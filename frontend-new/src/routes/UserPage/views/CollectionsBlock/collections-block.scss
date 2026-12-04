@@ -1,6 +1,4 @@
-@import "style/colors";
-@import "style/project-fonts";
-@import "style/breakpoints";
+@use "style/breakpoints";
 
 .profile-collections {
     width: 100%;
@@ -41,20 +39,7 @@
         gap: 1rem;
     }
 
-    &__state,
-    &__empty {
-        min-height: 150px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 1rem;
-        border: 1px dashed rgba($newBackground3, 0.75);
-        border-radius: 0.75rem;
-        color: $newText2;
-        text-align: center;
-    }
-
-    @media (max-width: $mobile-width) {
+    @media (max-width: breakpoints.$mobile-width) {
         &__toolbar {
             align-items: stretch;
             flex-direction: column;

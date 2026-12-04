@@ -1,17 +1,17 @@
-import React, {useMemo} from 'react';
+import React from 'react';
 import {useForm, useWatch} from 'react-hook-form';
 import {Button, DropDownField, Form, InputField} from 'ui/form';
-import Loader from 'ui/Loader/Loader';
-import {useBem, useFetch} from 'application/hooks';
-import CollectionCard, {ICollection} from '../../../../shared/CollectionCard/CollectionCard';
+import RequestState from 'ui/RequestState/RequestState';
+import {useBem} from 'application/hooks';
+import CollectionCard from '../../../../shared/CollectionCard/CollectionCard';
 
 import {ROUTE_COLLECTION_CREATE} from 'routing/paths';
+import {useProfileCollectionsQuery} from '../../profileApi';
 import './collections-block.scss';
 
 interface ICollectionsBlockProps {
-	userId: number | string;
+	userId: number;
 	isCurrentUser: boolean;
-	isAvailable: boolean;
 }
 
 const SORT_OPTIONS = [
@@ -24,23 +24,14 @@ function CollectionsBlock(props: ICollectionsBlockProps) {
 	const bem = useBem('profile-collections');
 	const form = useForm({defaultValues: {ordering: '-updated_at', query: ''}});
 	const [ordering, query] = useWatch({control: form.control, name: ['ordering', 'query']});
-	const fetchConfig = useMemo(() => props.isAvailable ? ({
-		url: `/collections/?author_id=${props.userId}&progress_user_id=${props.userId}&ordering=${ordering}`,
-		method: 'get',
-	}) : null, [ordering, props.isAvailable, props.userId]);
-	const {data, isLoading, axiosError} = useFetch(fetchConfig as any);
-	const collections = (data || []) as ICollection[];
+	const {currentData: data, isFetching, isError, refetch} = useProfileCollectionsQuery(
+		{userId: props.userId, ordering},
+		{refetchOnMountOrArgChange: true},
+	);
+	const collections = Array.isArray(data) ? data : [];
 	const normalizedQuery = query.trim().toLocaleLowerCase('ru-RU');
 	const filteredCollections = collections.filter(collection =>
 		collection.title.toLocaleLowerCase('ru-RU').includes(normalizedQuery));
-
-	if (!props.isAvailable) {
-		return (
-			<div className={bem.element('empty')}>
-				Профиль скрыт настройками приватности
-			</div>
-		);
-	}
 
 	return (
 		<div className={bem.block()}>
@@ -74,10 +65,10 @@ function CollectionsBlock(props: ICollectionsBlockProps) {
 				</div>
 			</Form>
 
-			{isLoading && !data ? (
-				<div className={bem.element('state')}><Loader /></div>
-			) : axiosError ? (
-				<div className={bem.element('empty')}>Не удалось загрузить подборки</div>
+			{isFetching && !data ? (
+				<RequestState status='loading' />
+			) : isError || !Array.isArray(data) ? (
+				<RequestState status='error' message='Не удалось загрузить подборки' onRetry={refetch} />
 			) : filteredCollections.length > 0 ? (
 				<div className={bem.element('grid')}>
 					{filteredCollections.map(collection => (
@@ -85,9 +76,7 @@ function CollectionsBlock(props: ICollectionsBlockProps) {
 					))}
 				</div>
 			) : (
-				<div className={bem.element('empty')} role='status'>
-					{normalizedQuery ? 'По вашему запросу ничего не найдено' : 'Подборок пока нет'}
-				</div>
+				<RequestState status='empty' message={normalizedQuery ? 'По вашему запросу ничего не найдено' : 'Подборок пока нет'} />
 			)}
 		</div>
 	);

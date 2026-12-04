@@ -1,8 +1,9 @@
-import React, {useMemo} from "react";
-import {useBem, useDispatch, useFetch} from 'application/hooks';
+import React from "react";
+import {useBem, useDispatch} from 'application/hooks';
 import {openModal} from 'reducers/dialogs';
-import Loader from 'ui/Loader/Loader';
+import RequestState from 'ui/RequestState/RequestState';
 import PersonalityTopModal from '../../../../modals/PersonalityTopModal';
+import {useProfileStatisticsQuery} from '../../profileApi';
 import GenresChart from "./GenresChart/GenresChart";
 import YearsChart from "./YearsChart/YearsChart";
 import ChartBlock from "./ChartBlock/ChartBlock";
@@ -12,7 +13,6 @@ import ScoreStats from "./ScoreStats/ScoreStats";
 import ActivityStats from "./ActivityStats/ActivityStats";
 import BacklogStats from "./BacklogStats/BacklogStats";
 import "./statistics-block.scss";
-import {IUserStats} from "./types";
 
 interface IStatisticsBlockProps {
 	userId: number;
@@ -22,17 +22,21 @@ function StatisticsBlock({ userId }: IStatisticsBlockProps) {
 	const bem = useBem('stats-block');
 	const dispatch = useDispatch();
 	const userTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
-	const statsFetchConfig = useMemo(() => userId && ({
-		url: `/analytics/users/${userId}/stats/?tz=${encodeURIComponent(userTimezone)}`,
-		method: 'get',
-	}), [userId, userTimezone]);
-	const {data: stats, isLoading} = useFetch(statsFetchConfig as any);
+	const {currentData: stats, isFetching, isError, refetch} = useProfileStatisticsQuery(
+		{userId, timezone: userTimezone},
+		{refetchOnMountOrArgChange: true},
+	);
 
-	if (isLoading && !stats) {
-		return <Loader />;
+	if (isFetching && !stats) {
+		return <RequestState status='loading' />;
 	}
-
-	const safeStats = (stats || {}) as IUserStats;
+	if (isError) {
+		return <RequestState status='error' message='Не удалось загрузить статистику' onRetry={refetch} />;
+	}
+	if (!stats || !Object.keys(stats).length) {
+		return <RequestState status='empty' message='Статистики пока нет' />;
+	}
+	const safeStats = stats;
 
 	const categories = [
 		{key: 'games', title: 'Игры', stats: safeStats?.games, countLabel: 'Сыграно'},

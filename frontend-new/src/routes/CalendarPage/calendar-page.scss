@@ -1,8 +1,8 @@
-@import "style/colors";
-@import "style/mixins";
+@use "style/colors";
+@use "style/mixins";
 
 .CalendarPage {
-    @include default-page;
+    @include mixins.default-page;
     width: 100%;
 
     &__hero-main {
@@ -23,19 +23,19 @@
         background:
             radial-gradient(circle at right top, rgba(79, 93, 234, 0.2), transparent 45%),
             linear-gradient(145deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.01)),
-            $newBackground2;
+            colors.$newBackground2;
     }
 
     &__title {
         margin: 0;
         font-size: clamp(1.45rem, 2.8vw, 2.05rem);
         line-height: 1.1;
-        color: $newText3;
+        color: colors.$newText3;
     }
 
     &__subtitle {
         margin: 0.4rem 0 0;
-        color: $newText2;
+        color: colors.$newText2;
         font-size: 0.96rem;
     }
 
@@ -52,16 +52,16 @@
         border-radius: 999px;
         border: 1px solid rgba(255, 255, 255, 0.1);
         background: rgba(255, 255, 255, 0.04);
-        color: $newText2;
+        color: colors.$newText2;
         font-size: 0.92rem;
         font-weight: 600;
         transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease;
         cursor: pointer;
 
         &:hover:not(:disabled) {
-            color: $newText3;
-            border-color: rgba($newAccent2, 0.45);
-            background: rgba($newAccent2, 0.12);
+            color: colors.$newText3;
+            border-color: rgba(colors.$newAccent2, 0.45);
+            background: rgba(colors.$newAccent2, 0.12);
         }
 
         &:disabled {
@@ -70,10 +70,10 @@
         }
 
         &_active {
-            color: $newText3;
-            border-color: rgba($newAccent2, 0.8);
+            color: colors.$newText3;
+            border-color: rgba(colors.$newAccent2, 0.8);
             background:
-                linear-gradient(145deg, rgba($newAccent2, 0.32), rgba($newAccent1, 0.18)),
+                linear-gradient(145deg, rgba(colors.$newAccent2, 0.32), rgba(colors.$newAccent1, 0.18)),
                 rgba(255, 255, 255, 0.06);
             box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
         }
@@ -97,14 +97,14 @@
     }
 
     &__stat-value {
-        color: $newText3;
+        color: colors.$newText3;
         font-size: 1.16rem;
         font-weight: 700;
         line-height: 1.1;
     }
 
     &__stat-label {
-        color: $newText2;
+        color: colors.$newText2;
         font-size: 0.78rem;
         margin-top: 4px;
     }
@@ -123,7 +123,7 @@
         border-radius: 14px;
         background:
             linear-gradient(145deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.015)),
-            $newBackground2;
+            colors.$newBackground2;
         box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
     }
 
@@ -145,7 +145,7 @@
         margin: 0 0 0.75rem;
         font-weight: 600;
         font-size: 1.1rem;
-        color: $newText3;
+        color: colors.$newText3;
     }
 
     &__tile-counters {
@@ -170,15 +170,15 @@
         padding: 0 3px;
 
         &_game {
-            background: $calendarGamesColor;
+            background: colors.$calendarGamesColor;
         }
 
         &_movie {
-            background: $calendarMoviesColor;
+            background: colors.$calendarMoviesColor;
         }
 
         &_episode {
-            background: $calendarEpisodesColor;
+            background: colors.$calendarEpisodesColor;
         }
     }
 
@@ -201,7 +201,7 @@
         justify-content: center;
         font-size: 0.6rem;
         font-weight: 800;
-        color: $newText3;
+        color: colors.$newText3;
         background: rgba(255, 255, 255, 0.16);
         border: 1px solid rgba(255, 255, 255, 0.2);
     }

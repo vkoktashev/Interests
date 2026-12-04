@@ -1,5 +1,5 @@
-@import "style/colors";
-@import "style/breakpoints";
+@use "style/colors";
+@use "style/breakpoints";
 
 .reaction-pill {
     display: inline-flex;
@@ -8,20 +8,20 @@
     min-height: 30px;
     border: 1px solid transparent;
     border-radius: 999px;
-    background-color: rgba($newBackground3, 0.45);
-    color: $newText2;
+    background-color: rgba(colors.$newBackground3, 0.45);
+    color: colors.$newText2;
     transition: background-color 0.15s ease, border-color 0.15s ease;
 
     &:hover {
-        border-color: rgba($newText2, 0.45);
-        background-color: $newBackground3;
+        border-color: rgba(colors.$newText2, 0.45);
+        background-color: colors.$newBackground3;
     }
 
     &_selected,
     &_selected:hover {
-        border-color: rgba($newAccent2, 0.8);
-        background-color: rgba($newAccent2, 0.24);
-        color: $newText3;
+        border-color: rgba(colors.$newAccent2, 0.8);
+        background-color: rgba(colors.$newAccent2, 0.24);
+        color: colors.$newText3;
     }
 
     &__button,
@@ -36,7 +36,7 @@
         cursor: pointer;
 
         &:focus-visible {
-            outline: 2px solid $newAccent2;
+            outline: 2px solid colors.$newAccent2;
             outline-offset: 1px;
         }
     }
@@ -77,14 +77,14 @@
         flex-direction: column;
         box-sizing: border-box;
         padding: 6px;
-        border: 1px solid $newBackground3;
+        border: 1px solid colors.$newBackground3;
         border-radius: 14px;
-        background-color: $newBackground2;
-        color: $newText3;
-        box-shadow: 0 8px 28px rgba($newBackground1, 0.6);
+        background-color: colors.$newBackground2;
+        color: colors.$newText3;
+        box-shadow: 0 8px 28px rgba(colors.$newBackground1, 0.6);
 
         &:focus-visible {
-            outline: 2px solid $newAccent2;
+            outline: 2px solid colors.$newAccent2;
         }
     }
 
@@ -97,7 +97,7 @@
         line-height: 1.2;
 
         span {
-            color: $newText2;
+            color: colors.$newText2;
             font-size: 13px;
         }
     }
@@ -115,17 +115,17 @@
         min-height: 42px;
         padding: 6px 9px;
         border-radius: 9px;
-        color: $newText3;
+        color: colors.$newText3;
         text-decoration: none;
 
         &:hover,
         &:focus-visible {
-            background-color: $newBackground3;
-            color: $newText3;
+            background-color: colors.$newBackground3;
+            color: colors.$newText3;
         }
 
         &:focus-visible {
-            outline: 2px solid $newAccent2;
+            outline: 2px solid colors.$newAccent2;
             outline-offset: -2px;
         }
     }
@@ -135,7 +135,7 @@
         width: 28px;
         height: 28px;
         border-radius: 50%;
-        background-color: $newBackground3;
+        background-color: colors.$newBackground3;
     }
 
     &__username {
@@ -149,7 +149,7 @@
     &__time {
         flex-shrink: 0;
         margin-left: auto;
-        color: $newText2;
+        color: colors.$newText2;
         font-size: 11px;
         line-height: 1.3;
         font-variant-numeric: tabular-nums;
@@ -158,7 +158,7 @@
 
     &__message {
         padding: 8px 9px;
-        color: $newText2;
+        color: colors.$newText2;
         font-size: 13px;
         line-height: 1.4;
     }
@@ -167,15 +167,15 @@
         width: 100%;
         padding: 10px 9px;
         border-radius: 9px;
-        color: $newText3;
+        color: colors.$newText3;
         font-size: 13px;
 
         &:hover {
-            background-color: $newBackground3;
+            background-color: colors.$newBackground3;
         }
     }
 
-    @media (max-width: $mobile-width) {
+    @media (max-width: breakpoints.$mobile-width) {
         min-height: 36px;
 
         &__button {

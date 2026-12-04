@@ -1,4 +1,4 @@
-@import "style/colors";
+@use "style/colors";
 
 .card-user {
     box-sizing: border-box;
@@ -71,7 +71,7 @@
         width: 66%;
         min-width: 0;
         padding: 10px 12px;
-        background-color: $newBackground3;
+        background-color: colors.$newBackground3;
         display: flex;
         justify-content: flex-start;
         align-items: center;
@@ -81,7 +81,7 @@
 
     &__text {
         width: 100%;
-        color: $newText3;
+        color: colors.$newText3;
         font-weight: 500;
         font-size: 1.15rem;
         line-height: 1.2;

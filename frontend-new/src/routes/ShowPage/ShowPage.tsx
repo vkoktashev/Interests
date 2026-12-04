@@ -1,3 +1,6 @@
+import RequestState from 'ui/RequestState/RequestState';
+import {skipToken} from '@reduxjs/toolkit/query';
+import {useMediaDetailQuery, useMediaUserInfoQuery, useUpdateMediaTrackingMutation} from 'api/mediaApi';
 import SaveDock from '../../shared/SaveDock';
 import useSavedValues from 'hooks/useSavedValues';
 import useUnsavedChanges, {STATUS_RESET_MESSAGE} from 'hooks/useUnsavedChanges';
@@ -5,7 +8,7 @@ import useSerialUpdates from 'hooks/useSerialUpdates';
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import LoadingOverlay from 'ui/LoadingOverlay/LoadingOverlay';
 import {SiThemoviedatabase} from 'react-icons/si';
-import {useBem, useComponents, useDispatch, useFetch, useSelector} from 'application/hooks';
+import {useBem, useDispatch, useSelector} from 'application/hooks';
 import {getUser} from 'reducers/auth';
 import Loader from 'ui/Loader/Loader';
 import {useParams} from 'react-router';
@@ -35,7 +38,7 @@ function ShowPage(props) {
 	const bem = useBem('show-page');
 	const pageRef = useRef<HTMLDivElement>(null);
     const dispatch = useDispatch();
-    const {http} = useComponents();
+    const [updateMediaTracking] = useUpdateMediaTrackingMutation();
 	const user = useSelector(getUser);
 	const { showId } = useParams();
 	const [review, setReview] = useState("");
@@ -54,22 +57,15 @@ function ShowPage(props) {
 	const [runtimeInfo, setRuntimeInfo] = useState<any>(null);
 	const [seasonsResetKey, setSeasonsResetKey] = useState(0);
 
-    const showFetchConfig = useMemo(() => showId && ({
-        url: `/shows/show/${showId}/`,
-        method: 'get',
-    }), [showId]);
-    const {data: show, isLoading} = useFetch(showFetchConfig);
+    const mediaTarget = showId ? {type: 'show', id: showId} as const : skipToken;
+    const {currentData: show, isLoading, refetch} = useMediaDetailQuery(mediaTarget);
 
-    const userInfoFetchConfig = useMemo(() => showId && user && ({
-        url: `/shows/show/${showId}/user_info/`,
-        method: 'get',
-    }), [showId, user]);
-    const {data: userInfoResponse, isLoading: userInfoIsLoading} = useFetch(userInfoFetchConfig);
+    const {currentData: userInfoResponse, isLoading: userInfoIsLoading} = useMediaUserInfoQuery(user ? mediaTarget : skipToken);
 
     const userInfo = useMemo(() => userInfoResponse?.user_info, [userInfoResponse]);
 	const {savedValues: savedReview, markSaved: markReviewSaved} = useSavedValues({review: userInfo?.review || ''}, `${user?.id}:${showId}`);
 	const confirmedState = useRef({status: 'Не смотрел', score: 0});
-	const {sendUpdate, pickFromSnapshot} = useSerialUpdates(`/shows/show/${showId}/`, {
+	const {sendUpdate, pickFromSnapshot} = useSerialUpdates({type: 'show', id: showId} as const, {
 		onSettled: ({data}) => {
 			if (data) {
 				confirmedState.current = {status: data.status, score: data.score};
@@ -170,7 +166,7 @@ function ShowPage(props) {
 		if (pendingEpisodes.length > 0) {
 			requests.push({
 				label: 'отметки серий',
-				save: () => http.send('PUT', `/shows/show/${showId}/episodes/`, {episodes: pendingEpisodes}),
+				save: () => updateMediaTracking({target: {type: 'show', id: showId}, action: 'episodes', update: {episodes: pendingEpisodes}}).unwrap(),
 				accept: () => onEpisodesSaved(pendingEpisodes),
 			});
 		}
@@ -209,7 +205,7 @@ function ShowPage(props) {
 		}
 		savingRef.current = false;
 		setSaving(false);
-	}, [isCompleting, hasChanges, pendingEpisodes, hasReviewChanges, review, showId, http, sendUpdate, markReviewSaved, dispatch, onEpisodesSaved]);
+	}, [isCompleting, hasChanges, pendingEpisodes, hasReviewChanges, review, showId, updateMediaTracking, sendUpdate, markReviewSaved, dispatch, onEpisodesSaved]);
 
 	const episodeRuntime = Number(show?.episode_run_time || runtimeInfo?.episodeRuntime || 0);
 	const totalRuntime = Number(runtimeInfo?.totalRuntime || 0);
@@ -270,7 +266,7 @@ function ShowPage(props) {
     const visibleCast = castPeople.slice(0, Math.max(0, peopleLimit - visibleCreators.length));
 
     if (!show) {
-        return <Loader />;
+        return isLoading ? <Loader /> : <RequestState status='error' message='Не удалось загрузить сериал' onRetry={refetch} />;
     }
 
 	return (

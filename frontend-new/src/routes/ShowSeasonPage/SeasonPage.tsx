@@ -1,3 +1,6 @@
+import RequestState from 'ui/RequestState/RequestState';
+import {skipToken} from '@reduxjs/toolkit/query';
+import {useMediaDetailQuery, useMediaUserInfoQuery, useUpdateMediaTrackingMutation} from 'api/mediaApi';
 import SaveDock from '../../shared/SaveDock';
 import useUnsavedChanges from 'hooks/useUnsavedChanges';
 import useSavedValues from 'hooks/useSavedValues';
@@ -7,7 +10,7 @@ import LoadingOverlay from 'ui/LoadingOverlay/LoadingOverlay';
 import {ResponsiveLine} from '@nivo/line';
 import {showNotification} from 'reducers/notifications';
 import {openModal} from 'reducers/dialogs';
-import {useBem, useComponents, useDispatch, useFetch, useSelector} from 'application/hooks';
+import {useBem, useDispatch, useSelector} from 'application/hooks';
 import {getUser} from 'reducers/auth';
 import {useParams} from 'react-router';
 import {Link} from 'ui/Link';
@@ -28,7 +31,7 @@ import {saveFailedNotification, savedNotification} from '../../shared/saveNotifi
 function SeasonPage() {
 	const bem = useBem('season-page');
 	const dispatch = useDispatch();
-	const {http} = useComponents();
+	const [updateMediaTracking] = useUpdateMediaTrackingMutation();
 	const user = useSelector(getUser);
 	const { showId, showSeasonId } = useParams();
 
@@ -45,20 +48,13 @@ function SeasonPage() {
 	const [savedEpisodeOverrides, setSavedEpisodeOverrides] = useState<Record<string, any>>({});
 	const [episodeCheckedOverrides, setEpisodeCheckedOverrides] = useState<Record<string, boolean>>({});
 
-	const showSeasonFetchConfig = useMemo(() => showId && ({
-		url: `/shows/show/${showId}/season/${showSeasonId}/`,
-		method: 'get',
-	}), [showId, showSeasonId]);
-	const {data: showSeason, isLoading} = useFetch(showSeasonFetchConfig);
+	const mediaTarget = showId && showSeasonId ? {type: 'show', id: showId, season: showSeasonId} as const : skipToken;
+	const {currentData: showSeason, isLoading, refetch} = useMediaDetailQuery(mediaTarget);
 
-	const userInfoFetchConfig = useMemo(() => showId && user && ({
-		url: `/shows/show/${showId}/season/${showSeasonId}/user_info/`,
-		method: 'get',
-	}), [showId, showSeasonId, user]);
 	const {
-		data: userInfoResponse,
+		currentData: userInfoResponse,
 		isLoading: userInfoIsLoading,
-	} = useFetch(userInfoFetchConfig);
+	} = useMediaUserInfoQuery(user ? mediaTarget : skipToken);
 
 	const userInfo = useMemo(() => userInfoResponse?.user_info, [userInfoResponse]);
 	const {savedValues: savedReview, markSaved: markReviewSaved} = useSavedValues({review: userInfo?.review || ''}, `${user?.id}:${showId}:${showSeasonId}`);
@@ -69,7 +65,7 @@ function SeasonPage() {
 	const userWatchedShow = useMemo(() => userInfoResponse?.user_watched_show, [userInfoResponse]);
 
 	const confirmedRate = useRef(0);
-	const {sendUpdate, pickFromSnapshot} = useSerialUpdates(`/shows/show/${showId}/season/${showSeasonId}/`, {
+	const {sendUpdate, pickFromSnapshot} = useSerialUpdates({type: 'show', id: showId, season: showSeasonId} as const, {
 		onSettled: ({data}) => {
 			if (data) {
 				confirmedRate.current = data.score || 0;
@@ -178,7 +174,7 @@ function SeasonPage() {
 		const session = sessionRef.current;
 		setEpisodeSaving(true);
 		try {
-			await http.send('PUT', `/shows/show/${currentShowId}/episodes/`, payload);
+			await updateMediaTracking({target: {type: 'show', id: currentShowId}, action: 'episodes', update: payload}).unwrap();
 			dispatch(savedNotification());
 			if (session === sessionRef.current) {
 				setSavedEpisodeOverrides(current => {
@@ -193,7 +189,7 @@ function SeasonPage() {
 		} finally {
 			if (session === sessionRef.current) setEpisodeSaving(false);
 		}
-	}, [http, dispatch, episodeUserInfo]);
+	}, [updateMediaTracking, dispatch, episodeUserInfo]);
 
 	const saveChanges = useCallback(async () => {
 		if (savingRef.current || isEpisodeSaving || !hasChanges) {
@@ -207,7 +203,7 @@ function SeasonPage() {
 		if (pendingEpisodes.length > 0) {
 			requests.push({
 				label: 'отметки серий',
-				save: () => http.send('PUT', `/shows/show/${showId}/episodes/`, {episodes: pendingEpisodes}),
+				save: () => updateMediaTracking({target: {type: 'show', id: showId}, action: 'episodes', update: {episodes: pendingEpisodes}}).unwrap(),
 				accept: () => {
 					setSavedEpisodeOverrides(current => {
 						const next = {...current};
@@ -253,10 +249,10 @@ function SeasonPage() {
 		}
 		savingRef.current = false;
 		setSaving(false);
-	}, [isEpisodeSaving, hasChanges, pendingEpisodes, hasReviewChanges, review, showId, http, sendUpdate, dispatch, episodeUserInfo, markReviewSaved]);
+	}, [isEpisodeSaving, hasChanges, pendingEpisodes, hasReviewChanges, review, showId, updateMediaTracking, sendUpdate, dispatch, episodeUserInfo, markReviewSaved]);
 
 	if (!showSeason) {
-		return <Loader />;
+		return isLoading ? <Loader /> : <RequestState status='error' message='Не удалось загрузить сезон' onRetry={refetch} />;
 	}
 
 	return (

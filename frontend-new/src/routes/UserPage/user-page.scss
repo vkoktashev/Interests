@@ -1,10 +1,10 @@
-@import "style/colors";
-@import "style/project-fonts";
-@import "style/mixins";
+@use "style/colors";
+@use "style/project-fonts" as fonts;
+@use "style/mixins";
 
 .user-page {
-    @include default-page;
-    background-color: $newBackground1;
+    @include mixins.default-page;
+    background-color: colors.$newBackground1;
 
     &__friends-header {
         margin-bottom: 0.5rem;

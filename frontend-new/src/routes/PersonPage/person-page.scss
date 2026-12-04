@@ -1,9 +1,9 @@
-@import "style/colors";
+@use "style/colors";
 
 .person-page {
   position: relative;
   max-width: 1300px;
-  color: $newText3;
+  color: colors.$newText3;
 
   &__background {
     position: absolute;
@@ -24,8 +24,8 @@
       position: absolute;
       inset: 0;
       background:
-        radial-gradient(circle at 15% 15%, rgba($newAccent2, 0.16), transparent 65%),
-        linear-gradient(180deg, rgba($newBackground1, 0.5), rgba($newBackground1, 0.86));
+        radial-gradient(circle at 15% 15%, rgba(colors.$newAccent2, 0.16), transparent 65%),
+        linear-gradient(180deg, rgba(colors.$newBackground1, 0.5), rgba(colors.$newBackground1, 0.86));
     }
   }
 
@@ -44,7 +44,7 @@
     padding: 14px;
     border-radius: 14px;
     border: 1px solid rgba(255, 255, 255, 0.07);
-    background: rgba($newBackground1, 0.78);
+    background: rgba(colors.$newBackground1, 0.78);
     backdrop-filter: blur(10px);
   }
 
@@ -53,7 +53,7 @@
     align-self: start;
     border-radius: 12px;
     overflow: hidden;
-    background: rgba($newBackground2, 0.8);
+    background: rgba(colors.$newBackground2, 0.8);
     border: 1px solid rgba(255, 255, 255, 0.07);
   }
 
@@ -100,18 +100,18 @@
     justify-content: center;
     min-height: 38px;
     padding: 0 16px;
-    border: 1px solid rgba($newAccent2, 0.52);
+    border: 1px solid rgba(colors.$newAccent2, 0.52);
     border-radius: 999px;
-    background: rgba($newAccent2, 0.12);
-    color: $newText3;
+    background: rgba(colors.$newAccent2, 0.12);
+    color: colors.$newText3;
     font-size: 0.9rem;
     font-weight: 600;
     cursor: pointer;
     transition: border-color 0.18s ease, background 0.18s ease, opacity 0.18s ease;
 
     &:hover:not(:disabled) {
-      border-color: rgba($newAccent1, 0.82);
-      background: rgba($newAccent1, 0.2);
+      border-color: rgba(colors.$newAccent1, 0.82);
+      background: rgba(colors.$newAccent1, 0.2);
     }
 
     &:disabled {
@@ -120,10 +120,10 @@
     }
 
     &_active {
-      border-color: rgba($newAccent1, 0.86);
+      border-color: rgba(colors.$newAccent1, 0.86);
       background:
-        linear-gradient(145deg, rgba($newAccent2, 0.3), rgba($newAccent1, 0.24)),
-        rgba($newBackground2, 0.9);
+        linear-gradient(145deg, rgba(colors.$newAccent2, 0.3), rgba(colors.$newAccent1, 0.24)),
+        rgba(colors.$newBackground2, 0.9);
     }
   }
 
@@ -137,7 +137,7 @@
     padding: 12px;
     border-radius: 12px;
     border: 1px solid rgba(255, 255, 255, 0.08);
-    background: rgba($newBackground2, 0.72);
+    background: rgba(colors.$newBackground2, 0.72);
   }
 
   &__info-row {
@@ -147,7 +147,7 @@
   }
 
   &__info-label {
-    color: $newText2;
+    color: colors.$newText2;
   }
 
   &__info-value {
@@ -158,7 +158,7 @@
     padding: 14px;
     border-radius: 14px;
     border: 1px solid rgba(255, 255, 255, 0.07);
-    background: rgba($newBackground1, 0.76);
+    background: rgba(colors.$newBackground1, 0.76);
     backdrop-filter: blur(8px);
   }
 
@@ -176,24 +176,24 @@
     padding: 0 16px;
     border-radius: 999px;
     border: 1px solid rgba(255, 255, 255, 0.12);
-    background: rgba($newBackground2, 0.72);
-    color: $newText2;
+    background: rgba(colors.$newBackground2, 0.72);
+    color: colors.$newText2;
     font-size: 0.92rem;
     font-weight: 600;
     transition: color 0.2s ease, background 0.2s ease, border-color 0.2s ease;
     cursor: pointer;
 
     &:hover {
-      color: $newText3;
-      border-color: rgba($newAccent2, 0.5);
+      color: colors.$newText3;
+      border-color: rgba(colors.$newAccent2, 0.5);
     }
 
     &_active {
-      color: $newText3;
-      border-color: rgba($newAccent2, 0.75);
+      color: colors.$newText3;
+      border-color: rgba(colors.$newAccent2, 0.75);
       background:
-        linear-gradient(145deg, rgba($newAccent2, 0.24), rgba($newAccent1, 0.16)),
-        rgba($newBackground2, 0.88);
+        linear-gradient(145deg, rgba(colors.$newAccent2, 0.24), rgba(colors.$newAccent1, 0.16)),
+        rgba(colors.$newBackground2, 0.88);
     }
   }
 
@@ -206,7 +206,7 @@
   &__biography {
     line-height: 1.6;
     white-space: pre-line;
-    color: $newText3;
+    color: colors.$newText3;
   }
 
   &__credits-grid {
@@ -230,7 +230,7 @@
   }
 
   &__empty {
-    color: $newText2;
+    color: colors.$newText2;
     border: 1px dashed rgba(255, 255, 255, 0.1);
     border-radius: 12px;
     padding: 12px;

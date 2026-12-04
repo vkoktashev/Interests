@@ -1,11 +1,11 @@
-import {useCallback, useEffect, useState} from 'react';
+import {useCallback, useEffect} from 'react';
 import {useForm, useWatch} from 'react-hook-form';
 
-import {useBem, useComponents} from 'application/hooks';
+import {useBem} from 'application/hooks';
 import {Button, CheckboxField, DropDownField, Form} from 'ui/form';
-import type {IOption} from 'ui/form/DropDownField/DropDownField';
+import {useLazyRandomPartnersQuery, useRandomGenresQuery} from './randomizerApi';
 
-import {IRandomizerValues, RANDOM_CATEGORIES, TRandomCategory} from './randomizer';
+import {IRandomizerValues, RANDOM_CATEGORIES} from './randomizer';
 
 interface IRandomizerFormProps {
     userId?: number,
@@ -13,11 +13,8 @@ interface IRandomizerFormProps {
     onSubmit: (values: IRandomizerValues) => Promise<void>,
 }
 
-type TGenreCatalog = Record<TRandomCategory, IOption<number>[]>;
-
 export default function RandomizerForm({userId, isBusy, onSubmit}: IRandomizerFormProps) {
     const bem = useBem('RandomPage');
-    const {http} = useComponents();
     const form = useForm<IRandomizerValues>({
         defaultValues: {
             games: false,
@@ -35,36 +32,13 @@ export default function RandomizerForm({userId, isBusy, onSubmit}: IRandomizerFo
     const {control, resetField} = form;
     const values = useWatch({control});
     const selectedCategories = RANDOM_CATEGORIES.filter(category => values[category.id]);
-    const [genres, setGenres] = useState<TGenreCatalog | null>(null);
-    const [genresFailed, setGenresFailed] = useState(false);
-    const [genreRequest, setGenreRequest] = useState(0);
-
-    const loadPartners = useCallback(
-        (query: string): Promise<IOption<number>[]> => http.get('/users/user/random_partners/', {query}),
-        [http],
-    );
+    const {currentData: genres, isError, isFetching, refetch} = useRandomGenresQuery();
+    const [getPartners] = useLazyRandomPartnersQuery();
+    const loadPartners = useCallback((query: string) => getPartners(query, true).unwrap(), [getPartners]);
 
     useEffect(() => {
         resetField('otherUserId');
     }, [resetField, userId]);
-
-    useEffect(() => {
-        let active = true;
-        http.get('/users/user/random_genres/').then((catalog: TGenreCatalog) => {
-            if (active && RANDOM_CATEGORIES.every(({id}) => Array.isArray(catalog?.[id]))) {
-                setGenres(catalog);
-            } else if (active) {
-                setGenresFailed(true);
-            }
-        }).catch(() => {
-            if (active) {
-                setGenresFailed(true);
-            }
-        });
-        return () => {
-            active = false;
-        };
-    }, [http, genreRequest]);
 
     return (
         <Form methods={form} onSubmit={onSubmit} className={bem.element('form')}>
@@ -112,13 +86,10 @@ export default function RandomizerForm({userId, isBusy, onSubmit}: IRandomizerFo
                                     Достаточно совпадения с одним выбранным жанром. Пустое поле оставляет все жанры этой категории.
                                 </p>
                             </>
-                        ) : genresFailed ? (
+                        ) : !isFetching && (isError || genres === null) ? (
                             <div className={bem.element('genre-status')}>
                                 <span className={bem.element('hint')} role='status'>Не удалось загрузить жанры.</span>
-                                <Button type='button' color='secondary' size='sm' onClick={() => {
-                                    setGenresFailed(false);
-                                    setGenreRequest(current => current + 1);
-                                }}>Повторить</Button>
+                                <Button type='button' color='secondary' size='sm' onClick={() => void refetch()}>Повторить</Button>
                             </div>
                         ) : <p className={bem.element('hint')} role='status'>Загрузка жанров…</p>}
                     </fieldset>

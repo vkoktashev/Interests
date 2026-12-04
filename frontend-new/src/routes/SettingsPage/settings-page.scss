@@ -1,8 +1,9 @@
-@import "style/colors";
-@import "style/mixins";
+@use "style/colors";
+@use "style/mixins";
+@use "style/breakpoints";
 
 .settings-page {
-    @include default-page;
+    @include mixins.default-page;
     position: relative;
 
     &__header {
@@ -18,13 +19,13 @@
     }
     &__subtitle {
         margin: 0.35rem 0 0;
-        color: $newText2;
+        color: colors.$newText2;
         font-size: 1rem;
     }
 
     &__section-text {
         margin: 0 0 0.9rem;
-        color: $newText2;
+        color: colors.$newText2;
         font-size: 0.95rem;
         line-height: 1.4;
 
@@ -35,7 +36,7 @@
 
     &__hint {
         margin: 0.5rem 0 0;
-        color: $newText2;
+        color: colors.$newText2;
         font-size: 0.85rem;
         line-height: 1.35;
     }
@@ -51,8 +52,8 @@
         gap: 1rem;
         padding: 1.5rem;
         border-radius: 16px;
-        background: linear-gradient(135deg, rgba($newBackground2, 0.95), rgba($newBackground1, 0.85));
-        border: 1px solid rgba($newBackground3, 0.9);
+        background: linear-gradient(135deg, rgba(colors.$newBackground2, 0.95), rgba(colors.$newBackground1, 0.85));
+        border: 1px solid rgba(colors.$newBackground3, 0.9);
         margin-bottom: 1.5rem;
     }
 
@@ -73,7 +74,7 @@
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 1.5rem;
 
-        @media (max-width: $tablet-width) {
+        @media (max-width: breakpoints.$tablet-width) {
             grid-template-columns: 1fr;
         }
     }
@@ -81,8 +82,8 @@
     &__card {
         padding: 1.25rem;
         border-radius: 16px;
-        background: rgba($newBackground1, 0.75);
-        border: 1px solid rgba($newBackground3, 0.8);
+        background: rgba(colors.$newBackground1, 0.75);
+        border: 1px solid rgba(colors.$newBackground3, 0.8);
         box-shadow: 0 16px 32px rgba(0, 0, 0, 0.25);
     }
 
@@ -99,9 +100,9 @@
         margin-top: 0.75rem;
         padding: 0.75rem 0.9rem;
         border-radius: 12px;
-        background: rgba($newAccent3, 0.35);
-        border: 1px solid rgba($newAccent3, 0.6);
-        color: $newText3;
+        background: rgba(colors.$newAccent3, 0.35);
+        border: 1px solid rgba(colors.$newAccent3, 0.6);
+        color: colors.$newText3;
         font-size: 0.95rem;
     }
 
@@ -134,12 +135,12 @@
     &__integration-title {
         font-weight: 600;
         font-size: 1rem;
-        color: $newText3;
+        color: colors.$newText3;
     }
 
     &__integration-subtitle {
         margin-top: 0.3rem;
-        color: $newText2;
+        color: colors.$newText2;
         font-size: 0.9rem;
         line-height: 1.35;
     }
@@ -151,7 +152,7 @@
         font-size: 0.78rem;
         line-height: 1;
         border: 1px solid rgba(255, 255, 255, 0.08);
-        color: $newText2;
+        color: colors.$newText2;
         background: rgba(255, 255, 255, 0.03);
 
         &_linked {
@@ -190,16 +191,16 @@
     &__email {
         margin: 0;
         font-size: 0.95rem;
-        color: $newText2;
+        color: colors.$newText2;
     }
 
     &__footer {
         margin-top: 1.5rem;
         padding-top: 1rem;
-        border-top: 1px solid rgba($newBackground3, 0.7);
+        border-top: 1px solid rgba(colors.$newBackground3, 0.7);
     }
 
-    @media (max-width: $tablet-width) {
+    @media (max-width: breakpoints.$tablet-width) {
         &__integration-header {
             flex-direction: column;
             align-items: flex-start;

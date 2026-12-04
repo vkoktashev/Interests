@@ -1,11 +1,12 @@
-@import "style/colors";
+@use "sass:color";
+@use "style/colors";
 
 .show-block {
     border: 1px solid rgba(255, 255, 255, 0.1);
     border-radius: 14px;
     background:
         linear-gradient(145deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.015)),
-        $newBackground2;
+        colors.$newBackground2;
     overflow: hidden;
 
     &__head {
@@ -25,8 +26,8 @@
             width: var(--watch-progress, 0%);
             background: linear-gradient(
                 90deg,
-                rgba($newAccent2, 0.16),
-                rgba($newAccent1, 0.08)
+                rgba(colors.$newAccent2, 0.16),
+                rgba(colors.$newAccent1, 0.08)
             );
             transition: width 0.25s ease;
             pointer-events: none;
@@ -59,7 +60,7 @@
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        color: $newText3;
+        color: colors.$newText3;
         font-weight: 700;
         font-size: 1.1rem;
         background:
@@ -75,7 +76,7 @@
 
     &__name {
         margin: 0;
-        color: $newText3;
+        color: colors.$newText3;
         font-weight: 600;
         font-size: 1.18rem;
         white-space: nowrap;
@@ -87,7 +88,7 @@
         display: inline-flex;
         align-items: center;
         gap: 8px;
-        color: $newText2;
+        color: colors.$newText2;
         font-size: 0.84rem;
 
         > span {
@@ -104,39 +105,39 @@
         align-items: center;
 
         &_active {
-            color: $newText3;
+            color: colors.$newText3;
         }
 
         &_planned {
-            color: $newText3;
+            color: colors.$newText3;
         }
     }
 
     &__meta &__status_active {
-        border-color: rgba($newAccent2, 0.42);
-        background-color: rgba($newAccent2, 0.14);
+        border-color: rgba(colors.$newAccent2, 0.42);
+        background-color: rgba(colors.$newAccent2, 0.14);
     }
 
     &__meta &__status_planned {
-        border-color: rgba($newAccent1, 0.38);
-        background-color: rgba($newAccent1, 0.1);
+        border-color: rgba(colors.$newAccent1, 0.38);
+        background-color: rgba(colors.$newAccent1, 0.1);
     }
 
     &__meta &__status_canceled {
-        border-color: rgba($calendarMoviesColor, 0.48);
-        background-color: rgba($calendarMoviesColor, 0.14);
+        border-color: rgba(colors.$calendarMoviesColor, 0.48);
+        background-color: rgba(colors.$calendarMoviesColor, 0.14);
     }
 
     &__meta &__runtime {
         display: inline-flex;
         align-items: center;
         gap: 5px;
-        color: $newText3;
-        border-color: rgba($newAccent2, 0.46);
-        background: linear-gradient(135deg, rgba($newAccent2, 0.22), rgba($newAccent1, 0.12));
+        color: colors.$newText3;
+        border-color: rgba(colors.$newAccent2, 0.46);
+        background: linear-gradient(135deg, rgba(colors.$newAccent2, 0.22), rgba(colors.$newAccent1, 0.12));
 
         svg {
-            color: lighten($newAccent2, 16%);
+            color: color.adjust(colors.$newAccent2, $lightness: 16%);
             font-size: 0.78rem;
         }
     }
@@ -167,7 +168,7 @@
         gap: 10px;
         cursor: pointer;
         padding: 8px 10px;
-        color: $newText3;
+        color: colors.$newText3;
         background: rgba(255, 255, 255, 0.02);
 
         &::-webkit-details-marker {
@@ -192,7 +193,7 @@
     }
 
     &__season-count {
-        color: $newText2;
+        color: colors.$newText2;
         font-size: 0.78rem;
         border: 1px solid rgba(255, 255, 255, 0.12);
         border-radius: 999px;
@@ -204,12 +205,12 @@
         display: inline-flex;
         align-items: center;
         gap: 4px;
-        color: $newText2;
+        color: colors.$newText2;
         font-size: 0.78rem;
         white-space: nowrap;
 
         svg {
-            color: rgba($newText2, 0.78);
+            color: rgba(colors.$newText2, 0.78);
             font-size: 0.7rem;
         }
     }
@@ -218,7 +219,7 @@
         display: inline-flex;
         align-items: center;
         gap: 6px;
-        color: $newText2;
+        color: colors.$newText2;
         font-size: 0.75rem;
         white-space: nowrap;
     }

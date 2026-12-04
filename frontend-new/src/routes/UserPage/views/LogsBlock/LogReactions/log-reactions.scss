@@ -1,5 +1,5 @@
-@import "style/colors";
-@import "style/breakpoints";
+@use "style/colors";
+@use "style/breakpoints";
 
 .log-reactions {
     margin-top: 7px;
@@ -19,13 +19,13 @@
         justify-content: center;
         flex-shrink: 0;
         border: 1px solid transparent;
-        color: $newText2;
+        color: colors.$newText2;
         font: inherit;
         cursor: pointer;
         transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
 
         &:focus-visible {
-            outline: 2px solid $newAccent2;
+            outline: 2px solid colors.$newAccent2;
             outline-offset: 2px;
         }
 
@@ -44,8 +44,8 @@
 
         &:hover,
         &_open {
-            background-color: $newBackground3;
-            color: $newText3;
+            background-color: colors.$newBackground3;
+            color: colors.$newText3;
         }
     }
 
@@ -59,10 +59,10 @@
         max-width: calc(100vw - 24px);
         box-sizing: border-box;
         padding: 8px;
-        border: 1px solid $newBackground3;
+        border: 1px solid colors.$newBackground3;
         border-radius: 18px;
-        background-color: $newBackground2;
-        box-shadow: 0 8px 28px rgba($newBackground1, 0.6);
+        background-color: colors.$newBackground2;
+        box-shadow: 0 8px 28px rgba(colors.$newBackground1, 0.6);
     }
 
     &__quick-picker {
@@ -78,13 +78,13 @@
         line-height: 1;
 
         &:hover {
-            background-color: $newBackground3;
+            background-color: colors.$newBackground3;
             transform: translateY(-2px);
         }
 
         &_selected {
-            border-color: $newAccent2;
-            background-color: rgba($newAccent2, 0.24);
+            border-color: colors.$newAccent2;
+            background-color: rgba(colors.$newAccent2, 0.24);
         }
     }
 
@@ -98,19 +98,19 @@
         line-height: 1;
 
         &:hover {
-            background-color: $newBackground3;
+            background-color: colors.$newBackground3;
             transform: translateY(-2px);
         }
 
         &_selected {
-            border-color: $newAccent2;
-            background-color: rgba($newAccent2, 0.24);
+            border-color: colors.$newAccent2;
+            background-color: rgba(colors.$newAccent2, 0.24);
         }
     }
 
     &__error {
         margin-top: 5px;
-        color: $newText2;
+        color: colors.$newText2;
         font-size: 12px;
         line-height: 1.4;
     }
@@ -147,10 +147,10 @@
             display: flex;
             gap: 2px;
             padding: 6px;
-            border: 1px solid $newBackground3;
+            border: 1px solid colors.$newBackground3;
             border-radius: 14px;
-            background-color: $newBackground2;
-            box-shadow: 0 8px 28px rgba($newBackground1, 0.6);
+            background-color: colors.$newBackground2;
+            box-shadow: 0 8px 28px rgba(colors.$newBackground1, 0.6);
             opacity: 0;
             visibility: hidden;
             pointer-events: none;
@@ -163,7 +163,7 @@
         }
     }
 
-    @media (max-width: $mobile-width) {
+    @media (max-width: breakpoints.$mobile-width) {
         &__add {
             min-height: 36px;
         }

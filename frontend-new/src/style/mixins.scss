@@ -1,23 +1,23 @@
-@import "colors";
-@import "project-fonts";
-@import "breakpoints";
+@use "colors";
+@use "project-fonts" as fonts;
+@use "breakpoints";
 
 @mixin default-page {
     width: 100%;
     max-width: 80rem;
     padding: 1rem;
-    color: $newText3;
-    background-color: $newBackground2;
+    color: colors.$newText3;
+    background-color: colors.$newBackground2;
     border-radius: 1rem;
 
-    @media (max-width: $tablet-width) {
+    @media (max-width: breakpoints.$tablet-width) {
         padding: 8px 2px;
     }
 }
 
 @mixin default-button {
-    background-color: $newAccent2;
-    color: $newText3;
+    background-color: colors.$newAccent2;
+    color: colors.$newText3;
     border: none;
     outline: none;
     border-radius: 8px;
@@ -26,19 +26,19 @@
     padding: 4px 8px;
 
     &:hover {
-        background-color: $newAccent1;
+        background-color: colors.$newAccent1;
     }
 
     &:disabled {
-        background-color: $newAccent3;
+        background-color: colors.$newAccent3;
     }
 }
 
 
 @mixin default-input {
     max-width: 100%;
-    color: $newText3;
-    background-color: $newBackground3;
+    color: colors.$newText3;
+    background-color: colors.$newBackground3;
     border: none;
     border-radius: 8px;
     outline: none;

@@ -1,13 +1,13 @@
-@import "style/colors";
+@use "style/colors";
 
 .footer {
     position: relative;
     width: 100%;
     margin-top: auto;
-    color: $newText2;
+    color: colors.$newText2;
     background:
         linear-gradient(180deg, rgba(13, 18, 84, 0.08), rgba(4, 4, 5, 0)),
-        $newBackground1;
+        colors.$newBackground1;
     border-top: 1px solid rgba(255, 255, 255, 0.06);
 
     &__body {
@@ -36,7 +36,7 @@
         border-radius: 999px;
         border: 1px solid rgba(101, 31, 255, 0.28);
         background: rgba(101, 31, 255, 0.12);
-        color: $newText3;
+        color: colors.$newText3;
         font-size: 0.75rem;
         letter-spacing: 0.06em;
         text-transform: uppercase;
@@ -45,7 +45,7 @@
 
     &__name {
         font-size: 1.2rem;
-        color: $newText3;
+        color: colors.$newText3;
         font-weight: 600;
         margin: 0 0 8px;
         line-height: 1.25;
@@ -62,7 +62,7 @@
         margin: 0;
 
         a {
-            color: $newText3;
+            color: colors.$newText3;
             text-decoration: none;
             border-bottom: 1px dashed rgba(255, 255, 255, 0.25);
             transition: border-color 0.2s ease, color 0.2s ease;
@@ -77,7 +77,7 @@
     &__title {
         margin: 0 0 8px;
         font-size: 0.85rem;
-        color: $newText3;
+        color: colors.$newText3;
         font-weight: 600;
         letter-spacing: 0.04em;
         text-transform: uppercase;
@@ -87,7 +87,7 @@
         margin: 0 0 10px;
         font-size: 0.88rem;
         line-height: 1.45;
-        color: $newText2;
+        color: colors.$newText2;
     }
 
     &__links {
@@ -97,7 +97,7 @@
     }
 
     &__link {
-        color: $newText2;
+        color: colors.$newText2;
         text-decoration: none;
         border-radius: 8px;
         padding: 4px 6px;
@@ -105,7 +105,7 @@
         transition: background-color 0.2s ease, color 0.2s ease;
 
         &:hover {
-            color: $newText3;
+            color: colors.$newText3;
             background: rgba(255, 255, 255, 0.04);
         }
     }
@@ -125,7 +125,7 @@
         border-radius: 10px;
         border: 1px solid rgba(255, 255, 255, 0.08);
         background: rgba(255, 255, 255, 0.02);
-        color: $newText3;
+        color: colors.$newText3;
         font-size: 1.2rem;
         text-decoration: none;
         transition: transform 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
@@ -158,7 +158,7 @@
         font-weight: 900;
         line-height: 1;
         letter-spacing: 2px;
-        color: $newText3;
+        color: colors.$newText3;
         text-transform: uppercase;
         transition: border-color 0.2s ease, background-color 0.2s ease;
         font-family: -apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Oxygen,Ubuntu,Cantarell,Open Sans,Helvetica Neue,sans-serif;
@@ -203,16 +203,16 @@
         justify-content: space-between;
         gap: 10px;
         flex-wrap: wrap;
-        color: $newText2;
+        color: colors.$newText2;
         font-size: 0.82rem;
     }
 
     &__copyright {
-        color: $newText3;
+        color: colors.$newText3;
     }
 
     &__bottom-note {
-        color: $newText2;
+        color: colors.$newText2;
     }
 
     @media (max-width: 1100px) {

@@ -16,13 +16,13 @@ export interface IAuthUser {
 
 interface AuthState {
     user: IAuthUser | null,
-    isInitialized: boolean,
+    initialization: 'loading' | 'ready' | 'error',
     initializeCounter: number,
 }
 
 const initialState: AuthState = {
     user: null,
-    isInitialized: false,
+    initialization: 'loading',
     initializeCounter: 0,
 };
 
@@ -31,17 +31,22 @@ const authSlice = createSlice({
     initialState,
     reducers: {
         reInit(state) {
+            state.user = null;
+            state.initialization = 'loading';
             state.initializeCounter += 1;
         },
         setUser(state, action: PayloadAction<IAuthUser | null>) {
             state.user = action.payload;
-            state.isInitialized = true;
+            state.initialization = 'ready';
+        },
+        failInitialization(state) {
+            state.initialization = 'error';
         },
     },
 });
 
-export const {reInit, setUser} = authSlice.actions;
+export const {failInitialization, reInit, setUser} = authSlice.actions;
 export const getUser = (state: RootState) => state.auth.user;
 export const getInitializeCounter = (state: RootState) => state.auth.initializeCounter;
-export const isInitialized = (state: RootState) => state.auth.isInitialized;
+export const getInitialization = (state: RootState) => state.auth.initialization;
 export default authSlice.reducer;

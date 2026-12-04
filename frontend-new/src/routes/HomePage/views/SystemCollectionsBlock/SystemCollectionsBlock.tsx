@@ -1,13 +1,13 @@
-import React, {useMemo} from 'react';
-import {useBem, useFetch} from 'application/hooks';
-import CollectionCard, {ICollection} from '../../../../shared/CollectionCard/CollectionCard';
+import {useEditorialCollectionsQuery} from 'api/collectionsApi';
+import React from 'react';
+import {useBem} from 'application/hooks';
+import CollectionCard from '../../../../shared/CollectionCard/CollectionCard';
 import './system-collections-block.scss';
 
 function SystemCollectionsBlock() {
 	const bem = useBem('home-page');
-	const fetchConfig = useMemo(() => ({url: '/collections/system/', method: 'get'}), []);
-	const {data, isLoading, axiosError} = useFetch(fetchConfig as any);
-	const collections = (data || []) as ICollection[];
+	const {currentData: data, isLoading, isError} = useEditorialCollectionsQuery();
+	const collections = data || [];
 
 	return (
 		<section className={bem.element('section', {collections: true})}>
@@ -19,7 +19,7 @@ function SystemCollectionsBlock() {
 			</div>
 			{isLoading && !data ? (
 				<div className={bem.element('trending-empty')} role='status'>Загрузка подборок...</div>
-			) : axiosError ? (
+			) : isError ? (
 				<div className={bem.element('trending-empty')} role='status'>Не удалось загрузить подборки</div>
 			) : collections.length > 0 ? (
 				<div className={bem.element('collections-grid')}>

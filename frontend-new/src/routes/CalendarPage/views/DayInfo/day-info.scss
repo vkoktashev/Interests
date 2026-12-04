@@ -1,11 +1,11 @@
-@import "style/colors";
+@use "style/colors";
 
 .day-info {
     width: 100%;
 
     &__date {
         margin: 0;
-        color: $newText3;
+        color: colors.$newText3;
         font-weight: 600;
         font-size: 1.15rem;
         text-transform: capitalize;
@@ -21,7 +21,7 @@
         margin: 0;
         font-size: 0.95rem;
         font-weight: 600;
-        color: $newText2;
+        color: colors.$newText2;
         text-transform: uppercase;
         letter-spacing: 0.03em;
     }
@@ -34,12 +34,12 @@
     }
 
     &__item {
-        color: $newText3;
+        color: colors.$newText3;
         line-height: 1.3;
     }
 
     &__item-note {
-        color: $newText2;
+        color: colors.$newText2;
         font-size: 0.82rem;
     }
 
@@ -49,7 +49,7 @@
     }
 
     &__link {
-        color: $newAccent2;
+        color: colors.$newAccent2;
         text-decoration: none;
         border-bottom: 1px solid transparent;
         transition: border-color 0.14s ease, color 0.14s ease;
@@ -68,7 +68,7 @@
         border-radius: 10px;
         border: 1px dashed rgba(255, 255, 255, 0.16);
         background: rgba(255, 255, 255, 0.02);
-        color: $newText2;
+        color: colors.$newText2;
         text-align: center;
     }
 }

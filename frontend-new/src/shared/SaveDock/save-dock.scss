@@ -1,4 +1,5 @@
-@import "style/colors";
+@use "sass:color";
+@use "style/colors";
 
 @keyframes save-dock-appear {
   from {
@@ -12,9 +13,9 @@
 }
 
 @keyframes save-dock-pulse {
-  0% { box-shadow: 0 0 18px rgba($newAccent1, 0.4), 0 0 0 0 rgba($newAccent1, 0.6); }
-  70% { box-shadow: 0 0 18px rgba($newAccent1, 0.4), 0 0 0 12px rgba($newAccent1, 0); }
-  100% { box-shadow: 0 0 18px rgba($newAccent1, 0.4), 0 0 0 0 rgba($newAccent1, 0); }
+  0% { box-shadow: 0 0 18px rgba(colors.$newAccent1, 0.4), 0 0 0 0 rgba(colors.$newAccent1, 0.6); }
+  70% { box-shadow: 0 0 18px rgba(colors.$newAccent1, 0.4), 0 0 0 12px rgba(colors.$newAccent1, 0); }
+  100% { box-shadow: 0 0 18px rgba(colors.$newAccent1, 0.4), 0 0 0 0 rgba(colors.$newAccent1, 0); }
 }
 
 .save-dock {
@@ -39,8 +40,8 @@
     padding: 10px 12px;
     border-radius: 10px;
     border: 1px solid rgba(#f87171, 0.55);
-    background: rgba($newBackground2, 0.97);
-    box-shadow: 0 8px 24px rgba($newBackground1, 0.5);
+    background: rgba(colors.$newBackground2, 0.97);
+    box-shadow: 0 8px 24px rgba(colors.$newBackground1, 0.5);
     color: #fecaca;
     font-size: 0.85rem;
     line-height: 1.4;
@@ -58,22 +59,22 @@
     min-width: 150px;
     flex-shrink: 0;
     border: 1px solid rgba(#fff, 0.18);
-    background: $newAccent1;
-    color: $newText3;
+    background: colors.$newAccent1;
+    color: colors.$newText3;
     font-weight: 600;
-    box-shadow: 0 0 18px rgba($newAccent1, 0.4);
+    box-shadow: 0 0 18px rgba(colors.$newAccent1, 0.4);
     animation: save-dock-pulse 1.2s ease-out 0.25s 1;
     transition: background-color 0.15s ease, transform 0.15s ease;
 
     &:hover:not(.AppButtonView_disabled):not(.AppButtonView_loading),
     &:focus-visible {
-      background: lighten($newAccent1, 8%);
-      color: $newText3;
+      background: color.adjust(colors.$newAccent1, $lightness: 8%);
+      color: colors.$newText3;
       transform: translateY(-1px);
     }
 
     &.AppButtonView_disabled {
-      background: $newAccent1;
+      background: colors.$newAccent1;
       opacity: 0.65;
     }
   }
@@ -85,11 +86,11 @@
   &_bar &__panel {
     justify-content: space-between;
     padding: 10px 10px 10px 18px;
-    border: 1px solid rgba($newAccent2, 0.45);
+    border: 1px solid rgba(colors.$newAccent2, 0.45);
     border-radius: 14px;
-    background: rgba($newBackground2, 0.92);
+    background: rgba(colors.$newBackground2, 0.92);
     backdrop-filter: blur(10px);
-    box-shadow: 0 10px 30px rgba($newBackground1, 0.6);
+    box-shadow: 0 10px 30px rgba(colors.$newBackground1, 0.6);
   }
 
   &__label {
@@ -97,7 +98,7 @@
     align-items: center;
     gap: 10px;
     min-width: 0;
-    color: $newText3;
+    color: colors.$newText3;
     font-size: 0.95rem;
 
     &::before {
@@ -106,8 +107,8 @@
       width: 8px;
       height: 8px;
       border-radius: 50%;
-      background: $newAccent1;
-      box-shadow: 0 0 8px rgba($newAccent1, 0.9);
+      background: colors.$newAccent1;
+      box-shadow: 0 0 8px rgba(colors.$newAccent1, 0.9);
     }
   }
 

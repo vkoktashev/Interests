@@ -1,5 +1,5 @@
-@import "style/colors";
-@import "style/breakpoints";
+@use "style/colors";
+@use "style/breakpoints";
 
 .status-button-group {
     --status-count: 1;
@@ -13,11 +13,11 @@
     max-width: 100%;
     padding: 2px;
     border-radius: 12px;
-    background: linear-gradient(135deg, rgba($newBackground2, 0.9), rgba($newBackground3, 0.6));
-    border: 1px solid rgba($newBackground3, 0.9);
+    background: linear-gradient(135deg, rgba(colors.$newBackground2, 0.9), rgba(colors.$newBackground3, 0.6));
+    border: 1px solid rgba(colors.$newBackground3, 0.9);
     overflow: hidden;
 
-    @media (max-width: $mobile-width) {
+    @media (max-width: breakpoints.$mobile-width) {
         display: flex;
         flex-wrap: wrap;
         width: 100%;
@@ -35,8 +35,8 @@
         inset: 2px;
         width: calc((100% - 4px) / var(--status-count));
         border-radius: 10px;
-        background: linear-gradient(135deg, rgba($newAccent2, 0.8), rgba($newAccent1, 0.7));
-        box-shadow: 0 10px 24px rgba($newAccent3, 0.35);
+        background: linear-gradient(135deg, rgba(colors.$newAccent2, 0.8), rgba(colors.$newAccent1, 0.7));
+        box-shadow: 0 10px 24px rgba(colors.$newAccent3, 0.35);
         transform: translateX(calc(var(--active-index) * 100%));
         transition: transform 260ms cubic-bezier(0.22, 0.61, 0.36, 1);
         pointer-events: none;
@@ -48,7 +48,7 @@
         z-index: 1;
         background: transparent;
         border: none;
-        color: $newText2;
+        color: colors.$newText2;
         font-size: 0.95rem;
         font-weight: 600;
         letter-spacing: 0.02em;
@@ -58,20 +58,20 @@
         transition: color 200ms ease, opacity 200ms ease;
 
         &:hover {
-            color: $newText3;
+            color: colors.$newText3;
         }
 
         &:focus-visible {
-            outline: 2px solid rgba($newAccent2, 0.8);
+            outline: 2px solid rgba(colors.$newAccent2, 0.8);
             outline-offset: 2px;
             border-radius: 8px;
         }
 
         &_active {
-            color: $newText3;
+            color: colors.$newText3;
         }
 
-        @media (max-width: $mobile-width) {
+        @media (max-width: breakpoints.$mobile-width) {
             font-size: 12px;
             padding: 8px 10px;
             white-space: normal;
@@ -82,9 +82,9 @@
             border-radius: 8px;
 
             &_active {
-                background: linear-gradient(135deg, rgba($newAccent2, 0.8), rgba($newAccent1, 0.7));
-                color: $newText3;
-                box-shadow: 0 8px 18px rgba($newAccent3, 0.22);
+                background: linear-gradient(135deg, rgba(colors.$newAccent2, 0.8), rgba(colors.$newAccent1, 0.7));
+                color: colors.$newText3;
+                box-shadow: 0 8px 18px rgba(colors.$newAccent3, 0.22);
             }
         }
 

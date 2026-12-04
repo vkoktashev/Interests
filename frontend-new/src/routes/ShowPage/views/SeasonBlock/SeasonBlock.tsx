@@ -1,3 +1,5 @@
+import {skipToken} from '@reduxjs/toolkit/query';
+import {useMediaDetailQuery, useMediaUserInfoQuery, useUpdateMediaTrackingMutation} from 'api/mediaApi';
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import LoadingOverlay from 'ui/LoadingOverlay/LoadingOverlay';
 import useSerialUpdates from 'hooks/useSerialUpdates';
@@ -6,7 +8,7 @@ import DetailEpisodeRow from '../../../../shared/DetailEpisodeRow';
 import Rating from '../../../../shared/Rating';
 
 import "./season-block.scss";
-import {useBem, useComponents, useDispatch, useFetch, useSelector} from 'application/hooks';
+import {useBem, useDispatch, useSelector} from 'application/hooks';
 import {getUser} from 'reducers/auth';
 import {openModal} from 'reducers/dialogs';
 import loginForm from '../../../../modals/LoginForm';
@@ -34,27 +36,20 @@ function SeasonBlock({
 		return () => { mounted.current = false; };
 	}, []);
 	const dispatch = useDispatch();
-	const {http} = useComponents();
+	const [updateMediaTracking] = useUpdateMediaTrackingMutation();
 	const user = useSelector(getUser);
 
 	const [userRate, setUserRate] = useState(0);
 	const [episodeCheckedOverrides, setEpisodeCheckedOverrides] = useState<Record<string, boolean>>({});
 
-	const showSeasonFetchConfig = useMemo(() => ({
-		url: `/shows/show/${showID}/season/${seasonNumber}/`,
-		method: 'get',
-	}), [showID, seasonNumber]);
+	const mediaTarget = showID && seasonNumber != null ? {type: 'show', id: showID, season: seasonNumber} as const : skipToken;
 	const {
-		data: showSeason,
+		currentData: showSeason,
 		isLoading: showSeasonIsLoading,
-		axiosError: showSeasonError,
-	} = useFetch(showSeasonFetchConfig);
+		error: showSeasonError,
+	} = useMediaDetailQuery(mediaTarget);
 
-	const userInfoFetchConfig = useMemo(() => user && ({
-		url: `/shows/show/${showID}/season/${seasonNumber}/user_info/`,
-		method: 'get',
-	}), [showID, seasonNumber, user]);
-	const {data: showUserInfo, isLoading: userInfoIsLoading, fetch: fetchUserInfo} = useFetch(userInfoFetchConfig);
+	const {currentData: showUserInfo, isLoading: userInfoIsLoading} = useMediaUserInfoQuery(user ? mediaTarget : skipToken);
 
 	const totalEpisodesCount = showSeason?.episodes?.length || 0;
 	const episodeInfo = useMemo(() => {
@@ -72,7 +67,7 @@ function SeasonBlock({
 	}), [showSeason, episodeInfo, episodeCheckedOverrides]);
 
 	const confirmedRate = useRef(0);
-	const {sendUpdate, pickFromSnapshot} = useSerialUpdates(`/shows/show/${showID}/season/${seasonNumber}/`, {
+	const {sendUpdate, pickFromSnapshot} = useSerialUpdates({type: 'show', id: showID, season: seasonNumber} as const, {
 		onSettled: ({data}) => {
 			if (data) confirmedRate.current = data.score || 0;
 			setUserRate(confirmedRate.current);
@@ -86,7 +81,7 @@ function SeasonBlock({
 	const setEpisodesStatus = useCallback(async (showId: string, payload: any) => {
 		onBusyChange(true);
 		try {
-			await http.send('PUT', `/shows/show/${showId}/episodes/`, payload);
+			await updateMediaTracking({target: {type: 'show', id: showId}, action: 'episodes', update: payload}).unwrap();
 			dispatch(savedNotification());
 			if (mounted.current) onEpisodesSaved(payload.episodes);
 		} catch (error) {
@@ -95,7 +90,7 @@ function SeasonBlock({
 		} finally {
 			if (mounted.current) onBusyChange(false);
 		}
-	}, [http, dispatch, onEpisodesSaved, onBusyChange]);
+	}, [updateMediaTracking, dispatch, onEpisodesSaved, onBusyChange]);
 
 	useEffect(() => {
 		confirmedRate.current = showUserInfo?.user_info?.score || 0;
@@ -103,11 +98,6 @@ function SeasonBlock({
 		if ('score' in values) setUserRate(values.score);
 	}, [showUserInfo, pickFromSnapshot]);
 
-	useEffect(() => {
-		if (dataVersion > 0) {
-			fetchUserInfo();
-		}
-	}, [dataVersion]);
 
 
 	useEffect(() => {

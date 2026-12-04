@@ -1,9 +1,14 @@
+import {skipToken} from '@reduxjs/toolkit/query';
+import {useGoogleLinkStatusQuery, useSettingsQuery, useTelegramLinkStatusQuery, useUnlinkGoogleMutation, useUpdateSettingsMutation} from 'api/settingsApi';
+import type {ISettingsValues} from 'api/settingsApi';
+import {getApiErrorMessage} from 'application/api';
+import RequestState from 'ui/RequestState/RequestState';
 import SaveDock from '../../shared/SaveDock';
 import useUnsavedChanges from 'hooks/useUnsavedChanges';
-import React, {useState, useMemo, useCallback, useEffect, useRef} from 'react';
+import React, {useState, useCallback, useEffect, useRef} from 'react';
 import {useForm, useWatch} from 'react-hook-form';
 import LoadingOverlay from 'ui/LoadingOverlay/LoadingOverlay';
-import {useBem, useComponents, useDispatch, useFetch, useSelector} from 'application/hooks';
+import {useBem, useComponents, useDispatch, useSelector} from 'application/hooks';
 import {getUser} from 'reducers/auth';
 import {showNotification} from 'reducers/notifications';
 import {openModal} from 'reducers/dialogs';
@@ -13,7 +18,7 @@ import {Button, CheckboxField, DropDownField, Form, RadioListField} from 'ui/for
 import GoogleSignInButton from '../../shared/auth/GoogleSignInButton';
 import LoginForm from '../../modals/LoginForm';
 import {savedNotification} from '../../shared/saveNotifications';
-import TelegramIntegration, {ITelegramLinkStatus} from './views/TelegramIntegration';
+import TelegramIntegration from './views/TelegramIntegration';
 
 const privacyItems = [
 	{
@@ -52,23 +57,6 @@ const steamRegionItems = [
 	},
 ];
 
-interface ISettingsValues {
-	email: string,
-	gender: string,
-	privacy: string,
-	steam_account_region: string,
-	notify_by_email: boolean,
-	notify_by_telegram: boolean,
-	receive_games_releases: boolean,
-	receive_movies_releases: boolean,
-	receive_movies_digital_releases: boolean,
-	receive_episodes_releases: boolean,
-	receive_people_releases: boolean,
-	receive_show_status_changes: boolean,
-	use_image_proxy: boolean,
-	compact_feed: boolean,
-}
-
 function SettingsPage({user}: {user: {id?: number, email?: string} | null}) {
 	const bem = useBem('settings-page');
 	const isAuthorized = Boolean(user?.id);
@@ -78,29 +66,14 @@ function SettingsPage({user}: {user: {id?: number, email?: string} | null}) {
 	const {http} = useComponents();
 	const dispatch = useDispatch();
 
-	const settingsFetchConfig = useMemo(() => isAuthorized ? ({
-		url: '/users/user/user_settings/',
-		method: 'get',
-	}) : null, [isAuthorized]);
-	const {data: settings, isLoading} = useFetch<ISettingsValues>(settingsFetchConfig);
-	const googleLinkStatusFetchConfig = useMemo(() => isAuthorized ? ({
-		url: '/users/auth/google_link_status/',
-		method: 'get',
-	}) : null, [isAuthorized]);
-	const {
-		data: googleLinkStatus,
-		fetch: fetchGoogleLinkStatus,
-		isLoading: isGoogleLinkStatusLoading,
-	} = useFetch(googleLinkStatusFetchConfig);
+	const accountQuery: typeof skipToken | undefined = isAuthorized ? undefined : skipToken;
+	const {currentData: settings, isLoading, isError, refetch} = useSettingsQuery(accountQuery);
+	const {currentData: googleLinkStatus, refetch: fetchGoogleLinkStatus, isLoading: isGoogleLinkStatusLoading} =
+		useGoogleLinkStatusQuery(accountQuery);
+	const {currentData: telegramLinkStatus, refetch: fetchTelegramLinkStatus} = useTelegramLinkStatusQuery(accountQuery);
+	const [updateSettings] = useUpdateSettingsMutation();
+	const [unlinkGoogle] = useUnlinkGoogleMutation();
 	const [isGoogleActionLoading, setGoogleActionLoading] = useState(false);
-	const telegramLinkStatusFetchConfig = useMemo(() => isAuthorized ? ({
-		url: '/users/auth/telegram_link_status/',
-		method: 'get',
-	}) : null, [isAuthorized]);
-	const {
-		data: telegramLinkStatus,
-		fetch: fetchTelegramLinkStatus,
-	} = useFetch<ITelegramLinkStatus>(telegramLinkStatusFetchConfig);
 	const isTelegramAvailable = !!telegramLinkStatus?.is_available;
 	const isTelegramLinked = !!telegramLinkStatus?.is_linked;
 	const hasNoChannels = isTelegramAvailable
@@ -129,8 +102,8 @@ function SettingsPage({user}: {user: {id?: number, email?: string} | null}) {
 		setSaveError('');
 		const submittedValues = {...values};
 		try {
-			await http.send('PATCH', '/users/user/user_settings/', submittedValues);
-			reset(submittedValues);
+			const savedSettings = await updateSettings(submittedValues).unwrap();
+			reset(savedSettings || submittedValues);
 			dispatch(savedNotification());
 		} catch {
 			setSaveError('Не удалось сохранить настройки. Попробуйте ещё раз.');
@@ -138,7 +111,7 @@ function SettingsPage({user}: {user: {id?: number, email?: string} | null}) {
 			savingRef.current = false;
 			setSaving(false);
 		}
-	}, [http, dispatch, reset, settings]);
+	}, [dispatch, reset, settings, updateSettings]);
 
 	const onGoogleLink = useCallback(async (credential: string) => {
 		setGoogleActionLoading(true);
@@ -157,16 +130,16 @@ function SettingsPage({user}: {user: {id?: number, email?: string} | null}) {
 	const onGoogleUnlink = useCallback(async () => {
 		setGoogleActionLoading(true);
 		try {
-			await http.send('DELETE', '/users/auth/google_unlink/');
+			await unlinkGoogle().unwrap();
 			await fetchGoogleLinkStatus();
 			dispatch(showNotification('Google аккаунт отвязан.'));
 		} catch (e) {
-			const errorMessage = e?.response?.data?.error || 'Не удалось отвязать Google аккаунт';
+			const errorMessage = getApiErrorMessage(e, 'error') || 'Не удалось отвязать Google аккаунт';
 			dispatch(showNotification(errorMessage, 'error'));
 		} finally {
 			setGoogleActionLoading(false);
 		}
-	}, [dispatch, fetchGoogleLinkStatus, http]);
+	}, [dispatch, fetchGoogleLinkStatus, unlinkGoogle]);
 
 	if (!isAuthorized) {
 		return (
@@ -194,6 +167,7 @@ function SettingsPage({user}: {user: {id?: number, email?: string} | null}) {
 		);
 	}
 
+	if (isError && !settings) return <RequestState status='error' message='Не удалось загрузить настройки' onRetry={refetch} />;
 	if (isLoading || !settings) {
 		return <Loader />;
 	}

@@ -1,4 +1,4 @@
-@import "style/breakpoints";
+@use "style/breakpoints";
 
 .home-page .home-page__section_collections {
     padding: 1.5rem;
@@ -17,7 +17,7 @@
         margin-bottom: 0;
     }
 
-    @media (max-width: $mobile-width) {
+    @media (max-width: breakpoints.$mobile-width) {
         padding: 1rem;
         margin-bottom: 1.5rem;
     }
@@ -28,7 +28,7 @@
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
     gap: 1rem;
 
-    @media (max-width: $mobile-width) {
+    @media (max-width: breakpoints.$mobile-width) {
         grid-template-columns: minmax(0, 1fr);
     }
 }

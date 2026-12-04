@@ -1,11 +1,11 @@
-@import "style/colors";
+@use "style/colors";
 
 .season-block {
     border-radius: 14px;
     border: 1px solid rgba(255, 255, 255, 0.07);
     background:
       linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0)),
-      rgba($newBackground1, 0.34);
+      rgba(colors.$newBackground1, 0.34);
     padding: 12px;
 
     &__header {
@@ -33,7 +33,7 @@
         font-weight: 600;
         font-size: 1.05rem;
         line-height: 1.2;
-        color: $newText3;
+        color: colors.$newText3;
         overflow-wrap: anywhere;
     }
 
@@ -49,7 +49,7 @@
         border-radius: 999px;
         padding: 4px 8px;
         font-size: 0.78rem;
-        color: $newText2;
+        color: colors.$newText2;
         border: 1px solid rgba(255, 255, 255, 0.06);
         background: rgba(255, 255, 255, 0.03);
 
@@ -70,12 +70,12 @@
     &__episodes {
         width: 100%;
         margin: 0;
-        color: $newText3;
+        color: colors.$newText3;
     }
 
     &__summary {
         cursor: pointer;
-        color: $newText2;
+        color: colors.$newText2;
         margin-bottom: 8px;
         list-style: none;
         display: flex;
@@ -122,7 +122,7 @@
 
     &__check-all {
         margin-bottom: 8px;
-        color: $newText2;
+        color: colors.$newText2;
         font-size: 0.9rem;
     }
 
@@ -131,7 +131,7 @@
         height: 16px;
         border-radius: 4px;
         border: 1px solid rgba(255, 255, 255, 0.18);
-        accent-color: $newAccent2;
+        accent-color: colors.$newAccent2;
         background: rgba(255, 255, 255, 0.03);
         cursor: pointer;
         vertical-align: middle;

@@ -1,9 +1,9 @@
-@import "style/colors";
-@import "style/mixins";
+@use "style/colors";
+@use "style/mixins";
 
 .search-page {
-    @include default-page;
-    background-color: $newBackground1;
+    @include mixins.default-page;
+    background-color: colors.$newBackground1;
     width: 100%;
     max-width: 100%;
     box-sizing: border-box;
@@ -34,7 +34,7 @@
         background:
             radial-gradient(circle at right top, rgba(79, 93, 234, 0.2), transparent 48%),
             linear-gradient(160deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.015)),
-            $newBackground2;
+            colors.$newBackground2;
         box-shadow: 0 16px 28px rgba(0, 0, 0, 0.2);
     }
 
@@ -50,13 +50,13 @@
         margin: 0;
         font-size: clamp(1.45rem, 2.6vw, 2rem);
         line-height: 1.1;
-        color: $newText3;
+        color: colors.$newText3;
         letter-spacing: 0.01em;
     }
 
     &__subtitle {
         margin: 0.35rem 0 0;
-        color: $newText2;
+        color: colors.$newText2;
         font-size: 0.96rem;
     }
 
@@ -67,7 +67,7 @@
         border-radius: 999px;
         border: 1px solid rgba(79, 93, 234, 0.5);
         background: rgba(79, 93, 234, 0.16);
-        color: $newText3;
+        color: colors.$newText3;
         font-size: 0.82rem;
         font-weight: 600;
         display: inline-flex;
@@ -105,7 +105,7 @@
     &__input-wrap .FieldLayoutView__label,
     &__input-wrap .InputFieldView__label {
         margin-bottom: 6px;
-        color: $newText2;
+        color: colors.$newText2;
         font-weight: 500;
     }
 
@@ -121,7 +121,7 @@
         background:
             linear-gradient(120deg, rgba(79, 93, 234, 0.12), rgba(79, 93, 234, 0.02) 42%),
             rgba(16, 16, 18, 0.66);
-        color: $newText3;
+        color: colors.$newText3;
         font-size: 1rem;
         transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
 
@@ -213,15 +213,15 @@
         padding: 20px;
         border-radius: 12px;
         border: 1px dashed rgba(255, 255, 255, 0.16);
-        color: $newText2;
+        color: colors.$newText2;
         background: rgba(255, 255, 255, 0.02);
         text-align: center;
         font-size: 1rem;
 
         &_error {
-            border-color: rgba($metacriticRed, 0.4);
-            color: $newText3;
-            background: rgba($metacriticRed, 0.06);
+            border-color: rgba(colors.$metacriticRed, 0.4);
+            color: colors.$newText3;
+            background: rgba(colors.$metacriticRed, 0.06);
         }
     }
 }

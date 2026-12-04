@@ -1,5 +1,7 @@
+import {skipToken} from '@reduxjs/toolkit/query';
+import {useUnwatchedQuery} from 'api/discoveryApi';
 import React, {useMemo} from "react";
-import {useBem, useFetch} from 'application/hooks';
+import {useBem} from 'application/hooks';
 import {Link} from 'ui/Link';
 import {ROUTE_SHOW, ROUTE_UNWATCHED} from 'routing/paths';
 
@@ -24,12 +26,7 @@ function formatEpisodes(count: number) {
 function UnwatchedCard({loggedIn}: IUnwatchedCardProps) {
 	const bem = useBem('home-page');
 
-	const fetchConfig = useMemo(() => loggedIn && ({
-		url: `/shows/show/unwatched_episodes/`,
-		method: 'get',
-	}), [loggedIn]);
-
-	const {data: unwatched, isLoading} = useFetch(fetchConfig as any);
+	const {currentData: unwatched, isLoading, isError} = useUnwatchedQuery(loggedIn ? undefined : skipToken);
 
 	const items = useMemo(() => {
 		if (!unwatched?.length) return [];
@@ -61,7 +58,7 @@ function UnwatchedCard({loggedIn}: IUnwatchedCardProps) {
 					<div className={bem.element('card-list-item')}>Загрузка...</div>
 				)}
 				{!isLoading && loggedIn && items.length === 0 && (
-					<div className={bem.element('card-list-item')}>Все серии просмотрены</div>
+					<div className={bem.element('card-list-item')}>{isError ? 'Не удалось загрузить серии' : 'Все серии просмотрены'}</div>
 				)}
 				{items.map((item) => (
 					<div className={bem.element('card-list-item')} key={item.id}>

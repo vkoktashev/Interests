@@ -1,8 +1,12 @@
+import {skipToken} from '@reduxjs/toolkit/query';
+import {useUnwatchedQuery} from 'api/discoveryApi';
+import {useUpdateMediaTrackingMutation} from 'api/mediaApi';
+import RequestState from 'ui/RequestState/RequestState';
 import useUnsavedChanges from 'hooks/useUnsavedChanges';
 import React, {useCallback, useEffect, useMemo, useState} from 'react';
 import {useForm, useWatch} from 'react-hook-form';
 import LoadingOverlay from 'ui/LoadingOverlay/LoadingOverlay';
-import {useBem, useComponents, useDispatch, useFetch, useSelector} from 'application/hooks';
+import {useBem, useDispatch, useSelector} from 'application/hooks';
 import {getUser} from 'reducers/auth';
 import {Button, Form} from 'ui/form';
 import {showNotification} from 'reducers/notifications';
@@ -12,7 +16,7 @@ import ShowBlock from './views/ShowBlock';
 import {ISetEpisodesPayload, IUnwatchedShow} from './views/types';
 import pluralizeRu from './views/pluralizeRu';
 import LoginForm from '../../modals/LoginForm';
-import {isSessionExpiredError} from 'components/HttpComponent';
+import {isCancelledApiError} from 'application/api';
 import {saveFailedNotification, savedNotification} from '../../shared/saveNotifications';
 import './unwatched-page.scss';
 
@@ -21,7 +25,7 @@ type TEpisodeSelections = Record<string, boolean>;
 function UnwatchedPage() {
 	const bem = useBem('UnwatchedPage');
 	const dispatch = useDispatch();
-	const {http} = useComponents();
+	const [updateMediaTracking] = useUpdateMediaTrackingMutation();
 	const [buttonIsLoading, setButtonLoading] = useState(false);
 	const [draft, setDraft] = useState<{userId: number, values: TEpisodeSelections} | null>(null);
 	const user = useSelector(getUser);
@@ -39,11 +43,7 @@ function UnwatchedPage() {
 		reset(draft && draft.userId === user?.id ? draft.values : {});
 	}, [draft, reset, user?.id]);
 
-	const fetchConfig = useMemo(() => (isAuthorized ? {
-		url: '/shows/show/unwatched_episodes/',
-		method: 'get',
-	} : null), [isAuthorized]);
-	const {data, isLoading} = useFetch(fetchConfig);
+	const {currentData: data, isFetching: isLoading, isError, refetch} = useUnwatchedQuery(isAuthorized ? undefined : skipToken);
 	const unwatchedShows = (Array.isArray(data) ? data : []) as IUnwatchedShow[];
 	const [markedEpisodeIds, setMarkedEpisodeIds] = useState<Set<number>>(() => new Set());
 
@@ -76,8 +76,8 @@ function UnwatchedPage() {
 	}, [visibleShows]);
 
 	const setEpisodesStatus = useCallback(async (showId: string, payload: ISetEpisodesPayload) => {
-		await http.send('PUT', `/shows/show/${showId}/episodes/`, payload);
-	}, [http]);
+		await updateMediaTracking({target: {type: 'show', id: showId}, action: 'episodes', update: {...payload}}).unwrap();
+	}, [updateMediaTracking]);
 
 	const hideWatchedEpisodes = useCallback((showId: string, payload: ISetEpisodesPayload) => {
 		const watchedEpisodes = payload.episodes.filter(episode => episode.score > -1);
@@ -95,7 +95,7 @@ function UnwatchedPage() {
 			dispatch(savedNotification());
 			hideWatchedEpisodes(showId, payload);
 		} catch (error) {
-			if (!isSessionExpiredError(error))
+			if (!isCancelledApiError(error))
 				dispatch(saveFailedNotification());
 			throw error;
 		}
@@ -133,7 +133,7 @@ function UnwatchedPage() {
 					return {
 						showId,
 						episodes,
-						status: isSessionExpiredError(error) ? 'sessionExpired' : 'failed',
+						status: isCancelledApiError(error) ? 'sessionExpired' : 'failed',
 					};
 				}
 			})
@@ -179,6 +179,8 @@ function UnwatchedPage() {
 			</div>
 		);
 	}
+
+	if (isError && !data) return <RequestState status='error' message='Не удалось загрузить серии' onRetry={refetch} />;
 
 	return (
 		<div className={bem.block()}>

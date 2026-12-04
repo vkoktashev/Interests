@@ -1,10 +1,11 @@
+import {useUpdateMediaTrackingMutation} from 'api/mediaApi';
 import {isEqual} from 'lodash-es';
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 
 import SeasonBlock from "../SeasonBlock";
 
 import "./seasons-block.scss";
-import {useComponents, useDispatch, useSelector} from 'application/hooks';
+import {useDispatch, useSelector} from 'application/hooks';
 import {getUser} from 'reducers/auth';
 import { setSaveEpisodes } from 'reducers/ui';
 import {showNotification} from 'reducers/notifications';
@@ -42,7 +43,7 @@ function SeasonsBlock({
 	onBusyChange,
 	onCompleteShow,
 }) {
-	const {http} = useComponents();
+	const [updateMediaTracking] = useUpdateMediaTrackingMutation();
 	const mounted = useRef(true);
 	useEffect(() => {
 		mounted.current = true;
@@ -123,7 +124,7 @@ function SeasonsBlock({
 		}
 		onBusyChange(true);
 		try {
-			await http.send('PUT', `/shows/show/${showId}/complete/`);
+			await updateMediaTracking({target: {type: 'show', id: showId}, action: 'complete', update: {}}).unwrap();
 			if (!mounted.current) return;
 			onCompleteShow();
 			setDataVersion(current => current + 1);
@@ -135,7 +136,7 @@ function SeasonsBlock({
 		} finally {
 			if (mounted.current) onBusyChange(false);
 		}
-	}, [disabled, userWatchedShow, http, showId, dispatch, onBusyChange, onCompleteShow]);
+	}, [disabled, userWatchedShow, updateMediaTracking, showId, dispatch, onBusyChange, onCompleteShow]);
 
 	useEffect(() => {
 		onRuntimeInfoChange(runtimeInfo);

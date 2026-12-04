@@ -1,10 +1,10 @@
-@import "style/colors";
-@import "style/mixins";
+@use "style/colors";
+@use "style/mixins";
 
 .game-page {
   position: relative;
   max-width: 1300px;
-  color: $newText3;
+  color: colors.$newText3;
   border-radius: 16px;
   overflow: visible;
 
@@ -27,7 +27,7 @@
       position: absolute;
       inset: 0;
       background:
-        radial-gradient(circle at 15% 10%, rgba($newAccent2, 0.2), transparent 60%),
+        radial-gradient(circle at 15% 10%, rgba(colors.$newAccent2, 0.2), transparent 60%),
         linear-gradient(180deg, rgba(4, 4, 5, 0.28), rgba(4, 4, 5, 0.62));
     }
   }
@@ -48,7 +48,7 @@
     align-items: stretch;
     padding: 16px;
     border-radius: 16px;
-    background: rgba($newBackground1, 0.72);
+    background: rgba(colors.$newBackground1, 0.72);
     backdrop-filter: blur(10px);
     border-bottom: 1px solid rgba(255, 255, 255, 0.06);
   }
@@ -69,7 +69,7 @@
     height: 100%;
     display: block;
     object-fit: cover;
-    background: $newBackground2;
+    background: colors.$newBackground2;
   }
 
   &__info {
@@ -116,15 +116,15 @@
     border-radius: 10px;
     border: 1px solid rgba(255, 255, 255, 0.1);
     background: rgba(255, 255, 255, 0.03);
-    color: $newText2;
+    color: colors.$newText2;
     cursor: pointer;
     transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
 
     &:hover {
       transform: translateY(-1px);
-      color: $newText3;
-      border-color: rgba($newAccent2, 0.36);
-      background: rgba($newAccent2, 0.12);
+      color: colors.$newText3;
+      border-color: rgba(colors.$newAccent2, 0.36);
+      background: rgba(colors.$newAccent2, 0.12);
     }
   }
 
@@ -148,8 +148,8 @@
     border-radius: 14px;
     border: 1px solid rgba(255, 255, 255, 0.08);
     background:
-      linear-gradient(160deg, rgba($newAccent2, 0.08), rgba($newAccent1, 0.03)),
-      rgba($newBackground2, 0.78);
+      linear-gradient(160deg, rgba(colors.$newAccent2, 0.08), rgba(colors.$newAccent1, 0.03)),
+      rgba(colors.$newBackground2, 0.78);
     padding: 14px;
   }
 
@@ -166,13 +166,13 @@
   }
 
   &__info-row-label {
-    color: $newText2;
+    color: colors.$newText2;
     font-size: 0.9rem;
     line-height: 1.3;
   }
 
   &__info-row-value {
-    color: $newText3;
+    color: colors.$newText3;
     font-size: 0.95rem;
     line-height: 1.35;
     overflow-wrap: anywhere;
@@ -223,7 +223,7 @@
   }
 
   &__resource-group-label {
-    color: $newText2;
+    color: colors.$newText2;
     font-size: 0.86rem;
     line-height: 1.2;
   }
@@ -242,7 +242,7 @@
   }
 
   &__prices-loading {
-    color: $newText2;
+    color: colors.$newText2;
     font-size: 0.9rem;
     line-height: 1.35;
     border-radius: 12px;
@@ -263,7 +263,7 @@
     background: rgba(255, 255, 255, 0.03);
     padding: 7px 10px;
     text-decoration: none;
-    color: $newText3;
+    color: colors.$newText3;
     transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
 
     &:hover {
@@ -276,19 +276,19 @@
     }
 
     &_igm:hover {
-      border-color: rgba($newAccent2, 0.35);
-      background: rgba($newAccent2, 0.12);
+      border-color: rgba(colors.$newAccent2, 0.35);
+      background: rgba(colors.$newAccent2, 0.12);
     }
   }
 
   &__price-card-icon {
     font-size: 15px;
-    color: $newText2;
+    color: colors.$newText2;
     flex-shrink: 0;
   }
 
   &__price-card-label {
-    color: $newText2;
+    color: colors.$newText2;
     font-size: 0.82rem;
     line-height: 1;
     font-weight: 500;
@@ -296,7 +296,7 @@
   }
 
   &__price-card-price {
-    color: $newText3;
+    color: colors.$newText3;
     font-size: 0.84rem;
     line-height: 1;
     font-weight: 600;
@@ -322,7 +322,7 @@
     border-radius: 10px;
     border: 1px solid rgba(255, 255, 255, 0.08);
     background: rgba(255, 255, 255, 0.03);
-    color: $newText2;
+    color: colors.$newText2;
     text-decoration: none;
     transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
 
@@ -343,9 +343,9 @@
     }
 
     &_hltb:hover {
-      color: $newText3;
-      border-color: rgba($newAccent2, 0.35);
-      background: rgba($newAccent2, 0.12);
+      color: colors.$newText3;
+      border-color: rgba(colors.$newAccent2, 0.35);
+      background: rgba(colors.$newAccent2, 0.12);
     }
 
     &_redTigerino {
@@ -385,7 +385,7 @@
     gap: 10px;
     border-radius: 14px;
     border: 1px solid rgba(255, 255, 255, 0.08);
-    background: rgba($newBackground2, 0.72);
+    background: rgba(colors.$newBackground2, 0.72);
     padding: 12px 14px;
   }
 
@@ -413,7 +413,7 @@
   }
 
   &__overview {
-    background: rgba($newBackground2, 0.8);
+    background: rgba(colors.$newBackground2, 0.8);
     padding: 16px;
     border-radius: 16px;
 
@@ -446,7 +446,7 @@
     border: 1px solid rgba(255, 255, 255, 0.07);
     background:
       linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0)),
-      rgba($newBackground1, 0.46);
+      rgba(colors.$newBackground1, 0.46);
     padding: 14px;
     min-width: 0;
   }
@@ -466,7 +466,7 @@
   }
 
   &__friends-empty {
-    color: $newText2;
+    color: colors.$newText2;
     font-size: 0.95rem;
     line-height: 1.45;
     border-radius: 12px;
@@ -476,7 +476,7 @@
   }
 
   &__overview-content {
-    color: $newText3;
+    color: colors.$newText3;
     line-height: 1.65;
     font-size: 0.98rem;
     position: relative;
@@ -514,7 +514,7 @@
   &__overview-toggle {
     border: 1px solid rgba(255, 255, 255, 0.08);
     background: rgba(255, 255, 255, 0.03);
-    color: $newText2;
+    color: colors.$newText2;
     border-radius: 999px;
     padding: 7px 12px;
     font-size: 0.9rem;
@@ -522,9 +522,9 @@
     transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 
     &:hover {
-      color: $newText3;
-      border-color: rgba($newAccent2, 0.35);
-      background: rgba($newAccent2, 0.12);
+      color: colors.$newText3;
+      border-color: rgba(colors.$newAccent2, 0.35);
+      background: rgba(colors.$newAccent2, 0.12);
     }
   }
 
@@ -545,7 +545,7 @@
   }
 
   &__review-time-label {
-    color: $newText2;
+    color: colors.$newText2;
     font-size: 0.92rem;
   }
 

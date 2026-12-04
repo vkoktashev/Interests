@@ -1,18 +1,12 @@
 import React, {useCallback, useEffect, useId, useLayoutEffect, useRef, useState} from 'react';
 import {createPortal} from 'react-dom';
-import {useBem, useComponents, useSelector} from 'application/hooks';
-import {getUser} from 'reducers/auth';
+import {useBem} from 'application/hooks';
+import {skipToken} from '@reduxjs/toolkit/query';
+import {useReactionUsersInfiniteQuery} from '../../../profileApi';
 import {useGoToRoute} from 'routing/navigation';
 import {ROUTE_USER} from 'routing/paths';
 import {getDefaultAvatarUrl} from '../../../../../shared/avatar';
 import './reaction-pill.scss';
-
-interface IReactionUser {
-    id: number,
-    username: string,
-    gender: 'male' | 'female' | null,
-    reacted_at: string | null,
-}
 
 interface IReactionPillProps {
     logId: number,
@@ -27,10 +21,8 @@ interface IReactionPillProps {
 
 function ReactionPill({logId, logType, reaction, disabled, onReact, isOpen, onOpen, onClose}: IReactionPillProps) {
     const bem = useBem('reaction-pill');
-    const {http} = useComponents();
 
     const goToRoute = useGoToRoute();
-    const currentUser = useSelector(getUser);
     const popoverId = useId();
     const rootRef = useRef<HTMLDivElement>(null);
     const popoverRef = useRef<HTMLDivElement>(null);
@@ -39,14 +31,12 @@ function ReactionPill({logId, logType, reaction, disabled, onReact, isOpen, onOp
     const pressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     const pressRef = useRef<{pointerId: number, x: number, y: number,} | null>(null);
     const suppressClickRef = useRef(false);
-    const requestRef = useRef(0);
     const focusPopoverRef = useRef(false);
-    const [users, setUsers] = useState<IReactionUser[]>([]);
-    const [nextPage, setNextPage] = useState<number | null>(null);
-    const [total, setTotal] = useState(reaction.count);
-    const [isLoading, setLoading] = useState(false);
-    const [error, setError] = useState('');
-    const [failedPage, setFailedPage] = useState(1);
+    const {currentData, isFetching: isLoading, isError, isFetchNextPageError, refetch, hasNextPage, fetchNextPage} =
+        useReactionUsersInfiniteQuery(isOpen ? {id: logId, type: logType, emoji: reaction.emoji} : skipToken);
+    const users = currentData?.pages.flatMap(page => page.users) || [];
+    const total = currentData?.pages[0]?.count ?? reaction.count;
+    const error = isError && !isLoading ? 'Не удалось загрузить список' : '';
     const [position, setPosition] = useState<{left: number, top: number,} | null>(null);
 
     const clearCloseTimer = useCallback(() => {
@@ -66,9 +56,6 @@ function ReactionPill({logId, logType, reaction, disabled, onReact, isOpen, onOp
 
     const open = () => {
         clearCloseTimer();
-        if (!isOpen) {
-            setLoading(true);
-        }
         onOpen();
     };
 
@@ -91,49 +78,6 @@ function ReactionPill({logId, logType, reaction, disabled, onReact, isOpen, onOp
             scheduleClose();
         }
     };
-
-    const loadPage = useCallback(async (page: number) => {
-        requestRef.current += 1;
-        const requestId = requestRef.current;
-        setLoading(true);
-        setError('');
-        setFailedPage(page);
-        if (page === 1) {
-            setUsers([]);
-            setNextPage(null);
-        }
-        try {
-            const response = await http.get('/users/user/log_reaction_users/', {
-                type: logType,
-                id: logId,
-                emoji: reaction.emoji,
-                page,
-            });
-            if (requestId !== requestRef.current) {
-                return;
-            }
-            setUsers(previous => page === 1 ? response.users : previous.concat(response.users));
-            setNextPage(response.next_page);
-            setTotal(response.count);
-        } catch (e) {
-            if (requestId === requestRef.current) {
-                setError('Не удалось загрузить список');
-            }
-        } finally {
-            if (requestId === requestRef.current) {
-                setLoading(false);
-            }
-        }
-    }, [http, logId, logType, reaction.emoji]);
-
-    useEffect(() => {
-        if (isOpen) {
-            loadPage(1);
-        }
-        return () => {
-            requestRef.current += 1;
-        };
-    }, [isOpen, loadPage, reaction.count, reaction.selected, currentUser?.id]);
 
     useEffect(() => () => {
         clearCloseTimer();
@@ -388,17 +332,17 @@ function ReactionPill({logId, logType, reaction, disabled, onReact, isOpen, onOp
                                 <button
                                     type='button'
                                     className={bem.element('more')}
-                                    onClick={() => loadPage(failedPage)}
+                                    onClick={() => void (isFetchNextPageError ? fetchNextPage() : refetch())}
                                 >
                                     Попробовать снова
                                 </button>
                             </div>
                         )}
-                        {!isLoading && !error && nextPage !== null && (
+                        {!isLoading && !error && hasNextPage && (
                             <button
                                 type='button'
                                 className={bem.element('more')}
-                                onClick={() => loadPage(nextPage)}
+                                onClick={() => void fetchNextPage()}
                             >
                                 Показать ещё
                             </button>

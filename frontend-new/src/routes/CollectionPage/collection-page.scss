@@ -1,13 +1,14 @@
-@import "style/colors";
-@import "style/project-fonts";
-@import "style/mixins";
-@import "style/breakpoints";
+@use "sass:color";
+@use "style/colors";
+@use "style/project-fonts" as fonts;
+@use "style/mixins";
+@use "style/breakpoints";
 
 .collection-page {
-    @include default-page;
+    @include mixins.default-page;
 
     &__back {
-        @include body2;
+        @include fonts.body2;
         display: inline-flex;
         align-items: center;
         gap: 0.4rem;
@@ -16,12 +17,12 @@
         padding: 0;
         border: 0;
         background: transparent;
-        color: $newText2;
+        color: colors.$newText2;
         cursor: pointer;
 
         &:hover,
         &:focus-visible {
-            color: $newText3;
+            color: colors.$newText3;
         }
     }
 
@@ -32,7 +33,7 @@
         gap: 1.5rem;
         margin-bottom: 1.5rem;
         padding-bottom: 1.25rem;
-        border-bottom: 1px solid rgba($newBackground3, 0.55);
+        border-bottom: 1px solid rgba(colors.$newBackground3, 0.55);
     }
 
     &__heading {
@@ -40,49 +41,49 @@
     }
 
     &__description {
-        @include body1;
+        @include fonts.body1;
         margin-bottom: 1.5rem;
-        color: $newText2;
+        color: colors.$newText2;
         line-height: 1.6;
         white-space: pre-wrap;
         overflow-wrap: anywhere;
     }
 
     &__eyebrow {
-        @include subtitle2;
+        @include fonts.subtitle2;
         margin-bottom: 0.35rem;
-        color: $newAccent2;
+        color: colors.$newAccent2;
     }
 
     &__title {
-        @include headline5;
+        @include fonts.headline5;
         margin: 0;
         overflow-wrap: anywhere;
-        color: $newText3;
+        color: colors.$newText3;
     }
 
     &__meta {
-        @include body2;
+        @include fonts.body2;
         display: flex;
         align-items: center;
         flex-wrap: wrap;
         gap: 0.45rem 0.8rem;
         margin-top: 0.55rem;
-        color: $newText2;
+        color: colors.$newText2;
     }
 
     &__author {
         display: inline-flex;
         align-items: center;
-        color: $newText3;
+        color: colors.$newText3;
         text-decoration: none;
 
         &:hover {
-            color: $newAccent2;
+            color: colors.$newAccent2;
         }
 
         &_static:hover {
-            color: $newText3;
+            color: colors.$newText3;
         }
     }
 
@@ -116,13 +117,13 @@
     }
 
     &__setting-badge {
-        @include body2;
+        @include fonts.body2;
         flex-shrink: 0;
         padding: 0.55rem 0.8rem;
-        border: 1px solid rgba($newAccent2, 0.35);
+        border: 1px solid rgba(colors.$newAccent2, 0.35);
         border-radius: 999px;
-        background-color: rgba($newAccent2, 0.12);
-        color: $newText3;
+        background-color: rgba(colors.$newAccent2, 0.12);
+        color: colors.$newText3;
     }
 
     &__progress {
@@ -133,8 +134,8 @@
     }
 
     &__progress-value {
-        @include caption;
-        color: $newText2;
+        @include fonts.caption;
+        color: colors.$newText2;
         text-align: right;
     }
 
@@ -142,13 +143,13 @@
         height: 5px;
         overflow: hidden;
         border-radius: 999px;
-        background-color: rgba($newBackground3, 0.6);
+        background-color: rgba(colors.$newBackground3, 0.6);
     }
 
     &__progress-fill {
         height: 100%;
         border-radius: inherit;
-        background-color: $newAccent2;
+        background-color: colors.$newAccent2;
     }
 
     &__items {
@@ -163,9 +164,9 @@
         min-width: 0;
         align-self: start;
         padding: 0;
-        border: 1px solid rgba($newBackground3, 0.6);
+        border: 1px solid rgba(colors.$newBackground3, 0.6);
         border-radius: 0.4rem;
-        background-color: rgba($newBackground2, 0.92);
+        background-color: rgba(colors.$newBackground2, 0.92);
         color: inherit;
         text-decoration: none;
         transition: border-color 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease;
@@ -188,15 +189,15 @@
         }
 
         &:hover {
-            border-color: rgba($newAccent2, 0.55);
+            border-color: rgba(colors.$newAccent2, 0.55);
             transform: translateY(-2px);
-            box-shadow: 0 10px 24px rgba($newBackground1, 0.35);
+            box-shadow: 0 10px 24px rgba(colors.$newBackground1, 0.35);
         }
 
         &_captioned {
-            border-color: rgba($newAccent2, 0.35);
-            background-color: mix($newBackground3, $newBackground2, 20%);
-            box-shadow: 0 4px 14px rgba($newBackground1, 0.2);
+            border-color: rgba(colors.$newAccent2, 0.35);
+            background-color: color.mix(colors.$newBackground3, colors.$newBackground2, 20%);
+            box-shadow: 0 4px 14px rgba(colors.$newBackground1, 0.2);
 
             .collection-page__item-cover,
             .collection-page__item-image,
@@ -224,7 +225,7 @@
         aspect-ratio: 2 / 3;
         overflow: hidden;
         border-radius: 0.4rem;
-        background-color: $newBackground1;
+        background-color: colors.$newBackground1;
     }
 
     &__item-image,
@@ -245,8 +246,8 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        background: linear-gradient(145deg, rgba($newAccent2, 0.18), rgba($newAccent3, 0.35));
-        color: $newText2;
+        background: linear-gradient(145deg, rgba(colors.$newAccent2, 0.18), rgba(colors.$newAccent3, 0.35));
+        color: colors.$newText2;
         font-size: 1.6rem;
         font-weight: 600;
     }
@@ -257,7 +258,7 @@
         right: 0.5rem;
         bottom: 0.5rem;
         max-width: calc(100% - 1rem);
-        box-shadow: 0 4px 12px rgba($newBackground1, 0.3);
+        box-shadow: 0 4px 12px rgba(colors.$newBackground1, 0.3);
         pointer-events: none;
     }
 
@@ -267,12 +268,12 @@
         top: 0.5rem;
         left: 0.5rem;
         max-width: calc(100% - 1rem);
-        box-shadow: 0 4px 12px rgba($newBackground1, 0.3);
+        box-shadow: 0 4px 12px rgba(colors.$newBackground1, 0.3);
         pointer-events: none;
     }
 
     &__item-tooltip {
-        @include body2;
+        @include fonts.body2;
         position: absolute;
         z-index: 10;
         bottom: calc(100% + 0.6rem);
@@ -281,9 +282,9 @@
         max-width: min(240px, calc(100vw - 2rem));
         padding: 0.45rem 0.65rem;
         border-radius: 0.45rem;
-        background-color: $newBackground1;
-        color: $newText3;
-        box-shadow: 0 8px 20px rgba($newBackground1, 0.45);
+        background-color: colors.$newBackground1;
+        color: colors.$newText3;
+        box-shadow: 0 8px 20px rgba(colors.$newBackground1, 0.45);
         text-align: center;
         overflow-wrap: anywhere;
         pointer-events: none;
@@ -296,7 +297,7 @@
             top: 100%;
             left: 50%;
             border: 0.35rem solid transparent;
-            border-top-color: $newBackground1;
+            border-top-color: colors.$newBackground1;
             content: '';
             transform: translateX(-50%);
         }
@@ -322,18 +323,18 @@
     }
 
     &__group-title {
-        @include headline6;
+        @include fonts.headline6;
         margin: 0;
-        color: $newText3;
+        color: colors.$newText3;
     }
 
     &__group-count {
-        @include caption;
+        @include fonts.caption;
         min-width: 1.5rem;
         padding: 0.25rem 0.45rem;
         border-radius: 999px;
-        background-color: rgba($newAccent2, 0.14);
-        color: $newText2;
+        background-color: rgba(colors.$newAccent2, 0.14);
+        color: colors.$newText2;
         text-align: center;
     }
 
@@ -343,13 +344,13 @@
         align-items: center;
         justify-content: center;
         padding: 1rem;
-        border: 1px dashed rgba($newBackground3, 0.75);
+        border: 1px dashed rgba(colors.$newBackground3, 0.75);
         border-radius: 0.8rem;
-        color: $newText2;
+        color: colors.$newText2;
         text-align: center;
     }
 
-    @media (max-width: $mobile-width) {
+    @media (max-width: breakpoints.$mobile-width) {
         &__header {
             align-items: stretch;
             flex-direction: column;
@@ -384,12 +385,12 @@
 }
 
 .collection-page__item-caption {
-    @include body2;
+    @include fonts.body2;
     padding: 0.75rem;
-    border-top: 1px solid rgba($newAccent2, 0.25);
+    border-top: 1px solid rgba(colors.$newAccent2, 0.25);
     border-radius: 0 0 0.4rem 0.4rem;
-    background: linear-gradient(135deg, rgba($newAccent2, 0.1), transparent);
-    color: $newText3;
+    background: linear-gradient(135deg, rgba(colors.$newAccent2, 0.1), transparent);
+    color: colors.$newText3;
     line-height: 1.5;
     white-space: pre-wrap;
     overflow-wrap: anywhere;

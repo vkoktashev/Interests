@@ -1,4 +1,4 @@
-@import "style/colors";
+@use "style/colors";
 
 .lazy-trailers-block {
   margin-top: 14px;
@@ -6,7 +6,7 @@
   border: 1px solid rgba(255, 255, 255, 0.06);
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0)),
-    rgba($newBackground1, 0.5);
+    rgba(colors.$newBackground1, 0.5);
   padding: 14px;
   backdrop-filter: blur(8px);
 
@@ -19,7 +19,7 @@
     border: 0;
     background: transparent;
     padding: 0;
-    color: $newText3;
+    color: colors.$newText3;
     font: inherit;
     font-size: 1.05rem;
     font-weight: 500;
@@ -29,12 +29,12 @@
 
   &__icon {
     flex-shrink: 0;
-    color: $newText2;
+    color: colors.$newText2;
     transition: transform 0.2s ease, color 0.2s ease;
 
     &_open {
       transform: rotate(180deg);
-      color: $newText3;
+      color: colors.$newText3;
     }
   }
 
@@ -57,7 +57,7 @@
   }
 
   &__message {
-    color: $newText2;
+    color: colors.$newText2;
     font-size: 0.95rem;
     line-height: 1.45;
     border-radius: 12px;
@@ -66,7 +66,7 @@
     padding: 12px;
 
     &_error {
-      color: $newText3;
+      color: colors.$newText3;
       border-color: rgba(255, 255, 255, 0.18);
     }
   }

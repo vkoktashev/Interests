@@ -6,7 +6,6 @@ import {useComponents} from './services';
 import type {AppDispatch} from './store';
 
 export {useComponents};
-export {default as useFetch} from 'hooks/useFetch';
 export {default as useBem} from 'hooks/useBem';
 
 export function useUniqueId(prefix: string) {
