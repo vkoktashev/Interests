@@ -5,7 +5,7 @@ import {useCallback, useMemo, useRef, useState} from 'react';
 import {useComponents, useDispatch} from '@steroidsjs/core/hooks';
 import {formSubmit} from '@steroidsjs/core/actions/form';
 import {showNotification} from '@steroidsjs/core/actions/notifications';
-import {isSessionExpiredError} from '../../../../components/SafeJwtHttpComponent';
+import {isSessionExpiredError} from 'components/HttpComponent';
 import {savedNotification} from '../../../../shared/saveNotifications';
 
 interface IUserLogsProps {

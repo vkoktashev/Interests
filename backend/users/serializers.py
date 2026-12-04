@@ -5,6 +5,7 @@ from django.contrib.auth.password_validation import validate_password
 from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
+from rest_framework_simplejwt.exceptions import AuthenticationFailed
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer, TokenRefreshSerializer
 
 from games.models import Game
@@ -185,8 +186,18 @@ class MyTokenObtainPairSerializer(TokenObtainPairSerializer):
 
 
 class MyTokenRefreshSerializer(TokenRefreshSerializer):
+    def to_internal_value(self, data):
+        if isinstance(data, dict) and 'refreshToken' in data:
+            data = data.copy()
+            data['refresh'] = data['refreshToken']
+        return super().to_internal_value(data)
+
     def validate(self, attrs):
-        data = super().validate(attrs)
+        try:
+            data = super().validate(attrs)
+        except User.DoesNotExist as error:
+            raise AuthenticationFailed(_('User not found'), code='user_not_found') from error
+
         result = {"accessToken": data["access"]}
         if "refresh" in data:
             result["refreshToken"] = data["refresh"]

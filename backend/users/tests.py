@@ -89,9 +89,10 @@ class AuthTests(TestCase):
         refresh_token = response.json()['refresh']
 
         response = c.post(refresh_token_url, {'refresh': refresh_token})
-        self.assertTrue('accessToken' in response.json())
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
         new_access_token = response.json()['accessToken']
         self.assertNotEqual(access_token, new_access_token)
+        self.assertNotEqual(refresh_token, response.json()['refreshToken'])
 
         response = c.post(login_url, {'username': username, 'password': password})
         self.assertEqual(response.status_code, status.HTTP_200_OK)

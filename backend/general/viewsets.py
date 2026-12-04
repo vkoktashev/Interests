@@ -1,13 +1,14 @@
-from adrf.viewsets import GenericViewSet
-from rest_framework import status
+from django.utils.decorators import method_decorator
+from django.views.decorators.cache import never_cache
 from rest_framework.decorators import action
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
+from rest_framework.viewsets import GenericViewSet
 
-from general.services.auth import InvalidBearerTokenError, resolve_user_from_bearer
 from users.serializers import CurrentUserInfoSerializer
 
 
+@method_decorator(never_cache, name='dispatch')
 class GeneralViewSet(GenericViewSet):
     serializer_class = CurrentUserInfoSerializer
 
@@ -15,17 +16,8 @@ class GeneralViewSet(GenericViewSet):
         detail=False,
         methods=['get', 'post'],
         permission_classes=[AllowAny],
-        authentication_classes=[],
     )
     def init(self, request):
-        try:
-            user = request.user if request.user.is_authenticated else resolve_user_from_bearer(
-                request.headers.get('Authorization', '')
-            )
-        except InvalidBearerTokenError:
-            return Response({'detail': 'Invalid token.'}, status=status.HTTP_401_UNAUTHORIZED)
-
-        result = {}
-        if user:
-            result['user'] = CurrentUserInfoSerializer(user).data
-        return Response(result, status=status.HTTP_200_OK)
+        if not request.user.is_authenticated:
+            return Response({})
+        return Response({'user': CurrentUserInfoSerializer(request.user).data})

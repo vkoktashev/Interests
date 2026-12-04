@@ -21,7 +21,7 @@ import UserLogs from './views/UserLogs/UserLogs';
 import FriendsLogs from './views/FriendsLogs/FriendsLogs';
 import UserHeader from './views/UserHeader';
 import {showNotification} from '@steroidsjs/core/actions/notifications';
-import {isSessionExpiredError} from '../../components/SafeJwtHttpComponent';
+import {isSessionExpiredError} from 'components/HttpComponent';
 import {EMPTY_LIST_QUERY, LIST_QUERY_PARAMS} from './views/ItemsBlock/listQuery';
 
 const TABS = [

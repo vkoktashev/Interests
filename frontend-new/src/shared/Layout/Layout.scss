@@ -72,6 +72,25 @@
         grid-area: sidebar;
     }
 
+    &__connection-error {
+        position: fixed;
+        z-index: 20;
+        top: 72px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        width: max-content;
+        max-width: calc(100% - 24px);
+        padding: 12px;
+        border-radius: 8px;
+        background-color: $newBackground2;
+        color: $newText3;
+    }
+
     &__content {
         grid-area: content;
         padding: 15px;

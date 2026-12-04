@@ -13,7 +13,7 @@ import ShowBlock from './views/ShowBlock';
 import {ISetEpisodesPayload, IUnwatchedShow} from './views/types';
 import pluralizeRu from './views/pluralizeRu';
 import LoginForm from '../../modals/LoginForm';
-import {isSessionExpiredError} from '../../components/SafeJwtHttpComponent';
+import {isSessionExpiredError} from 'components/HttpComponent';
 import {saveFailedNotification, savedNotification} from '../../shared/saveNotifications';
 import './unwatched-page.scss';
 
