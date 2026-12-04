@@ -1,7 +1,6 @@
 import React from 'react';
 import {useBem} from '@steroidsjs/core/hooks';
-import Icon from '@steroidsjs/core/ui/content/Icon';
-import renderIcon from '@steroidsjs/bootstrap/utils/renderIcon';
+import Icon from 'ui/Icon';
 import './InputFieldView.scss';
 
 type TInputFieldViewProps = {
@@ -10,7 +9,7 @@ type TInputFieldViewProps = {
 	size?: 'sm' | 'md' | 'lg' | string,
 	disabled?: boolean,
 	errors?: any,
-	leadIcon?: any,
+	leadIcon?: React.ReactNode,
 	showClear?: boolean,
 	addonAfter?: React.ReactNode,
 	addonBefore?: React.ReactNode,
@@ -82,10 +81,11 @@ function InputFieldView(props: TInputFieldViewProps) {
 					</span>
 				)}
 
-				{props.leadIcon && renderIcon(props.leadIcon, {
-					className: bem.element('lead-icon'),
-					tabIndex: -1,
-				})}
+				{typeof props.leadIcon === 'string' ? (
+					<Icon name={props.leadIcon} className={bem.element('lead-icon')} />
+				) : props.leadIcon && (
+					<span className={bem.element('lead-icon')} aria-hidden='true'>{props.leadIcon}</span>
+				)}
 
 				{inputElement}
 
@@ -93,7 +93,6 @@ function InputFieldView(props: TInputFieldViewProps) {
 					<Icon
 						name='cross_8x8'
 						className={bem.element('icon-clear')}
-						tabIndex={-1}
 						onClick={props.onClear}
 					/>
 				)}

@@ -20,7 +20,6 @@ export default {
     'content.DashboardItemView': {lazy: () => require('@steroidsjs/bootstrap/content/Dashboard/DashboardItemView').default},
     'content.DetailView': {lazy: () => require('@steroidsjs/bootstrap/content/Detail/DetailView').default},
     'content.DropDownView': {lazy: () => require('@steroidsjs/bootstrap/content/DropDown/DropDownView').default},
-    'content.IconView': {lazy: () => require('@steroidsjs/bootstrap/content/Icon/IconView').default},
     'content.KanbanView': {lazy: () => require('@steroidsjs/bootstrap/content/Kanban/KanbanView').default},
     'content.KanbanColumnView': {lazy: () => require('@steroidsjs/bootstrap/content/Kanban/views/KanbanColumn/KanbanColumnView').default},
     'content.KanbanTaskView': {lazy: () => require('@steroidsjs/bootstrap/content/Kanban/views/KanbanTask/KanbanTaskView').default},

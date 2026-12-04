@@ -1,6 +1,6 @@
 import React from 'react';
 import isString from 'lodash-es/isString';
-import Icon from '@steroidsjs/core/ui/content/Icon';
+import Icon from 'ui/Icon';
 import {useBem} from '@steroidsjs/core/hooks';
 import './ButtonView.scss';
 

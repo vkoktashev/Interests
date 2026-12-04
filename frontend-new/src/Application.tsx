@@ -1,6 +1,5 @@
 import useApplication from '@steroidsjs/core/hooks/useApplication';
 import LocaleComponent from '@steroidsjs/core/components/LocaleComponent';
-import customIcons from 'icons/index';
 
 import 'style/index.scss';
 import HttpComponent from 'components/HttpComponent';
@@ -20,7 +19,6 @@ export const config = {
     onInit: ({ui}) => {
         ui.addViews(require('./ui/bootstrap').default);
         ui.addFormatters(require('@steroidsjs/core/ui/format').default);
-        ui.addIcons(require('@steroidsjs/bootstrap/icons/index').default(customIcons));
     },
     theme: {},
 };
