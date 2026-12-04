@@ -1,8 +1,9 @@
 import React, {useState, useEffect, useCallback, useRef, useMemo} from 'react';
+import {useForm, useWatch} from 'react-hook-form';
 import RandomCard from './views/RandomCard';
 import {useBem, useComponents, useDispatch, useSelector} from '@steroidsjs/core/hooks';
 import { getUser } from '@steroidsjs/core/reducers/auth';
-import {Button, CheckboxField, DropDownField, Form} from '@steroidsjs/core/ui/form';
+import {Button, CheckboxField, DropDownField, Form} from 'ui/form';
 import {showNotification} from '@steroidsjs/core/actions/notifications';
 import "./RandomPage.scss";
 
@@ -10,7 +11,17 @@ const categoriesEnum = [
     {id: 'games', label: 'Игры'},
     {id: 'shows', label: 'Сериалы'},
     {id: 'movies', label: 'Фильмы'},
-]
+] as const;
+
+interface IRandomValues {
+    games: boolean,
+    shows: boolean,
+    movies: boolean,
+    endedOnly: boolean,
+    allFromDb: boolean,
+    skipAnimation: boolean,
+    otherUserId: number | null,
+}
 
 const fallbackReelItems = [
     'Новый сериал',
@@ -47,7 +58,19 @@ function RandomPage() {
     const {http} = useComponents();
     const bem = useBem('RandomPage');
     const [winner, setWinner] = useState<null | any>(null);
-    const [partnerId, setPartnerId] = useState<number | null>(null);
+    const form = useForm<IRandomValues>({
+        defaultValues: {
+            games: false,
+            shows: false,
+            movies: false,
+            endedOnly: false,
+            allFromDb: false,
+            skipAnimation: false,
+            otherUserId: null,
+        },
+    });
+    const {resetField} = form;
+    const partnerId = useWatch({control: form.control, name: 'otherUserId'});
     const [isLoading, setLoading] = useState(false);
     const [isRevealing, setRevealing] = useState(false);
     const [revealKey, setRevealKey] = useState(0);
@@ -59,12 +82,16 @@ function RandomPage() {
     const resultRef = useRef<HTMLDivElement | null>(null);
     const reelTrackRef = useRef<HTMLDivElement | null>(null);
     const spinOffsetRef = useRef(0);
-    const partnerDataProvider = useMemo(() => ({
-        action: '/users/user/random_partners/',
-        onSearch: (action: string, params: Record<string, unknown>) => http.get(action, params),
-    }), [http]);
+    const loadPartners = useCallback(
+        (query: string): Promise<{id: number, label: string}[]> => http.get('/users/user/random_partners/', {query}),
+        [http],
+    );
 
-    const onSubmit = useCallback((values: any) => {
+    useEffect(() => {
+        resetField('otherUserId');
+    }, [resetField, user?.id]);
+
+    const onSubmit = useCallback((values: IRandomValues) => {
         if (!values?.games && !values?.movies && !values?.shows) {
             dispatch(showNotification('Выберите хотя бы одну категорию', 'warning', {timeOut: 3000}));
             return false;
@@ -241,6 +268,7 @@ function RandomPage() {
     return (
         <div className={bem.block()}>
             <Form
+                methods={form}
                 onSubmit={onSubmit}
                 className={bem.element('form')}
             >
@@ -262,9 +290,9 @@ function RandomPage() {
                         </div>
                         <div className={bem.element('checkbox-grid')}>
                             {
-                                categoriesEnum.map((category: any) => (
+                                categoriesEnum.map(category => (
                                     <CheckboxField
-                                        attribute={category.id}
+                                        name={category.id}
                                         label={category.label}
                                         key={category.id}
                                         className={bem.element('checkbox', {category: true})}
@@ -279,21 +307,17 @@ function RandomPage() {
                             Перекрёстный режим
                         </div>
                         <DropDownField
-                            attribute='otherUserId'
+                            key={user?.id ?? 'guest'}
+                            name='otherUserId'
                             label='Второй пользователь'
                             placeholder='Выберите пользователя'
                             searchPlaceholder='Найти по имени'
-                            dataProvider={partnerDataProvider}
-                            autoComplete
-                            autoFetch
-                            isSearchAutoFocus
+                            loadOptions={loadPartners}
                             disabled={!user}
-                            isFetchDisabled={!user}
                             showReset
                             maxHeight={260}
                             className={bem.element('partner-select')}
                             fieldLayoutClassName={bem.element('partner-field')}
-                            onChange={(selectedId: number | null) => setPartnerId(selectedId || null)}
                         />
                         {partnerId && (
                             <div className={bem.element('hint')}>
@@ -307,13 +331,13 @@ function RandomPage() {
                             Параметры поиска
                         </div>
                         <CheckboxField
-                            attribute='endedOnly'
+                            name='endedOnly'
                             label={__('Только завершенные сериалы')}
                             className={bem.element('checkbox')}
                         />
                         {!partnerId && (
                             <CheckboxField
-                                attribute='allFromDb'
+                                name='allFromDb'
                                 label={__('Искать по всей базе (неигранные/непросмотренные)')}
                                 className={bem.element('checkbox')}
                             />
@@ -321,13 +345,14 @@ function RandomPage() {
                     </div>
                     <div className={bem.element('divider')} />
                     <CheckboxField
-                        attribute='skipAnimation'
+                        name='skipAnimation'
                         label={__('Пропустить анимацию')}
                         className={bem.element('checkbox')}
                     />
                     <Button
                         type='submit'
                         label={isLoading ? 'Крутим...' : 'Крутануть'}
+                        disabled={isLoading}
                         className={bem.element('spin')}
                     />
                     {!user && (

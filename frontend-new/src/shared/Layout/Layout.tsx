@@ -3,7 +3,7 @@ import * as React from 'react';
 import {useBem, useSelector, useTheme} from '@steroidsjs/core/hooks';
 import {getRoute, getRouteParams} from '@steroidsjs/core/reducers/router';
 
-import {Button} from '@steroidsjs/core/ui/form';
+import {Button} from 'ui/form';
 import {Notifications} from '@steroidsjs/core/ui/layout';
 import Portal from '@steroidsjs/core/ui/layout/Portal';
 import ModalPortal from '@steroidsjs/core/ui/modal/ModalPortal';

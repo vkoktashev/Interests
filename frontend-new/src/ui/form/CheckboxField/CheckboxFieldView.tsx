@@ -16,6 +16,7 @@ type TCheckboxFieldViewProps = {
 	onChange?: (e: React.MouseEvent<HTMLDivElement>) => void,
 	hasOnlyLeafCheckboxes?: boolean,
 	inputProps: React.InputHTMLAttributes<HTMLInputElement>,
+	inputRef?: React.Ref<HTMLInputElement>,
 };
 
 function CheckboxFieldView(props: TCheckboxFieldViewProps) {
@@ -40,6 +41,7 @@ function CheckboxFieldView(props: TCheckboxFieldViewProps) {
 		>
 			<input
 				{...props.inputProps}
+				ref={props.inputRef}
 				id={inputId}
 				disabled={props.disabled}
 				required={props.required}

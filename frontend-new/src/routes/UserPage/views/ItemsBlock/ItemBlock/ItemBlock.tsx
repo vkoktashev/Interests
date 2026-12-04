@@ -11,7 +11,7 @@ import useWindowDimensions from '../../../../../hooks/useWindowDimensions';
 import {DEFAULT_PAGE_SIZE, LIST_QUERY_PARAMS, PAGE_SIZES} from '../listQuery';
 
 import "./item-block.scss";
-import {DropDownField, InputField} from '@steroidsjs/core/ui/form';
+import {DropDownField, InputField} from 'ui/form';
 
 const SORT_OPTIONS = [
 	{field: 'score', type: 'number', isDescFirst: true, icon: <FaStar/>, title: 'Сортировать по оценке'},
@@ -106,7 +106,7 @@ function ItemBlock({ items, statuses, fields, name }) {
 								{collapse ? <FaAngleDown/> : <FaAngleUp/>}
 							</button>
 						</div>
-						<DropDownField
+						<DropDownField<string>
 							value={statusFilters}
 							onChange={value => setUrlQuery({
 								status: Array.isArray(value) ? value : [],

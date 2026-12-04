@@ -11,7 +11,7 @@ type TBadge = {
 	className?: string,
 };
 
-type TButtonViewProps = {
+export type TButtonViewProps = {
 	label?: React.ReactNode,
 	hint?: string,
 	icon?: string,
@@ -109,6 +109,7 @@ function ButtonView(props: TButtonViewProps) {
 		return (
 			<a
 				className={className}
+				aria-disabled={props.disabled || undefined}
 				href={props.href || props.url}
 				onClick={props.onClick}
 				style={props.style}

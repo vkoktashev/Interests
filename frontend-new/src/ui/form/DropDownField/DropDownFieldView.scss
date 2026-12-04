@@ -68,6 +68,9 @@
     min-width: 0;
     padding: 0 42px 0 12px;
     position: relative;
+    background: transparent;
+    border: 0;
+    font: inherit;
     border-radius: inherit;
 
     &_reset {
@@ -93,14 +96,6 @@
     overflow: hidden;
     text-overflow: ellipsis;
     min-width: 0;
-  }
-
-  &__input {
-    position: absolute;
-    opacity: 0;
-    pointer-events: none;
-    width: 0;
-    height: 0;
   }
 
   &__icon-chevron,
@@ -153,6 +148,9 @@
 
   &__icon-close {
     right: 36px;
+    padding: 0;
+    background: transparent;
+    border: 0;
     cursor: pointer;
     opacity: 0.8;
 
@@ -175,7 +173,6 @@
   &__drop-down {
     width: min(var(--width), calc(100vw - 24px));
     max-width: calc(100vw - 24px);
-    max-height: var(--maxHeight);
     background: rgba($newBackground2, 0.96);
     border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: 12px;
@@ -185,8 +182,9 @@
   }
 
   &__drop-down-list {
-    max-height: 240px;
+    max-height: min(var(--maxHeight, 240px), 50vh);
     overflow: auto;
+    overscroll-behavior: contain;
     padding: 4px;
   }
 

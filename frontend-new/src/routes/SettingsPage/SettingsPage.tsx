@@ -1,9 +1,7 @@
 import SaveDock from '../../shared/SaveDock';
-import {formSubmit} from '@steroidsjs/core/actions/form';
-import {isEqual} from 'lodash-es';
-import useSavedValues from 'hooks/useSavedValues';
 import useUnsavedChanges from 'hooks/useUnsavedChanges';
 import React, {useState, useMemo, useCallback, useEffect, useRef} from 'react';
+import {useForm, useWatch} from 'react-hook-form';
 import LoadingOverlay from "react-loading-overlay";
 import {useBem, useComponents, useDispatch, useFetch, useSelector} from '@steroidsjs/core/hooks';
 import {getUser} from '@steroidsjs/core/reducers/auth';
@@ -11,8 +9,7 @@ import {showNotification} from '@steroidsjs/core/actions/notifications';
 import {openModal} from '@steroidsjs/core/actions/modal';
 import "./settings-page.scss";
 import {Loader} from '@steroidsjs/core/ui/layout';
-import {Button, CheckboxField, DropDownField, Form, RadioListField} from '@steroidsjs/core/ui/form';
-import {getFormValues} from '@steroidsjs/core/reducers/form';
+import {Button, CheckboxField, DropDownField, Form, RadioListField} from 'ui/form';
 import GoogleSignInButton from '../../shared/auth/GoogleSignInButton';
 import LoginForm from '../../modals/LoginForm';
 import {savedNotification} from '../../shared/saveNotifications';
@@ -55,13 +52,29 @@ const steamRegionItems = [
 	},
 ];
 
-const SETTINGS_FORM_ID = 'settings_form_id';
+interface ISettingsValues {
+	email: string,
+	gender: string,
+	privacy: string,
+	steam_account_region: string,
+	notify_by_email: boolean,
+	notify_by_telegram: boolean,
+	receive_games_releases: boolean,
+	receive_movies_releases: boolean,
+	receive_movies_digital_releases: boolean,
+	receive_episodes_releases: boolean,
+	receive_people_releases: boolean,
+	receive_show_status_changes: boolean,
+	use_image_proxy: boolean,
+	compact_feed: boolean,
+}
 
-function SettingsPage() {
+function SettingsPage({user}: {user: {id?: number, email?: string} | null}) {
 	const bem = useBem('settings-page');
-	const user = useSelector(getUser);
 	const isAuthorized = Boolean(user?.id);
-	const formValues = useSelector(state => getFormValues(state, SETTINGS_FORM_ID));
+	const form = useForm<ISettingsValues>();
+	const {handleSubmit, reset, formState: {isDirty, defaultValues}} = form;
+	const formValues = useWatch({control: form.control});
 	const {http} = useComponents();
 	const dispatch = useDispatch();
 
@@ -69,7 +82,7 @@ function SettingsPage() {
 		url: '/users/user/user_settings/',
 		method: 'get',
 	}) : null, [isAuthorized]);
-	const {data: settings, isLoading} = useFetch(settingsFetchConfig);
+	const {data: settings, isLoading} = useFetch<ISettingsValues>(settingsFetchConfig);
 	const googleLinkStatusFetchConfig = useMemo(() => isAuthorized ? ({
 		url: '/users/auth/google_link_status/',
 		method: 'get',
@@ -95,18 +108,20 @@ function SettingsPage() {
 		&& !(formValues?.notify_by_telegram && isTelegramLinked);
 	const email = settings?.email || user?.email;
 
-	const {savedValues, markSaved} = useSavedValues(settings, String(user?.id));
-	const hasChanges = isAuthorized && !!formValues && !!savedValues && !isEqual(formValues, savedValues);
+	const hasChanges = isAuthorized && !!settings && isDirty;
 	const [isSaving, setSaving] = useState(false);
 	const [saveError, setSaveError] = useState('');
 	const savingRef = useRef(false);
 	useUnsavedChanges(hasChanges || isSaving);
 	useEffect(() => {
+		reset(settings || {});
+	}, [reset, settings]);
+	useEffect(() => {
 		if (!hasChanges) setSaveError('');
 	}, [hasChanges]);
 
-	const patchSettings = useCallback(async (values) => {
-		if (savingRef.current) {
+	const patchSettings = useCallback(async (values: ISettingsValues) => {
+		if (!settings || savingRef.current) {
 			return;
 		}
 		savingRef.current = true;
@@ -115,7 +130,7 @@ function SettingsPage() {
 		const submittedValues = {...values};
 		try {
 			await http.send('PATCH', '/users/user/user_settings/', submittedValues);
-			markSaved(submittedValues);
+			reset(submittedValues);
 			dispatch(savedNotification());
 		} catch {
 			setSaveError('Не удалось сохранить настройки. Попробуйте ещё раз.');
@@ -123,7 +138,7 @@ function SettingsPage() {
 			savingRef.current = false;
 			setSaving(false);
 		}
-	}, [http, dispatch, markSaved]);
+	}, [http, dispatch, reset, settings]);
 
 	const onGoogleLink = useCallback(async (credential: string) => {
 		setGoogleActionLoading(true);
@@ -203,11 +218,8 @@ function SettingsPage() {
 					text='Загрузка...'
 				>
 					<Form
-						formId={SETTINGS_FORM_ID}
-						initialValues={settings}
+						methods={form}
 						onSubmit={patchSettings}
-						useRedux
-						autoDestroy
 					>
 						<fieldset className={bem.element('fields')} disabled={isSaving}>
 							<div className={bem.element('grid')}>
@@ -216,19 +228,19 @@ function SettingsPage() {
 										Профиль
 									</h3>
 									<RadioListField
-										attribute='gender'
+										name='gender'
 										items={genderItems}
 										label={__('Пол')}
 										fieldLayoutClassName={bem.element('dropdown')}
 									/>
 									<DropDownField
-										attribute='privacy'
+										name='privacy'
 										items={privacyItems}
 										label={__('Кто может видеть мой профиль')}
 										fieldLayoutClassName={bem.element('dropdown')}
 									/>
 									{
-										settings?.privacy !== formValues?.privacy && formValues?.privacy === 'Никто' && (
+										defaultValues?.privacy !== formValues?.privacy && formValues?.privacy === 'Никто' && (
 											<div className={bem.element('warning')}>
 												{__('Внимание! Полное закрытие профиля удалит вас из подписок других пользователей!')}
 											</div>
@@ -246,11 +258,11 @@ function SettingsPage() {
 											</p>
 											<div className={bem.element('option-list')}>
 												<CheckboxField
-													attribute="notify_by_email"
+													name="notify_by_email"
 													label={__('на почту')}
 												/>
 												<CheckboxField
-													attribute="notify_by_telegram"
+													name="notify_by_telegram"
 													label={__('в Telegram')}
 													disabled={!isTelegramLinked}
 												/>
@@ -272,27 +284,27 @@ function SettingsPage() {
 									)}
 									<div className={bem.element('option-list')}>
 										<CheckboxField
-											attribute="receive_games_releases"
+											name="receive_games_releases"
 											label={__('релиз новых игр')}
 										/>
 										<CheckboxField
-											attribute="receive_movies_releases"
+											name="receive_movies_releases"
 											label={__('релиз новых фильмов')}
 										/>
 										<CheckboxField
-											attribute="receive_movies_digital_releases"
+											name="receive_movies_digital_releases"
 											label={__('цифровой релиз фильмов')}
 										/>
 										<CheckboxField
-											attribute="receive_episodes_releases"
+											name="receive_episodes_releases"
 											label={__('релиз новых серий сериалов')}
 										/>
 										<CheckboxField
-											attribute="receive_people_releases"
+											name="receive_people_releases"
 											label={__('релизы работ отслеживаемых людей')}
 										/>
 										<CheckboxField
-											attribute="receive_show_status_changes"
+											name="receive_show_status_changes"
 											label={__('изменения статуса сериалов')}
 										/>
 									</div>
@@ -303,7 +315,7 @@ function SettingsPage() {
 									</h3>
 									<div className={bem.element('option-list')}>
 										<CheckboxField
-											attribute="use_image_proxy"
+											name="use_image_proxy"
 											label={__('Прокси для картинок с TMDB')}
 										/>
 									</div>
@@ -318,7 +330,7 @@ function SettingsPage() {
 											title='Показывает записи без обложек в более плотном виде. В ленте друзей автор указан прямо в строке записи.'
 										>
 											<CheckboxField
-												attribute="compact_feed"
+												name="compact_feed"
 												label={__('Компактный вид ленты')}
 											/>
 										</div>
@@ -332,7 +344,7 @@ function SettingsPage() {
 										Регион нужен, чтобы показывать цену Steam для вашего аккаунта.
 									</p>
 									<DropDownField
-										attribute='steam_account_region'
+										name='steam_account_region'
 										items={steamRegionItems}
 										label={__('Регион Steam аккаунта')}
 										fieldLayoutClassName={bem.element('dropdown')}
@@ -399,10 +411,14 @@ function SettingsPage() {
 				visible={hasChanges || isSaving}
 				isSaving={isSaving}
 				error={saveError}
-				onSave={() => dispatch(formSubmit(SETTINGS_FORM_ID))}
+				onSave={() => void handleSubmit(patchSettings)()}
 			/>
 		</div>
 	);
 }
 
-export default SettingsPage;
+export default function SettingsPageRoute() {
+	const user = useSelector(getUser);
+
+	return <SettingsPage key={user?.id ?? 'guest'} user={user} />;
+}

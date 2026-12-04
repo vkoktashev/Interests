@@ -220,7 +220,7 @@ function UserPage() {
 						{activeCategory === "Лента" && (
 							<div>
 								<div hidden={!user.is_available}>
-									<UserLogs userId={userId} onLoad={onFeedLoad}/>
+									<UserLogs key={userId} userId={userId} onLoad={onFeedLoad}/>
 								</div>
 								<h4 hidden={user.is_available || isLoading}>
 									<FaLock style={{marginRight: "1rem"}}/>

@@ -21,7 +21,7 @@ import LoginForm from '../../modals/LoginForm';
 import './season-page.scss';
 import {setSaveEpisodes} from '../../actions/modals';
 import {Loader} from '@steroidsjs/core/ui/layout';
-import {TextField} from '@steroidsjs/core/ui/form';
+import {TextField} from 'ui/form';
 import {nivoTheme} from '../UserPage/views/StatisticsBlock/chartConfig';
 import {saveFailedNotification, savedNotification} from '../../shared/saveNotifications';
 

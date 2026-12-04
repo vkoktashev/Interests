@@ -8,7 +8,7 @@ import {useComponents, useDispatch, useSelector} from '@steroidsjs/core/hooks';
 import {getUser} from '@steroidsjs/core/reducers/auth';
 import { setSaveEpisodes } from "actions/modals";
 import {showNotification} from '@steroidsjs/core/actions/notifications';
-import {Button} from '@steroidsjs/core/ui/form';
+import {Button} from 'ui/form';
 
 function getEpisodeAirDate(airDate: unknown): number | null {
 	const value = String(airDate || '');

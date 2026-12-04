@@ -6,7 +6,7 @@ import LoginForm from '../../modals/LoginForm';
 import {getUser} from '@steroidsjs/core/reducers/auth';
 import {ROUTE_FAQ, ROUTE_SEARCH, ROUTE_USER} from '../index';
 import {goToRoute} from '@steroidsjs/core/actions/router';
-import {Button} from '@steroidsjs/core/ui/form';
+import {Button} from 'ui/form';
 import NextReleaseCard from './views/NextReleaseCard/NextReleaseCard';
 import UnwatchedCard from './views/UnwatchedCard/UnwatchedCard';
 import TrendingBlock from './views/TrendingBlock/TrendingBlock';

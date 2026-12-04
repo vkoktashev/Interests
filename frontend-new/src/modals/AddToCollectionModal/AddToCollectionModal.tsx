@@ -1,7 +1,7 @@
 import React, {useMemo, useState} from 'react';
 import Modal from '@steroidsjs/core/ui/modal/Modal';
 import {IModalProps} from '@steroidsjs/core/ui/modal/Modal/Modal';
-import {Button} from '@steroidsjs/core/ui/form';
+import {Button} from 'ui/form';
 import {Loader} from '@steroidsjs/core/ui/layout';
 import {goToRoute} from '@steroidsjs/core/actions/router';
 import {showNotification} from '@steroidsjs/core/actions/notifications';

@@ -1,6 +1,6 @@
 import React, {useEffect, useMemo, useState} from 'react';
 import {useBem, useComponents} from '@steroidsjs/core/hooks';
-import {Button} from '@steroidsjs/core/ui/form';
+import {Button} from 'ui/form';
 import "./confirm-page.scss";
 import {ROUTE_ROOT} from '../index';
 

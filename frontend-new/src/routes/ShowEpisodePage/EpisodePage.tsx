@@ -17,7 +17,7 @@ import LazyTrailersBlock from '../../shared/LazyTrailersBlock';
 import {ROUTE_SHOW, ROUTE_SHOW_SEASON} from '../index';
 import LoginForm from '../../modals/LoginForm';
 import "./episode-page.scss";
-import {TextField} from '@steroidsjs/core/ui/form';
+import {TextField} from 'ui/form';
 import SaveDock from '../../shared/SaveDock';
 
 

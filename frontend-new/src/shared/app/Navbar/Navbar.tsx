@@ -8,7 +8,7 @@ import {useBem, useDispatch, useSelector} from '@steroidsjs/core/hooks';
 import {getUser} from '@steroidsjs/core/reducers/auth';
 import {goToRoute} from '@steroidsjs/core/actions/router';
 import {openModal} from '@steroidsjs/core/actions/modal';
-import {Button} from '@steroidsjs/core/ui/form';
+import {Button} from 'ui/form';
 import LoginForm from '../../../modals/LoginForm';
 import {ROUTE_ROOT, ROUTE_SEARCH, ROUTE_USER} from '../../../routes';
 import {toggleSidebar} from '../../../actions/modals';

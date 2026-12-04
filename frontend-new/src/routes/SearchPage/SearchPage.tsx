@@ -1,9 +1,8 @@
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
+import {useForm, useWatch} from 'react-hook-form';
 import LoadingOverlay from 'react-loading-overlay';
-import {Form, InputField} from '@steroidsjs/core/ui/form';
+import {Form, InputField} from 'ui/form';
 import Pagination from '@steroidsjs/core/ui/list/Pagination/Pagination';
-import {formChange} from '@steroidsjs/core/actions/form';
-import {getFormValues} from '@steroidsjs/core/reducers/form';
 import {getRouteParams} from '@steroidsjs/core/reducers/router';
 import {useComponents, useDispatch, useSelector} from '@steroidsjs/core/hooks';
 import {push, replace} from 'connected-react-router';
@@ -46,7 +45,6 @@ import './search-page.scss';
 const PAGE_SIZE = 12;
 const TMDB_PAGE_SIZE = 20;
 const TMDB_MAX_PAGES = 500;
-const SEARCH_PAGE_FORM = 'search_page_form';
 const GAME_TYPES_STORAGE_KEY = 'search.gameTypes';
 const PLATFORMS_STORAGE_KEY = 'search.platforms';
 
@@ -378,7 +376,11 @@ function SearchPage() {
 	const {year, genre, original_language, min_rating, sort} = routeParams;
 	const mediaFilters = useMemo(() => readMediaFilters({year, genre, original_language, min_rating, sort}),
 		[year, genre, original_language, min_rating, sort]);
-	const queryInput = useSelector(state => getFormValues(state, SEARCH_PAGE_FORM)?.query) ?? queryFromRoute;
+	const form = useForm<Pick<ISearchFormValues, 'query' | 'platformIds'>>({
+		defaultValues: {query: queryFromRoute, platformIds: selectedPlatformIds},
+	});
+	const {reset, setValue} = form;
+	const queryInput = useWatch({control: form.control, name: 'query'});
 	const hasSearch = isMediaCategory || Boolean(queryFromRoute);
 	const searchValues = useMemo(() => ({
 		query: queryFromRoute,
@@ -578,7 +580,7 @@ function SearchPage() {
 		navigateToSearch({...searchValues, query, page: 1});
 	}, [navigateToSearch, searchValues]);
 
-	const submitSearch = useCallback((values: Pick<ISearchFormValues, 'query'>) => {
+	const submitSearch = useCallback((values: Pick<ISearchFormValues, 'query' | 'platformIds'>) => {
 		submitQuery(values.query);
 	}, [submitQuery]);
 
@@ -620,14 +622,8 @@ function SearchPage() {
 	}, [navigateToSearch, searchValues, selectedPlatformIds]);
 
 	useEffect(() => {
-		dispatch(formChange(SEARCH_PAGE_FORM, {
-			query: queryFromRoute,
-			page: currentPage,
-			activeCategory,
-			gameTypes: selectedGameTypes,
-			platformIds: selectedPlatformIds,
-		}));
-	}, [activeCategory, currentPage, dispatch, queryFromRoute, selectedGameTypes, selectedPlatformIds]);
+		reset({query: queryFromRoute, platformIds: selectedPlatformIds});
+	}, [activeCategory, currentPage, queryFromRoute, reset, selectedGameTypes, selectedPlatformIds]);
 
 	useEffect(() => {
 		void runSearch(searchValues);
@@ -673,17 +669,9 @@ function SearchPage() {
 		<div className='search-page'>
 			<div className='search-page__body'>
 				<Form
-					formId={SEARCH_PAGE_FORM}
+					methods={form}
 					className='search-page__form'
-					initialValues={{
-						query: queryFromRoute,
-						page: currentPage,
-						activeCategory,
-						gameTypes: selectedGameTypes,
-						platformIds: selectedPlatformIds,
-					}}
 					onSubmit={submitSearch}
-					useRedux
 				>
 					<div className='search-page__form-head'>
 						<div>
@@ -693,7 +681,7 @@ function SearchPage() {
 					</div>
 					<div className='search-page__input-wrap'>
 						<InputField
-							attribute='query'
+							name='query'
 							inputProps={{onKeyDown: submitSearchOnEnter}}
 							label={__('Что ищем')}
 						/>
@@ -720,7 +708,7 @@ function SearchPage() {
 								mediaFilters: readMediaFilters(filters),
 							})}
 							onBrowse={() => {
-								dispatch(formChange(SEARCH_PAGE_FORM, {query: ''}));
+								setValue('query', '');
 								submitQuery('');
 							}}
 						/>

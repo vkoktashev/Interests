@@ -1,5 +1,5 @@
 import React, {useMemo} from 'react';
-import {DropDownField} from '@steroidsjs/core/ui/form';
+import {DropDownField} from 'ui/form';
 import {useBem} from '@steroidsjs/core/hooks';
 import CheckboxFieldView from '../../ui/form/CheckboxField/CheckboxFieldView';
 import {GAME_TYPE_OPTIONS, IGamePlatform, PC_PLATFORM_ID, TGameTypeId} from './views/searchTypes';
@@ -57,12 +57,10 @@ function GameFilters({
 				<div className={bem.element('section')}>
 					<div className={bem.element('title')}>Платформы</div>
 					<DropDownField
-						attribute='platformIds'
-						autoComplete
+						name='platformIds'
+						searchable
 						fieldLayoutClassName={bem.element('platforms')}
-						hasCloseOnSelect={false}
 						items={platformItems}
-						itemsContent={{type: 'checkbox'}}
 						maxHeight={320}
 						multiple
 						onClose={selectedIds => onPlatformChange(selectedIds.map(Number))}

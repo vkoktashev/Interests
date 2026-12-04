@@ -25,7 +25,7 @@ import {getRouteParam} from '@steroidsjs/core/reducers/router';
 import {Loader} from '@steroidsjs/core/ui/layout';
 import {openModal} from '@steroidsjs/core/actions/modal';
 import LoginForm from '../../modals/LoginForm';
-import {TextField} from '@steroidsjs/core/ui/form';
+import {TextField} from 'ui/form';
 
 export function MoviePage() {
 	const bem = useBem('movie-page');

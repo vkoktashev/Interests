@@ -1,11 +1,10 @@
 import useUnsavedChanges from 'hooks/useUnsavedChanges';
 import React, {useCallback, useEffect, useMemo, useState} from 'react';
+import {useForm, useWatch} from 'react-hook-form';
 import LoadingOverlay from 'react-loading-overlay';
 import {useBem, useComponents, useDispatch, useFetch, useSelector} from '@steroidsjs/core/hooks';
 import {getUser} from '@steroidsjs/core/reducers/auth';
-import {getFormValues} from '@steroidsjs/core/reducers/form';
-import {Button, Form} from '@steroidsjs/core/ui/form';
-import {formChange, formSubmit} from '@steroidsjs/core/actions/form';
+import {Button, Form} from 'ui/form';
 import {showNotification} from '@steroidsjs/core/actions/notifications';
 import {openModal} from '@steroidsjs/core/actions/modal';
 
@@ -17,22 +16,28 @@ import {isSessionExpiredError} from 'components/HttpComponent';
 import {saveFailedNotification, savedNotification} from '../../shared/saveNotifications';
 import './unwatched-page.scss';
 
-const FORM_ID = 'unwatchedEpisodesForm';
+type TEpisodeSelections = Record<string, boolean>;
 
 function UnwatchedPage() {
 	const bem = useBem('UnwatchedPage');
 	const dispatch = useDispatch();
 	const {http} = useComponents();
 	const [buttonIsLoading, setButtonLoading] = useState(false);
-	const [pendingFormValues, setPendingFormValues] = useState<Record<string, boolean> | null>(null);
+	const [draft, setDraft] = useState<{userId: number, values: TEpisodeSelections} | null>(null);
 	const user = useSelector(getUser);
 	const isAuthorized = Boolean(user?.id);
-	const formValues = useSelector(state => getFormValues(state, FORM_ID) || {});
+	const form = useForm<TEpisodeSelections>({defaultValues: {}});
+	const {reset, setValue} = form;
+	const formValues = useWatch({control: form.control});
 	const checkedKeys = useMemo(() => Object.entries(formValues).filter(([, value]) => Boolean(value)), [formValues]);
 	const checkedCount = checkedKeys.length;
 	const hasCheckedEpisodes = checkedCount > 0;
 
 	useUnsavedChanges(isAuthorized && hasCheckedEpisodes);
+
+	useEffect(() => {
+		reset(draft && draft.userId === user?.id ? draft.values : {});
+	}, [draft, reset, user?.id]);
 
 	const fetchConfig = useMemo(() => (isAuthorized ? {
 		url: '/shows/show/unwatched_episodes/',
@@ -76,13 +81,13 @@ function UnwatchedPage() {
 
 	const hideWatchedEpisodes = useCallback((showId: string, payload: ISetEpisodesPayload) => {
 		const watchedEpisodes = payload.episodes.filter(episode => episode.score > -1);
-		watchedEpisodes.forEach(episode => dispatch(formChange(FORM_ID, [showId, episode.tmdb_id].join('_'), false)));
+		watchedEpisodes.forEach(episode => setValue([showId, episode.tmdb_id].join('_'), false));
 		setMarkedEpisodeIds(prev => {
 			const next = new Set(prev);
 			watchedEpisodes.forEach(episode => next.add(episode.tmdb_id));
 			return next;
 		});
-	}, [dispatch]);
+	}, [setValue]);
 
 	const setEpisodeScore = useCallback(async (showId: string, payload: ISetEpisodesPayload) => {
 		try {
@@ -96,7 +101,7 @@ function UnwatchedPage() {
 		}
 	}, [dispatch, setEpisodesStatus, hideWatchedEpisodes]);
 
-	const onSubmit = useCallback(async (values: Record<string, boolean>) => {
+	const onSubmit = useCallback(async (values: TEpisodeSelections) => {
 		setButtonLoading(true);
 		const showsMap = new Map<string, Array<{tmdb_id: number; score: number}>>();
 
@@ -141,16 +146,16 @@ function UnwatchedPage() {
 					});
 
 				return result;
-			}, {} as Record<string, boolean>);
-			setPendingFormValues(failedValues);
+			}, {} as TEpisodeSelections);
+			setDraft({userId: user.id, values: failedValues});
 		} else if (results.some(result => result.status === 'failed')) {
 			dispatch(showNotification('Не удалось сохранить все отметки. Повторите сохранение.', 'error'));
 		} else {
-			setPendingFormValues(null);
+			setDraft(null);
 			dispatch(savedNotification());
 		}
 		setButtonLoading(false);
-	}, [dispatch, setEpisodesStatus, hideWatchedEpisodes]);
+	}, [dispatch, setEpisodesStatus, hideWatchedEpisodes, user?.id]);
 
 	if (!isAuthorized) {
 		return (
@@ -179,11 +184,8 @@ function UnwatchedPage() {
 		<div className={bem.block()}>
 			<Form
 				className={bem.element('body')}
-				formId={FORM_ID}
-				initialValues={pendingFormValues || undefined}
+				methods={form}
 				onSubmit={onSubmit}
-				useRedux
-				autoDestroy
 			>
 				<section className={bem.element('hero')}>
 					<div>
@@ -240,7 +242,7 @@ function UnwatchedPage() {
 					</div>
 					<Button
 						className={bem.element('save-episodes-button')}
-						onClick={() => dispatch(formSubmit(FORM_ID))}
+						type='submit'
 						isLoading={buttonIsLoading}
 					>
 						Сохранить

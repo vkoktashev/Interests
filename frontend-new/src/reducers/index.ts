@@ -1,7 +1,6 @@
 // eslint-disable-next-line import/no-extraneous-dependencies
 import {combineReducers} from 'redux';
 import {
-    form,
     auth,
     fields,
     list,
@@ -12,7 +11,6 @@ import {
 import projectModals from './modals';
 
 export default (asyncReducers: any) => combineReducers({
-    form,
     auth,
     fields,
     list,

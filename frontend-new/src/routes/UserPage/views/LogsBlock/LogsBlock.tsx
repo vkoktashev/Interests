@@ -1,21 +1,32 @@
-import React, {useCallback, useEffect, useRef, useState} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
+import {useForm, useWatch} from 'react-hook-form';
 import { FaAngleDown, FaAngleUp } from "react-icons/fa";
 import {useBem, useDispatch, useSelector} from '@steroidsjs/core/hooks';
-import {DropDownField, Form, InputField} from '@steroidsjs/core/ui/form';
-import {formChange, formSubmit} from '@steroidsjs/core/actions/form';
+import {DropDownField, Form, InputField} from 'ui/form';
 import Pagination from '@steroidsjs/core/ui/list/Pagination/Pagination';
-import {getFormValues} from '@steroidsjs/core/reducers/form';
 import {getUser} from '@steroidsjs/core/reducers/auth';
+import {showNotification} from '@steroidsjs/core/actions/notifications';
+import {isSessionExpiredError} from 'components/HttpComponent';
+import axios from 'axios';
 import LogsByDay from "./LogsByDay/LogsByDay";
 import useWindowDimensions from '../../../../hooks/useWindowDimensions';
 import "./LogsBlock.scss";
+
+export interface ILogFilters {
+	page: number,
+	page_size: number,
+	query: string,
+	filters: string[],
+}
+
+const EMPTY_FILTERS: string[] = [];
 
 interface ILogsBlockProps {
 	logs: {count: number, log: any[], compact_feed?: boolean},
 	showUsername?: boolean,
 	onDeleteLog: (logType: string, logId: number) => void,
-	formId: string,
-	onFormSubmit: (values: any) => void,
+	reloadKey?: number,
+	loadLogs: (values: ILogFilters) => Promise<void>,
 	className?: string,
 }
 
@@ -23,7 +34,12 @@ function LogsBlock(props: ILogsBlockProps) {
 	const bem = useBem('LogsBlock');
 	const dispatch = useDispatch();
 	const currentUserId = useSelector(state => getUser(state)?.id);
-	const formValues = useSelector(state => getFormValues(state, props.formId));
+	const form = useForm<ILogFilters>({
+		defaultValues: {page: 1, page_size: 25, query: '', filters: []},
+	});
+	const {setValue} = form;
+	const {page = 1, page_size: pageSize = 25, query = '', filters = EMPTY_FILTERS} = useWatch({control: form.control});
+	const {loadLogs, reloadKey} = props;
 	const logsRef = useRef<HTMLDivElement | null>(null);
 	const [collapse, setCollapse] = useState(true);
 	const { width } = useWindowDimensions();
@@ -33,48 +49,31 @@ function LogsBlock(props: ILogsBlockProps) {
 	};
 
 	useEffect(() => {
-		dispatch(formSubmit(props.formId));
-	}, [dispatch, props.formId, currentUserId]);
-
-	const submitForm = useCallback(() => {
-		dispatch(formSubmit(props.formId));
-	}, [dispatch, props.formId]);
-
-	const formValuesRef = useRef(formValues);
-	formValuesRef.current = formValues;
-
-	// DropDownField also calls onChange when it syncs its initial value on mount,
-	// so submit only when the value differs from the one rendered before the change.
-	const submitOnDropDownChange = useCallback((attribute: string, value: any) => {
-		const normalize = (item: any) => JSON.stringify(Array.isArray(item) && !item.length ? null : item ?? null);
-		if (normalize(value) !== normalize(formValuesRef.current?.[attribute])) {
-			submitForm();
-		}
-	}, [submitForm]);
+		let active = true;
+		loadLogs({page, page_size: pageSize, query, filters}).catch(error => {
+			if (active && !isSessionExpiredError(error) && !axios.isCancel(error)) {
+				dispatch(showNotification('Не удалось загрузить логи', 'error'));
+			}
+		});
+		return () => { active = false; };
+	}, [currentUserId, dispatch, filters, loadLogs, page, pageSize, query, reloadKey]);
 
 	return (
 		<div className={bem(bem.block(), props.className)}>
-			<Form
-				formId={props.formId}
-				initialValues={{
-					page: 1,
-					page_size: 25,
-				}}
-				onSubmit={props.onFormSubmit}
-				useRedux
-			>
+			<Form methods={form}>
 				<div className='LogsBlock__header'>
 					<div className={bem.element('row')}>
 						<div className={bem.element('row', 'stretch')}>
 								<InputField
-									attribute='query'
+									name='query'
 									placeholder='Поиск'
 									label={__('Поиск')}
-									aria-label='Поиск'
+									inputProps={{'aria-label': 'Поиск'}}
 									fieldLayoutClassName='LogsBlock__search-input'
-									onChange={submitForm}
+									onChange={() => setValue('page', 1)}
 								/>
 							<button
+								type='button'
 								className='LogsBlock__mobile-expand'
 								onClick={toggleCollapse}
 							>
@@ -85,7 +84,7 @@ function LogsBlock(props: ILogsBlockProps) {
 						</div>
 
 						<DropDownField
-							attribute='filters'
+							name='filters'
 							label={"Тип логов"}
 							items={[
 								{ id: "game", label: "Игры" },
@@ -97,15 +96,15 @@ function LogsBlock(props: ILogsBlockProps) {
 							multiple
 							showReset
 							fieldLayoutClassName={bem.element('dropdown', {hidden: collapse && width < 540})}
-							onChange={value => submitOnDropDownChange('filters', value)}
+							onChange={() => setValue('page', 1)}
 						/>
 					</div>
 					<DropDownField
-						attribute='page_size'
+						name='page_size'
 						label={__('Записей на странице')}
 						items={[5, 10, 25, 50, 100].map(item => ({id: item, label: item}))}
 						fieldLayoutClassName={bem.element('dropdown', {hidden: collapse && width < 540})}
-						onChange={value => submitOnDropDownChange('page_size', value)}
+						onChange={() => setValue('page', 1)}
 					/>
 				</div>
 			</Form>
@@ -121,13 +120,12 @@ function LogsBlock(props: ILogsBlockProps) {
 				aroundCount={3}
 				list={{
 					total: props.logs.count,
-					page: formValues?.page,
-					pageSize: formValues?.page_size,
+					page,
+					pageSize,
 				}}
 				showSteps
-				onChange={page => {
-					dispatch(formChange(props.formId, 'page', page));
-					submitForm();
+				onChange={nextPage => {
+					setValue('page', nextPage);
 					logsRef.current?.scrollIntoView({
 						behavior: 'smooth',
 						block: 'start',

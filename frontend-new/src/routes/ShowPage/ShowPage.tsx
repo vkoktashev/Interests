@@ -25,7 +25,7 @@ import formatDuration from '../../shared/formatDuration';
 
 import "./show-page.scss";
 import LoginForm from '../../modals/LoginForm';
-import {TextField} from '@steroidsjs/core/ui/form';
+import {TextField} from 'ui/form';
 import {savedNotification} from '../../shared/saveNotifications';
 
 /**

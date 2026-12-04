@@ -1,9 +1,9 @@
 import * as React from 'react';
 import useBem from '@steroidsjs/core/hooks/useBem';
 import LogsBlock from '../LogsBlock';
+import type {ILogFilters} from '../LogsBlock/LogsBlock';
 import {useCallback, useMemo, useRef, useState} from 'react';
 import {useComponents, useDispatch} from '@steroidsjs/core/hooks';
-import {formSubmit} from '@steroidsjs/core/actions/form';
 import {showNotification} from '@steroidsjs/core/actions/notifications';
 import {isSessionExpiredError} from 'components/HttpComponent';
 import {savedNotification} from '../../../../shared/saveNotifications';
@@ -14,8 +14,6 @@ interface IUserLogsProps {
     onLoad?: () => void,
 }
 
-const USER_LOGS_FORM = 'user_logs_form';
-
 const getLogKey = (logType: string, logId: number) => `${logType}_${logId}`;
 
 function UserLogs(props: IUserLogsProps) {
@@ -23,20 +21,19 @@ function UserLogs(props: IUserLogsProps) {
     const {http} = useComponents();
     const dispatch = useDispatch();
     const [logs, setLogs] = useState<any>({count: 0, log: [], compact_feed: false});
+    const [reloadKey, setReloadKey] = useState(0);
     const [deletedLogKeys, setDeletedLogKeys] = useState<Set<string>>(() => new Set());
     const deletedLogKeysRef = useRef<Set<string>>(new Set());
     const requestIdRef = useRef(0);
-    const lastAppliedRef = useRef(0);
 
-    const requestUserLogs = useCallback(async (values) => {
+    const requestUserLogs = useCallback(async (values: ILogFilters) => {
         const requestId = ++requestIdRef.current;
         const response = await http.get(`/users/user/${props.userId}/log/`, values);
-        if (requestId > lastAppliedRef.current) {
-            lastAppliedRef.current = requestId;
+        if (requestId === requestIdRef.current) {
             setLogs(response);
             props.onLoad?.();
         }
-    }, [props.onLoad]);
+    }, [http, props.onLoad, props.userId]);
 
     const visibleLogs = useMemo(() => {
         const log = (logs.log || []).filter(item => !deletedLogKeys.has(getLogKey(item.type, item.id)));
@@ -66,21 +63,21 @@ function UserLogs(props: IUserLogsProps) {
         try {
             await http.delete(`/users/user/${props.userId}/log/`, {type: logType, id: logId});
             dispatch(savedNotification());
-            dispatch(formSubmit(USER_LOGS_FORM));
+            setReloadKey(value => value + 1);
         } catch (error) {
             setLogDeleted(key, false);
             if (!isSessionExpiredError(error))
                 dispatch(showNotification('Не удалось удалить лог', 'error'));
         }
-    }, [setLogDeleted]);
+    }, [dispatch, http, props.userId, setLogDeleted]);
 
     return (
         <LogsBlock
             className={bem(bem.block(), props.className)}
-            formId={USER_LOGS_FORM}
+            reloadKey={reloadKey}
             logs={visibleLogs}
             onDeleteLog={onDeleteLog}
-            onFormSubmit={requestUserLogs}
+            loadLogs={requestUserLogs}
         />
     );
 }

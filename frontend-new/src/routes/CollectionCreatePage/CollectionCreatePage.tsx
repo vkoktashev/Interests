@@ -1,21 +1,19 @@
 import useUnsavedChanges from 'hooks/useUnsavedChanges';
-import React, {useCallback, useState} from 'react';
-import {Button, DropDownField, Form, InputField, TextField} from '@steroidsjs/core/ui/form';
+import React, {useCallback, useEffect, useRef, useState} from 'react';
+import {useForm, useWatch} from 'react-hook-form';
+import {Button, DropDownField, Form, InputField, TextField} from 'ui/form';
 import {useBem, useComponents, useDispatch, useSelector} from '@steroidsjs/core/hooks';
 import {getUser} from '@steroidsjs/core/reducers/auth';
-import {getFormValues} from '@steroidsjs/core/reducers/form';
-import {formReset} from '@steroidsjs/core/actions/form';
 import {goToRoute} from '@steroidsjs/core/actions/router';
 import {showNotification} from '@steroidsjs/core/actions/notifications';
 import {openModal} from '@steroidsjs/core/actions/modal';
 
 import LoginForm from '../../modals/LoginForm';
-import CollectionItemsEditor, {ICollectionEditableItem} from '../../shared/CollectionItemsEditor';
+import CollectionItemsEditor, {ICollectionEditableItem, TCollectionDisplayMode} from '../../shared/CollectionItemsEditor';
 import {ROUTE_USER} from '../index';
 import CollectionContentSearch from './CollectionContentSearch';
 import './collection-create-page.scss';
 
-const FORM_ID = 'collection_create_form';
 const DISPLAY_MODE_ITEMS = [
 	{id: 'mixed', label: 'Смешанная'},
 	{id: 'grouped', label: 'Раздельная'},
@@ -25,23 +23,43 @@ const PRIVACY_ITEMS = [
 	{id: 'private', label: 'Приватная'},
 ];
 
+interface ICollectionFormValues {
+	title: string,
+	description: string,
+	display_mode: TCollectionDisplayMode,
+	privacy: 'public' | 'private',
+}
+
 function CollectionCreatePage() {
 	const bem = useBem('collection-create-page');
 	const {http} = useComponents();
 	const dispatch = useDispatch();
 	const user = useSelector(getUser);
-	const formValues = useSelector(state => getFormValues(state, FORM_ID));
+	const form = useForm<ICollectionFormValues>({
+		defaultValues: {title: '', description: '', display_mode: 'mixed', privacy: 'public'},
+	});
+	const {reset, formState: {isDirty}} = form;
+	const formValues = useWatch({control: form.control});
 	const [isLoading, setLoading] = useState(false);
 	const [error, setError] = useState('');
 	const [items, setItems] = useState<ICollectionEditableItem[]>([]);
+	const draftOwner = useRef(user?.id);
 	const title = formValues?.title?.trim() || '';
 	const displayMode = formValues?.display_mode || 'mixed';
 
-	const clearUnsavedChanges = useUnsavedChanges(Boolean(user?.id) && (
-		!!formValues?.title || !!formValues?.description || items.length > 0
-		|| (formValues?.display_mode || 'mixed') !== 'mixed'
-		|| (formValues?.privacy || 'public') !== 'public'
-	));
+	const clearUnsavedChanges = useUnsavedChanges(Boolean(user?.id) && (isDirty || items.length > 0));
+
+	useEffect(() => {
+		if (!user?.id) {
+			return;
+		}
+		if (draftOwner.current && draftOwner.current !== user.id) {
+			reset();
+			setItems([]);
+			setError('');
+		}
+		draftOwner.current = user.id;
+	}, [reset, user?.id]);
 
 	const openProfileCollections = useCallback(() => {
 		if (!user?.id) {
@@ -54,7 +72,7 @@ function CollectionCreatePage() {
 		}, false, true));
 	}, [dispatch, user?.id]);
 
-	const onSubmit = useCallback(async (values: Record<string, string>) => {
+	const onSubmit = useCallback(async (values: ICollectionFormValues) => {
 		setError('');
 		setLoading(true);
 
@@ -71,7 +89,7 @@ function CollectionCreatePage() {
 				})),
 			});
 			clearUnsavedChanges();
-			dispatch(formReset(FORM_ID));
+			reset();
 			dispatch(showNotification('Подборка создана!', 'success'));
 			openProfileCollections();
 		} catch (requestError) {
@@ -85,7 +103,7 @@ function CollectionCreatePage() {
 		} finally {
 			setLoading(false);
 		}
-	}, [clearUnsavedChanges, dispatch, http, items, openProfileCollections]);
+	}, [clearUnsavedChanges, dispatch, http, items, openProfileCollections, reset]);
 
 	return (
 		<div className={bem.block()}>
@@ -112,17 +130,14 @@ function CollectionCreatePage() {
 
 				{!!user?.id && (
 					<Form
-						formId={FORM_ID}
-						initialValues={{title: '', description: '', display_mode: 'mixed', privacy: 'public'}}
+						methods={form}
 						onSubmit={onSubmit}
 						className={bem.element('form')}
-						useRedux
-						autoDestroy
 					>
 						<div className={bem.element('field-group')}>
 							<div className={bem.element('wide-field')}>
 								<InputField
-									attribute='title'
+									name='title'
 									label='Название'
 									placeholder='Например, Любимые фантастические истории'
 									className={bem.element('field')}
@@ -136,7 +151,7 @@ function CollectionCreatePage() {
 							</div>
 							<div className={bem.element('wide-field')}>
 								<TextField
-									attribute='description'
+									name='description'
 									label='Описание'
 									placeholder='О чём эта подборка'
 									className={bem.element('field')}
@@ -144,13 +159,13 @@ function CollectionCreatePage() {
 								/>
 							</div>
 							<DropDownField
-								attribute='display_mode'
+								name='display_mode'
 								label='Тип подборки'
 								items={DISPLAY_MODE_ITEMS}
 								className={bem.element('field')}
 							/>
 							<DropDownField
-								attribute='privacy'
+								name='privacy'
 								label='Приватность'
 								items={PRIVACY_ITEMS}
 								className={bem.element('field')}

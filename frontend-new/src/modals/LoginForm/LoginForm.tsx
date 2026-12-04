@@ -1,4 +1,5 @@
 import React, {useCallback, useState} from 'react';
+import {useForm} from 'react-hook-form';
 import Modal from '@steroidsjs/core/ui/modal/Modal';
 import { IModalProps } from '@steroidsjs/core/ui/modal/Modal/Modal';
 import {useBem, useComponents, useDispatch} from '@steroidsjs/core/hooks';
@@ -7,7 +8,7 @@ import {openModal} from '@steroidsjs/core/actions/modal';
 import RegisterForm from '../RegisterForm';
 import ResetPasswordForm from '../ResetPasswordForm';
 import {login} from '@steroidsjs/core/actions/auth';
-import {Button, Form, InputField, PasswordField} from '@steroidsjs/core/ui/form';
+import {Button, Form, InputField, PasswordField} from 'ui/form';
 import {Link} from '@steroidsjs/core/ui/nav';
 import GoogleSignInButton from '../../shared/auth/GoogleSignInButton';
 
@@ -15,10 +16,11 @@ export function LoginForm(props: IModalProps) {
 	const bem = useBem('login-form');
 	const dispatch = useDispatch();
 	const {http} = useComponents();
+	const form = useForm({defaultValues: {username: '', password: ''}});
 	const [isLoading, setLoading] = useState(false);
 	const [error, setError] = useState('');
 
-	const onSubmit = useCallback(async (values: Record<string, string>) => {
+	const onSubmit = useCallback(async (values: {username: string, password: string}) => {
 		setError('');
 		setLoading(true);
 
@@ -72,7 +74,7 @@ export function LoginForm(props: IModalProps) {
 			className={bem.block()}
 			onClose={props.onClose}
 		>
-			<Form onSubmit={onSubmit} className={bem.element('form')}>
+			<Form methods={form} onSubmit={onSubmit} className={bem.element('form')}>
 				<div className={bem.element('intro')}>
 					<div className={bem.element('intro-title')}>{__('С возвращением')}</div>
 					<div className={bem.element('intro-text')}>
@@ -88,7 +90,7 @@ export function LoginForm(props: IModalProps) {
 
 				<div className={bem.element('fields')}>
 					<InputField
-						attribute='username'
+						name='username'
 						label={__('Логин')}
 						className={bem.element('input')}
 						placeholder={__('Ваш никнейм или email')}
@@ -96,7 +98,7 @@ export function LoginForm(props: IModalProps) {
 					/>
 
 					<PasswordField
-						attribute='password'
+						name='password'
 						label={__('Пароль')}
 						className={bem.element('input')}
 						inputProps={{autoComplete: 'current-password'}}

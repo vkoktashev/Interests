@@ -1,6 +1,6 @@
 import React, {useCallback, useMemo, useState} from 'react';
 import {useHistory} from 'react-router-dom';
-import {Button} from '@steroidsjs/core/ui/form';
+import {Button} from 'ui/form';
 import {Loader} from '@steroidsjs/core/ui/layout';
 import {Link} from '@steroidsjs/core/ui/nav';
 import {goToRoute} from '@steroidsjs/core/actions/router';

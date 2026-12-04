@@ -1,12 +1,12 @@
 import {isEqual} from 'lodash-es';
 import useUnsavedChanges from 'hooks/useUnsavedChanges';
 import React, {useCallback, useEffect, useMemo, useState} from 'react';
-import {Button, DropDownField, Form, InputField, TextField} from '@steroidsjs/core/ui/form';
+import {useForm, useWatch} from 'react-hook-form';
+import {Button, DropDownField, Form, InputField, TextField} from 'ui/form';
 import {Loader} from '@steroidsjs/core/ui/layout';
 import {goToRoute} from '@steroidsjs/core/actions/router';
 import {showNotification} from '@steroidsjs/core/actions/notifications';
 import {getUser} from '@steroidsjs/core/reducers/auth';
-import {getFormValues} from '@steroidsjs/core/reducers/form';
 import {getRouteParams} from '@steroidsjs/core/reducers/router';
 import {useBem, useComponents, useDispatch, useFetch, useSelector} from '@steroidsjs/core/hooks';
 
@@ -32,7 +32,12 @@ interface ICollectionDetail {
 	ordered_items: ICollectionItem[];
 }
 
-const FORM_ID = 'collection_edit_form';
+interface ICollectionFormValues {
+	title: string,
+	description: string,
+	display_mode: TDisplayMode,
+	privacy: TPrivacy,
+}
 const DISPLAY_MODE_ITEMS = [
 	{id: 'mixed', label: 'Смешанная'},
 	{id: 'grouped', label: 'Раздельная'},
@@ -47,7 +52,9 @@ function CollectionEditPage() {
 	const {http} = useComponents();
 	const currentUser = useSelector(getUser);
 	const {collectionId} = useSelector(getRouteParams);
-	const formValues = useSelector(state => getFormValues(state, FORM_ID));
+	const form = useForm<ICollectionFormValues>();
+	const {reset, formState: {isDirty}} = form;
+	const formValues = useWatch({control: form.control});
 	const [items, setItems] = useState<ICollectionItem[]>([]);
 	const [savedItems, setSavedItems] = useState<ICollectionItem[]>([]);
 	const [isSaving, setSaving] = useState(false);
@@ -64,12 +71,20 @@ function CollectionEditPage() {
 	const title = formValues?.title?.trim() || '';
 	const displayMode = (formValues?.display_mode || collection?.display_mode) as TDisplayMode;
 
-	const clearUnsavedChanges = useUnsavedChanges(isOwner && !!collection && (
-		(!!formValues && !isEqual(formValues, {
-			title: collection.title, description: collection.description || '',
-			display_mode: collection.display_mode, privacy: collection.privacy,
-		})) || !isEqual(items, savedItems)
-	));
+	const clearUnsavedChanges = useUnsavedChanges(isOwner && !!collection && (isDirty || !isEqual(items, savedItems)));
+
+	const initialValues = useMemo(() => collection && ({
+		title: collection.title,
+		description: collection.description || '',
+		display_mode: collection.display_mode,
+		privacy: collection.privacy,
+	}), [collection]);
+
+	useEffect(() => {
+		if (initialValues) {
+			reset(initialValues);
+		}
+	}, [initialValues, reset]);
 
 	useEffect(() => {
 		if (collection?.ordered_items) {
@@ -139,12 +154,7 @@ function CollectionEditPage() {
 		}
 	}, [collection?.id, dispatch, http]);
 
-	const onSubmit = useCallback(async (values: {
-		title: string;
-		description?: string;
-		display_mode: TDisplayMode;
-		privacy: TPrivacy;
-	}) => {
+	const onSubmit = useCallback(async (values: ICollectionFormValues) => {
 		if (!collection || !isOwner) {
 			return;
 		}
@@ -207,23 +217,14 @@ function CollectionEditPage() {
 				</header>
 
 				<Form
-					key={`${collection.id}-${collection.updated_at}`}
-					formId={FORM_ID}
-					initialValues={{
-						title: collection.title,
-						description: collection.description || '',
-						display_mode: collection.display_mode,
-						privacy: collection.privacy,
-					}}
+					methods={form}
 					onSubmit={onSubmit}
 					className={bem.element('form')}
-					useRedux
-					autoDestroy
 				>
 					<div className={bem.element('fields')}>
 						<div className={bem.element('wide-field')}>
 							<InputField
-								attribute='title'
+								name='title'
 								label='Название'
 								className={bem.element('field')}
 								inputProps={{maxLength: 200, autoComplete: 'off'}}
@@ -232,7 +233,7 @@ function CollectionEditPage() {
 						</div>
 						<div className={bem.element('wide-field')}>
 							<TextField
-								attribute='description'
+								name='description'
 								label='Описание'
 								placeholder='О чём эта подборка'
 								className={bem.element('field')}
@@ -240,13 +241,13 @@ function CollectionEditPage() {
 							/>
 						</div>
 						<DropDownField
-							attribute='display_mode'
+							name='display_mode'
 							label='Тип подборки'
 							items={DISPLAY_MODE_ITEMS}
 							className={bem.element('field')}
 						/>
 						<DropDownField
-							attribute='privacy'
+							name='privacy'
 							label='Приватность'
 							items={PRIVACY_ITEMS}
 							className={bem.element('field')}

@@ -1,15 +1,15 @@
 import React, {useCallback, useMemo, useState} from 'react';
-import {Button, Form, PasswordField} from '@steroidsjs/core/ui/form';
-import {useBem, useComponents, useSelector} from '@steroidsjs/core/hooks';
-import {getFormValues} from '@steroidsjs/core/reducers/form';
+import {useForm, useWatch} from 'react-hook-form';
+import {Button, Form, PasswordField} from 'ui/form';
+import {useBem, useComponents} from '@steroidsjs/core/hooks';
 import './confirm-password-page.scss';
 import {ROUTE_ROOT} from '../index';
 
-const formId = 'ConfirmPasswordForm';
 function ConfirmPasswordPage() {
 	const bem = useBem('confirm-password-page');
 	const {http} = useComponents();
-	const formValues = useSelector(state => getFormValues(state, formId));
+	const form = useForm({defaultValues: {password: '', passwordConfirm: ''}});
+	const formValues = useWatch({control: form.control});
 	const [state, setState] = useState('');
 
 	const params = useMemo(() => new URLSearchParams(window.location.search), []);
@@ -24,6 +24,7 @@ function ConfirmPasswordPage() {
 		|| isDone
 		|| passwordTooShort
 		|| passwordsMismatch
+		|| formValues.password !== formValues.passwordConfirm
 		|| !formValues?.password?.length;
 
 	const onSubmit = useCallback((values) => {
@@ -31,22 +32,25 @@ function ConfirmPasswordPage() {
 			setState(`error: ${__('Некорректная ссылка для сброса пароля')}`);
 			return;
 		}
+		if (isSubmitDisabled) {
+			return;
+		}
 
-		http
+		return http
 			.send('PATCH', `/users/auth/confirm_password_reset/?reset_token=${token}`, values)
 			.then(() => setState('done'))
 			.catch(e => {
-				setState(`error: ${Object.values(e?.response?.data).flat().flat().join('\n')}`);
+				const errors = Object.values(e?.response?.data || {}).flat().flat().join('\n');
+				setState(`error: ${errors || __('Не удалось обновить пароль')}`);
 			});
-	}, [http, token]);
+	}, [http, isSubmitDisabled, token]);
 
 	return (
 		<div className={bem.block()}>
 			<div className={bem.element('body')}>
 				<Form
-					formId={formId}
+					methods={form}
 					onSubmit={onSubmit}
-					useRedux
 					className={bem.element('form')}
 				>
 					<div className={bem.element('intro')}>
@@ -89,7 +93,7 @@ function ConfirmPasswordPage() {
 						<>
 							<div className={bem.element('fields')}>
 								<PasswordField
-									attribute='password'
+									name='password'
 									label={__('Новый пароль')}
 									className={bem.element('input')}
 									showSecurityBar
@@ -100,7 +104,7 @@ function ConfirmPasswordPage() {
 								</div>
 
 								<PasswordField
-									attribute='passwordConfirm'
+									name='passwordConfirm'
 									label={__('Подтверждение пароля')}
 									className={bem.element('input')}
 									inputProps={{autoComplete: 'new-password'}}
