@@ -4,18 +4,39 @@ import {getApiErrorMessage} from 'application/api';
 import {useBem, useSelector} from 'application/hooks';
 import {getUser} from 'reducers/auth';
 
-import {IRandomizerValues, RANDOM_CATEGORIES, TRandomDraw} from './randomizer';
+import {IRandomizerValues, RANDOM_CATEGORIES, RANDOMIZER_MODES, TRandomDraw, TRandomizerMode} from './randomizer';
 import {useRandomDrawMutation} from './randomizerApi';
 import RandomizerForm from './RandomizerForm';
 import RandomizerResult from './RandomizerResult';
 import './RandomPage.scss';
+
+const MODE_STORAGE_KEY = 'interests.randomizer.mode';
+
+function readMode(): TRandomizerMode {
+    try {
+        const savedMode = window.localStorage.getItem(MODE_STORAGE_KEY);
+        return RANDOMIZER_MODES.find(({id}) => id === savedMode)?.id ?? RANDOMIZER_MODES[0].id;
+    } catch {
+        return RANDOMIZER_MODES[0].id;
+    }
+}
 
 export default function RandomPage() {
     const bem = useBem('RandomPage');
     const [randomDraw] = useRandomDrawMutation();
     const user = useSelector(getUser);
     const [draw, setDraw] = useState<TRandomDraw>({phase: 'idle'});
+    const [mode, setMode] = useState(readMode);
     const isBusy = draw.phase === 'loading' || draw.phase === 'spinning';
+
+    const changeMode = (nextMode: TRandomizerMode) => {
+        setMode(nextMode);
+        try {
+            window.localStorage.setItem(MODE_STORAGE_KEY, nextMode);
+        } catch {
+            // The chosen mode still applies to this page.
+        }
+    };
 
     const onSubmit = async (values: IRandomizerValues) => {
         const categories = RANDOM_CATEGORIES.filter(category => values[category.id]);
@@ -44,7 +65,9 @@ export default function RandomPage() {
                 });
                 return;
             }
-            const skipAnimation = values.skipAnimation || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const skipAnimation = candidates.length === 1
+                || values.skipAnimation
+                || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
             setDraw(skipAnimation ? {phase: 'result', winner: candidates[0]} : {phase: 'spinning', candidates});
         } catch (error) {
             const message = getApiErrorMessage(error, 'error');
@@ -62,7 +85,12 @@ export default function RandomPage() {
     return (
         <div className={bem.block()}>
             <RandomizerForm userId={user?.id} isBusy={isBusy} onSubmit={onSubmit} />
-            <RandomizerResult draw={draw} onSpinComplete={finishSpin} />
+            <RandomizerResult
+                draw={draw}
+                mode={mode}
+                onModeChange={changeMode}
+                onSpinComplete={finishSpin}
+            />
         </div>
     );
 }

@@ -1,0 +1,211 @@
+@use "style/colors";
+@use "style/project-fonts" as fonts;
+
+.RandomizerAnimation {
+  --poster-width: clamp(76px, 26cqw, 140px);
+  --reel-gap: clamp(8px, 2cqw, 14px);
+  --marker: #{colors.$newAccent2};
+
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: clamp(260px, 32vw, 320px);
+  background: radial-gradient(ellipse at center, colors.$newAccent3, colors.$surfaceDeep 76%);
+  border-radius: 18px;
+  overflow: hidden;
+
+  &__poster {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    align-content: end;
+    width: var(--poster-width);
+    aspect-ratio: 2 / 3;
+    background: colors.$surfacePanel;
+    border-radius: 12px;
+    box-shadow: inset 0 0 0 1px colors.alpha(colors.$ink, 0.18), 0 12px 24px colors.alpha(colors.$shadow, 0.48);
+    overflow: hidden;
+  }
+
+  &__poster-image {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  &__poster_image::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(transparent 48%, rgb(10 9 18 / 93%));
+  }
+
+  &__poster-placeholder {
+    position: absolute;
+    inset: 42% auto auto 50%;
+    transform: translate(-50%, -50%);
+    color: colors.$newText2;
+    font-size: 1.4rem;
+  }
+
+  &__poster-title {
+    @include fonts.caption;
+    margin: 0.5rem;
+    color: colors.$newText3;
+    font-weight: 600;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+  }
+
+  &__poster_image &__poster-title {
+    color: #fff;
+  }
+
+  &__track-window {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+  }
+
+  &__track {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    display: flex;
+    width: max-content;
+    gap: var(--reel-gap);
+    padding-inline: calc(var(--reel-gap) / 2);
+  }
+
+  &__reel-marker {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: calc(var(--poster-width) + 8px);
+    height: calc(var(--poster-width) * 1.5 + 8px);
+    transform: translate(-50%, -50%);
+    border: 2px solid var(--marker);
+    border-radius: 16px;
+  }
+
+  &__reel-marker::before,
+  &__wheel-marker {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: -17px;
+    width: 16px;
+    height: 11px;
+    transform: translateX(-50%);
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    background: var(--marker);
+  }
+
+  &__deck {
+    display: grid;
+    place-items: center;
+  }
+
+  &__deck-card,
+  &__deck-back {
+    grid-area: 1 / 1;
+  }
+
+  &__deck-card {
+    transform: rotate(-2.5deg);
+  }
+
+  &__deck-back {
+    transform: translateX(-53%) rotate(-14deg) scale(0.86);
+  }
+
+  &__deck-back_right {
+    transform: translateX(53%) rotate(14deg) scale(0.86);
+  }
+
+  &__wheel-frame {
+    --sector-1: #{color-mix(in srgb, colors.$dangerText 22%, colors.$surfacePanel)};
+    --sector-2: #{color-mix(in srgb, colors.$infoText 25%, colors.$surfacePanel)};
+    --sector-3: #{color-mix(in srgb, colors.$newAccent2 34%, colors.$surfacePanel)};
+    --sector-4: #{color-mix(in srgb, colors.$successText 24%, colors.$surfacePanel)};
+    --sector-5: #{color-mix(in srgb, colors.$bronzeText 27%, colors.$surfacePanel)};
+    --sector-6: #{color-mix(in srgb, colors.$violetText 28%, colors.$surfacePanel)};
+    --sector-line: #{colors.alpha(colors.$ink, 0.18)};
+
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: min(250px, 84%, calc(100% - 24px));
+    aspect-ratio: 1;
+  }
+
+  &__wheel {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 2px solid var(--marker);
+    box-shadow: 0 14px 28px colors.alpha(colors.$shadow, 0.48);
+    overflow: hidden;
+  }
+
+  &__wheel-poster {
+    --poster-width: 100%;
+    position: absolute;
+    width: 17%;
+    translate: -50% -50%;
+  }
+
+  &__wheel-poster &__poster {
+    border-radius: 5px;
+  }
+
+  &__wheel-poster &__poster_image &__poster-title,
+  &__wheel-poster &__poster-placeholder {
+    display: none;
+  }
+
+  &__wheel-poster &__poster_image::after {
+    background: none;
+  }
+
+  &__wheel-poster &__poster-title {
+    align-self: center;
+    margin: 0.18rem;
+    font-size: 0.63rem;
+    line-height: 1.15;
+    text-align: center;
+    -webkit-line-clamp: 3;
+  }
+
+  &__wheel-poster &__poster {
+    align-content: center;
+  }
+
+  &__wheel-hub {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 24%;
+    aspect-ratio: 1;
+    border: 1px solid colors.alpha(colors.$ink, 0.18);
+    border-radius: 50%;
+    background: colors.$surfacePanel;
+    color: colors.$accentText;
+    font-size: 1.3rem;
+  }
+
+  &__wheel-marker {
+    top: -3px;
+  }
+}
