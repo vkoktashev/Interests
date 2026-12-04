@@ -1,3 +1,4 @@
+import {type Ref, useState} from 'react';
 import {Link} from 'react-router';
 
 import {useBem} from 'application/hooks';
@@ -20,16 +21,31 @@ function getCandidateHref(candidate: TRandomCandidate) {
     }
 }
 
-export default function RandomCard({winner}: {winner: TRandomCandidate,}) {
+interface IRandomCardProps {
+    winner: TRandomCandidate,
+    posterRef?: Ref<HTMLImageElement>,
+}
+
+export default function RandomCard({winner, posterRef}: IRandomCardProps) {
     const bem = useBem('RandomCard');
     const title = getCandidateTitle(winner);
-    const poster = getCandidatePoster(winner);
+    const [failedPoster, setFailedPoster] = useState<string>();
+    const posterUrl = getCandidatePoster(winner);
+    const poster = posterUrl === failedPoster ? null : posterUrl;
     const href = getCandidateHref(winner);
     const releaseStatus = winner.type === 'game' ? getGameReleaseStatusBadge(winner.game_status) : null;
 
     return (
         <div className={bem.block({'has-poster': Boolean(poster)})}>
-            {poster && <img src={poster} className={bem.element('poster')} alt='' />}
+            {poster && (
+                <img
+                    ref={posterRef}
+                    src={poster}
+                    className={bem.element('poster')}
+                    alt=''
+                    onError={() => setFailedPoster(poster)}
+                />
+            )}
             <div className={bem.element('content')}>
                 {href ? (
                     <Link to={href} className={bem.element('title')}>{title}</Link>

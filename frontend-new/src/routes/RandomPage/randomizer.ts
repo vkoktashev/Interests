@@ -6,6 +6,23 @@ export const RANDOM_CATEGORIES = [
 
 export type TRandomCategory = typeof RANDOM_CATEGORIES[number]['id'];
 
+export const RANDOMIZER_MODES = [
+    {
+        id: 'reel',
+        label: 'Лента постеров',
+    },
+    {
+        id: 'deck',
+        label: 'Стопка карточек',
+    },
+    {
+        id: 'wheel',
+        label: 'Круглое колесо',
+    },
+] as const;
+
+export type TRandomizerMode = typeof RANDOMIZER_MODES[number]['id'];
+
 export interface IRandomizerValues {
     games: boolean,
     shows: boolean,
