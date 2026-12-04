@@ -1,11 +1,10 @@
 import React from "react";
 import "./home-page.scss";
-import {useBem, useDispatch, useSelector} from '@steroidsjs/core/hooks';
-import {openModal} from '@steroidsjs/core/actions/modal';
+import {useBem, useSelector} from 'application/hooks';
+import {openModal} from 'reducers/dialogs';
 import LoginForm from '../../modals/LoginForm';
-import {getUser} from '@steroidsjs/core/reducers/auth';
-import {ROUTE_FAQ, ROUTE_SEARCH, ROUTE_USER} from '../index';
-import {goToRoute} from '@steroidsjs/core/actions/router';
+import {getUser} from 'reducers/auth';
+import {ROUTE_FAQ, ROUTE_SEARCH, ROUTE_USER} from 'routing/paths';
 import {Button} from 'ui/form';
 import NextReleaseCard from './views/NextReleaseCard/NextReleaseCard';
 import UnwatchedCard from './views/UnwatchedCard/UnwatchedCard';
@@ -18,7 +17,7 @@ import SystemCollectionsBlock from './views/SystemCollectionsBlock/SystemCollect
  */
 export function HomePage() {
 	const bem = useBem('home-page');
-	const dispatch = useDispatch();
+
 	const user = useSelector(getUser);
 	const loggedIn = !!user?.id;
 

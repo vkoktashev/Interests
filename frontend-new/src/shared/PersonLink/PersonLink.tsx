@@ -1,8 +1,8 @@
 import React from 'react';
-import {Link} from '@steroidsjs/core/ui/nav';
-import {useBem} from '@steroidsjs/core/hooks';
+import {Link} from 'ui/Link';
+import {useBem} from 'application/hooks';
 
-import {ROUTE_PERSON} from '../../routes';
+import {ROUTE_PERSON} from 'routing/paths';
 import './person-link.scss';
 
 interface IPersonLinkProps {

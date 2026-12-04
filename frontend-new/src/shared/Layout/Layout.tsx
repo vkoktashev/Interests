@@ -1,78 +1,58 @@
-import * as React from 'react';
-
-import {useBem, useSelector, useTheme} from '@steroidsjs/core/hooks';
-import {getRoute, getRouteParams} from '@steroidsjs/core/reducers/router';
-
-import {Button} from 'ui/form';
-import {Notifications} from '@steroidsjs/core/ui/layout';
-import Portal from '@steroidsjs/core/ui/layout/Portal';
-import ModalPortal from '@steroidsjs/core/ui/modal/ModalPortal';
-
-import './Layout.scss';
+import React, {useEffect, useRef} from 'react';
+import {Outlet, useLocation, useMatches, useSearchParams} from 'react-router';
 import {QueryParamProvider} from 'use-query-params';
-import {ReactRouter5Adapter} from 'use-query-params/adapters/react-router-5';
+
+import {useBem} from 'application/hooks';
+import {Button} from 'ui/form';
+import Notifications from 'ui/Notifications/Notifications';
+import ModalPortal from 'ui/Modal/ModalPortal';
 import useSessionInitialization from 'hooks/useSessionInitialization';
+import {useNavigationGuard} from 'hooks/useUnsavedChanges';
+import QueryAdapter from 'routing/QueryAdapter';
+import {ROUTE_SEARCH} from 'routing/paths';
+
 import Footer from '../app/Footer';
 import Navbar from '../app/Navbar';
 import Sidebar from '../app/Sidebar';
+import './Layout.scss';
 
 const APP_TITLE = 'Interests';
-const ROOT_PATH = '/';
-const ROUTE_SEARCH = 'search';
 
-function decodeTitleParam(value: unknown): string {
-    if (!value) {
-        return '';
-    }
-
-    const rawValue = String(value).replace(/\+/g, ' ');
-    try {
-        return decodeURIComponent(rawValue).trim();
-    } catch {
-        return rawValue.trim();
-    }
-}
-
-function withAppTitle(title: string): string {
-    if (!title || title === APP_TITLE || title.includes(APP_TITLE)) {
-        return title || APP_TITLE;
-    }
-
-    return `${title} - ${APP_TITLE}`;
-}
-
-function getDocumentTitle(route: any, routeParams: Record<string, unknown>, routePathname: string): string {
-    if (routePathname === ROOT_PATH) {
+function getDocumentTitle(routeId: string, title: string, query: string, pathname: string): string {
+    if (pathname === '/') {
         return APP_TITLE;
     }
 
-    const routeTitle = String(route?.title || APP_TITLE).trim();
-
-    if (route?.id === ROUTE_SEARCH) {
-        const query = decodeTitleParam(routeParams?.query);
-        if (query) {
-            return `${query} - ${withAppTitle(routeTitle)}`;
-        }
-    }
-
-    return withAppTitle(routeTitle);
+    const routeTitle = (title || APP_TITLE).trim();
+    const pageTitle = routeTitle.includes(APP_TITLE) ? routeTitle : routeTitle + ' - ' + APP_TITLE;
+    const searchQuery = query?.trim();
+    return routeId === ROUTE_SEARCH && searchQuery ? searchQuery + ' - ' + pageTitle : pageTitle;
 }
 
-export default function Layout(props: React.PropsWithChildren<any>) {
+export default function Layout() {
     const bem = useBem('Layout');
-    const {setTheme} = useTheme();
-    const route = useSelector(getRoute);
-    const routeParams = useSelector(getRouteParams) || {};
-    const routePathname = useSelector(state => state.router?.location?.pathname || '');
-    const documentTitle = getDocumentTitle(route, routeParams, routePathname);
-
-    setTheme('dark');
-
+    const matches = useMatches();
+    const route = matches[matches.length - 1];
+    const routeId = route?.id;
+    const previousRouteId = useRef(routeId);
+    const [searchParams] = useSearchParams();
+    const {pathname} = useLocation();
+    const routeTitle = (route?.handle as {title?: string,})?.title;
+    const documentTitle = getDocumentTitle(routeId, routeTitle, searchParams.get('query'), pathname);
     const {initialized, hasError, retry} = useSessionInitialization();
 
-    React.useEffect(() => {
+    useNavigationGuard();
+
+    useEffect(() => {
         document.title = documentTitle;
-    }, [documentTitle, routePathname]);
+    }, [documentTitle]);
+
+    useEffect(() => {
+        if (previousRouteId.current !== routeId) {
+            previousRouteId.current = routeId;
+            window.scrollTo(0, 0);
+        }
+    }, [routeId]);
 
     const connectionError = hasError && (
         <div
@@ -93,19 +73,14 @@ export default function Layout(props: React.PropsWithChildren<any>) {
 
     return (
         <div className={bem.block()}>
-            <ModalPortal />
             <Navbar className={bem.element('header')} />
             <Sidebar className={bem.element('sidebar')} />
-            <QueryParamProvider adapter={ReactRouter5Adapter}>
+            <QueryParamProvider adapter={QueryAdapter}>
                 <div className={bem.element('content')}>
                     <Notifications />
                     {connectionError}
-                    {props.children}
-                    {
-                        process.env.IS_SSR
-                            ? null
-                            : <Portal />
-                    }
+                    <Outlet />
+                    <ModalPortal />
                 </div>
             </QueryParamProvider>
             <Footer className={bem.element('footer')} />

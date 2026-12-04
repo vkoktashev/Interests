@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from "react";
-import {useBem, useDispatch} from '@steroidsjs/core/hooks';
-import {goToRoute} from '@steroidsjs/core/actions/router';
+import {useBem} from 'application/hooks';
+import {useGoToRoute} from 'routing/navigation';
 import LogRow from "../LogRow/LogRow";
-import {ROUTE_USER} from '../../../../index';
+import {ROUTE_USER} from 'routing/paths';
 import {getDefaultAvatarUrl} from '../../../../../shared/avatar';
 import "./logs-by-day.scss";
 
@@ -77,7 +77,8 @@ function formatEventsCount(count) {
 
 function UserLogs({ logs, showUsername, compactFeed, onDeleteLog }) {
 	const bem = useBem('logs-by-day');
-	const dispatch = useDispatch();
+
+	const goToRoute = useGoToRoute();
 	const [logsByDay, setLogsByDay] = useState([]);
 
 	useEffect(
@@ -134,7 +135,7 @@ function UserLogs({ logs, showUsername, compactFeed, onDeleteLog }) {
 										className={bem.element('author')}
 										onClick={(event) => {
 											event.preventDefault();
-											dispatch(goToRoute(ROUTE_USER, {userId: authorGroup.userId}));
+											goToRoute(ROUTE_USER, {userId: authorGroup.userId});
 										}}
 									>
 										<img

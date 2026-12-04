@@ -1,10 +1,10 @@
 import React, {useEffect, useMemo, useState} from 'react';
 
 import './person-page.scss';
-import {useBem, useComponents, useSelector, useFetch} from '@steroidsjs/core/hooks';
-import {getUser} from '@steroidsjs/core/reducers/auth';
-import {getRouteParam} from '@steroidsjs/core/reducers/router';
-import {Loader} from '@steroidsjs/core/ui/layout';
+import {useBem, useComponents, useSelector, useFetch} from 'application/hooks';
+import {getUser} from 'reducers/auth';
+import {useParams} from 'react-router';
+import Loader from 'ui/Loader/Loader';
 
 import TmdbMediaCard from '../../shared/TmdbMediaCard/TmdbMediaCard';
 import {getMediaStatusBadgeByLabel} from '../../shared/mediaStatus';
@@ -86,7 +86,7 @@ export function PersonPage() {
 	const bem = useBem('person-page');
 	const {http} = useComponents();
 	const user = useSelector(getUser);
-	const personId = useSelector(state => getRouteParam(state, 'personId'));
+	const personId = useParams().personId;
 	const isAuthorized = Boolean(user?.id);
 	const [isOnlyMine, setIsOnlyMine] = useState(false);
 	const [isPrimaryOnly, setIsPrimaryOnly] = useState(false);

@@ -1,8 +1,8 @@
 import React, {useEffect, useId, useLayoutEffect, useRef, useState} from 'react';
 import {createPortal} from 'react-dom';
-import {useBem, useComponents, useDispatch, useSelector} from '@steroidsjs/core/hooks';
-import {getUser} from '@steroidsjs/core/reducers/auth';
-import {openModal} from '@steroidsjs/core/actions/modal';
+import {useBem, useComponents, useDispatch, useSelector} from 'application/hooks';
+import {getUser} from 'reducers/auth';
+import {openModal} from 'reducers/dialogs';
 import {MdAddReaction} from 'react-icons/md';
 import LoginForm from '../../../../../modals/LoginForm';
 import ReactionPill from './ReactionPill';

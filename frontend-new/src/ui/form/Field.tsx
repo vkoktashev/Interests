@@ -1,6 +1,7 @@
 import React, {useId} from 'react';
-import {useBem} from '@steroidsjs/core/hooks';
+import {useBem} from 'application/hooks';
 import {useController} from 'react-hook-form';
+import './Field.scss';
 
 export interface IFieldProps<T> {
     name?: string,

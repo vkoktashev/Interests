@@ -1,10 +1,10 @@
 import * as React from 'react';
-import useBem from '@steroidsjs/core/hooks/useBem';
+import {useBem} from 'application/hooks';
 import LogsBlock from '../LogsBlock';
 import type {ILogFilters} from '../LogsBlock/LogsBlock';
 import {useCallback, useMemo, useRef, useState} from 'react';
-import {useComponents, useDispatch} from '@steroidsjs/core/hooks';
-import {showNotification} from '@steroidsjs/core/actions/notifications';
+import {useComponents, useDispatch} from 'application/hooks';
+import {showNotification} from 'reducers/notifications';
 import {isSessionExpiredError} from 'components/HttpComponent';
 import {savedNotification} from '../../../../shared/saveNotifications';
 

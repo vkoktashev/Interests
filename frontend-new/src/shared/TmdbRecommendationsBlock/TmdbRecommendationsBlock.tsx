@@ -1,6 +1,6 @@
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {FaChevronDown} from 'react-icons/fa';
-import {useBem, useComponents} from '@steroidsjs/core/hooks';
+import {useBem, useComponents} from 'application/hooks';
 import TmdbMediaCard, {ITmdbMediaCardItem} from '../TmdbMediaCard/TmdbMediaCard';
 
 import './tmdb-recommendations-block.scss';

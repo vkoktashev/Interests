@@ -2,9 +2,9 @@ import React, {useCallback, useState} from 'react';
 import {useForm} from 'react-hook-form';
 
 import './reset-password-form.scss';
-import {useBem, useComponents} from '@steroidsjs/core/hooks';
-import {IModalProps} from '@steroidsjs/core/ui/modal/Modal/Modal';
-import Modal from '@steroidsjs/core/ui/modal/Modal';
+import {useBem, useComponents} from 'application/hooks';
+import {IModalProps} from 'ui/Modal/Modal';
+import Modal from 'ui/Modal/Modal';
 import {Button, InputField, Form} from 'ui/form';
 
 export function ResetPasswordForm(props: IModalProps) {

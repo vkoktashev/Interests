@@ -1,9 +1,9 @@
 import React, {useCallback, useMemo, useState} from 'react';
 import {useForm, useWatch} from 'react-hook-form';
 import {Button, Form, PasswordField} from 'ui/form';
-import {useBem, useComponents} from '@steroidsjs/core/hooks';
+import {useBem, useComponents} from 'application/hooks';
 import './confirm-password-page.scss';
-import {ROUTE_ROOT} from '../index';
+import {ROUTE_ROOT} from 'routing/paths';
 
 function ConfirmPasswordPage() {
 	const bem = useBem('confirm-password-page');

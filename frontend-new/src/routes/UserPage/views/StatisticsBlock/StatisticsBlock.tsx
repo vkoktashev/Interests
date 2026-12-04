@@ -1,7 +1,7 @@
 import React, {useMemo} from "react";
-import {useBem, useDispatch, useFetch} from '@steroidsjs/core/hooks';
-import {openModal} from '@steroidsjs/core/actions/modal';
-import {Loader} from '@steroidsjs/core/ui/layout';
+import {useBem, useDispatch, useFetch} from 'application/hooks';
+import {openModal} from 'reducers/dialogs';
+import Loader from 'ui/Loader/Loader';
 import PersonalityTopModal from '../../../../modals/PersonalityTopModal';
 import GenresChart from "./GenresChart/GenresChart";
 import YearsChart from "./YearsChart/YearsChart";

@@ -1,10 +1,10 @@
 import React, {useState, useEffect, useCallback, useRef, useMemo} from 'react';
 import {useForm, useWatch} from 'react-hook-form';
 import RandomCard from './views/RandomCard';
-import {useBem, useComponents, useDispatch, useSelector} from '@steroidsjs/core/hooks';
-import { getUser } from '@steroidsjs/core/reducers/auth';
+import {useBem, useComponents, useDispatch, useSelector} from 'application/hooks';
+import { getUser } from 'reducers/auth';
 import {Button, CheckboxField, DropDownField, Form} from 'ui/form';
-import {showNotification} from '@steroidsjs/core/actions/notifications';
+import {showNotification} from 'reducers/notifications';
 import "./RandomPage.scss";
 
 const categoriesEnum = [

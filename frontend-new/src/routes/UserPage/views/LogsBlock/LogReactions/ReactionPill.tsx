@@ -1,9 +1,9 @@
 import React, {useCallback, useEffect, useId, useLayoutEffect, useRef, useState} from 'react';
 import {createPortal} from 'react-dom';
-import {useBem, useComponents, useDispatch, useSelector} from '@steroidsjs/core/hooks';
-import {getUser} from '@steroidsjs/core/reducers/auth';
-import {goToRoute} from '@steroidsjs/core/actions/router';
-import {ROUTE_USER} from '../../../../index';
+import {useBem, useComponents, useSelector} from 'application/hooks';
+import {getUser} from 'reducers/auth';
+import {useGoToRoute} from 'routing/navigation';
+import {ROUTE_USER} from 'routing/paths';
 import {getDefaultAvatarUrl} from '../../../../../shared/avatar';
 import './reaction-pill.scss';
 
@@ -28,7 +28,8 @@ interface IReactionPillProps {
 function ReactionPill({logId, logType, reaction, disabled, onReact, isOpen, onOpen, onClose}: IReactionPillProps) {
     const bem = useBem('reaction-pill');
     const {http} = useComponents();
-    const dispatch = useDispatch();
+
+    const goToRoute = useGoToRoute();
     const currentUser = useSelector(getUser);
     const popoverId = useId();
     const rootRef = useRef<HTMLDivElement>(null);
@@ -342,7 +343,7 @@ function ReactionPill({logId, logType, reaction, disabled, onReact, isOpen, onOp
                                     }
                                     event.preventDefault();
                                     onClose();
-                                    dispatch(goToRoute(ROUTE_USER, {userId: person.id}));
+                                    goToRoute(ROUTE_USER, {userId: person.id});
                                 }}
                             >
                                 <img

@@ -1,11 +1,11 @@
 import React, {useMemo} from 'react';
 import {useForm, useWatch} from 'react-hook-form';
 import {Button, DropDownField, Form, InputField} from 'ui/form';
-import {Loader} from '@steroidsjs/core/ui/layout';
-import {useBem, useFetch} from '@steroidsjs/core/hooks';
+import Loader from 'ui/Loader/Loader';
+import {useBem, useFetch} from 'application/hooks';
 import CollectionCard, {ICollection} from '../../../../shared/CollectionCard/CollectionCard';
 
-import {ROUTE_COLLECTION_CREATE} from '../../../index';
+import {ROUTE_COLLECTION_CREATE} from 'routing/paths';
 import './collections-block.scss';
 
 interface ICollectionsBlockProps {

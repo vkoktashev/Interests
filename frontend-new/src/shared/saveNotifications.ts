@@ -1,4 +1,4 @@
-import {showNotification} from '@steroidsjs/core/actions/notifications';
+import {showNotification} from 'reducers/notifications';
 
 export const savedNotification = () => showNotification('Сохранено', 'success', {
     position: 'top-right',

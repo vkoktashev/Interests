@@ -1,6 +1,6 @@
 import React, {useRef} from 'react';
 import {FieldValues, FormProvider, SubmitHandler, UseFormReturn} from 'react-hook-form';
-import {useBem} from '@steroidsjs/core/hooks';
+import {useBem} from 'application/hooks';
 
 interface IFormProps<T extends FieldValues> {
     methods: UseFormReturn<T>,

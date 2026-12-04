@@ -1,7 +1,7 @@
 import * as React from 'react';
-import {useBem} from '@steroidsjs/core/hooks';
-import {Link} from '@steroidsjs/core/ui/nav';
-import {ROUTE_GAME, ROUTE_MOVIE, ROUTE_SHOW} from '../../../index';
+import {useBem} from 'application/hooks';
+import {Link} from 'ui/Link';
+import {ROUTE_GAME, ROUTE_MOVIE, ROUTE_SHOW} from 'routing/paths';
 import StatusBadge from '../../../../shared/StatusBadge';
 import {getGameReleaseStatusBadge} from '../../../../shared/mediaStatus';
 import './RandomCard.scss';

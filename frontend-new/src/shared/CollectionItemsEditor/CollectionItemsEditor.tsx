@@ -1,7 +1,7 @@
 import React, {useCallback, useState} from 'react';
 import {DragDropContext, Draggable, Droppable, DropResult} from '@hello-pangea/dnd';
 import {FaGripVertical, FaTrash} from 'react-icons/fa';
-import {useBem} from '@steroidsjs/core/hooks';
+import {useBem} from 'application/hooks';
 import StatusBadge from '../StatusBadge';
 import {getGameReleaseStatusBadge} from '../mediaStatus';
 

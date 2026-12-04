@@ -1,5 +1,5 @@
 import React, {useEffect, useRef} from 'react';
-import {useBem} from '@steroidsjs/core/hooks';
+import {useBem} from 'application/hooks';
 import Icon from 'ui/Icon';
 import './TextFieldView.scss';
 

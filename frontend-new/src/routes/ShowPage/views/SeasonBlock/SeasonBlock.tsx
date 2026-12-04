@@ -6,11 +6,11 @@ import DetailEpisodeRow from '../../../../shared/DetailEpisodeRow';
 import Rating from '../../../../shared/Rating';
 
 import "./season-block.scss";
-import {useBem, useComponents, useDispatch, useFetch, useSelector} from '@steroidsjs/core/hooks';
-import {getUser} from '@steroidsjs/core/reducers/auth';
-import {openModal} from '@steroidsjs/core/actions/modal';
+import {useBem, useComponents, useDispatch, useFetch, useSelector} from 'application/hooks';
+import {getUser} from 'reducers/auth';
+import {openModal} from 'reducers/dialogs';
 import loginForm from '../../../../modals/LoginForm';
-import {setSaveEpisodes} from '../../../../actions/modals';
+import {setSaveEpisodes} from 'reducers/ui';
 import {saveFailedNotification, savedNotification} from '../../../../shared/saveNotifications';
 
 function SeasonBlock({

@@ -3,18 +3,18 @@ import useUnsavedChanges from 'hooks/useUnsavedChanges';
 import useSerialUpdates, {mergeEpisodesPayload} from 'hooks/useSerialUpdates';
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import LoadingOverlay from "react-loading-overlay";
-import {Loader} from '@steroidsjs/core/ui/layout';
-import {useBem, useDispatch, useFetch, useSelector} from '@steroidsjs/core/hooks';
-import {getUser} from '@steroidsjs/core/reducers/auth';
-import {getRouteParams} from '@steroidsjs/core/reducers/router';
-import {Link} from '@steroidsjs/core/ui/nav';
-import {openModal} from '@steroidsjs/core/actions/modal';
+import Loader from 'ui/Loader/Loader';
+import {useBem, useDispatch, useFetch, useSelector} from 'application/hooks';
+import {getUser} from 'reducers/auth';
+import {useParams} from 'react-router';
+import {Link} from 'ui/Link';
+import {openModal} from 'reducers/dialogs';
 
 import Rating from '../../shared/Rating';
 import FriendsActivity from '../../shared/FriendsActivity';
 import ScoreBlock from '../../shared/ScoreBlock';
 import LazyTrailersBlock from '../../shared/LazyTrailersBlock';
-import {ROUTE_SHOW, ROUTE_SHOW_SEASON} from '../index';
+import {ROUTE_SHOW, ROUTE_SHOW_SEASON} from 'routing/paths';
 import LoginForm from '../../modals/LoginForm';
 import "./episode-page.scss";
 import {TextField} from 'ui/form';
@@ -33,7 +33,7 @@ function EpisodePage() {
 	const dispatch = useDispatch();
 	const user = useSelector(getUser);
 
-	const { showId, showSeasonId, showEpisodeId } = useSelector(getRouteParams);
+	const { showId, showSeasonId, showEpisodeId } = useParams();
 	const [review, setReview] = useState("");
 	const [userRate, setUserRate] = useState(-1);
 	const [isOverviewExpanded, setOverviewExpanded] = useState(false);

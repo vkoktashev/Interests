@@ -1,0 +1,62 @@
+@use 'style/colors';
+@use 'style/breakpoints';
+
+body.ModalView_body-open {
+    overflow: hidden;
+}
+
+.ModalView {
+    &_overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 10000;
+        display: flex;
+        padding: 50px;
+        overflow: auto;
+        overscroll-behavior: contain;
+        background: rgba(0, 0, 0, 0.7);
+        opacity: 0;
+        transition: opacity 0.3s ease-in-out;
+
+        @media (max-width: breakpoints.$mobile-width) {
+            padding: 12px;
+        }
+    }
+
+    &_overlay-after { opacity: 1; }
+    &_overlay-before { opacity: 0; }
+
+    &__body {
+        --modal-padding: 20px;
+        position: relative;
+        min-width: min(300px, 100%);
+        max-width: 100%;
+        margin: auto;
+        border-radius: 12px;
+        background: #272a37;
+        color: colors.$newText3;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+
+        &_size_sm { --modal-padding: 16px; }
+        &_size_lg { --modal-padding: 24px; }
+    }
+
+    &__header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: var(--modal-padding);
+    }
+
+    &__title { font-weight: 700; }
+    &__content { padding: var(--modal-padding); }
+
+    &__close {
+        width: 24px;
+        height: 24px;
+        flex-shrink: 0;
+
+        svg path { stroke: currentColor; }
+    }
+}

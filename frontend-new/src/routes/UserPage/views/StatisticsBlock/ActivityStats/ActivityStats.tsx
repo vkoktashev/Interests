@@ -1,7 +1,7 @@
 import React, {useMemo} from "react";
 import {ResponsiveTimeRange} from '@nivo/calendar';
 import type {TimeRangeTooltipProps} from '@nivo/calendar';
-import {useBem} from '@steroidsjs/core/hooks';
+import {useBem} from 'application/hooks';
 import {nivoTheme} from "../chartConfig";
 import {IActivityStats} from "../types";
 

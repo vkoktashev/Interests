@@ -2,11 +2,11 @@ import useUnsavedChanges from 'hooks/useUnsavedChanges';
 import React, {useCallback, useEffect, useMemo, useState} from 'react';
 import {useForm, useWatch} from 'react-hook-form';
 import LoadingOverlay from 'react-loading-overlay';
-import {useBem, useComponents, useDispatch, useFetch, useSelector} from '@steroidsjs/core/hooks';
-import {getUser} from '@steroidsjs/core/reducers/auth';
+import {useBem, useComponents, useDispatch, useFetch, useSelector} from 'application/hooks';
+import {getUser} from 'reducers/auth';
 import {Button, Form} from 'ui/form';
-import {showNotification} from '@steroidsjs/core/actions/notifications';
-import {openModal} from '@steroidsjs/core/actions/modal';
+import {showNotification} from 'reducers/notifications';
+import {openModal} from 'reducers/dialogs';
 
 import ShowBlock from './views/ShowBlock';
 import {ISetEpisodesPayload, IUnwatchedShow} from './views/types';

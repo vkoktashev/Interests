@@ -2,8 +2,8 @@ import React, {useMemo, useRef, useState} from "react";
 import { CSVLink } from "react-csv";
 import { FaAngleDown, FaAngleUp, FaStar, FaClock, FaArrowsAltV, FaArrowDown, FaArrowUp } from "react-icons/fa";
 import { LuLetterText } from "react-icons/lu";
-import {useBem} from '@steroidsjs/core/hooks';
-import Pagination from '@steroidsjs/core/ui/list/Pagination/Pagination';
+import {useBem} from 'application/hooks';
+import Pagination from 'ui/Pagination/Pagination';
 import {useQueryParams} from 'use-query-params';
 
 import ItemRow from "../ItemRow/ItemRow";

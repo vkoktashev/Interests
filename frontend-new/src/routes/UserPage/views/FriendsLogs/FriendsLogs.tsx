@@ -1,9 +1,9 @@
 import * as React from 'react';
-import useBem from '@steroidsjs/core/hooks/useBem';
+import {useBem} from 'application/hooks';
 import LogsBlock from '../LogsBlock';
 import type {ILogFilters} from '../LogsBlock/LogsBlock';
 import {useCallback, useRef, useState} from 'react';
-import {useComponents} from '@steroidsjs/core/hooks';
+import {useComponents} from 'application/hooks';
 
 interface IUserLogsProps {
     className?: string,

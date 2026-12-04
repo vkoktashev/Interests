@@ -1,5 +1,5 @@
 import React, {useMemo} from "react";
-import {useBem} from '@steroidsjs/core/hooks';
+import {useBem} from 'application/hooks';
 import {IPersonalityScoreStat} from "../types";
 import PersonLink from '../../../../../shared/PersonLink';
 

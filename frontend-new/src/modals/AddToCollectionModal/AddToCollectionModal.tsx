@@ -1,13 +1,13 @@
 import React, {useMemo, useState} from 'react';
-import Modal from '@steroidsjs/core/ui/modal/Modal';
-import {IModalProps} from '@steroidsjs/core/ui/modal/Modal/Modal';
+import Modal from 'ui/Modal/Modal';
+import {IModalProps} from 'ui/Modal/Modal';
 import {Button} from 'ui/form';
-import {Loader} from '@steroidsjs/core/ui/layout';
-import {goToRoute} from '@steroidsjs/core/actions/router';
-import {showNotification} from '@steroidsjs/core/actions/notifications';
-import {useBem, useComponents, useDispatch, useFetch} from '@steroidsjs/core/hooks';
+import Loader from 'ui/Loader/Loader';
+import {useGoToRoute} from 'routing/navigation';
+import {showNotification} from 'reducers/notifications';
+import {useBem, useComponents, useDispatch, useFetch} from 'application/hooks';
 
-import {ROUTE_COLLECTION_CREATE} from '../../routes';
+import {ROUTE_COLLECTION_CREATE} from 'routing/paths';
 import type {TCollectionMediaType} from '../../shared/AddToCollectionButton';
 import './add-to-collection-modal.scss';
 
@@ -27,6 +27,7 @@ function AddToCollectionModal(props: IAddToCollectionModalProps) {
 	const bem = useBem('add-to-collection-modal');
 	const {http} = useComponents();
 	const dispatch = useDispatch();
+	const goToRoute = useGoToRoute();
 	const [loadingCollectionId, setLoadingCollectionId] = useState<number>();
 	const [addError, setAddError] = useState('');
 	const fetchConfig = useMemo(() => ({
@@ -57,7 +58,7 @@ function AddToCollectionModal(props: IAddToCollectionModalProps) {
 
 	const openCollectionCreatePage = () => {
 		props.onClose();
-		dispatch(goToRoute(ROUTE_COLLECTION_CREATE));
+		goToRoute(ROUTE_COLLECTION_CREATE);
 	};
 
 	return (

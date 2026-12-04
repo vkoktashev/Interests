@@ -1,7 +1,7 @@
 import * as React from 'react';
 import ContentLoader from 'react-content-loader';
 import './RandomCardLoader.scss';
-import {useBem} from '@steroidsjs/core/hooks';
+import {useBem} from 'application/hooks';
 
 interface IRandomCardLoaderProps {
     className?: string,

@@ -1,10 +1,10 @@
 import React from 'react';
 import classnames from 'classnames';
-import {useBem, useDispatch} from '@steroidsjs/core/hooks';
-import {goToRoute} from '@steroidsjs/core/actions/router';
+import {useBem} from 'application/hooks';
+import {useGoToRoute} from 'routing/navigation';
 import {getDefaultAvatarUrl} from '../../../avatar';
 import formatHours from '../../../formatHours';
-import {ROUTE_USER} from '../../../../routes';
+import {ROUTE_USER} from 'routing/paths';
 import './friend-activity.scss';
 
 interface IFriendUser {
@@ -32,7 +32,8 @@ interface IFriendActivityProps {
 
 export function FriendActivity({info, className, isEpisode = false}: IFriendActivityProps) {
 	const bem = useBem('friend-activity');
-	const dispatch = useDispatch();
+
+	const goToRoute = useGoToRoute();
 	const avatarUrl = info?.user?.avatar
 		|| info?.user?.image
 		|| getDefaultAvatarUrl(info?.user?.username || info?.user?.id || 'user', info?.user?.gender);
@@ -43,9 +44,9 @@ export function FriendActivity({info, className, isEpisode = false}: IFriendActi
 	const userHref = window.location.origin + '/user/' + info.user.id;
 
 	const handleUserClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
-		dispatch(goToRoute(ROUTE_USER, {
+		goToRoute(ROUTE_USER, {
 			userId: info.user.id,
-		}));
+		});
 		e.preventDefault();
 	};
 

@@ -1,5 +1,5 @@
 import {useCallback, useEffect, useRef} from 'react';
-import {useComponents, useDispatch} from '@steroidsjs/core/hooks';
+import {useComponents, useDispatch} from 'application/hooks';
 import {saveFailedNotification, savedNotification} from '../shared/saveNotifications';
 
 type Payload = Record<string, any>;

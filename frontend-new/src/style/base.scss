@@ -1,0 +1,25 @@
+@import url('https://fonts.googleapis.com/css?family=Nunito:400,500,600,700&display=swap');
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    font-family: Nunito, sans-serif;
+}
+
+ul, li {
+    list-style: none;
+}
+
+a {
+    color: inherit;
+    font-family: inherit;
+    text-decoration: none;
+}
+
+button {
+    font-family: inherit;
+}

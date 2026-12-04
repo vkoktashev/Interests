@@ -1,10 +1,10 @@
 import React, {useCallback, useState} from 'react';
 import {useForm, useWatch} from 'react-hook-form';
-import Modal from '@steroidsjs/core/ui/modal/Modal';
-import {useBem, useComponents, useDispatch} from '@steroidsjs/core/hooks';
-import {IModalProps} from '@steroidsjs/core/ui/modal/Modal/Modal';
+import Modal from 'ui/Modal/Modal';
+import {useBem, useComponents, useDispatch} from 'application/hooks';
+import {IModalProps} from 'ui/Modal/Modal';
 import './register-form.scss';
-import {login} from '@steroidsjs/core/actions/auth';
+import {login} from 'actions/auth';
 import {
 	Button,
 	Form,
@@ -71,9 +71,7 @@ export function RegisterForm(props: IModalProps) {
 					username: values.username,
 					gender: values.gender,
 				});
-				dispatch(login(response.access, false, {
-					refreshToken: response.refresh,
-				}));
+				dispatch(login(response.access, response.refresh));
 				props.onClose();
 				return;
 			}

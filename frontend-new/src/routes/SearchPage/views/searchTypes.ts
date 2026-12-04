@@ -1,4 +1,5 @@
-import {ROUTE_GAME, ROUTE_MOVIE, ROUTE_PERSON, ROUTE_SHOW} from '../../index';
+import {ROUTE_GAME, ROUTE_MOVIE, ROUTE_PERSON, ROUTE_SHOW} from 'routing/paths';
+import type {TRouteParams} from 'routing/navigation';
 import type {IMediaStatusBadge} from '../../../shared/mediaStatus';
 
 export const SEARCH_CATEGORIES = ['Игры', 'Фильмы', 'Сериалы', 'Люди', 'Пользователи'] as const;
@@ -61,7 +62,7 @@ export interface ISearchCardData {
 	statusBadge?: IMediaStatusBadge;
 	releaseStatusBadge?: IMediaStatusBadge;
 	route: typeof ROUTE_GAME | typeof ROUTE_MOVIE | typeof ROUTE_SHOW | typeof ROUTE_PERSON;
-	routeParams: Record<string, unknown>;
+	routeParams: TRouteParams;
 }
 
 export interface IGameSearchItem {

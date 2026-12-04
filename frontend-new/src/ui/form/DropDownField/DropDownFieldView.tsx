@@ -1,7 +1,7 @@
 import React, {useCallback, useRef} from 'react';
-import {useBem} from '@steroidsjs/core/hooks';
+import {useBem} from 'application/hooks';
 import Icon from 'ui/Icon';
-import {DropDown} from '@steroidsjs/core/ui/content';
+import DropDown from 'ui/DropDown/DropDown';
 import type {IOption} from './DropDownField';
 import '../DropDownFieldItem/DropDownFieldItemView.scss';
 import './DropDownFieldView.scss';
@@ -53,6 +53,7 @@ export default function DropDownFieldView<T extends string | number>(props: ISel
     const handleMenuKey = (event: React.KeyboardEvent) => {
         if (event.key === 'Escape') {
             event.preventDefault();
+            event.stopPropagation();
             props.onClose();
             triggerRef.current?.focus();
             return;
@@ -147,7 +148,6 @@ export default function DropDownFieldView<T extends string | number>(props: ISel
             visible={props.opened}
             onVisibleChange={focusPanel}
             onClose={props.onClose}
-            hasArrow={false}
             className={bem.element('wrapper')}
         >
             <div>
@@ -180,6 +180,7 @@ export default function DropDownFieldView<T extends string | number>(props: ISel
                                     props.onOpen();
                                 }
                             } else if (event.key === 'Escape' && props.opened) {
+                                event.stopPropagation();
                                 props.onClose();
                             }
                         }}

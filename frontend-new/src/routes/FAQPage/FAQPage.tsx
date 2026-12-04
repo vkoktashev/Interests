@@ -1,7 +1,7 @@
 import React from "react";
-import {useBem} from "@steroidsjs/core/hooks";
-import {Link} from "@steroidsjs/core/ui/nav";
-import {ROUTE_SEARCH} from "../index";
+import {useBem} from 'application/hooks';
+import {Link} from 'ui/Link';
+import {ROUTE_SEARCH} from 'routing/paths';
 import "./faq-page.scss";
 
 function FAQPage() {

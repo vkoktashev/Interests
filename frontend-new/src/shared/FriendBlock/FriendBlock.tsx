@@ -2,7 +2,7 @@ import React from "react";
 import './friend-block.scss';
 
 import CardUser from '../CardUser';
-import {useBem} from '@steroidsjs/core/hooks';
+import {useBem} from 'application/hooks';
 
 function FriendBlock({ users, className }: any) {
 	const bem = useBem('friends-block');

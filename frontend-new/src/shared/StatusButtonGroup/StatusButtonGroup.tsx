@@ -1,5 +1,5 @@
 import React from "react";
-import {useBem} from '@steroidsjs/core/hooks';
+import {useBem} from 'application/hooks';
 import "./status-button-group.scss";
 
 export function StatusButtonGroup({ statuses, onChangeStatus, userStatus, className, disabled = false }) {

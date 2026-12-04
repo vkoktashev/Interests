@@ -1,8 +1,8 @@
 import React, {useState} from 'react';
-import {useBem} from '@steroidsjs/core/hooks';
-import {Link} from '@steroidsjs/core/ui/nav';
+import {useBem} from 'application/hooks';
+import {Link} from 'ui/Link';
 
-import {ROUTE_MOVIE, ROUTE_PERSON, ROUTE_SHOW} from '../../../index';
+import {ROUTE_MOVIE, ROUTE_PERSON, ROUTE_SHOW} from 'routing/paths';
 import './people-block.scss';
 
 interface ITrackedProject {

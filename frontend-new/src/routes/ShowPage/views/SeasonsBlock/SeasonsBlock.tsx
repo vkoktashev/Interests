@@ -4,10 +4,10 @@ import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import SeasonBlock from "../SeasonBlock";
 
 import "./seasons-block.scss";
-import {useComponents, useDispatch, useSelector} from '@steroidsjs/core/hooks';
-import {getUser} from '@steroidsjs/core/reducers/auth';
-import { setSaveEpisodes } from "actions/modals";
-import {showNotification} from '@steroidsjs/core/actions/notifications';
+import {useComponents, useDispatch, useSelector} from 'application/hooks';
+import {getUser} from 'reducers/auth';
+import { setSaveEpisodes } from 'reducers/ui';
+import {showNotification} from 'reducers/notifications';
 import {Button} from 'ui/form';
 
 function getEpisodeAirDate(airDate: unknown): number | null {

@@ -1,5 +1,5 @@
 import {jwtDecode} from 'jwt-decode';
-import type {IClientStorageComponent} from '@steroidsjs/core/components/ClientStorageComponent';
+import type ClientStorage from './ClientStorage';
 
 const SESSION_KEY = 'interests.auth.session';
 const STORAGE_DAYS = 180;
@@ -33,16 +33,16 @@ function tokenId(token: string | null): string | undefined {
     }
 }
 
-function readLegacyToken(storage: IClientStorageComponent, key: string): string | null {
-    const token = storage.get(key, 'local');
+function readLegacyToken(storage: ClientStorage, key: string): string | null {
+    const token = storage.get(key);
     return token && token !== 'null' && token !== 'undefined' ? token : null;
 }
 
 export default class AuthSession {
-    constructor(private readonly storage: IClientStorageComponent) {}
+    constructor(private readonly storage: ClientStorage) {}
 
     read(): IAuthSession | null {
-        const saved = this.storage.get(SESSION_KEY, 'local');
+        const saved = this.storage.get(SESSION_KEY);
         if (saved !== null && saved !== undefined) {
             return decodeSession(saved);
         }
@@ -65,19 +65,19 @@ export default class AuthSession {
             refreshToken,
         };
         this.write(session);
-        this.storage.remove('accessToken', 'local');
-        this.storage.remove('refreshToken', 'local');
+        this.storage.remove('accessToken');
+        this.storage.remove('refreshToken');
         return session;
     }
 
     write(session: IAuthSession | null): void {
         // Persist both tokens together. The explicit null also prevents legacy tabs from restoring a logged-out session.
-        this.storage.set(SESSION_KEY, JSON.stringify(session), 'local', STORAGE_DAYS);
+        this.storage.set(SESSION_KEY, JSON.stringify(session), STORAGE_DAYS);
     }
 
     subscribe(onChange: () => void): () => void {
         const onStorage = (event: StorageEvent) => {
-            if (event.storageArea !== window.localStorage) {
+            if (event.storageArea !== this.storage.area) {
                 return;
             }
             if (event.key === null || (event.key === SESSION_KEY

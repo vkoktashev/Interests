@@ -1,5 +1,5 @@
 import React, {useMemo} from "react";
-import {useBem} from "@steroidsjs/core/hooks";
+import {useBem} from 'application/hooks';
 import {ResponsiveBar} from "@nivo/bar";
 import {nivoTheme} from "../chartConfig";
 import {IBacklogStats} from "../types";

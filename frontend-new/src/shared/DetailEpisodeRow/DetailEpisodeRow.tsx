@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import {useBem} from '@steroidsjs/core/hooks';
+import {useBem} from 'application/hooks';
 
 import Rating from '../Rating';
 import "./detail-episode-row.scss";

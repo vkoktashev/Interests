@@ -1,5 +1,5 @@
 import * as React from 'react';
-import {useBem} from '@steroidsjs/core/hooks';
+import {useBem} from 'application/hooks';
 import {GameStoresEnum} from '../../../../enums/GameStoresEnum';
 import {IGamePriceItem} from '../../../../interfaces/IGamePrice';
 

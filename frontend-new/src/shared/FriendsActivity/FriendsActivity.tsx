@@ -1,5 +1,5 @@
 import React from 'react';
-import {useBem} from '@steroidsjs/core/hooks';
+import {useBem} from 'application/hooks';
 import FriendActivity from './views/FriendActivity';
 
 interface IFriendUser {

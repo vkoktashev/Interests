@@ -1,7 +1,8 @@
 import React from 'react';
 import isString from 'lodash-es/isString';
+import {Link as RouterLink} from 'react-router';
 import Icon from 'ui/Icon';
-import {useBem} from '@steroidsjs/core/hooks';
+import {useBem} from 'application/hooks';
 import './ButtonView.scss';
 
 type TBadge = {
@@ -13,6 +14,7 @@ type TBadge = {
 
 export type TButtonViewProps = {
 	label?: React.ReactNode,
+	title?: string,
 	hint?: string,
 	icon?: string,
 	children?: React.ReactNode,
@@ -29,6 +31,7 @@ export type TButtonViewProps = {
 	url?: string,
 	href?: string,
 	target?: string,
+	to?: string,
 	type?: 'button' | 'submit' | 'reset',
 	className?: string,
 	style?: React.CSSProperties,
@@ -106,15 +109,28 @@ function ButtonView(props: TButtonViewProps) {
 	);
 
 	if (props.tag === 'a') {
+		const linkProps = {
+			className,
+			'aria-disabled': props.disabled || undefined,
+			onClick: props.onClick,
+			style: props.style,
+			target: props.target,
+			title: props.title,
+			rel: props.target === '_blank' ? 'noreferrer' : undefined,
+		};
+		if (props.to) {
+			return (
+				<RouterLink {...linkProps} to={props.to}>
+					{renderLabel()}
+					{renderBadge()}
+				</RouterLink>
+			);
+		}
+
 		return (
 			<a
-				className={className}
-				aria-disabled={props.disabled || undefined}
+				{...linkProps}
 				href={props.href || props.url}
-				onClick={props.onClick}
-				style={props.style}
-				target={props.target}
-				rel={props.target === '_blank' ? 'noreferrer' : undefined}
 			>
 				{renderLabel()}
 				{renderBadge()}
@@ -124,7 +140,7 @@ function ButtonView(props: TButtonViewProps) {
 
 	return (
 		<button
-			title={props.hint}
+			title={props.title || props.hint}
 			type={props.type || 'button'}
 			disabled={props.disabled || props.isLoading}
 			onClick={props.onClick}

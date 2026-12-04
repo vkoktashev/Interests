@@ -1,9 +1,9 @@
 import React, {useCallback, useEffect, useMemo, useState} from 'react';
 import Calendar from 'react-calendar';
 import LoadingOverlay from 'react-loading-overlay';
-import {Loader} from '@steroidsjs/core/ui/layout';
-import {useBem, useFetch, useSelector} from '@steroidsjs/core/hooks';
-import {getUser} from '@steroidsjs/core/reducers/auth';
+import Loader from 'ui/Loader/Loader';
+import {useBem, useFetch, useSelector} from 'application/hooks';
+import {getUser} from 'reducers/auth';
 
 import useWindowDimensions from '../../hooks/useWindowDimensions';
 import DayInfo from './views/DayInfo';

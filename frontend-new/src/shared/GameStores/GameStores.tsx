@@ -2,7 +2,7 @@ import * as React from 'react';
 import './GameStores.scss';
 import {IGameStoreItem} from '../../interfaces/IGameStore';
 import {GameStoresEnum} from '../../enums/GameStoresEnum';
-import {useBem} from '@steroidsjs/core/hooks';
+import {useBem} from 'application/hooks';
 
 interface IGameStoresProps {
     className?: string,

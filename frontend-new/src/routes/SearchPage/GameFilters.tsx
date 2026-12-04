@@ -1,6 +1,6 @@
 import React, {useMemo} from 'react';
 import {DropDownField} from 'ui/form';
-import {useBem} from '@steroidsjs/core/hooks';
+import {useBem} from 'application/hooks';
 import CheckboxFieldView from '../../ui/form/CheckboxField/CheckboxFieldView';
 import {GAME_TYPE_OPTIONS, IGamePlatform, PC_PLATFORM_ID, TGameTypeId} from './views/searchTypes';
 import './game-filters.scss';

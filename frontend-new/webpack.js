@@ -16,9 +16,6 @@ require('@steroidsjs/webpack').config({
         },
         resolve: {
             alias: {
-                // The content barrel and framework views must use the same icon component as the application.
-                [path.resolve(__dirname, 'node_modules/@steroidsjs/core/ui/content/Icon/Icon.js') + '$']:
-                    path.resolve(__dirname, 'src/ui/Icon.tsx'),
                 memoize: path.resolve(__dirname, 'node_modules/memoize/distribution/index.js'),
                 'yet-another-react-lightbox/styles.css': path.resolve(__dirname, 'node_modules/yet-another-react-lightbox/dist/styles.css'),
                 'yet-another-react-lightbox/plugins/thumbnails': path.resolve(__dirname, 'node_modules/yet-another-react-lightbox/dist/plugins/thumbnails/index.js'),

@@ -1,7 +1,7 @@
 import React, {useMemo} from "react";
-import {useBem, useFetch} from '@steroidsjs/core/hooks';
-import {Link} from '@steroidsjs/core/ui/nav';
-import {ROUTE_SHOW, ROUTE_UNWATCHED} from '../../../index';
+import {useBem, useFetch} from 'application/hooks';
+import {Link} from 'ui/Link';
+import {ROUTE_SHOW, ROUTE_UNWATCHED} from 'routing/paths';
 
 interface IUnwatchedCardProps {
 	loggedIn: boolean;

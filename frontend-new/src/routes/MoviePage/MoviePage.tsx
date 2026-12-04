@@ -19,11 +19,11 @@ import AddToCollectionButton from '../../shared/AddToCollectionButton';
 import ItemCollectionsBlock from '../../shared/ItemCollectionsBlock';
 
 import "./movie-page.scss";
-import {useBem, useDispatch, useFetch, useSelector} from '@steroidsjs/core/hooks';
-import {getUser} from '@steroidsjs/core/reducers/auth';
-import {getRouteParam} from '@steroidsjs/core/reducers/router';
-import {Loader} from '@steroidsjs/core/ui/layout';
-import {openModal} from '@steroidsjs/core/actions/modal';
+import {useBem, useDispatch, useFetch, useSelector} from 'application/hooks';
+import {getUser} from 'reducers/auth';
+import {useParams} from 'react-router';
+import Loader from 'ui/Loader/Loader';
+import {openModal} from 'reducers/dialogs';
 import LoginForm from '../../modals/LoginForm';
 import {TextField} from 'ui/form';
 
@@ -32,7 +32,7 @@ export function MoviePage() {
 	const pageRef = useRef<HTMLDivElement>(null);
 	const user = useSelector(getUser);
 	const dispatch = useDispatch();
-	const movieId = useSelector(state => getRouteParam(state, 'movieId'));
+	const movieId = useParams().movieId;
 	const [review, setReview] = useState("");
 	const [userStatus, setUserStatus] = useState("Не смотрел");
 	const [userRate, setUserRate] = useState(0);

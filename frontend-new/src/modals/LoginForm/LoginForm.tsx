@@ -1,15 +1,15 @@
 import React, {useCallback, useState} from 'react';
 import {useForm} from 'react-hook-form';
-import Modal from '@steroidsjs/core/ui/modal/Modal';
-import { IModalProps } from '@steroidsjs/core/ui/modal/Modal/Modal';
-import {useBem, useComponents, useDispatch} from '@steroidsjs/core/hooks';
+import Modal from 'ui/Modal/Modal';
+import { IModalProps } from 'ui/Modal/Modal';
+import {useBem, useComponents, useDispatch} from 'application/hooks';
 import './login-form.scss';
-import {openModal} from '@steroidsjs/core/actions/modal';
+import {openModal} from 'reducers/dialogs';
 import RegisterForm from '../RegisterForm';
 import ResetPasswordForm from '../ResetPasswordForm';
-import {login} from '@steroidsjs/core/actions/auth';
+import {login} from 'actions/auth';
 import {Button, Form, InputField, PasswordField} from 'ui/form';
-import {Link} from '@steroidsjs/core/ui/nav';
+import {Link} from 'ui/Link';
 import GoogleSignInButton from '../../shared/auth/GoogleSignInButton';
 
 export function LoginForm(props: IModalProps) {
@@ -26,9 +26,7 @@ export function LoginForm(props: IModalProps) {
 
 		try {
 			const response = await http.post('/users/auth/login/', values);
-			dispatch(login(response.access, false, {
-				refreshToken: response.refresh,
-			}));
+			dispatch(login(response.access, response.refresh));
 			props.onClose();
 		} catch (e) {
 			const errorMessage = e.response?.data?.detail || __('Внутренняя ошибка сервера');
@@ -54,9 +52,7 @@ export function LoginForm(props: IModalProps) {
 
 		try {
 			const response = await http.post('/users/auth/google_login/', {credential});
-			dispatch(login(response.access, false, {
-				refreshToken: response.refresh,
-			}));
+			dispatch(login(response.access, response.refresh));
 			props.onClose();
 		} catch (e) {
 			const errorMessage = e.response?.data?.error || __('Не удалось войти через Google');

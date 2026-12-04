@@ -1,5 +1,5 @@
 import React, {useEffect, useRef, useState} from 'react';
-import {useBem, useComponents} from '@steroidsjs/core/hooks';
+import {useBem, useComponents} from 'application/hooks';
 import {
 	EMPTY_MEDIA_FILTERS,
 	getMediaFilterEntries,

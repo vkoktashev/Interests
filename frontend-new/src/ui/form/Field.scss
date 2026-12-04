@@ -1,0 +1,25 @@
+@use 'style/colors';
+
+.FieldLayoutView {
+    margin-bottom: 1rem;
+
+    &__label {
+        display: inline-block;
+        margin-bottom: 8px;
+        color: colors.$newText3;
+        font-size: 0.875rem;
+        line-height: 24px;
+
+        &_required::after {
+            margin-left: 3px;
+            color: #ef4444;
+            content: '*';
+        }
+    }
+
+    &__invalid-feedback {
+        margin-top: 5px;
+        color: #ef4444;
+        font-size: 0.875rem;
+    }
+}

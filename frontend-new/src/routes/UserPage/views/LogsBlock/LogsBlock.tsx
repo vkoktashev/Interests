@@ -1,11 +1,11 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {useForm, useWatch} from 'react-hook-form';
 import { FaAngleDown, FaAngleUp } from "react-icons/fa";
-import {useBem, useDispatch, useSelector} from '@steroidsjs/core/hooks';
+import {useBem, useDispatch, useSelector} from 'application/hooks';
 import {DropDownField, Form, InputField} from 'ui/form';
-import Pagination from '@steroidsjs/core/ui/list/Pagination/Pagination';
-import {getUser} from '@steroidsjs/core/reducers/auth';
-import {showNotification} from '@steroidsjs/core/actions/notifications';
+import Pagination from 'ui/Pagination/Pagination';
+import {getUser} from 'reducers/auth';
+import {showNotification} from 'reducers/notifications';
 import {isSessionExpiredError} from 'components/HttpComponent';
 import axios from 'axios';
 import LogsByDay from "./LogsByDay/LogsByDay";

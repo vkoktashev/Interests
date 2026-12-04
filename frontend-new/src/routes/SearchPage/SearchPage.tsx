@@ -2,10 +2,9 @@ import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {useForm, useWatch} from 'react-hook-form';
 import LoadingOverlay from 'react-loading-overlay';
 import {Form, InputField} from 'ui/form';
-import Pagination from '@steroidsjs/core/ui/list/Pagination/Pagination';
-import {getRouteParams} from '@steroidsjs/core/reducers/router';
-import {useComponents, useDispatch, useSelector} from '@steroidsjs/core/hooks';
-import {push, replace} from 'connected-react-router';
+import Pagination from 'ui/Pagination/Pagination';
+import {useComponents} from 'application/hooks';
+import {useNavigate, useSearchParams} from 'react-router';
 import CategoriesTab from '../../shared/CategoriesTab';
 import GameCards from './views/GameCards';
 import MovieCards from './views/MovieCards';
@@ -120,18 +119,6 @@ function normalizeQuery(value: unknown): string {
 	return String(value).trim();
 }
 
-function decodeQueryParam(value: unknown): string {
-	if (!value) {
-		return '';
-	}
-	const rawValue = String(value).replace(/\+/g, ' ');
-	try {
-		return decodeURIComponent(rawValue);
-	} catch {
-		return rawValue;
-	}
-}
-
 function getCategory(value: unknown): TSearchCategory {
 	if (SEARCH_CATEGORIES.includes(value as TSearchCategory)) {
 		return value as TSearchCategory;
@@ -160,7 +147,7 @@ function normalizeGameTypes(values: number[]): number[] {
 }
 
 function parseGameTypes(value: string): number[] | null {
-	const normalizedValue = decodeQueryParam(value);
+	const normalizedValue = normalizeQuery(value);
 	if (normalizedValue === 'none') {
 		return [];
 	}
@@ -242,7 +229,7 @@ function normalizePlatformIds(values: number[]): number[] {
 }
 
 function parsePlatformIds(value: string): number[] | null {
-	const normalizedValue = decodeQueryParam(value);
+	const normalizedValue = normalizeQuery(value);
 	if (normalizedValue === 'none') {
 		return [];
 	}
@@ -362,20 +349,31 @@ function resolveTotalWithHasNext(itemsLength: number, page: number, hasNext: boo
 }
 
 function SearchPage() {
-	const dispatch = useDispatch();
+	const navigate = useNavigate();
 	const {http} = useComponents();
 
-	const routeParams = useSelector(getRouteParams) || {};
-	const queryFromRoute = normalizeQuery(decodeQueryParam(routeParams.query));
-	const activeCategory = getCategoryBySlug(routeParams.category);
+	const [searchParams] = useSearchParams();
+	const queryFromRoute = normalizeQuery(searchParams.get('query'));
+	const activeCategory = getCategoryBySlug(searchParams.get('category'));
 	const isMediaCategory = isMediaSearchCategory(activeCategory);
-	const page = getPage(routeParams.page);
+	const page = getPage(searchParams.get('page'));
 	const currentPage = isMediaCategory ? Math.min(page, TMDB_MAX_PAGES) : page;
-	const selectedGameTypes = useMemo(() => getGameTypes(routeParams.game_types), [routeParams.game_types]);
-	const selectedPlatformIds = useMemo(() => getPlatformIds(routeParams.platforms), [routeParams.platforms]);
-	const {year, genre, original_language, min_rating, sort} = routeParams;
-	const mediaFilters = useMemo(() => readMediaFilters({year, genre, original_language, min_rating, sort}),
-		[year, genre, original_language, min_rating, sort]);
+	const gameTypesParam = searchParams.get('game_types');
+	const platformsParam = searchParams.get('platforms');
+	const selectedGameTypes = useMemo(() => getGameTypes(gameTypesParam), [gameTypesParam]);
+	const selectedPlatformIds = useMemo(() => getPlatformIds(platformsParam), [platformsParam]);
+	const year = searchParams.get('year');
+	const genre = searchParams.get('genre');
+	const originalLanguage = searchParams.get('original_language');
+	const minRating = searchParams.get('min_rating');
+	const sort = searchParams.get('sort');
+	const mediaFilters = useMemo(() => readMediaFilters({
+		year,
+		genre,
+		original_language: originalLanguage,
+		min_rating: minRating,
+		sort,
+	}), [year, genre, originalLanguage, minRating, sort]);
 	const form = useForm<Pick<ISearchFormValues, 'query' | 'platformIds'>>({
 		defaultValues: {query: queryFromRoute, platformIds: selectedPlatformIds},
 	});
@@ -572,9 +570,8 @@ function SearchPage() {
 	}, [clearResults, searchGames, searchMedia, searchPeople, searchUsers]);
 
 	const navigateToSearch = useCallback((values: ISearchFormValues, isReplace = false) => {
-		const action = isReplace ? replace : push;
-		dispatch(action(buildSearchUrl(values)));
-	}, [dispatch]);
+		navigate(buildSearchUrl(values), {replace: isReplace});
+	}, [navigate]);
 
 	const submitQuery = useCallback((query: string) => {
 		navigateToSearch({...searchValues, query, page: 1});

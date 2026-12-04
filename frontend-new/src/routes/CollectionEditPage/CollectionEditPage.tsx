@@ -3,14 +3,14 @@ import useUnsavedChanges from 'hooks/useUnsavedChanges';
 import React, {useCallback, useEffect, useMemo, useState} from 'react';
 import {useForm, useWatch} from 'react-hook-form';
 import {Button, DropDownField, Form, InputField, TextField} from 'ui/form';
-import {Loader} from '@steroidsjs/core/ui/layout';
-import {goToRoute} from '@steroidsjs/core/actions/router';
-import {showNotification} from '@steroidsjs/core/actions/notifications';
-import {getUser} from '@steroidsjs/core/reducers/auth';
-import {getRouteParams} from '@steroidsjs/core/reducers/router';
-import {useBem, useComponents, useDispatch, useFetch, useSelector} from '@steroidsjs/core/hooks';
+import Loader from 'ui/Loader/Loader';
+import {useGoToRoute} from 'routing/navigation';
+import {showNotification} from 'reducers/notifications';
+import {getUser} from 'reducers/auth';
+import {useParams} from 'react-router';
+import {useBem, useComponents, useDispatch, useFetch, useSelector} from 'application/hooks';
 
-import {ROUTE_COLLECTION} from '../index';
+import {ROUTE_COLLECTION} from 'routing/paths';
 import CollectionItemsEditor, {ICollectionEditableItem} from '../../shared/CollectionItemsEditor';
 import CollectionContentSearch from '../CollectionCreatePage/CollectionContentSearch';
 import './collection-edit-page.scss';
@@ -49,9 +49,10 @@ const PRIVACY_ITEMS = [
 function CollectionEditPage() {
 	const bem = useBem('collection-edit-page');
 	const dispatch = useDispatch();
+	const goToRoute = useGoToRoute();
 	const {http} = useComponents();
 	const currentUser = useSelector(getUser);
-	const {collectionId} = useSelector(getRouteParams);
+	const {collectionId} = useParams();
 	const form = useForm<ICollectionFormValues>();
 	const {reset, formState: {isDirty}} = form;
 	const formValues = useWatch({control: form.control});
@@ -191,8 +192,8 @@ function CollectionEditPage() {
 
 		clearUnsavedChanges();
 		dispatch(showNotification('Подборка обновлена!', 'success'));
-		dispatch(goToRoute(ROUTE_COLLECTION, {collectionId: collection.id}));
-	}, [clearUnsavedChanges, collection, dispatch, http, isOwner, items]);
+		goToRoute(ROUTE_COLLECTION, {collectionId: collection.id});
+	}, [clearUnsavedChanges, collection, dispatch, goToRoute, http, isOwner, items]);
 
 	if (isLoading && !collection) {
 		return <Loader />;

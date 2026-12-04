@@ -3,7 +3,7 @@ import { FaTelegramPlane, FaDiscord } from "react-icons/fa";
 import classnames from "classnames";
 import "./footer.scss";
 import Icon from 'ui/Icon';
-import {useBem} from '@steroidsjs/core/hooks';
+import {useBem} from 'application/hooks';
 
 function Footer({ className }: any) {
 	const bem = useBem('footer');

@@ -2,15 +2,15 @@ import useUnsavedChanges from 'hooks/useUnsavedChanges';
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {useForm, useWatch} from 'react-hook-form';
 import {Button, DropDownField, Form, InputField, TextField} from 'ui/form';
-import {useBem, useComponents, useDispatch, useSelector} from '@steroidsjs/core/hooks';
-import {getUser} from '@steroidsjs/core/reducers/auth';
-import {goToRoute} from '@steroidsjs/core/actions/router';
-import {showNotification} from '@steroidsjs/core/actions/notifications';
-import {openModal} from '@steroidsjs/core/actions/modal';
+import {useBem, useComponents, useDispatch, useSelector} from 'application/hooks';
+import {getUser} from 'reducers/auth';
+import {useGoToRoute} from 'routing/navigation';
+import {showNotification} from 'reducers/notifications';
+import {openModal} from 'reducers/dialogs';
 
 import LoginForm from '../../modals/LoginForm';
 import CollectionItemsEditor, {ICollectionEditableItem, TCollectionDisplayMode} from '../../shared/CollectionItemsEditor';
-import {ROUTE_USER} from '../index';
+import {ROUTE_USER} from 'routing/paths';
 import CollectionContentSearch from './CollectionContentSearch';
 import './collection-create-page.scss';
 
@@ -34,6 +34,7 @@ function CollectionCreatePage() {
 	const bem = useBem('collection-create-page');
 	const {http} = useComponents();
 	const dispatch = useDispatch();
+	const goToRoute = useGoToRoute();
 	const user = useSelector(getUser);
 	const form = useForm<ICollectionFormValues>({
 		defaultValues: {title: '', description: '', display_mode: 'mixed', privacy: 'public'},
@@ -66,11 +67,11 @@ function CollectionCreatePage() {
 			return;
 		}
 
-		dispatch(goToRoute(ROUTE_USER, {
+		goToRoute(ROUTE_USER, {
 			userId: user.id,
 			tab: 'collections',
-		}, false, true));
-	}, [dispatch, user?.id]);
+		}, false, true);
+	}, [goToRoute, user?.id]);
 
 	const onSubmit = useCallback(async (values: ICollectionFormValues) => {
 		setError('');
