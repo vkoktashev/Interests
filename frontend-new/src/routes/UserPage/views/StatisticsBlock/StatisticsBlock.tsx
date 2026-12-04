@@ -1,7 +1,7 @@
 import React, {useMemo} from "react";
 import {useBem, useDispatch, useFetch} from 'application/hooks';
 import {openModal} from 'reducers/dialogs';
-import Loader from 'ui/Loader/Loader';
+import RequestState from 'ui/RequestState/RequestState';
 import PersonalityTopModal from '../../../../modals/PersonalityTopModal';
 import GenresChart from "./GenresChart/GenresChart";
 import YearsChart from "./YearsChart/YearsChart";
@@ -26,13 +26,18 @@ function StatisticsBlock({ userId }: IStatisticsBlockProps) {
 		url: `/analytics/users/${userId}/stats/?tz=${encodeURIComponent(userTimezone)}`,
 		method: 'get',
 	}), [userId, userTimezone]);
-	const {data: stats, isLoading} = useFetch(statsFetchConfig as any);
+	const {data: stats, isLoading, axiosError, fetch} = useFetch<IUserStats>(statsFetchConfig);
 
-	if (isLoading && !stats) {
-		return <Loader />;
+	if (isLoading) {
+		return <RequestState status='loading' />;
 	}
-
-	const safeStats = (stats || {}) as IUserStats;
+	if (axiosError) {
+		return <RequestState status='error' message='Не удалось загрузить статистику' onRetry={fetch} />;
+	}
+	if (!stats || !Object.keys(stats).length) {
+		return <RequestState status='empty' message='Статистики пока нет' />;
+	}
+	const safeStats = stats;
 
 	const categories = [
 		{key: 'games', title: 'Игры', stats: safeStats?.games, countLabel: 'Сыграно'},

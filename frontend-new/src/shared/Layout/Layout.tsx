@@ -6,6 +6,7 @@ import {useBem} from 'application/hooks';
 import {Button} from 'ui/form';
 import Notifications from 'ui/Notifications/Notifications';
 import ModalPortal from 'ui/Modal/ModalPortal';
+import RequestState from 'ui/RequestState/RequestState';
 import useSessionInitialization from 'hooks/useSessionInitialization';
 import {useNavigationGuard} from 'hooks/useUnsavedChanges';
 import QueryAdapter from 'routing/QueryAdapter';
@@ -37,9 +38,9 @@ export default function Layout() {
     const previousRouteId = useRef(routeId);
     const [searchParams] = useSearchParams();
     const {pathname} = useLocation();
-    const routeTitle = (route?.handle as {title?: string,})?.title;
-    const documentTitle = getDocumentTitle(routeId, routeTitle, searchParams.get('query'), pathname);
-    const {initialized, hasError, retry} = useSessionInitialization();
+    const handle = route?.handle as {title?: string, waitForSession?: boolean,};
+    const documentTitle = getDocumentTitle(routeId, handle?.title, searchParams.get('query'), pathname);
+    const {initialization, retry} = useSessionInitialization();
 
     useNavigationGuard();
 
@@ -54,22 +55,20 @@ export default function Layout() {
         }
     }, [routeId]);
 
-    const connectionError = hasError && (
+    const sessionError = 'Не удалось проверить сессию.';
+    const waitsForSession = handle?.waitForSession && initialization !== 'ready';
+    const connectionError = initialization === 'error' && !waitsForSession && (
         <div
             className={bem.element('connection-error')}
             role='alert'
         >
-            <span>{__('Не удалось подключиться к серверу.')}</span>
+            <span>{sessionError}</span>
             <Button
                 label={__('Повторить')}
                 onClick={retry}
             />
         </div>
     );
-
-    if (!initialized) {
-        return connectionError || null;
-    }
 
     return (
         <div className={bem.block()}>
@@ -79,7 +78,11 @@ export default function Layout() {
                 <div className={bem.element('content')}>
                     <Notifications />
                     {connectionError}
-                    <Outlet />
+                    {waitsForSession ? (
+                        initialization === 'error' ? (
+                            <RequestState status='error' message={sessionError} onRetry={retry} />
+                        ) : <RequestState status='loading' message='Проверяем сессию…' />
+                    ) : <Outlet />}
                     <ModalPortal />
                 </div>
             </QueryParamProvider>

@@ -1,8 +1,11 @@
-import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
-import { FaLock } from "react-icons/fa";
-import LoadingOverlay from 'ui/LoadingOverlay/LoadingOverlay';
-import {useBem, useComponents, useDispatch, useFetch, useSelector} from 'application/hooks';
+import React, {useCallback, useEffect, useMemo, useState} from 'react';
+import axios from 'axios';
+import {useParams} from 'react-router';
 import {useQueryParams, StringParam} from "use-query-params";
+
+import {useBem, useComponents, useFetch, useSelector} from 'application/hooks';
+import {getUser} from 'reducers/auth';
+import RequestState from 'ui/RequestState/RequestState';
 
 import GameBlock from './views/ItemsBlock/GameBlock';
 import FriendBlock from '../../shared/FriendBlock';
@@ -14,14 +17,9 @@ import PeopleBlock from './views/PeopleBlock';
 import CollectionsBlock from './views/CollectionsBlock';
 
 import "./user-page.scss";
-import {useParams} from 'react-router';
-import {getUser} from 'reducers/auth';
-import Loader from 'ui/Loader/Loader';
 import UserLogs from './views/UserLogs/UserLogs';
 import FriendsLogs from './views/FriendsLogs/FriendsLogs';
 import UserHeader from './views/UserHeader';
-import {showNotification} from 'reducers/notifications';
-import {isSessionExpiredError} from 'components/HttpComponent';
 import {EMPTY_LIST_QUERY, LIST_QUERY_PARAMS} from './views/ItemsBlock/listQuery';
 
 const TABS = [
@@ -35,19 +33,36 @@ const TABS = [
 	{key: 'friends', label: 'Друзья'},
 ];
 const DEFAULT_TAB = 'feed';
-const LIST_TABS = ['games', 'movies', 'shows', 'people'];
+const EMPTY_LIST_MESSAGES = {
+	games: 'Игр пока нет',
+	movies: 'Фильмов пока нет',
+	shows: 'Сериалов пока нет',
+	people: 'Отслеживаемых людей пока нет',
+};
+type TListTab = keyof typeof EMPTY_LIST_MESSAGES;
+const LIST_TABS = Object.keys(EMPTY_LIST_MESSAGES) as TListTab[];
+const PRIVATE_PROFILE = 'Профиль скрыт настройками приватности';
 
 const getTabKey = (value?: string | null) => TABS.find(tab => tab.key === value || tab.label === value)?.key;
+const getErrorStatus = (error: unknown) => error && axios.isAxiosError(error) ? error.response?.status : undefined;
 
-/**
- * Основная страница приложения
- */
-function UserPage() {
+function useProfileList(userId: number, tab: TListTab, enabled: boolean) {
+	const config = useMemo(() => enabled ? {url: `/users/user/${userId}/${tab}/`} : null, [enabled, tab, userId]);
+	return useFetch<any[]>(config);
+}
+
+interface IUserProfile {
+	id?: number,
+	username: string,
+	is_available: boolean,
+	is_followed?: boolean,
+	last_activity?: string,
+	followed_users?: unknown[],
+}
+
+function UserProfile({userId, viewerId}: {userId: number, viewerId?: number,}) {
 	const bem = useBem('user-page');
-	const currentUser = useSelector(getUser);
 	const {http} = useComponents();
-	const dispatch = useDispatch();
-	const userId = Number(useParams().userId);
 
 	const [urlQuery, setUrlQuery] = useQueryParams({
 		tab: StringParam,
@@ -80,88 +95,48 @@ function UserPage() {
 	}, [activeTab, setUrlQuery]);
 	const [lastActivity, setLastActivity] = useState("");
 
-	const userFetchConfig = useMemo(() => userId && ({
-		url: `/users/user/${userId}/`,
-		method: 'get',
-	}), [userId]);
-	const {data: user, isLoading, fetch} = useFetch(userFetchConfig);
-
-	const isCurrentUser = user?.id === currentUser?.id;
-	const isAvailable = Boolean(user?.is_available) && String(user?.id) === String(userId);
-
-	// The active tab's list loads first; the rest are prefetched once the visible content is ready,
-	// and all of them are kept while the profile stays open.
-	const [lists, setLists] = useState<Record<string, any[]>>({});
+	const userFetchConfig = useMemo(() => ({url: `/users/user/${userId}/`}), [userId]);
+	const {data: user, isLoading, axiosError, fetch} = useFetch<IUserProfile>(userFetchConfig);
+	const isCurrentUser = viewerId !== undefined && user?.id === viewerId;
+	const isAvailable = Boolean(user?.is_available) && user?.id === userId;
+	const [requestedLists, setRequestedLists] = useState<TListTab[]>([]);
 	const [isFeedLoaded, setIsFeedLoaded] = useState(false);
-	const [isPrefetchStarted, setIsPrefetchStarted] = useState(false);
-	const loadingListsRef = useRef<Set<string>>(new Set());
-	const userIdRef = useRef(userId);
-	userIdRef.current = userId;
-	const activeListKey = LIST_TABS.includes(activeTab) ? activeTab : undefined;
-
-	useEffect(() => {
-		setLists({});
-		setIsFeedLoaded(false);
-		setIsPrefetchStarted(false);
-		loadingListsRef.current = new Set();
-	}, [userId]);
-
+	const activeListKey = LIST_TABS.find(tab => tab === activeTab);
+	const shouldLoad = (tab: TListTab) => isAvailable && (tab === activeListKey || requestedLists.includes(tab));
+	const lists = {
+		games: useProfileList(userId, 'games', shouldLoad('games')),
+		movies: useProfileList(userId, 'movies', shouldLoad('movies')),
+		shows: useProfileList(userId, 'shows', shouldLoad('shows')),
+		people: useProfileList(userId, 'people', shouldLoad('people')),
+	};
 	const onFeedLoad = useCallback(() => setIsFeedLoaded(true), []);
-
-	const loadList = useCallback((key: string, isBackground: boolean) => {
-		const loadingLists = loadingListsRef.current;
-		if (loadingLists.has(key)) {
-			return;
-		}
-		const requestUserId = userId;
-		loadingLists.add(key);
-		http.get(`/users/user/${requestUserId}/${key}/`)
-			.then(data => {
-				if (userIdRef.current === requestUserId) {
-					setLists(prev => ({...prev, [key]: data}));
-				}
-			})
-			.catch(error => {
-				// A failed prefetch is retried quietly when its tab is opened.
-				if (!isBackground && userIdRef.current === requestUserId && !isSessionExpiredError(error)) {
-					dispatch(showNotification('Не удалось загрузить список', 'error'));
-				}
-			})
-			.finally(() => loadingLists.delete(key));
-	}, [userId]);
-
-	useEffect(() => {
-		if (activeListKey && isAvailable && !lists[activeListKey]) {
-			loadList(activeListKey, false);
-		}
-	}, [activeListKey, isAvailable, lists, loadList]);
-
 	const isVisibleContentLoaded = activeListKey
-		? Boolean(lists[activeListKey])
+		? Array.isArray(lists[activeListKey].data)
 		: activeTab !== DEFAULT_TAB || isFeedLoaded;
 
 	useEffect(() => {
-		if (!isAvailable || !isVisibleContentLoaded || isPrefetchStarted) {
+		if (!isAvailable || requestedLists.length === LIST_TABS.length) {
 			return;
 		}
-		setIsPrefetchStarted(true);
-		LIST_TABS
-			.filter(key => !lists[key])
-			.forEach(key => loadList(key, true));
-	}, [isAvailable, isVisibleContentLoaded, isPrefetchStarted, lists, loadList]);
-
-	const renderPrivate = () => (
-		<h4>
-			<FaLock style={{marginRight: "1rem"}}/>
-			Профиль скрыт настройками приватности
-		</h4>
-	);
-
-	const renderList = (key: string, render: (items: any[]) => React.ReactNode) => {
-		if (!user.is_available) {
-			return renderPrivate();
+		if (isVisibleContentLoaded) {
+			setRequestedLists(LIST_TABS);
+		} else if (activeListKey && !requestedLists.includes(activeListKey)) {
+			setRequestedLists([...requestedLists, activeListKey]);
 		}
-		return lists[key] ? render(lists[key]) : <Loader/>;
+	}, [activeListKey, isAvailable, isVisibleContentLoaded, requestedLists]);
+
+	const renderList = (key: TListTab, render: (items: any[]) => React.ReactNode) => {
+		const list = lists[key];
+		if (list.isLoading) {
+			return <RequestState status='loading' />;
+		}
+		if (getErrorStatus(list.axiosError) === 403) {
+			return <RequestState status='empty' message={PRIVATE_PROFILE} />;
+		}
+		if (!Array.isArray(list.data)) {
+			return <RequestState status='error' message='Не удалось загрузить список' onRetry={list.fetch} />;
+		}
+		return list.data.length ? render(list.data) : <RequestState status='empty' message={EMPTY_LIST_MESSAGES[key]} />;
 	};
 
 	const setUserStatus = useCallback(async (payload: any) => {
@@ -192,105 +167,73 @@ function UserPage() {
 		} else setLastActivity("");
 	}, [user]);
 
-	if (!user) {
-		return <Loader />;
+	if (isLoading) {
+		return <RequestState status='loading' />;
+	}
+	const errorStatus = getErrorStatus(axiosError);
+	if (errorStatus === 404) {
+		return <RequestState status='empty' message='Профиль не найден' />;
+	}
+	if (errorStatus === 403) {
+		return <RequestState status='empty' message={PRIVATE_PROFILE} />;
+	}
+	if (axiosError || !user?.username) {
+		return <RequestState status='error' message='Не удалось загрузить профиль' onRetry={fetch} />;
 	}
 
 	return (
 		<div className={bem.block()}>
-			<LoadingOverlay
-				active={isLoading}
-				spinner
-				text='Загрузка...'
-			>
-				<div className='user-page__body'>
-					<UserHeader
-						user={user}
-						lastActivity={lastActivity}
-						isCurrentUser={isCurrentUser}
-						onToggleFollow={() => setUserStatus({is_following: !user.is_followed})}
-					/>
+			<div className={bem.element('body')}>
+				<UserHeader
+					user={user}
+					lastActivity={lastActivity}
+					isCurrentUser={isCurrentUser}
+					onToggleFollow={() => setUserStatus({is_following: !user.is_followed})}
+				/>
 
-					<CategoriesTab
-						className={bem.element('tabs')}
-						categories={TABS.map(tab => tab.label)}
-						activeCategory={activeCategory}
-						onChangeCategory={setActiveCategory}
-					>
-						{activeCategory === "Лента" && (
-							<div>
-								<div hidden={!user.is_available}>
-									<UserLogs key={userId} userId={userId} onLoad={onFeedLoad}/>
+				<CategoriesTab
+					className={bem.element('tabs')}
+					categories={TABS.map(tab => tab.label)}
+					activeCategory={activeCategory}
+					onChangeCategory={setActiveCategory}
+				>
+					{!isAvailable ? <RequestState status='empty' message={PRIVATE_PROFILE} /> : (
+						<>
+							{activeTab === 'feed' && <UserLogs userId={userId} onLoad={onFeedLoad} />}
+							{activeTab === 'games' && renderList('games', games => <GameBlock games={games} />)}
+							{activeTab === 'movies' && renderList('movies', movies => <MovieBlock movies={movies} />)}
+							{activeTab === 'shows' && renderList('shows', shows => <ShowBlock shows={shows} />)}
+							{activeTab === 'collections' && <CollectionsBlock userId={userId} isCurrentUser={isCurrentUser} />}
+							{activeTab === 'people' && renderList('people', people => (
+								<PeopleBlock people={people} showKnownFor={viewerId !== undefined} />
+							))}
+							{activeTab === 'stats' && <StatisticsBlock userId={userId} />}
+							{activeTab === 'friends' && (
+								<div>
+									{user.followed_users?.length ? <FriendBlock users={user.followed_users} /> : (
+										<RequestState status='empty' message='Подписок пока нет' />
+									)}
+									{isCurrentUser && (
+										<>
+											<h4 className={bem.element('friends-header')}>Активность друзей</h4>
+											<FriendsLogs userId={userId} />
+										</>
+									)}
 								</div>
-								<h4 hidden={user.is_available || isLoading}>
-									<FaLock style={{marginRight: "1rem"}}/>
-									Профиль скрыт настройками приватности
-								</h4>
-							</div>
-						)}
-						{activeCategory === "Игры" && (
-							<div>
-								{renderList('games', games => <GameBlock games={games}/>)}
-							</div>
-						)}
-						{activeCategory === "Фильмы" && (
-							<div>
-								{renderList('movies', movies => <MovieBlock movies={movies}/>)}
-							</div>
-						)}
-						{activeCategory === "Сериалы" && (
-							<div>
-								{renderList('shows', shows => <ShowBlock shows={shows}/>)}
-							</div>
-						)}
-						{activeCategory === "Подборки" && (
-							<CollectionsBlock
-								userId={userId}
-								isCurrentUser={isCurrentUser}
-								isAvailable={user.is_available}
-							/>
-						)}
-						{activeCategory === "Люди" && (
-							<div>
-								{renderList('people', people => (
-									<PeopleBlock
-										people={people}
-										showKnownFor={Boolean(currentUser?.id)}
-									/>
-								))}
-							</div>
-						)}
-						{activeCategory === "Статистика" && (
-							<div>
-								{!user.is_available && (
-									<h4>
-										<FaLock style={{marginRight: "1rem"}}/>
-										Профиль скрыт настройками приватности
-									</h4>
-								)}
-								<div hidden={!user.is_available}>
-									<StatisticsBlock userId={userId}/>
-								</div>
-							</div>
-						)}
-						{activeCategory === "Друзья" && (
-							<div>
-								<FriendBlock users={user.followed_users ? user.followed_users : []}/>
-								{isCurrentUser && (
-									<div>
-										<h4 className='user-page__friends-header'>
-											{__('Активность друзей:')}
-										</h4>
-										<FriendsLogs userId={userId}/>
-									</div>
-								)}
-							</div>
-						)}
-					</CategoriesTab>
-				</div>
-			</LoadingOverlay>
+							)}
+						</>
+					)}
+				</CategoriesTab>
+			</div>
 		</div>
 	);
 }
 
-export default UserPage;
+export default function UserPage() {
+	const userId = Number(useParams().userId);
+	const viewerId = useSelector(state => getUser(state)?.id);
+	if (!Number.isSafeInteger(userId) || userId < 1) {
+		return <RequestState status='empty' message='Профиль не найден' />;
+	}
+	return <UserProfile key={`${userId}:${viewerId ?? 'guest'}`} userId={userId} viewerId={viewerId} />;
+}

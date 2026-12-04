@@ -1,12 +1,10 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {useForm, useWatch} from 'react-hook-form';
 import { FaAngleDown, FaAngleUp } from "react-icons/fa";
-import {useBem, useDispatch, useSelector} from 'application/hooks';
+import {useBem} from 'application/hooks';
 import {DropDownField, Form, InputField} from 'ui/form';
 import Pagination from 'ui/Pagination/Pagination';
-import {getUser} from 'reducers/auth';
-import {showNotification} from 'reducers/notifications';
-import {isSessionExpiredError} from 'components/HttpComponent';
+import RequestState from 'ui/RequestState/RequestState';
 import axios from 'axios';
 import LogsByDay from "./LogsByDay/LogsByDay";
 import useWindowDimensions from '../../../../hooks/useWindowDimensions';
@@ -32,8 +30,6 @@ interface ILogsBlockProps {
 
 function LogsBlock(props: ILogsBlockProps) {
 	const bem = useBem('LogsBlock');
-	const dispatch = useDispatch();
-	const currentUserId = useSelector(state => getUser(state)?.id);
 	const form = useForm<ILogFilters>({
 		defaultValues: {page: 1, page_size: 25, query: '', filters: []},
 	});
@@ -42,6 +38,8 @@ function LogsBlock(props: ILogsBlockProps) {
 	const {loadLogs, reloadKey} = props;
 	const logsRef = useRef<HTMLDivElement | null>(null);
 	const [collapse, setCollapse] = useState(true);
+	const [status, setStatus] = useState<'loading' | 'ready' | 'error' | 'private'>('loading');
+	const [retryKey, setRetryKey] = useState(0);
 	const { width } = useWindowDimensions();
 
 	const toggleCollapse = () => {
@@ -50,13 +48,44 @@ function LogsBlock(props: ILogsBlockProps) {
 
 	useEffect(() => {
 		let active = true;
-		loadLogs({page, page_size: pageSize, query, filters}).catch(error => {
-			if (active && !isSessionExpiredError(error) && !axios.isCancel(error)) {
-				dispatch(showNotification('Не удалось загрузить логи', 'error'));
-			}
-		});
+		setStatus('loading');
+		loadLogs({page, page_size: pageSize, query, filters})
+			.then(() => {
+				if (active) {
+					setStatus('ready');
+				}
+			})
+			.catch(error => {
+				if (active) {
+					setStatus(error && axios.isAxiosError(error) && error.response?.status === 403 ? 'private' : 'error');
+				}
+			});
 		return () => { active = false; };
-	}, [currentUserId, dispatch, filters, loadLogs, page, pageSize, query, reloadKey]);
+	}, [filters, loadLogs, page, pageSize, query, reloadKey, retryKey]);
+
+	const renderLogs = () => {
+		if (status === 'loading') {
+			return <RequestState status='loading' />;
+		}
+		if (status === 'private') {
+			return <RequestState status='empty' message='Лента недоступна' />;
+		}
+		if (status === 'error' || !Array.isArray(props.logs?.log)) {
+			return <RequestState status='error' message='Не удалось загрузить ленту' onRetry={() => setRetryKey(key => key + 1)} />;
+		}
+		if (!props.logs.log.length) {
+			const message = query.trim() || filters.length ? 'По выбранным фильтрам событий нет' : 'Событий пока нет';
+			return <RequestState status='empty' message={message} />;
+		}
+		return (
+			<LogsByDay
+				logs={props.logs}
+				showUsername={!!props.showUsername}
+				compactFeed={Boolean(props.logs.compact_feed)}
+				onDeleteLog={props.onDeleteLog}
+			/>
+		);
+	};
 
 	return (
 		<div className={bem(bem.block(), props.className)}>
@@ -109,14 +138,9 @@ function LogsBlock(props: ILogsBlockProps) {
 				</div>
 			</Form>
 			<div ref={logsRef} className={bem.element('logs')}>
-				<LogsByDay
-					logs={props.logs}
-					showUsername={!!props.showUsername}
-					compactFeed={Boolean(props.logs.compact_feed)}
-					onDeleteLog={props.onDeleteLog}
-				/>
+				{renderLogs()}
 			</div>
-			<Pagination
+			{status === 'ready' && props.logs?.count > pageSize && <Pagination
 				aroundCount={3}
 				list={{
 					total: props.logs.count,
@@ -131,7 +155,7 @@ function LogsBlock(props: ILogsBlockProps) {
 						block: 'start',
 					});
 				}}
-			/>
+			/>}
 		</div>
 	);
 }

@@ -4,6 +4,7 @@ import { FaAngleDown, FaAngleUp, FaStar, FaClock, FaArrowsAltV, FaArrowDown, FaA
 import { LuLetterText } from "react-icons/lu";
 import {useBem} from 'application/hooks';
 import Pagination from 'ui/Pagination/Pagination';
+import RequestState from 'ui/RequestState/RequestState';
 import {useQueryParams} from 'use-query-params';
 
 import ItemRow from "../ItemRow/ItemRow";
@@ -148,14 +149,14 @@ function ItemBlock({ items, statuses, fields, name }) {
 				</div>
 			</div>
 			<div ref={rowsRef} className="item-block__rows">
-				{
+				{filteredItems.length ? (
 					filteredItems.slice(
 						(page - 1) * pageSize,
 						page * pageSize,
 					).map(item => (
 						<ItemRow data={item} fields={fields} key={item.key}/>
 					))
-				}
+				) : <RequestState status='empty' message='По выбранным фильтрам ничего не найдено' />}
 			</div>
 			<div className="item-block__footer">
 				<Pagination
