@@ -59,10 +59,14 @@
     }
 
     &__center {
+        display: flex;
+        align-items: center;
+        gap: 8px;
         min-width: 0;
     }
 
     &__name {
+        min-width: 0;
         color: colors.$newText3;
         text-decoration: none;
         font-size: 0.94rem;
@@ -84,6 +88,16 @@
 
     & &__name {
         border-radius: 0;
+    }
+
+    &__duration {
+        display: inline-flex;
+        align-items: center;
+        flex-shrink: 0;
+        gap: 4px;
+        color: colors.$newText2;
+        font-size: 0.78rem;
+        white-space: nowrap;
     }
 
     &__rate {

@@ -5,7 +5,7 @@ import {useBem} from 'application/hooks';
 import {FaChevronDown, FaRegClock} from 'react-icons/fa';
 import EpisodeRow from '../EpisodeRow';
 import {ROUTE_SHOW} from 'routing/paths';
-import {ISetEpisodesPayload, IUnwatchedShow} from '../types';
+import {ISetEpisodesPayload, IUnwatchedEpisode, IUnwatchedShow} from '../types';
 import pluralizeRu from '../pluralizeRu';
 import formatDuration from '../../../../shared/formatDuration';
 import './show-block.scss';
@@ -64,21 +64,19 @@ function getPosterSrc(path?: string): string | null {
 	return `https://image.tmdb.org/t/p/w185${path}`;
 }
 
-function getRuntimeInfo(episodes, fallbackRuntime: number): IRuntimeInfo | null {
-	if (episodes.length === 0) {
-		return null;
-	}
+function getEpisodeRuntime(episode: IUnwatchedEpisode, fallbackRuntime: number): number {
+	const minutes = Number(episode.tmdb_runtime);
+	return minutes > 0 ? minutes : fallbackRuntime;
+}
 
-	const hasMissingRuntime = episodes.some(episode => Number(episode.tmdb_runtime || 0) === 0);
-	if (hasMissingRuntime && fallbackRuntime === 0) {
+function getRuntimeInfo(episodes: IUnwatchedEpisode[], fallbackRuntime: number): IRuntimeInfo | null {
+	const runtimes = episodes.map(episode => getEpisodeRuntime(episode, fallbackRuntime));
+	if (runtimes.length === 0 || runtimes.some(minutes => minutes <= 0)) {
 		return null;
 	}
 
 	return {
-		minutes: episodes.reduce(
-			(sum, episode) => sum + (Number(episode.tmdb_runtime || 0) || fallbackRuntime),
-			0,
-		),
+		minutes: runtimes.reduce((sum, minutes) => sum + minutes, 0),
 	};
 }
 
@@ -113,15 +111,17 @@ function ShowBlock({
 	const runtime = useMemo(() => {
 		const episodes = (show?.seasons || []).flatMap(season => season.episodes || []);
 		const knownRuntimes = episodes
-			.map(episode => Number(episode.tmdb_runtime || 0))
+			.map(episode => getEpisodeRuntime(episode, 0))
 			.filter(episodeRuntime => episodeRuntime > 0);
-		const fallbackRuntime = Number(show.tmdb_episode_runtime || 0) || (
+		const defaultRuntime = Number(show.tmdb_episode_runtime);
+		const fallbackRuntime = defaultRuntime > 0 ? defaultRuntime : (
 			knownRuntimes.length > 0
 				? Math.round(knownRuntimes.reduce((sum, episodeRuntime) => sum + episodeRuntime, 0) / knownRuntimes.length)
 				: 0
 		);
 
 		return {
+			fallbackRuntime,
 			show: getRuntimeInfo(episodes, fallbackRuntime),
 			seasons: new Map(
 				(show?.seasons || []).map(season => [
@@ -246,6 +246,7 @@ function ShowBlock({
 									<li className={bem.element('episode')} key={episode.tmdb_id}>
 										<EpisodeRow
 											episode={episode}
+											durationMinutes={getEpisodeRuntime(episode, runtime.fallbackRuntime)}
 											showID={show.tmdb_id}
 											seasonNumber={season.tmdb_season_number}
 											setShowEpisodeUserStatus={setShowEpisodeUserStatus}

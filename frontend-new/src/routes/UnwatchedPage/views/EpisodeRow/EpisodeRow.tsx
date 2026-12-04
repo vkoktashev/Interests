@@ -2,13 +2,16 @@ import React, {useRef, useState} from 'react';
 import {Link} from 'ui/Link';
 import {useBem} from 'application/hooks';
 import {CheckboxField} from 'ui/form';
+import {FaRegClock} from 'react-icons/fa';
 import Rating from '../../../../shared/Rating';
+import formatDuration from '../../../../shared/formatDuration';
 import {ROUTE_SHOW_EPISODE} from 'routing/paths';
 import {ISetEpisodesPayload, IUnwatchedEpisode} from '../types';
 import './episode-row.scss';
 
 interface IEpisodeRowProps {
 	episode: IUnwatchedEpisode;
+	durationMinutes: number;
 	showID: number;
 	seasonNumber: number;
 	setShowEpisodeUserStatus: (showId: string, payload: ISetEpisodesPayload) => Promise<void>;
@@ -28,6 +31,7 @@ function formatDate(date?: string): string {
 
 function EpisodeRow({
 	episode,
+	durationMinutes,
 	showID,
 	seasonNumber,
 	setShowEpisodeUserStatus,
@@ -36,6 +40,7 @@ function EpisodeRow({
 	const bem = useBem('episode-row');
 	const [rate, setRate] = useState(-1);
 	const savedRate = useRef(-1);
+	const isEstimatedDuration = !(Number(episode.tmdb_runtime) > 0);
 
 	const onRateChange = (score: number) => {
 		setRate(score);
@@ -79,6 +84,15 @@ function EpisodeRow({
 				>
 					{episode.tmdb_name || `Серия ${episode.tmdb_episode_number}`}
 				</Link>
+				{durationMinutes > 0 && (
+					<span
+						className={bem.element('duration')}
+						title={isEstimatedDuration ? 'Примерная длительность серии' : 'Длительность серии'}
+					>
+						<FaRegClock aria-hidden='true' />
+						{isEstimatedDuration ? '≈ ' : ''}{formatDuration(durationMinutes)}
+					</span>
+				)}
 			</div>
 
 			{loggedIn && (
