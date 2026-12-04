@@ -1,5 +1,12 @@
-import React, {useEffect, useRef, useState} from 'react';
+import {useEffect, useState} from 'react';
+
 import {useBem, useComponents} from 'application/hooks';
+import {Button, DropDownField} from 'ui/form';
+import type {IOption} from 'ui/form/DropDownField/DropDownField';
+import Field from 'ui/form/Field';
+import InputFieldView from 'ui/form/InputField/InputFieldView';
+
+import SearchFiltersPanel from './SearchFiltersPanel';
 import {
 	EMPTY_MEDIA_FILTERS,
 	getMediaFilterEntries,
@@ -10,7 +17,6 @@ import {
 	ORIGINAL_LANGUAGES,
 	TMediaSearchCategory,
 } from './views/mediaSearchFilters';
-import './media-filters.scss';
 
 interface IGenre {
 	id: number;
@@ -21,31 +27,55 @@ interface IMediaFiltersProps {
 	category: TMediaSearchCategory;
 	hasTitleQuery: boolean;
 	filters: IMediaSearchFilters;
-	onApply: (filters: IMediaSearchFilters) => void;
+	onChange: (filters: IMediaSearchFilters) => void;
 	onBrowse: () => void;
 }
 
-function MediaFilters({category, hasTitleQuery, filters, onApply, onBrowse}: IMediaFiltersProps) {
-	const bem = useBem('media-filters');
+const MEDIA_SELECTS = [
+	{
+		field: 'original_language',
+		label: 'Язык оригинала',
+		items: [{id: '', label: 'Любой язык'}, ...ORIGINAL_LANGUAGES.map(([id, label]) => ({id, label}))],
+	},
+	{
+		field: 'min_rating',
+		label: 'Оценка TMDB от',
+		items: [{id: '', label: 'Любая оценка'}, ...MIN_RATINGS.map(id => ({id, label: id.replace('.', ',')}))],
+	},
+	{
+		field: 'sort',
+		label: 'Сортировка',
+		items: MEDIA_SORT_OPTIONS.map(([id, label]) => ({id, label})),
+	},
+] satisfies {field: keyof IMediaSearchFilters, label: string, items: IOption<string>[]}[];
+
+function MediaFilters({category, hasTitleQuery, filters, onChange, onBrowse}: IMediaFiltersProps) {
+	const bem = useBem('search-filters');
 	const {http} = useComponents();
-	const [draft, setDraft] = useState(filters);
-	const yearInputRef = useRef<HTMLInputElement>(null);
-	const [genres, setGenres] = useState<IGenre[]>([]);
+	const [isOpen, setOpen] = useState(false);
+	const [yearDraft, setYearDraft] = useState(filters.year);
+	const [yearInvalid, setYearInvalid] = useState(false);
+	const [genres, setGenres] = useState<IGenre[] | null>(null);
 	const [genresUnavailable, setGenresUnavailable] = useState(false);
 	const activeCount = getMediaFilterEntries(filters, hasTitleQuery).length;
 
-	useEffect(() => setDraft(filters), [filters]);
+	useEffect(() => {
+		setYearDraft(filters.year);
+		setYearInvalid(false);
+	}, [filters.year]);
 
 	useEffect(() => {
-		if (hasTitleQuery) {
+		if (!isOpen || hasTitleQuery || genres !== null) {
 			return;
 		}
 
-		setGenresUnavailable(false);
 		let active = true;
+		setGenresUnavailable(false);
 		http.get(`${MEDIA_SEARCH_PATHS[category]}/genres/`).then(response => {
 			if (active && Array.isArray(response)) {
 				setGenres((response as IGenre[]).slice().sort((a, b) => a.name.localeCompare(b.name, 'ru')));
+			} else if (active) {
+				setGenresUnavailable(true);
 			}
 		}).catch(() => {
 			if (active) {
@@ -55,111 +85,120 @@ function MediaFilters({category, hasTitleQuery, filters, onApply, onBrowse}: IMe
 		return () => {
 			active = false;
 		};
-	}, [category, hasTitleQuery, http]);
+	}, [category, hasTitleQuery, http, isOpen, genres]);
+
+	const genrePlaceholder = genresUnavailable ? 'Жанры недоступны' : 'Загрузка жанров…';
+	const genreItems = [
+		{id: '', label: genres === null ? genrePlaceholder : 'Любой жанр'},
+		...(genres || []).map(genre => ({id: String(genre.id), label: genre.name})),
+	];
+	if (filters.genre && !genreItems.some(genre => genre.id === filters.genre)) {
+		genreItems.push({id: filters.genre, label: `Жанр ${filters.genre}`});
+	}
 
 	const change = (field: keyof IMediaSearchFilters, value: string) => {
-		setDraft(current => ({...current, [field]: value}));
+		if (value !== filters[field]) {
+			onChange({...filters, [field]: value});
+		}
+	};
+
+	const commitYear = (input: HTMLInputElement) => {
+		const isValid = input.validity.valid;
+		setYearInvalid(!isValid);
+		if (isValid) {
+			change('year', input.value);
+		}
+	};
+
+	const reset = () => {
+		setYearDraft('');
+		setYearInvalid(false);
+		onChange(EMPTY_MEDIA_FILTERS);
 	};
 
 	return (
-		<details className={bem.block()} open>
-			<summary className={bem.element('summary')}>
-				Фильтры {activeCount > 0 && <span className={bem.element('count')}>{activeCount}</span>}
-			</summary>
-			<div className={bem.element('form')}>
-				<div className={bem.element('fields')}>
-					<label className={bem.element('field')}>
-						{category === 'Фильмы' ? 'Год выхода' : 'Год премьеры'}
-						<input
-							ref={yearInputRef}
-							className={bem.element('control')}
-							type='number'
-							inputMode='numeric'
-							min={1000}
-							max={9999}
-							placeholder='Любой'
-							value={draft.year}
-							onChange={event => change('year', event.currentTarget.value)}
-						/>
-					</label>
-					{!hasTitleQuery && (
-						<>
-							<label className={bem.element('field')}>
-								Жанр
-								<select
-									className={bem.element('control')}
-									value={draft.genre}
-									onChange={event => change('genre', event.currentTarget.value)}
-								>
-									<option value=''>{genresUnavailable ? 'Жанры недоступны' : 'Любой жанр'}</option>
-									{draft.genre && !genres.some(genre => String(genre.id) === draft.genre) && (
-										<option value={draft.genre}>Жанр {draft.genre}</option>
-									)}
-									{genres.map(genre => <option key={genre.id} value={genre.id}>{genre.name}</option>)}
-								</select>
-							</label>
-							<label className={bem.element('field')}>
-								Язык оригинала
-								<select
-									className={bem.element('control')}
-									value={draft.original_language}
-									onChange={event => change('original_language', event.currentTarget.value)}
-								>
-									<option value=''>Любой язык</option>
-									{ORIGINAL_LANGUAGES.map(([code, label]) => <option key={code} value={code}>{label}</option>)}
-								</select>
-							</label>
-							<label className={bem.element('field')}>
-								Оценка TMDB от
-								<select
-									className={bem.element('control')}
-									value={draft.min_rating}
-									onChange={event => change('min_rating', event.currentTarget.value)}
-								>
-									<option value=''>Любая оценка</option>
-									{MIN_RATINGS.map(rating => <option key={rating} value={rating}>{rating.replace('.', ',')}</option>)}
-								</select>
-							</label>
-							<label className={bem.element('field')}>
-								Сортировка
-								<select
-									className={bem.element('control')}
-									value={draft.sort}
-									onChange={event => change('sort', event.currentTarget.value)}
-								>
-									{MEDIA_SORT_OPTIONS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-								</select>
-							</label>
-						</>
-					)}
-				</div>
-				<div className={bem.element('actions')}>
-					<button type='button' className={bem.element('apply')} onClick={() => {
-						if (yearInputRef.current?.reportValidity()) {
-							onApply(draft);
-						}
-					}}>
-						Применить
-					</button>
-					{(activeCount > 0 || getMediaFilterEntries(draft, hasTitleQuery).length > 0) && (
-						<button type='button' className={bem.element('secondary')} onClick={() => {
-							setDraft(EMPTY_MEDIA_FILTERS);
-							onApply(EMPTY_MEDIA_FILTERS);
-						}}>
-							Сбросить
-						</button>
+		<SearchFiltersPanel count={`Активных: ${activeCount}`} onToggle={setOpen}>
+			{isOpen && (
+				<>
+					<div className={bem.element('options')}>
+						<Field
+							label={category === 'Фильмы' ? 'Год выхода' : 'Год премьеры'}
+							fieldLayoutClassName={bem.element('field')}
+							emptyValue=''
+							value={yearDraft}
+							size='sm'
+							errors={yearInvalid ? ['Укажите год от 1000 до 9999'] : undefined}
+						>
+							{field => (
+								<InputFieldView
+									id={field.id}
+									placeholder='Любой год'
+									size='sm'
+									errors={field.errors}
+									inputProps={{
+										value: field.value,
+										inputMode: 'numeric',
+										enterKeyHint: 'done',
+										maxLength: 4,
+										pattern: '[1-9][0-9]{3}',
+										'aria-invalid': yearInvalid,
+										onChange: event => {
+											setYearDraft(event.currentTarget.value);
+											setYearInvalid(false);
+										},
+										onBlur: event => commitYear(event.currentTarget),
+										onKeyDown: event => {
+											if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
+												event.preventDefault();
+												commitYear(event.currentTarget);
+											}
+										},
+									}}
+								/>
+							)}
+						</Field>
+						{!hasTitleQuery && (
+							<>
+								<DropDownField
+									label='Жанр'
+									fieldLayoutClassName={bem.element('field')}
+									items={genreItems}
+									value={filters.genre}
+									onChange={value => change('genre', value ?? '')}
+									searchable
+									searchPlaceholder='Найти жанр'
+									size='sm'
+								/>
+								{MEDIA_SELECTS.map(({field, label, items}) => (
+									<DropDownField
+										key={field}
+										label={label}
+										fieldLayoutClassName={bem.element('field')}
+										items={items}
+										value={filters[field]}
+										onChange={value => change(field, value ?? EMPTY_MEDIA_FILTERS[field])}
+										size='sm'
+									/>
+								))}
+							</>
+						)}
+					</div>
+					{(activeCount > 0 || yearDraft || hasTitleQuery) && (
+						<div className={bem.element('actions')}>
+							{(activeCount > 0 || yearDraft) && (
+								<Button type='button' color='secondary' size='sm' onClick={reset}>Сбросить</Button>
+							)}
+							{hasTitleQuery && (
+								<Button type='button' color='secondary' size='sm' onClick={onBrowse}>Подбор без названия</Button>
+							)}
+						</div>
 					)}
 					{hasTitleQuery && (
-						<button type='button' className={bem.element('secondary')} onClick={onBrowse}>
-							Подбор без названия
-						</button>
+						<p className={bem.element('hint')}>Жанр, язык, оценка и сортировка доступны при подборе без названия.</p>
 					)}
-				</div>
-				{hasTitleQuery && (
-					<p className={bem.element('hint')}>Жанр, язык, оценка и сортировка доступны при подборе без названия.</p>
-				)}
-			</div>
-		</details>
+				</>
+			)}
+		</SearchFiltersPanel>
 	);
 }
 

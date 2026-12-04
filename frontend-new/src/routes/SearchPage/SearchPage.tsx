@@ -1,5 +1,5 @@
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
-import {useForm, useWatch} from 'react-hook-form';
+import {useForm} from 'react-hook-form';
 import LoadingOverlay from 'ui/LoadingOverlay/LoadingOverlay';
 import {Form, InputField} from 'ui/form';
 import Pagination from 'ui/Pagination/Pagination';
@@ -377,8 +377,7 @@ function SearchPage() {
 	const form = useForm<Pick<ISearchFormValues, 'query' | 'platformIds'>>({
 		defaultValues: {query: queryFromRoute, platformIds: selectedPlatformIds},
 	});
-	const {reset, setValue} = form;
-	const queryInput = useWatch({control: form.control, name: 'query'});
+	const {reset} = form;
 	const hasSearch = isMediaCategory || Boolean(queryFromRoute);
 	const searchValues = useMemo(() => ({
 		query: queryFromRoute,
@@ -620,7 +619,7 @@ function SearchPage() {
 
 	useEffect(() => {
 		reset({query: queryFromRoute, platformIds: selectedPlatformIds});
-	}, [activeCategory, currentPage, queryFromRoute, reset, selectedGameTypes, selectedPlatformIds]);
+	}, [activeCategory, queryFromRoute, reset, selectedPlatformIds]);
 
 	useEffect(() => {
 		void runSearch(searchValues);
@@ -665,52 +664,46 @@ function SearchPage() {
 	return (
 		<div className='search-page'>
 			<div className='search-page__body'>
-				<Form
-					methods={form}
-					className='search-page__form'
-					onSubmit={submitSearch}
-				>
+				<div className='search-page__form'>
 					<div className='search-page__form-head'>
 						<div>
 							<h1 className='search-page__title'>Поиск</h1>
 							<p className='search-page__subtitle'>Найдите игры, фильмы, сериалы, людей и пользователей</p>
 						</div>
 					</div>
-					<div className='search-page__input-wrap'>
-						<InputField
-							name='query'
-							inputProps={{onKeyDown: submitSearchOnEnter}}
-							label={__('Что ищем')}
-						/>
-					</div>
-					{activeCategory === 'Игры' && (
-						<GameFilters
-							platforms={platforms}
-							selectedPlatformIds={selectedPlatformIds}
-							selectedTypeIds={selectedGameTypes}
-							onPlatformChange={changePlatforms}
-							onTypeChange={changeGameType}
-						/>
-					)}
+					<Form methods={form} onSubmit={submitSearch}>
+						<div className='search-page__input-wrap'>
+							<InputField
+								name='query'
+								inputProps={{onKeyDown: submitSearchOnEnter}}
+								label={__('Что ищем')}
+							/>
+						</div>
+						{activeCategory === 'Игры' && (
+							<GameFilters
+								platforms={platforms}
+								selectedPlatformIds={selectedPlatformIds}
+								selectedTypeIds={selectedGameTypes}
+								onPlatformChange={changePlatforms}
+								onTypeChange={changeGameType}
+							/>
+						)}
+					</Form>
 					{isMediaSearchCategory(activeCategory) && (
 						<MediaFilters
 							key={activeCategory}
 							category={activeCategory}
-							hasTitleQuery={Boolean(normalizeQuery(queryInput))}
+							hasTitleQuery={Boolean(queryFromRoute)}
 							filters={mediaFilters}
-							onApply={filters => navigateToSearch({
+							onChange={filters => navigateToSearch({
 								...searchValues,
-								query: normalizeQuery(queryInput),
 								page: 1,
 								mediaFilters: readMediaFilters(filters),
 							})}
-							onBrowse={() => {
-								setValue('query', '');
-								submitQuery('');
-							}}
+							onBrowse={() => submitQuery('')}
 						/>
 					)}
-				</Form>
+				</div>
 
 				<CategoriesTab
 					className='search-page__tabs'
@@ -723,6 +716,7 @@ function SearchPage() {
 						}
 						navigateToSearch({
 							...searchValues,
+							query: form.getValues('query'),
 							activeCategory: normalizedCategory,
 							page: 1,
 							mediaFilters: EMPTY_MEDIA_FILTERS,
