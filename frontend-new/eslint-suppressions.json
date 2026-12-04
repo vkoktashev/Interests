@@ -40,11 +40,6 @@
       "count": 1
     }
   },
-  "src/routes/SearchPage/SearchPage.tsx": {
-    "@typescript-eslint/no-shadow": {
-      "count": 5
-    }
-  },
   "src/routes/ShowEpisodePage/EpisodePage.tsx": {
     "@typescript-eslint/no-use-before-define": {
       "count": 1

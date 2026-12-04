@@ -1,15 +1,34 @@
-import {configureStore} from '@reduxjs/toolkit';
+import {configureStore, createListenerMiddleware, isAnyOf} from '@reduxjs/toolkit';
 import type {ThunkAction, UnknownAction} from '@reduxjs/toolkit';
 
 import type HttpComponent from 'components/HttpComponent';
 import rootReducer from 'reducers';
 import type {RootState} from 'reducers';
+import {reInit, setUser} from 'reducers/auth';
+
+import {appApi} from './api';
 
 interface ThunkServices {
-    http: Pick<HttpComponent, 'onLogin' | 'onLogout'>,
+    http: HttpComponent,
 }
 
 export function createAppStore(services: ThunkServices) {
+    let activeSessionId = services.http.getSessionId();
+    const sessionListener = createListenerMiddleware();
+    sessionListener.startListening({
+        matcher: isAnyOf(reInit, setUser),
+        effect: (_, {dispatch}) => {
+            const sessionId = services.http.getSessionId();
+            if (sessionId === activeSessionId) {
+                return;
+            }
+            activeSessionId = sessionId;
+            dispatch(appApi.util.getRunningQueriesThunk()).forEach(request => request.abort());
+            dispatch(appApi.util.getRunningMutationsThunk()).forEach(request => request.abort());
+            dispatch(appApi.util.resetApiState());
+        },
+    });
+
     return configureStore({
         reducer: rootReducer,
         middleware: getDefaultMiddleware => getDefaultMiddleware({
@@ -26,7 +45,7 @@ export function createAppStore(services: ThunkServices) {
                 ],
                 ignoredPaths: [/^dialogs\.\d+\.(component|props)$/, /^notifications\.\d+\.message$/],
             },
-        }),
+        }).prepend(sessionListener.middleware).concat(appApi.middleware),
     });
 }
 

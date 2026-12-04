@@ -1,7 +1,9 @@
-import React, {useCallback, useEffect, useRef, useState} from 'react';
+import {skipToken} from '@reduxjs/toolkit/query';
+import {useRecommendationsQuery} from 'api/mediaApi';
+import React, {useCallback, useEffect, useState} from 'react';
 import {FaChevronDown} from 'react-icons/fa';
-import {useBem, useComponents} from 'application/hooks';
-import TmdbMediaCard, {ITmdbMediaCardItem} from '../TmdbMediaCard/TmdbMediaCard';
+import {useBem} from 'application/hooks';
+import TmdbMediaCard from '../TmdbMediaCard/TmdbMediaCard';
 
 import './tmdb-recommendations-block.scss';
 
@@ -17,7 +19,6 @@ type ITmdbRecommendationsBlockProps = {
 
 export default function TmdbRecommendationsBlock(props: ITmdbRecommendationsBlockProps) {
 	const bem = useBem('tmdb-recommendations-block');
-	const {http} = useComponents();
 	const {
 		endpoint,
 		itemType,
@@ -28,53 +29,21 @@ export default function TmdbRecommendationsBlock(props: ITmdbRecommendationsBloc
 		limit = 10,
 	} = props;
 	const [isOpen, setIsOpen] = useState(false);
-	const [isLoading, setIsLoading] = useState(false);
-	const [hasLoaded, setHasLoaded] = useState(false);
-	const [hasError, setHasError] = useState(false);
-	const [items, setItems] = useState<ITmdbMediaCardItem[]>([]);
-	const requestIdRef = useRef(0);
+	const {currentData: items = [], isFetching: isLoading, isSuccess: hasLoaded, isError: hasError} =
+		useRecommendationsQuery(isOpen ? endpoint : skipToken);
+	const [emptyEndpoint, setEmptyEndpoint] = useState<string>();
 
 	useEffect(() => {
-		requestIdRef.current += 1;
 		setIsOpen(false);
-		setIsLoading(false);
-		setHasLoaded(false);
-		setHasError(false);
-		setItems([]);
 	}, [endpoint]);
 
-	const loadRecommendations = useCallback(async () => {
-		const requestId = ++requestIdRef.current;
-		setIsLoading(true);
-		setHasError(false);
+	useEffect(() => {
+		if (hideWhenEmpty && hasLoaded && !items.length) setEmptyEndpoint(endpoint);
+	}, [endpoint, hasLoaded, hideWhenEmpty, items.length]);
 
-		try {
-			const response = await http.get(endpoint) as {results?: ITmdbMediaCardItem[]};
-			if (requestId === requestIdRef.current) {
-				setItems(Array.isArray(response?.results) ? response.results : []);
-				setHasLoaded(true);
-			}
-		} catch (error) {
-			if (requestId === requestIdRef.current) {
-				setHasError(true);
-				setHasLoaded(true);
-			}
-		} finally {
-			if (requestId === requestIdRef.current) {
-				setIsLoading(false);
-			}
-		}
-	}, [endpoint, http]);
+	const toggleRecommendations = useCallback(() => setIsOpen(open => !open), []);
 
-	const toggleRecommendations = useCallback(() => {
-		const shouldOpen = !isOpen;
-		setIsOpen(shouldOpen);
-		if (shouldOpen) {
-			loadRecommendations();
-		}
-	}, [isOpen, loadRecommendations]);
-
-	const shouldHide = hideWhenEmpty && hasLoaded && !hasError && items.length < 1;
+	const shouldHide = hideWhenEmpty && emptyEndpoint === endpoint;
 
 	if (shouldHide) {
 		return null;

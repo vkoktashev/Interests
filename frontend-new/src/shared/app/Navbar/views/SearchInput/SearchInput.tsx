@@ -1,43 +1,19 @@
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
+import {skipToken} from '@reduxjs/toolkit/query';
 import {FaSearch, FaTimes} from 'react-icons/fa';
 import { MdVideogameAsset, MdLocalMovies, MdLiveTv } from 'react-icons/md';
-import {useBem, useComponents} from 'application/hooks';
+import {useBem, useSelector} from 'application/hooks';
+import {getUser} from 'reducers/auth';
+import useDebouncedValue from 'hooks/useDebouncedValue';
 import {useGoToRoute} from 'routing/navigation';
 import {ROUTE_GAME, ROUTE_MOVIE, ROUTE_SHOW} from 'routing/paths';
 import useWindowDimensions from '../../../../../hooks/useWindowDimensions';
 import StatusBadge from '../../../../StatusBadge';
 import {getGameReleaseStatusBadge, getUserStatusBadge} from '../../../../mediaStatus';
 import type {IMediaStatusBadge} from '../../../../mediaStatus';
+import {useQuickSearchQuery} from './quickSearchApi';
+import type {IQuickSearchHints} from './quickSearchApi';
 import './search-input.scss';
-
-interface IGameHint {
-	slug: string;
-	name: string;
-	release_date?: string;
-	release_date_display?: string;
-	user_status?: string | null;
-	game_status?: string | null;
-}
-
-interface IMovieHint {
-	tmdb_id: number;
-	tmdb_name: string;
-	tmdb_release_date?: string;
-	user_status?: string | null;
-}
-
-interface IShowHint {
-	tmdb_id: number;
-	tmdb_name: string;
-	tmdb_release_date?: string;
-	user_status?: string | null;
-}
-
-interface IHintsState {
-	games: IGameHint[];
-	movies: IMovieHint[];
-	shows: IShowHint[];
-}
 
 interface IHintItem {
 	id: string;
@@ -69,6 +45,7 @@ interface ISearchInputProps {
 
 const DEBOUNCE_MS = 260;
 const MOBILE_BREAKPOINT = 600;
+const EMPTY_HINTS: IQuickSearchHints = {games: [], movies: [], shows: []};
 
 function getReleaseYear(date?: string, displayDate?: string) {
 	const match = (displayDate || date || '').match(/\d{4}/);
@@ -79,67 +56,25 @@ export function SearchInput({ onSubmit, className, autoFocus = false }: ISearchI
 	const bem = useBem('search-input');
 
 	const goToRoute = useGoToRoute();
-	const {http} = useComponents();
+	const isAuthenticated = useSelector(state => Boolean(getUser(state)));
 	const {width} = useWindowDimensions();
 	const [query, setQuery] = useState('');
 	const [isFocused, setIsFocused] = useState(false);
-	const [isLoading, setIsLoading] = useState(false);
 	const [activeHintIndex, setActiveHintIndex] = useState(-1);
-	const [hints, setHints] = useState<IHintsState>({
-		games: [],
-		movies: [],
-		shows: [],
-	});
 	const blurTimeoutRef = useRef<number | null>(null);
 	const inputRef = useRef<HTMLInputElement | null>(null);
 	const normalizedQuery = query.trim();
+	const debouncedQuery = useDebouncedValue(normalizedQuery, DEBOUNCE_MS);
 	const isMobile = width <= MOBILE_BREAKPOINT;
 	const maxItemsPerSection = isMobile ? 3 : 5;
+	const shouldShowHints = normalizedQuery.length > 0 && isFocused;
+	const isDebouncing = normalizedQuery !== debouncedQuery;
+	const {currentData: hints = EMPTY_HINTS, isFetching, isError} = useQuickSearchQuery(
+		shouldShowHints && !isDebouncing ? debouncedQuery : skipToken,
+		{refetchOnMountOrArgChange: isAuthenticated},
+	);
+	const isLoading = shouldShowHints && (isDebouncing || isFetching);
 
-	const fetchHints = useCallback(async (value: string) => {
-		try {
-			setIsLoading(true);
-			const [games, movies, shows] = await Promise.all([
-				http.get('/games/search/', {query: value}),
-				http.get('/movies/search/', {query: value}),
-				http.get('/shows/search/', {query: value}),
-			]);
-
-			setHints({
-				games: games || [],
-				movies: movies || [],
-				shows: shows || [],
-			});
-		} catch {
-			setHints({
-				games: [],
-				movies: [],
-				shows: [],
-			});
-		} finally {
-			setIsLoading(false);
-		}
-	}, [http]);
-
-	useEffect(() => {
-		if (!normalizedQuery) {
-			setHints({
-				games: [],
-				movies: [],
-				shows: [],
-			});
-			setIsLoading(false);
-			return;
-		}
-
-		const timeoutId = window.setTimeout(() => {
-			fetchHints(normalizedQuery);
-		}, DEBOUNCE_MS);
-
-		return () => {
-			window.clearTimeout(timeoutId);
-		};
-	}, [fetchHints, normalizedQuery]);
 
 	useEffect(() => {
 		return () => {
@@ -164,8 +99,8 @@ export function SearchInput({ onSubmit, className, autoFocus = false }: ISearchI
 	}, [normalizedQuery, hints.games, hints.movies, hints.shows]);
 
 	const hasHints = hints.games.length > 0 || hints.movies.length > 0 || hints.shows.length > 0;
-	const shouldShowHints = normalizedQuery.length > 0 && isFocused;
-	const showNoResults = shouldShowHints && !isLoading && !hasHints;
+	const showError = shouldShowHints && !isLoading && isError && !hasHints;
+	const showNoResults = shouldShowHints && !isLoading && !isError && !hasHints;
 
 	const sections = useMemo<IHintSection[]>(() => {
 		let currentIndex = 0;
@@ -332,8 +267,9 @@ export function SearchInput({ onSubmit, className, autoFocus = false }: ISearchI
 				<div hidden={!showNoResults} className={bem.element('empty')}>
 					Ничего не найдено
 				</div>
+				{showError && <div role='status' className={bem.element('empty')}>Не удалось загрузить подсказки</div>}
 
-				{sections.map(section => (
+				{(!isLoading || hasHints) && !showError && sections.map(section => (
 					<div key={section.id} className={bem.element('section')}>
 						<div className={bem.element('section-title')}>
 							<span className={bem.element('section-icon')}>{section.icon}</span>

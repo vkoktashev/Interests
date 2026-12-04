@@ -1,3 +1,6 @@
+import RequestState from 'ui/RequestState/RequestState';
+import {skipToken} from '@reduxjs/toolkit/query';
+import {useMediaDetailQuery, useMediaUserInfoQuery} from 'api/mediaApi';
 import useSavedValues from 'hooks/useSavedValues';
 import useUnsavedChanges, {STATUS_RESET_MESSAGE} from 'hooks/useUnsavedChanges';
 import useSerialUpdates from 'hooks/useSerialUpdates';
@@ -19,7 +22,7 @@ import AddToCollectionButton from '../../shared/AddToCollectionButton';
 import ItemCollectionsBlock from '../../shared/ItemCollectionsBlock';
 
 import "./movie-page.scss";
-import {useBem, useDispatch, useFetch, useSelector} from 'application/hooks';
+import {useBem, useDispatch, useSelector} from 'application/hooks';
 import {getUser} from 'reducers/auth';
 import {useParams} from 'react-router';
 import Loader from 'ui/Loader/Loader';
@@ -40,21 +43,14 @@ export function MoviePage() {
 	const [isOverviewExpanded, setOverviewExpanded] = useState(false);
 	const [isMobileViewport, setIsMobileViewport] = useState(false);
 
-	const movieFetchConfig = useMemo(() => movieId && ({
-		url: `/movies/movie/${movieId}/`,
-		method: 'get',
-	}), [movieId]);
-	const {data: movie, isLoading} = useFetch(movieFetchConfig);
+	const mediaTarget = movieId ? {type: 'movie', id: movieId} as const : skipToken;
+	const {currentData: movie, isLoading, refetch} = useMediaDetailQuery(mediaTarget);
 
-	const userInfoFetchConfig = useMemo(() => movieId && user && ({
-		url: `/movies/movie/${movieId}/user_info/`,
-		method: 'get',
-	}), [movieId, user]);
-	const {data: userInfoResponse, isLoading: userInfoIsLoading} = useFetch(userInfoFetchConfig);
+	const {currentData: userInfoResponse, isLoading: userInfoIsLoading} = useMediaUserInfoQuery(user ? mediaTarget : skipToken);
 	const userInfo = useMemo(() => userInfoResponse?.user_info, [userInfoResponse]);
 	const {savedValues: savedReview, markSaved: markReviewSaved} = useSavedValues({review: userInfo?.review || ''}, `${user?.id}:${movieId}`);
 	const confirmedState = useRef({status: 'Не смотрел', score: 0, watchCount: 0});
-	const {sendUpdate, pickFromSnapshot} = useSerialUpdates(`/movies/movie/${movieId}/`, {
+	const {sendUpdate, pickFromSnapshot} = useSerialUpdates({type: 'movie', id: movieId} as const, {
 		onSettled: ({data}) => {
 			if (data) {
 				confirmedState.current = {status: data.status, score: data.score, watchCount: data.watch_count || 0};
@@ -176,7 +172,7 @@ export function MoviePage() {
 	const visibleCast = castPeople.slice(0, Math.max(0, peopleLimit - visibleDirectors.length));
 
 	if (!movie) {
-		return <Loader />;
+		return isLoading ? <Loader /> : <RequestState status='error' message='Не удалось загрузить фильм' onRetry={refetch} />;
 	}
 
 	return (

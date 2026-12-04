@@ -1,7 +1,10 @@
+import RequestState from 'ui/RequestState/RequestState';
+import {skipToken} from '@reduxjs/toolkit/query';
+import {useMediaDetailQuery, useUpdateMediaTrackingMutation} from 'api/mediaApi';
 import React, {useEffect, useMemo, useState} from 'react';
 
 import './person-page.scss';
-import {useBem, useComponents, useSelector, useFetch} from 'application/hooks';
+import {useBem, useSelector} from 'application/hooks';
 import {getUser} from 'reducers/auth';
 import {useParams} from 'react-router';
 import Loader from 'ui/Loader/Loader';
@@ -84,7 +87,7 @@ function getEmptyWorksText(
 
 export function PersonPage() {
 	const bem = useBem('person-page');
-	const {http} = useComponents();
+	const [updateMediaTracking] = useUpdateMediaTrackingMutation();
 	const user = useSelector(getUser);
 	const personId = useParams().personId;
 	const isAuthorized = Boolean(user?.id);
@@ -93,12 +96,8 @@ export function PersonPage() {
 	const [isTracked, setIsTracked] = useState(false);
 	const [isTrackUpdating, setIsTrackUpdating] = useState(false);
 
-	const fetchConfig = useMemo(() => personId && ({
-		url: `/people/person/${personId}/`,
-		method: 'get',
-	}), [personId]);
-
-	const {data: person} = useFetch(fetchConfig);
+	const mediaTarget = personId ? {type: 'person', id: personId} as const : skipToken;
+	const {currentData: person, isFetching: isLoading, refetch} = useMediaDetailQuery(mediaTarget);
 
 	useEffect(() => {
 		if (person?.name) {
@@ -126,9 +125,7 @@ export function PersonPage() {
 		setIsTrackUpdating(true);
 
 		try {
-			await http.send('PUT', `/people/person/${person.id}/track/`, {
-				is_tracked: nextIsTracked,
-			});
+			await updateMediaTracking({target: {type: 'person', id: person.id}, action: 'track', update: {is_tracked: nextIsTracked}}).unwrap();
 		} catch (error) {
 			setIsTracked(!nextIsTracked);
 		} finally {
@@ -161,7 +158,7 @@ export function PersonPage() {
 	].filter(item => Boolean(item.value));
 
 	if (!person) {
-		return <Loader />;
+		return isLoading ? <Loader /> : <RequestState status='error' message='Не удалось загрузить страницу человека' onRetry={refetch} />;
 	}
 
 	return (

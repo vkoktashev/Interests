@@ -1,8 +1,10 @@
+import {getApiErrorMessage} from 'application/api';
+import {useCreateCollectionMutation} from 'api/collectionsApi';
 import useUnsavedChanges from 'hooks/useUnsavedChanges';
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {useForm, useWatch} from 'react-hook-form';
 import {Button, DropDownField, Form, InputField, TextField} from 'ui/form';
-import {useBem, useComponents, useDispatch, useSelector} from 'application/hooks';
+import {useBem, useDispatch, useSelector} from 'application/hooks';
 import {getUser} from 'reducers/auth';
 import {useGoToRoute} from 'routing/navigation';
 import {showNotification} from 'reducers/notifications';
@@ -32,7 +34,6 @@ interface ICollectionFormValues {
 
 function CollectionCreatePage() {
 	const bem = useBem('collection-create-page');
-	const {http} = useComponents();
 	const dispatch = useDispatch();
 	const goToRoute = useGoToRoute();
 	const user = useSelector(getUser);
@@ -41,7 +42,7 @@ function CollectionCreatePage() {
 	});
 	const {reset, formState: {isDirty}} = form;
 	const formValues = useWatch({control: form.control});
-	const [isLoading, setLoading] = useState(false);
+	const [createCollection, {isLoading}] = useCreateCollectionMutation();
 	const [error, setError] = useState('');
 	const [items, setItems] = useState<ICollectionEditableItem[]>([]);
 	const draftOwner = useRef(user?.id);
@@ -75,10 +76,9 @@ function CollectionCreatePage() {
 
 	const onSubmit = useCallback(async (values: ICollectionFormValues) => {
 		setError('');
-		setLoading(true);
 
 		try {
-			await http.post('/collections/', {
+			await createCollection({
 				title: values.title.trim(),
 				description: (values.description || '').trim(),
 				display_mode: values.display_mode,
@@ -88,23 +88,18 @@ function CollectionCreatePage() {
 					object_id: item.order_id,
 					caption: item.caption || '',
 				})),
-			});
+			}).unwrap();
 			clearUnsavedChanges();
 			reset();
 			dispatch(showNotification('Подборка создана!', 'success'));
 			openProfileCollections();
 		} catch (requestError) {
-			const responseData = requestError?.response?.data;
-			const errorMessage = responseData?.title?.[0]
-				|| responseData?.description?.[0]
-				|| responseData?.detail
-				|| responseData?.error
+
+			const errorMessage = getApiErrorMessage(requestError, 'title', 'description', 'detail', 'error')
 				|| 'Не удалось создать подборку';
 			setError(errorMessage);
-		} finally {
-			setLoading(false);
 		}
-	}, [clearUnsavedChanges, dispatch, http, items, openProfileCollections, reset]);
+	}, [clearUnsavedChanges, dispatch, createCollection, items, openProfileCollections, reset]);
 
 	return (
 		<div className={bem.block()}>

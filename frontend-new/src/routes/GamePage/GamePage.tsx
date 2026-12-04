@@ -1,3 +1,6 @@
+import RequestState from 'ui/RequestState/RequestState';
+import {skipToken} from '@reduxjs/toolkit/query';
+import {useMediaDetailQuery, useMediaUserInfoQuery, useGameTimeQuery, useGamePricesQuery} from 'api/mediaApi';
 import useSavedValues from 'hooks/useSavedValues';
 import useUnsavedChanges, {STATUS_RESET_MESSAGE} from 'hooks/useUnsavedChanges';
 import useSerialUpdates from 'hooks/useSerialUpdates';
@@ -6,7 +9,7 @@ import LoadingOverlay from 'ui/LoadingOverlay/LoadingOverlay';
 import {getUser} from 'reducers/auth';
 import {useParams} from 'react-router';
 import {openModal} from 'reducers/dialogs';
-import {useBem, useDispatch, useFetch, useSelector} from 'application/hooks';
+import {useBem, useDispatch, useSelector} from 'application/hooks';
 import {showNotification} from 'reducers/notifications';
 import _uniq from 'lodash/uniq';
 import {FaPencilAlt, FaTwitch, FaYoutube} from 'react-icons/fa';
@@ -65,37 +68,24 @@ function GamePageContent() {
 	const [shouldLoadHltb, setShouldLoadHltb] = useState(false);
 	const [hltbFetchGameId, setHltbFetchGameId] = useState<any>();
 	const [hltbRefreshPolls, setHltbRefreshPolls] = useState(0);
-	const [isGameTimeRequestStarted, setGameTimeRequestStarted] = useState(false);
-	const [visibleGameTime, setVisibleGameTime] = useState<{gameId: any; data: any}>();
 	const [isMobileViewport, setIsMobileViewport] = useState(false);
 	const lastExternalSyncNotificationKey = useRef<string | undefined>(undefined);
 
-	const gameFetchConfig = useMemo(() => gameId && ({
-		url: `/games/game/${gameId}/`,
-		method: 'get',
-	}), [gameId]);
-	const {data: game, isLoading} = useFetch(gameFetchConfig);
+	const mediaTarget = gameId ? {type: 'game', id: gameId} as const : skipToken;
+	const {currentData: game, isLoading, refetch} = useMediaDetailQuery(mediaTarget);
 
 	const isCurrentGameReleased = game?.slug === gameId && game?.is_released;
 	const shouldFetchCurrentGameTime = isCurrentGameReleased && shouldLoadHltb && hltbFetchGameId === gameId;
-	const gameTimeFetchConfig = useMemo(() => gameId && shouldFetchCurrentGameTime && ({
-		url: `/games/game/${gameId}/hltb/`,
-		method: 'get',
-	}), [gameId, shouldFetchCurrentGameTime]);
-	const {data: gameTime, isLoading: isGameTimeLoading, fetch: fetchGameTime} = useFetch(gameTimeFetchConfig);
-	const cachedGameTime = visibleGameTime?.gameId === gameId ? visibleGameTime.data : undefined;
-	const displayedGameTime = shouldFetchCurrentGameTime ? cachedGameTime : undefined;
+	const {currentData: displayedGameTime, isFetching: isGameTimeLoading, isError: isGameTimeError, refetch: fetchGameTime} =
+		useGameTimeQuery(gameId && shouldFetchCurrentGameTime ? gameId : skipToken, {refetchOnMountOrArgChange: true});
 	const gameTimeHasMetrics = useMemo(() => hasTimeToBeatMetrics(displayedGameTime), [displayedGameTime]);
 	const shouldShowGameTimeLoading = (
 		(isGameTimeLoading && !gameTimeHasMetrics)
-		|| Boolean(displayedGameTime?.refreshing && !gameTimeHasMetrics)
+		|| Boolean(displayedGameTime?.refreshing && !gameTimeHasMetrics && !isGameTimeError && hltbRefreshPolls < HLTB_REFRESH_MAX_POLLS)
 	);
 
-	const gamePricesFetchConfig = useMemo(() => gameId && game && ({
-		url: `/games/game/${gameId}/prices/`,
-		method: 'get',
-	}), [gameId, game?.id, user?.id, user?.steam_account_region]);
-	const {data: gamePricesResponse, isLoading: isPricesLoading} = useFetch(gamePricesFetchConfig as any);
+	const {currentData: gamePricesResponse, isLoading: isPricesLoading} =
+		useGamePricesQuery(gameId && game ? gameId : skipToken);
 	const gamePrices = useMemo(
 		() => ((gamePricesResponse as IGamePricesResponse)?.slug === gameId
 			? (((gamePricesResponse as IGamePricesResponse)?.items) || [])
@@ -103,11 +93,7 @@ function GamePageContent() {
 		[gameId, gamePricesResponse],
 	);
 
-	const userInfoFetchConfig = useMemo(() => gameId && user && ({
-		url: `/games/game/${gameId}/user_info/`,
-		method: 'get',
-	}), [gameId, user?.id]);
-	const {data: userInfoResponse, isLoading: userInfoIsLoading, fetch: fetchUserInfo, axiosError: userInfoError} = useFetch(userInfoFetchConfig);
+	const {currentData: userInfoResponse, isLoading: userInfoIsLoading, refetch: fetchUserInfo, error: userInfoError} = useMediaUserInfoQuery(user ? mediaTarget : skipToken);
 	const [isUserInfoReady, setUserInfoReady] = useState(false);
 	const isMounted = useRef(true);
 	useEffect(() => {
@@ -118,7 +104,7 @@ function GamePageContent() {
 	const [userInfo, setUserInfo] = useState<any>(null);
 	const {savedValues: savedReview, markSaved: markReviewSaved} = useSavedValues({review: userInfo?.review || '', spentTime: Number(userInfo?.spent_time || 0)}, `${user?.id}:${gameId}`);
 	const confirmedState = useRef({status: 'Не играл', score: 0});
-	const {sendUpdate, pickFromSnapshot} = useSerialUpdates(`/games/game/${gameId}/`, {
+	const {sendUpdate, pickFromSnapshot} = useSerialUpdates({type: 'game', id: gameId} as const, {
 		onSettled: ({data}) => {
 			if (data) {
 				confirmedState.current = {status: data.status, score: data.score};
@@ -204,31 +190,8 @@ function GamePageContent() {
 		setShouldLoadHltb(false);
 		setHltbFetchGameId(undefined);
 		setHltbRefreshPolls(0);
-		setGameTimeRequestStarted(false);
-		setVisibleGameTime(undefined);
 	}, [gameId]);
 
-	useEffect(() => {
-		if (shouldFetchCurrentGameTime && isGameTimeLoading) {
-			setGameTimeRequestStarted(true);
-		}
-	}, [isGameTimeLoading, shouldFetchCurrentGameTime]);
-
-	useEffect(() => {
-		if (
-			!shouldFetchCurrentGameTime
-			|| !isGameTimeRequestStarted
-			|| isGameTimeLoading
-			|| gameTime === undefined
-		) {
-			return;
-		}
-
-		setVisibleGameTime({
-			gameId,
-			data: gameTime,
-		});
-	}, [gameId, gameTime, isGameTimeLoading, isGameTimeRequestStarted, shouldFetchCurrentGameTime]);
 
 	useEffect(() => {
 		if (!gameId || !isCurrentGameReleased) {
@@ -246,7 +209,7 @@ function GamePageContent() {
 	useEffect(() => {
 		if (
 			!displayedGameTime?.refreshing
-			|| !fetchGameTime
+			|| isGameTimeError
 			|| isGameTimeLoading
 			|| hltbRefreshPolls >= HLTB_REFRESH_MAX_POLLS
 		) {
@@ -259,7 +222,7 @@ function GamePageContent() {
 		}, HLTB_REFRESH_POLL_INTERVAL_MS);
 
 		return () => window.clearTimeout(timeoutId);
-	}, [displayedGameTime?.refreshing, fetchGameTime, gameId, hltbRefreshPolls, isGameTimeLoading]);
+	}, [displayedGameTime?.refreshing, fetchGameTime, gameId, hltbRefreshPolls, isGameTimeError, isGameTimeLoading]);
 
 	useEffect(() => {
 		const updateViewport = () => {
@@ -438,7 +401,7 @@ function GamePageContent() {
 	);
 
 	if (!game) {
-		return <Loader />;
+		return isLoading ? <Loader /> : <RequestState status='error' message='Не удалось загрузить игру' onRetry={refetch} />;
 	}
 
 	return (

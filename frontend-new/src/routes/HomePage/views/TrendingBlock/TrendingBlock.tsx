@@ -1,24 +1,13 @@
-import React, {useMemo} from "react";
-import {useBem, useFetch} from 'application/hooks';
-import TmdbMediaCard, {ITmdbMediaCardItem} from "../../../../shared/TmdbMediaCard/TmdbMediaCard";
+import {useTrendingQuery} from 'api/discoveryApi';
+import React from "react";
+import {useBem} from 'application/hooks';
+import TmdbMediaCard from "../../../../shared/TmdbMediaCard/TmdbMediaCard";
 
 function TrendingBlock() {
 	const bem = useBem('home-page');
 
-	const moviesFetchConfig = useMemo(() => ({
-		url: '/movies/trending/',
-		method: 'get',
-	}), []);
-	const showsFetchConfig = useMemo(() => ({
-		url: '/shows/trending/',
-		method: 'get',
-	}), []);
-
-	const {data: moviesData, isLoading: moviesLoading} = useFetch(moviesFetchConfig as any);
-	const {data: showsData, isLoading: showsLoading} = useFetch(showsFetchConfig as any);
-
-	const movieItems = ((moviesData as any)?.results || []) as ITmdbMediaCardItem[];
-	const showItems = ((showsData as any)?.results || []) as ITmdbMediaCardItem[];
+	const {currentData: movieItems = [], isLoading: moviesLoading, isError: moviesError} = useTrendingQuery('movie');
+	const {currentData: showItems = [], isLoading: showsLoading, isError: showsError} = useTrendingQuery('show');
 
 	return (
 		<section className={bem.element('section', {compact: true})}>
@@ -42,7 +31,7 @@ function TrendingBlock() {
 						/>
 					))}
 					{!moviesLoading && movieItems.length === 0 && (
-						<div className={bem.element('trending-empty')}>Не удалось загрузить тренды фильмов</div>
+						<div className={bem.element('trending-empty')}>{moviesError ? 'Не удалось загрузить тренды фильмов' : 'Фильмов пока нет'}</div>
 					)}
 				</div>
 			</div>
@@ -62,7 +51,7 @@ function TrendingBlock() {
 						/>
 					))}
 					{!showsLoading && showItems.length === 0 && (
-						<div className={bem.element('trending-empty')}>Не удалось загрузить тренды сериалов</div>
+						<div className={bem.element('trending-empty')}>{showsError ? 'Не удалось загрузить тренды сериалов' : 'Сериалов пока нет'}</div>
 					)}
 				</div>
 			</div>

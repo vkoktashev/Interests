@@ -1,7 +1,9 @@
-import React, {useEffect, useState} from 'react';
+import {useCommunityPicksQuery} from 'api/discoveryApi';
+import RequestState from 'ui/RequestState/RequestState';
+import React, {useState} from 'react';
 import LoadingOverlay from 'ui/LoadingOverlay/LoadingOverlay';
 import Pagination from 'ui/Pagination/Pagination';
-import {useBem, useComponents} from 'application/hooks';
+import {useBem} from 'application/hooks';
 import CategoriesTab from '../../shared/CategoriesTab';
 import StatusBadge from '../../shared/StatusBadge';
 import TmdbMediaCard, {ITmdbMediaCardItem} from '../../shared/TmdbMediaCard/TmdbMediaCard';
@@ -11,44 +13,13 @@ import './community-picks-page.scss';
 
 type TCategory = 'Игры' | 'Фильмы' | 'Сериалы';
 
-type IApiItem = {
-	id: string | number;
-	name: string;
-	poster_path?: string;
-	backdrop_path?: string;
-	release_date?: string;
-	release_date_display?: string;
-	overview?: string;
-	genres?: string;
-	platforms?: string;
-	tags?: string;
-	user_status?: string;
-	game_status?: string | null;
-	ratings_count?: number;
-	average_user_score?: number;
-	weighted_score?: number;
-	platform_score?: number | null;
-};
-
-type IApiResponse = {
-	results: IApiItem[];
-	count: number;
-	page: number;
-	page_size: number;
-};
-
 const PAGE_SIZE = 50;
 const CATEGORIES: TCategory[] = ['Игры', 'Фильмы', 'Сериалы'];
 
-const CATEGORY_CONFIG: Record<TCategory, {url: string; itemType: 'game' | 'movie' | 'show'}> = {
-	Игры: {url: '/games/top_rated/', itemType: 'game'},
-	Фильмы: {url: '/movies/top_rated/', itemType: 'movie'},
-	Сериалы: {url: '/shows/top_rated/', itemType: 'show'},
-};
+const CATEGORY_MEDIA = {Игры: 'game', Фильмы: 'movie', Сериалы: 'show'} as const;
 
 function CommunityPicksPage() {
 	const bem = useBem('community-picks-page');
-	const {http} = useComponents();
 
 	const [activeCategory, setActiveCategory] = useState<TCategory>('Игры');
 	const [pageByCategory, setPageByCategory] = useState<Record<TCategory, number>>({
@@ -56,65 +27,15 @@ function CommunityPicksPage() {
 		Фильмы: 1,
 		Сериалы: 1,
 	});
-	const [dataByCategory, setDataByCategory] = useState<Record<TCategory, IApiResponse>>({
-		Игры: {results: [], count: 0, page: 1, page_size: PAGE_SIZE},
-		Фильмы: {results: [], count: 0, page: 1, page_size: PAGE_SIZE},
-		Сериалы: {results: [], count: 0, page: 1, page_size: PAGE_SIZE},
-	});
-	const [loadingByCategory, setLoadingByCategory] = useState<Record<TCategory, boolean>>({
-		Игры: false,
-		Фильмы: false,
-		Сериалы: false,
-	});
-
 	const currentPage = pageByCategory[activeCategory];
-	const currentData = dataByCategory[activeCategory];
-	const isLoading = loadingByCategory[activeCategory];
-	const showInitialLoader = isLoading && currentData.results.length === 0;
-
-	useEffect(() => {
-		let isMounted = true;
-		const category = activeCategory;
-		const categoryConfig = CATEGORY_CONFIG[category];
-		const page = pageByCategory[category];
-
-		setLoadingByCategory(prev => ({...prev, [category]: true}));
-
-		http.get(categoryConfig.url, {page, page_size: PAGE_SIZE})
-			.then((response: IApiResponse) => {
-				if (!isMounted) {
-					return;
-				}
-				setDataByCategory(prev => ({
-					...prev,
-					[category]: {
-						results: Array.isArray(response?.results) ? response.results : [],
-						count: Number(response?.count || 0),
-						page: Number(response?.page || page),
-						page_size: Number(response?.page_size || PAGE_SIZE),
-					},
-				}));
-			})
-			.catch(() => {
-				if (!isMounted) {
-					return;
-				}
-				setDataByCategory(prev => ({
-					...prev,
-					[category]: {results: [], count: 0, page, page_size: PAGE_SIZE},
-				}));
-			})
-			.finally(() => {
-				if (!isMounted) {
-					return;
-				}
-				setLoadingByCategory(prev => ({...prev, [category]: false}));
-			});
-
-		return () => {
-			isMounted = false;
-		};
-	}, [activeCategory, pageByCategory, http]);
+	const itemType = CATEGORY_MEDIA[activeCategory];
+	const {currentData, isFetching, isError, refetch} = useCommunityPicksQuery({
+		type: itemType,
+		page: currentPage,
+		pageSize: PAGE_SIZE,
+	});
+	const results = currentData?.results || [];
+	const showInitialLoader = isFetching && !results.length;
 
 	return (
 		<div className={bem.block()}>
@@ -136,7 +57,7 @@ function CommunityPicksPage() {
 				<div className={bem.element('panel')}>
 					<LoadingOverlay active={showInitialLoader} spinner text='Загружаем топ...'>
 						<div className={bem.element('list')}>
-							{currentData.results.map((item, index) => {
+							{results.map((item, index) => {
 								const rank = (currentPage - 1) * PAGE_SIZE + index + 1;
 								const mappedItem: ITmdbMediaCardItem = {
 									id: item.id,
@@ -154,7 +75,6 @@ function CommunityPicksPage() {
 									vote_average: item.average_user_score,
 									vote_count: item.ratings_count,
 								};
-								const itemType = CATEGORY_CONFIG[activeCategory].itemType;
 
 								return (
 									<div
@@ -208,13 +128,16 @@ function CommunityPicksPage() {
 									</div>
 								);
 							})}
-							{!isLoading && currentData.results.length === 0 && (
+							{!isFetching && isError && (
+								<RequestState status='error' message='Не удалось загрузить рейтинг' onRetry={refetch} />
+							)}
+							{!isFetching && !isError && results.length === 0 && (
 								<div className={bem.element('empty')}>Пока недостаточно оценок для этого рейтинга</div>
 							)}
 						</div>
 					</LoadingOverlay>
 
-					{currentData.count > PAGE_SIZE && (
+					{currentData?.count > PAGE_SIZE && (
 						<Pagination
 							showSteps
 							aroundCount={2}

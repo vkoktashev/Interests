@@ -1,23 +1,13 @@
-import React, {useMemo} from 'react';
-import {useBem, useFetch} from 'application/hooks';
+import {skipToken} from '@reduxjs/toolkit/query';
+import {useContainingCollectionsQuery} from 'api/collectionsApi';
+import React from 'react';
+import {useBem} from 'application/hooks';
 import {Link} from 'ui/Link';
 
 import {ROUTE_COLLECTION, ROUTE_USER} from 'routing/paths';
 import './item-collections-block.scss';
 
 type TCollectionMediaType = 'game' | 'movie' | 'show';
-
-interface IContainingCollection {
-	id: number;
-	title: string;
-	author: {
-		id: number | null;
-		username: string;
-		is_system?: boolean;
-	};
-	caption: string;
-	position: number;
-}
 
 interface IItemCollectionsBlockProps {
 	mediaType: TCollectionMediaType;
@@ -27,13 +17,10 @@ interface IItemCollectionsBlockProps {
 
 function ItemCollectionsBlock(props: IItemCollectionsBlockProps) {
 	const bem = useBem('item-collections-block');
-	const fetchConfig = useMemo(() => props.objectId && ({
-		url: `/collections/containing/?media_type=${encodeURIComponent(props.mediaType)}`
-			+ `&object_id=${encodeURIComponent(props.objectId)}`,
-		method: 'get',
-	}), [props.mediaType, props.objectId]);
-	const {data, isLoading, axiosError} = useFetch(fetchConfig as any);
-	const collections = Array.isArray(data) ? data as IContainingCollection[] : [];
+	const {currentData: data, isLoading, isError} = useContainingCollectionsQuery(
+		props.objectId ? {media_type: props.mediaType, object_id: props.objectId} : skipToken,
+	);
+	const collections = Array.isArray(data) ? data : [];
 
 	return (
 		<section className={[bem.block(), props.className].filter(Boolean).join(' ')}>
@@ -41,7 +28,7 @@ function ItemCollectionsBlock(props: IItemCollectionsBlockProps) {
 
 			{isLoading && collections.length < 1 ? (
 				<div className={bem.element('message')}>Загружаем подборки...</div>
-			) : axiosError ? (
+			) : isError ? (
 				<div className={bem.element('message', {error: true})}>
 					Не удалось загрузить подборки
 				</div>

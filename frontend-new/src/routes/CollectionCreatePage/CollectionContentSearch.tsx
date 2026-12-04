@@ -1,34 +1,23 @@
+import {skipToken} from '@reduxjs/toolkit/query';
+import {useCollectionContentSearchQuery} from 'api/collectionsApi';
+import type {ICollectionSearchItem, ICollectionSearchResults} from 'api/collectionsApi';
+import useDebouncedValue from 'hooks/useDebouncedValue';
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {FaSearch, FaTimes} from 'react-icons/fa';
 import {MdLiveTv, MdLocalMovies, MdVideogameAsset} from 'react-icons/md';
-import {useBem, useComponents} from 'application/hooks';
+import {useBem} from 'application/hooks';
 import StatusBadge from '../../shared/StatusBadge';
 import {getGameReleaseStatusBadge} from '../../shared/mediaStatus';
 
-import {ICollectionEditableItem, TCollectionItemType} from '../../shared/CollectionItemsEditor';
+import {ICollectionEditableItem} from '../../shared/CollectionItemsEditor';
 import './collection-content-search.scss';
-
-interface ISearchItem {
-	type: TCollectionItemType;
-	object_id: number;
-	name: string;
-	release_year: number | null;
-	cover_url: string;
-	game_status?: string | null;
-}
-
-interface ISearchResults {
-	games: ISearchItem[];
-	movies: ISearchItem[];
-	shows: ISearchItem[];
-}
 
 interface ICollectionContentSearchProps {
 	selectedItems: ICollectionEditableItem[];
 	onAdd: (item: ICollectionEditableItem) => void | Promise<void>;
 }
 
-const EMPTY_RESULTS: ISearchResults = {games: [], movies: [], shows: []};
+const EMPTY_RESULTS: ICollectionSearchResults = {games: [], movies: [], shows: []};
 const SEARCH_SECTIONS = [
 	{key: 'games', title: 'Игры', icon: <MdVideogameAsset />},
 	{key: 'movies', title: 'Фильмы', icon: <MdLocalMovies />},
@@ -38,16 +27,18 @@ const DEBOUNCE_MS = 250;
 
 function CollectionContentSearch(props: ICollectionContentSearchProps) {
 	const bem = useBem('collection-content-search');
-	const {http} = useComponents();
 	const [query, setQuery] = useState('');
-	const [results, setResults] = useState<ISearchResults>(EMPTY_RESULTS);
 	const [isFocused, setFocused] = useState(false);
-	const [isLoading, setLoading] = useState(false);
 	const [addingItemKey, setAddingItemKey] = useState('');
 	const [activeIndex, setActiveIndex] = useState(-1);
 	const blurTimeoutRef = useRef<number | null>(null);
-	const requestIdRef = useRef(0);
 	const normalizedQuery = query.trim();
+	const debouncedQuery = useDebouncedValue(normalizedQuery, DEBOUNCE_MS);
+	const isDebouncing = normalizedQuery !== debouncedQuery;
+	const {currentData: results = EMPTY_RESULTS, isFetching, isError} = useCollectionContentSearchQuery(
+		isFocused && normalizedQuery && !isDebouncing ? debouncedQuery : skipToken,
+	);
+	const isLoading = isDebouncing || isFetching;
 	const selectedKeys = useMemo(() => new Set(
 		props.selectedItems.map(item => `${item.type}-${item.order_id}`),
 	), [props.selectedItems]);
@@ -60,35 +51,6 @@ function CollectionContentSearch(props: ICollectionContentSearchProps) {
 		[sections],
 	);
 
-	useEffect(() => {
-		const requestId = requestIdRef.current + 1;
-		requestIdRef.current = requestId;
-		if (!normalizedQuery) {
-			setResults(EMPTY_RESULTS);
-			setLoading(false);
-			return;
-		}
-
-		const timeoutId = window.setTimeout(async () => {
-			setLoading(true);
-			try {
-				const response = await http.get('/collections/content_search/', {query: normalizedQuery});
-				if (requestIdRef.current === requestId) {
-					setResults(response || EMPTY_RESULTS);
-				}
-			} catch {
-				if (requestIdRef.current === requestId) {
-					setResults(EMPTY_RESULTS);
-				}
-			} finally {
-				if (requestIdRef.current === requestId) {
-					setLoading(false);
-				}
-			}
-		}, DEBOUNCE_MS);
-
-		return () => window.clearTimeout(timeoutId);
-	}, [http, normalizedQuery]);
 
 	useEffect(() => () => {
 		if (blurTimeoutRef.current) {
@@ -98,7 +60,7 @@ function CollectionContentSearch(props: ICollectionContentSearchProps) {
 
 	useEffect(() => setActiveIndex(-1), [normalizedQuery, results]);
 
-	const addItem = useCallback(async (item: ISearchItem) => {
+	const addItem = useCallback(async (item: ICollectionSearchItem) => {
 		if (addingItemKey) {
 			return;
 		}
@@ -115,7 +77,6 @@ function CollectionContentSearch(props: ICollectionContentSearchProps) {
 				game_status: item.game_status,
 			});
 			setQuery('');
-			setResults(EMPTY_RESULTS);
 			setActiveIndex(-1);
 		} catch {
 			// Ошибку показывает компонент, который сохраняет выбранный элемент.
@@ -183,6 +144,8 @@ function CollectionContentSearch(props: ICollectionContentSearchProps) {
 				<div className={bem.element('results')}>
 					{isLoading ? (
 						<div className={bem.element('state')}>Ищем в базе...</div>
+					) : isError ? (
+						<div className={bem.element('state')}>Не удалось выполнить поиск</div>
 					) : selectableItems.length > 0 ? sections.map(section => section.items.length > 0 && (
 						<section className={bem.element('section')} key={section.key}>
 							<div className={bem.element('section-title')}>

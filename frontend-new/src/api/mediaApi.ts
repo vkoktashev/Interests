@@ -1,0 +1,102 @@
+import {appApi} from 'application/api';
+import type {IGamePricesResponse} from 'interfaces/IGamePrice';
+import type {ITmdbMediaCardItem} from 'shared/TmdbMediaCard/TmdbMediaCard';
+
+const MEDIA_PATHS = {
+    game: '/games/game',
+    movie: '/movies/movie',
+    show: '/shows/show',
+    person: '/people/person',
+};
+
+const PROFILE_TABS = {game: 'games', movie: 'movies', show: 'shows', person: 'people'};
+
+export interface IMediaTarget {
+    type: keyof typeof MEDIA_PATHS,
+    id: string | number,
+    season?: string | number,
+    episode?: string | number,
+}
+
+interface IMediaUpdate {
+    target: IMediaTarget,
+    update: Record<string, unknown>,
+    action?: 'episodes' | 'complete' | 'track',
+}
+
+interface ITrailer {
+    external_id?: string,
+    name?: string,
+    url?: string,
+    source?: string,
+    platform?: string,
+    type?: string,
+}
+
+export function getMediaPath({type, id, season, episode}: IMediaTarget) {
+    const seasonPath = season === undefined ? '' : `season/${season}/`;
+    const episodePath = episode === undefined ? '' : `episode/${episode}/`;
+    return `${MEDIA_PATHS[type]}/${encodeURIComponent(id)}/${seasonPath}${episodePath}`;
+}
+
+export const mediaApi = appApi.injectEndpoints({
+    endpoints: build => ({
+        mediaDetail: build.query<any, IMediaTarget>({
+            query: target => ({url: getMediaPath(target)}),
+            serializeQueryArgs: ({queryArgs}) => getMediaPath(queryArgs),
+            providesTags: (_result, _error, {type, id}) => [
+                {type: 'Media', id: `${type}:${id}`},
+                ...(type === 'person' ? [{type: 'Media' as const, id: 'people'}] : []),
+            ],
+        }),
+        mediaUserInfo: build.query<any, IMediaTarget>({
+            query: target => ({url: `${getMediaPath(target)}user_info/`}),
+            serializeQueryArgs: ({queryArgs}) => getMediaPath(queryArgs) + 'user_info/',
+            providesTags: (_result, _error, {type, id}) => [{type: 'MediaTracking', id: `${type}:${id}`}],
+        }),
+        gameTime: build.query<any, string>({
+            query: id => ({url: `${getMediaPath({type: 'game', id})}hltb/`}),
+        }),
+        gamePrices: build.query<IGamePricesResponse, string>({
+            query: id => ({url: `${getMediaPath({type: 'game', id})}prices/`}),
+            providesTags: ['GamePrices'],
+        }),
+        trailers: build.query<ITrailer[], string>({
+            query: url => ({url}),
+            transformResponse: (response: unknown) => Array.isArray(response) ? response : [],
+        }),
+        recommendations: build.query<ITmdbMediaCardItem[], string>({
+            query: url => ({url}),
+            providesTags: ['SearchCatalog'],
+            transformResponse: (response: {results?: ITmdbMediaCardItem[],} | null) =>
+                Array.isArray(response?.results) ? response.results : [],
+        }),
+        updateMediaTracking: build.mutation<any, IMediaUpdate>({
+            query: ({target, update, action}) => ({
+                url: getMediaPath(target) + (action ? `${action}/` : ''),
+                method: 'PUT',
+                body: update,
+            }),
+            invalidatesTags: (_result, error, {target: {type, id}}) => error ? [] : [
+                {type: 'MediaTracking', id: `${type}:${id}`},
+                ...(type === 'person' ? [{type: 'Media' as const, id: `${type}:${id}`}] : []),
+                ...(type === 'movie' || type === 'show' ? [{type: 'Media' as const, id: 'people'}] : []),
+                {type: 'ProfileList', id: PROFILE_TABS[type]},
+                {type: 'ProfileList', id: 'people'},
+                'UserProfile', 'UserFeed', 'FriendsFeed', 'ProfileStatistics',
+                'SearchCatalog', 'QuickSearch', 'Collection', 'CollectionLists',
+                'Calendar', ...(type === 'show' ? ['Unwatched' as const] : []),
+            ],
+        }),
+    }),
+});
+
+export const {
+    useMediaDetailQuery,
+    useMediaUserInfoQuery,
+    useGameTimeQuery,
+    useGamePricesQuery,
+    useTrailersQuery,
+    useRecommendationsQuery,
+    useUpdateMediaTrackingMutation,
+} = mediaApi;

@@ -1,5 +1,7 @@
+import {skipToken} from '@reduxjs/toolkit/query';
+import {useReleaseCalendarQuery} from 'api/discoveryApi';
 import React, {useMemo} from "react";
-import {useBem, useFetch} from 'application/hooks';
+import {useBem} from 'application/hooks';
 import {Link} from 'ui/Link';
 import {
 	ROUTE_CALENDAR,
@@ -31,12 +33,7 @@ function formatDateLabel(date: Date) {
 function NextReleaseCard({loggedIn}: INextReleaseCardProps) {
 	const bem = useBem('home-page');
 
-	const calendarFetchConfig = useMemo(() => loggedIn && ({
-		url: `/users/user/release_calendar/`,
-		method: 'get',
-	}), [loggedIn]);
-
-	const {data: calendar, isLoading} = useFetch(calendarFetchConfig as any);
+	const {currentData: calendar, isLoading, isError} = useReleaseCalendarQuery(loggedIn ? 'personal' : skipToken);
 
 	const nextRelease = useMemo(() => {
 		if (!calendar) return null;
@@ -110,7 +107,7 @@ function NextReleaseCard({loggedIn}: INextReleaseCardProps) {
 			<p className={bem.element('card-title')}>Следующий релиз</p>
 			<p className={bem.element('card-value')}>
 				{isLoading && loggedIn && "Загрузка календаря..."}
-				{!isLoading && !nextRelease && loggedIn && "Релизов пока нет"}
+				{!isLoading && !nextRelease && loggedIn && (isError ? "Не удалось загрузить календарь" : "Релизов пока нет")}
 				{!loggedIn && "Персональный календарь"}
 				{nextRelease?.kind === 'game' && (
 					<span className={bem.element('card-value-content')}>

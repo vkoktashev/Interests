@@ -1,21 +1,18 @@
-import React, {useMemo, useState} from 'react';
+import type {ICollectionListItem} from 'api/collectionsApi';
+import {getApiErrorMessage} from 'application/api';
+import {useEditableCollectionsQuery, useCollectionItemsMutation} from 'api/collectionsApi';
+import React, {useState} from 'react';
 import Modal from 'ui/Modal/Modal';
 import {IModalProps} from 'ui/Modal/Modal';
 import {Button} from 'ui/form';
 import Loader from 'ui/Loader/Loader';
 import {useGoToRoute} from 'routing/navigation';
 import {showNotification} from 'reducers/notifications';
-import {useBem, useComponents, useDispatch, useFetch} from 'application/hooks';
+import {useBem, useDispatch} from 'application/hooks';
 
 import {ROUTE_COLLECTION_CREATE} from 'routing/paths';
 import type {TCollectionMediaType} from '../../shared/AddToCollectionButton';
 import './add-to-collection-modal.scss';
-
-interface ICollectionListItem {
-	id: number;
-	title: string;
-	contains_item: boolean;
-}
 
 interface IAddToCollectionModalProps extends IModalProps {
 	mediaType: TCollectionMediaType;
@@ -25,32 +22,26 @@ interface IAddToCollectionModalProps extends IModalProps {
 
 function AddToCollectionModal(props: IAddToCollectionModalProps) {
 	const bem = useBem('add-to-collection-modal');
-	const {http} = useComponents();
 	const dispatch = useDispatch();
 	const goToRoute = useGoToRoute();
 	const [loadingCollectionId, setLoadingCollectionId] = useState<number>();
 	const [addError, setAddError] = useState('');
-	const fetchConfig = useMemo(() => ({
-		url: `/collections/?media_type=${props.mediaType}&object_id=${props.objectId}`,
-		method: 'get',
-	}), [props.objectId, props.mediaType]);
-	const {data, isLoading, axiosError, fetch} = useFetch(fetchConfig as any);
-	const collections = (data || []) as ICollectionListItem[];
+	const media = {media_type: props.mediaType, object_id: props.objectId};
+	const {currentData: data, isFetching: isLoading, isError, refetch} = useEditableCollectionsQuery(media);
+	const [changeItems] = useCollectionItemsMutation();
+	const collections = data || [];
 
 	const addToCollection = async (collection: ICollectionListItem) => {
 		setAddError('');
 		setLoadingCollectionId(collection.id);
 
 		try {
-			await http.post(`/collections/${collection.id}/add_item/`, {
-				media_type: props.mediaType,
-				object_id: props.objectId,
-			});
-			await fetch();
+			await changeItems({id: collection.id, action: 'add_item', item: media}).unwrap();
+			await refetch();
 			dispatch(showNotification(`Добавлено в подборку «${collection.title}»`, 'success'));
 		} catch (requestError) {
-			const responseData = requestError?.response?.data;
-			setAddError(responseData?.error || responseData?.detail || 'Не удалось добавить в подборку');
+
+			setAddError(getApiErrorMessage(requestError, 'error', 'detail') || 'Не удалось добавить в подборку');
 		} finally {
 			setLoadingCollectionId(undefined);
 		}
@@ -78,7 +69,7 @@ function AddToCollectionModal(props: IAddToCollectionModalProps) {
 
 				{isLoading && !data ? (
 					<div className={bem.element('state')}><Loader /></div>
-				) : axiosError ? (
+				) : isError ? (
 					<div className={bem.element('state')}>Не удалось загрузить подборки</div>
 				) : collections.length > 0 ? (
 					<div className={bem.element('list')}>

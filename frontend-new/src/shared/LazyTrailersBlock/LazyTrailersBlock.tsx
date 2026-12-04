@@ -1,19 +1,12 @@
+import {skipToken} from '@reduxjs/toolkit/query';
+import {useTrailersQuery} from 'api/mediaApi';
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {FaChevronDown} from 'react-icons/fa';
-import {useBem, useComponents} from 'application/hooks';
+import {useBem} from 'application/hooks';
 
 import MediaGalleryBlock from '../MediaGalleryBlock';
 
 import './lazy-trailers-block.scss';
-
-type TTrailer = {
-	external_id?: string;
-	name?: string;
-	url?: string;
-	source?: string;
-	platform?: string;
-	type?: string;
-};
 
 interface ILazyTrailersBlockProps {
 	className?: string;
@@ -23,24 +16,18 @@ interface ILazyTrailersBlockProps {
 
 export default function LazyTrailersBlock(props: ILazyTrailersBlockProps) {
 	const bem = useBem('lazy-trailers-block');
-	const {http} = useComponents();
 	const [isOpen, setIsOpen] = useState(false);
 	const [isContentMounted, setIsContentMounted] = useState(false);
-	const [isLoading, setIsLoading] = useState(false);
-	const [trailers, setTrailers] = useState<TTrailer[]>([]);
-	const [hasError, setHasError] = useState(false);
-	const requestIdRef = useRef(0);
+	const {currentData: trailers = [], isFetching: isLoading, isError: hasError} = useTrailersQuery(
+		isContentMounted && !props.isMobileViewport ? props.endpoint : skipToken,
+	);
 	const openFrameRef = useRef<number | null>(null);
 
 	useEffect(() => {
 		setIsOpen(false);
 		setIsContentMounted(false);
-		setIsLoading(false);
-		setTrailers([]);
-		setHasError(false);
 
 		return () => {
-			requestIdRef.current += 1;
 			if (openFrameRef.current !== null) {
 				cancelAnimationFrame(openFrameRef.current);
 				openFrameRef.current = null;
@@ -48,33 +35,12 @@ export default function LazyTrailersBlock(props: ILazyTrailersBlockProps) {
 		};
 	}, [props.endpoint]);
 
-	const loadTrailers = useCallback(async () => {
-		const requestId = ++requestIdRef.current;
-		setIsLoading(true);
-		setHasError(false);
-
-		try {
-			const response = await http.get(props.endpoint) as TTrailer[];
-			if (requestId === requestIdRef.current) {
-				setTrailers(Array.isArray(response) ? response : []);
-			}
-		} catch (error) {
-			if (requestId === requestIdRef.current) {
-				setHasError(true);
-			}
-		} finally {
-			if (requestId === requestIdRef.current) {
-				setIsLoading(false);
-			}
-		}
-	}, [http, props.endpoint]);
 
 	const toggleTrailers = useCallback(() => {
 		if (isOpen) {
 			setIsOpen(false);
 		} else {
 			setIsContentMounted(true);
-			loadTrailers();
 			if (openFrameRef.current !== null) {
 				cancelAnimationFrame(openFrameRef.current);
 			}
@@ -83,7 +49,7 @@ export default function LazyTrailersBlock(props: ILazyTrailersBlockProps) {
 				setIsOpen(true);
 			});
 		}
-	}, [isOpen, loadTrailers]);
+	}, [isOpen]);
 	const onContentTransitionEnd = useCallback((event: React.TransitionEvent<HTMLDivElement>) => {
 		if (event.target === event.currentTarget && !isOpen) {
 			setIsContentMounted(false);

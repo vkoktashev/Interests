@@ -1,19 +1,14 @@
-import React, {useMemo} from 'react';
-import {useBem, useFetch} from 'application/hooks';
+import React from 'react';
+import {useBem} from 'application/hooks';
 import Loader from 'ui/Loader/Loader';
 import Modal from 'ui/Modal/Modal';
 import {IModalProps} from 'ui/Modal/Modal';
 
 import PersonLink from '../../shared/PersonLink';
-import {IPersonalityScoreStat} from '../../routes/UserPage/views/StatisticsBlock/types';
+import {usePersonalityTopQuery} from '../../routes/UserPage/profileApi';
+import type {TPersonalityTopType} from '../../routes/UserPage/profileApi';
 
 import './personality-top-modal.scss';
-
-export type TPersonalityTopType = 'actors' | 'directors' | 'studios';
-
-interface IPersonalityTopResponse {
-	results: IPersonalityScoreStat[];
-}
 
 interface IPersonalityTopModalProps extends IModalProps {
 	userId: number;
@@ -25,12 +20,8 @@ interface IPersonalityTopModalProps extends IModalProps {
 
 export default function PersonalityTopModal(props: IPersonalityTopModalProps) {
 	const bem = useBem('personality-top-modal');
-	const fetchConfig = useMemo(() => ({
-		url: `/analytics/users/${props.userId}/top-personalities/?type=${props.topType}`,
-		method: 'get',
-	}), [props.topType, props.userId]);
-	const {data, isLoading, axiosError} = useFetch(fetchConfig as any);
-	const results = ((data as IPersonalityTopResponse)?.results || []);
+	const {currentData: data, isLoading, isError} = usePersonalityTopQuery({userId: props.userId, type: props.topType});
+	const results = data?.results || [];
 
 	return (
 		<Modal
@@ -43,7 +34,7 @@ export default function PersonalityTopModal(props: IPersonalityTopModalProps) {
 			<div className={bem.element('body')}>
 				{isLoading && !data ? (
 					<div className={bem.element('state')}><Loader /></div>
-				) : axiosError ? (
+				) : isError ? (
 					<div className={bem.element('state')}>Не удалось загрузить рейтинг</div>
 				) : results.length > 0 ? (
 					<div className={bem.element('list')}>

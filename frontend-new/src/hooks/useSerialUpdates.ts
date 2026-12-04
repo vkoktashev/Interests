@@ -1,5 +1,8 @@
 import {useCallback, useEffect, useRef} from 'react';
 import {useComponents, useDispatch} from 'application/hooks';
+import type {AppDispatch} from 'application/store';
+import {getMediaPath, mediaApi} from 'api/mediaApi';
+import type {IMediaTarget} from 'api/mediaApi';
 import {saveFailedNotification, savedNotification} from '../shared/saveNotifications';
 
 type Payload = Record<string, any>;
@@ -86,7 +89,13 @@ export function mergeEpisodesPayload(current: Payload, next: Payload) {
     };
 }
 
-async function flush(key: string, url: string, queue: IQueue, http: any, dispatch: any) {
+async function flush(
+    key: string,
+    queue: IQueue,
+    save: (payload: Payload) => Promise<any>,
+    isCurrentSession: () => boolean,
+    dispatch: AppDispatch,
+) {
     if (queue.inFlightPayload || !queue.pending) {
         return;
     }
@@ -94,10 +103,10 @@ async function flush(key: string, url: string, queue: IQueue, http: any, dispatc
     queue.pending = null;
     queue.inFlightPayload = payload;
     try {
-        const response = await http.send('PUT', url, payload);
-        queue.burstData = response.data;
+        const data = await save(payload);
+        queue.burstData = data;
         queue.burstFailed = false;
-        waiters.forEach(waiter => waiter.resolve(response.data));
+        waiters.forEach(waiter => waiter.resolve(data));
     } catch (error) {
         queue.burstFailed = true;
         waiters.forEach(waiter => waiter.reject(error));
@@ -106,7 +115,7 @@ async function flush(key: string, url: string, queue: IQueue, http: any, dispatc
     }
 
     if (queue.pending) {
-        flush(key, url, queue, http, dispatch);
+        void flush(key, queue, save, isCurrentSession, dispatch);
         return;
     }
     const result = {
@@ -114,7 +123,7 @@ async function flush(key: string, url: string, queue: IQueue, http: any, dispatc
         failed: queue.burstFailed,
     };
     const fields = Array.from(queue.burstFields);
-    if (queue.burstNotify) {
+    if (queue.burstNotify && isCurrentSession()) {
         dispatch(result.failed ? saveFailedNotification() : savedNotification());
     }
     queue.burstData = undefined;
@@ -128,6 +137,7 @@ async function flush(key: string, url: string, queue: IQueue, http: any, dispatc
 interface ISerialUpdatesOptions {
     // Queue identity; defaults to url. Updates with the same key never run in parallel.
     key?: string,
+    action?: 'episodes',
     merge?: MergePayload,
     // Maps a request payload to the record fields it changes
     toFields?: PayloadToFields,
@@ -135,10 +145,12 @@ interface ISerialUpdatesOptions {
     onSettled?: (result: ISerialUpdatesResult) => void,
 }
 
-export default function useSerialUpdates(url: string, options: ISerialUpdatesOptions = {}) {
-    const {key = url, merge = shallowMerge, toFields = identityFields, onSettled} = options;
+export default function useSerialUpdates({type, id, season, episode}: IMediaTarget, options: ISerialUpdatesOptions = {}) {
+    const {action, merge = shallowMerge, toFields = identityFields, onSettled} = options;
     const {http} = useComponents();
     const dispatch = useDispatch();
+    const sessionId = http.getSessionId();
+    const key = `${sessionId}:${options.key ?? getMediaPath({type, id, season, episode})}`;
     const onSettledRef = useRef(onSettled);
     onSettledRef.current = onSettled;
     const toFieldsRef = useRef(toFields);
@@ -161,6 +173,13 @@ export default function useSerialUpdates(url: string, options: ISerialUpdatesOpt
     }, [key]);
 
     const sendUpdate = useCallback((payload: Payload, {notify = false} = {}) => new Promise<any>((resolve, reject) => {
+        const isCurrentSession = () => http.getSessionId() === sessionId;
+        const save = (update: Payload) => isCurrentSession()
+            ? dispatch(mediaApi.endpoints.updateMediaTracking.initiate(
+                {target: {type, id, season, episode}, action, update},
+                {track: false},
+            )).unwrap()
+            : Promise.reject({status: 'CANCELLED'});
         const queue = getQueue(key);
         Object.keys(toFieldsRef.current(payload)).forEach(field => {
             ownFields.current.add(field);
@@ -174,8 +193,8 @@ export default function useSerialUpdates(url: string, options: ISerialUpdatesOpt
                 reject,
             }],
         };
-        flush(key, url, queue, http, dispatch);
-    }), [key, url, merge, http, dispatch]);
+        void flush(key, queue, save, isCurrentSession, dispatch);
+    }), [action, dispatch, episode, http, id, key, merge, season, sessionId, type]);
 
     // A GET snapshot may have been read before the updates were committed. So it only fills fields
     // this page has not changed, and fields still being saved show their unsaved values.

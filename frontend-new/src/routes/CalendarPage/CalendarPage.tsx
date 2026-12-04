@@ -1,8 +1,10 @@
+import {useReleaseCalendarQuery} from 'api/discoveryApi';
+import RequestState from 'ui/RequestState/RequestState';
 import React, {useCallback, useEffect, useMemo, useState} from 'react';
 import Calendar from 'react-calendar';
 import LoadingOverlay from 'ui/LoadingOverlay/LoadingOverlay';
 import Loader from 'ui/Loader/Loader';
-import {useBem, useFetch, useSelector} from 'application/hooks';
+import {useBem, useSelector} from 'application/hooks';
 import {getUser} from 'reducers/auth';
 
 import useWindowDimensions from '../../hooks/useWindowDimensions';
@@ -84,11 +86,9 @@ function CalendarPage() {
 	}, [isAuthorized]);
 
 	const isPublicMode = mode === CALENDAR_MODE_PUBLIC;
-	const fetchConfig = useMemo(() => ({
-		url: isPublicMode ? '/users/user/full_release_calendar/' : '/users/user/release_calendar/',
-		method: 'get',
-	}), [isPublicMode]);
-	const {data, isLoading} = useFetch(fetchConfig);
+	const {currentData: data, isFetching: isLoading, isError, refetch} = useReleaseCalendarQuery(
+		isPublicMode || !isAuthorized ? 'public' : 'personal',
+	);
 
 	const calendarMap = useMemo(() => normalizeCalendar(data), [data]);
 	const selectedDay = useMemo(() => calendarMap[toDateKey(selectedDate)] || EMPTY_CALENDAR_DAY, [calendarMap, selectedDate]);
@@ -157,6 +157,7 @@ function CalendarPage() {
 		return null;
 	}, [bem, calendarMap, monthlyTotals]);
 
+	if (isError && !data) return <RequestState status='error' message='Не удалось загрузить календарь' onRetry={refetch} />;
 	if (!data && isLoading) {
 		return <Loader />;
 	}

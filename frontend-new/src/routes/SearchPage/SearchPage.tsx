@@ -1,9 +1,13 @@
-import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
+import React, {useCallback, useEffect, useMemo} from 'react';
+import {skipToken} from '@reduxjs/toolkit/query';
 import {useForm} from 'react-hook-form';
 import LoadingOverlay from 'ui/LoadingOverlay/LoadingOverlay';
 import {Form, InputField} from 'ui/form';
 import Pagination from 'ui/Pagination/Pagination';
-import {useComponents} from 'application/hooks';
+import {getApiErrorStatus} from 'application/api';
+import {useSelector} from 'application/hooks';
+import {getUser} from 'reducers/auth';
+import RequestState from 'ui/RequestState/RequestState';
 import {useNavigate, useSearchParams} from 'react-router';
 import CategoriesTab from '../../shared/CategoriesTab';
 import GameCards from './views/GameCards';
@@ -14,36 +18,31 @@ import UserCards from './views/UserCards';
 import GameFilters from './GameFilters';
 import MediaFilters from './MediaFilters';
 import {
+	DEFAULT_SEARCH_PLATFORMS,
+	MEDIA_PAGE_SIZE,
+	SEARCH_PAGE_SIZE,
+	TMDB_MAX_PAGES,
+	useSearchCatalogQuery,
+	useSearchPlatformsQuery,
+} from './searchApi';
+import type {TSearchRequest} from './searchApi';
+import {
 	EMPTY_MEDIA_FILTERS,
 	getMediaFilterEntries,
 	IMediaSearchFilters,
 	isMediaSearchCategory,
-	MEDIA_SEARCH_PATHS,
 	readMediaFilters,
-	TMediaSearchCategory,
 } from './views/mediaSearchFilters';
 import {
 	DEFAULT_GAME_TYPE_IDS,
 	DEFAULT_PLATFORM_IDS,
 	GAME_TYPE_OPTIONS,
-	IGamePlatform,
-	IGameSearchItem,
-	IGameSearchResponse,
-	IPersonSearchItem,
-	IPersonSearchResponse,
-	ITmdbMediaItem,
-	ITmdbSearchResponse,
-	IUserSearchItem,
-	POPULAR_PLATFORM_IDS,
 	SEARCH_CATEGORIES,
 	TGameTypeId,
 	TSearchCategory,
 } from './views/searchTypes';
 import './search-page.scss';
 
-const PAGE_SIZE = 12;
-const TMDB_PAGE_SIZE = 20;
-const TMDB_MAX_PAGES = 500;
 const GAME_TYPES_STORAGE_KEY = 'search.gameTypes';
 const PLATFORMS_STORAGE_KEY = 'search.platforms';
 
@@ -54,34 +53,6 @@ interface ISearchFormValues {
 	gameTypes: number[];
 	platformIds: number[];
 	mediaFilters: IMediaSearchFilters;
-}
-
-interface ISearchResultsState {
-	Игры: IGameSearchItem[];
-	Фильмы: ITmdbMediaItem[];
-	Сериалы: ITmdbMediaItem[];
-	Люди: IPersonSearchItem[];
-	Пользователи: IUserSearchItem[];
-}
-
-function getInitialResults(): ISearchResultsState {
-	return {
-		Игры: [],
-		Фильмы: [],
-		Сериалы: [],
-		Люди: [],
-		Пользователи: [],
-	};
-}
-
-function getInitialTotals(): Record<TSearchCategory, number> {
-	return {
-		Игры: 0,
-		Фильмы: 0,
-		Сериалы: 0,
-		Люди: 0,
-		Пользователи: 0,
-	};
 }
 
 const CATEGORY_SLUGS: Record<TSearchCategory, string> = {
@@ -105,8 +76,8 @@ const CATEGORY_LOADING_TEXT: Record<TSearchCategory, string> = {
 	Пользователи: 'Ищем пользователей...',
 };
 
-function getSearchErrorText(error: any): string {
-	if (error?.response?.status === 503) {
+function getSearchErrorText(error: unknown): string {
+	if (getApiErrorStatus(error) === 503) {
 		return 'Поиск временно недоступен: внешний сервис не отвечает. Попробуйте чуть позже.';
 	}
 	return 'Не удалось выполнить поиск. Попробуйте ещё раз.';
@@ -337,20 +308,19 @@ function buildSearchUrl(values: ISearchFormValues): string {
 	return queryString ? `/search?${queryString}` : '/search';
 }
 
-function resolveTotalWithoutMeta(itemsLength: number, page: number): number {
-	if (itemsLength < PAGE_SIZE) {
-		return (page - 1) * PAGE_SIZE + itemsLength;
+function toSearchRequest({activeCategory: category, query, page, gameTypes, platformIds, mediaFilters}: ISearchFormValues): TSearchRequest {
+	if (category === 'Игры') {
+		return {category, query, page, gameTypes, platformIds};
 	}
-	return page * PAGE_SIZE + 1;
-}
-
-function resolveTotalWithHasNext(itemsLength: number, page: number, hasNext: boolean): number {
-	return (page - 1) * PAGE_SIZE + itemsLength + (hasNext ? 1 : 0);
+	if (isMediaSearchCategory(category)) {
+		return {category, query, page, filters: Object.fromEntries(getMediaFilterEntries(mediaFilters, Boolean(query)))};
+	}
+	return {category, query, page};
 }
 
 function SearchPage() {
 	const navigate = useNavigate();
-	const {http} = useComponents();
+	const isAuthenticated = useSelector(state => Boolean(getUser(state)));
 
 	const [searchParams] = useSearchParams();
 	const queryFromRoute = normalizeQuery(searchParams.get('query'));
@@ -388,185 +358,13 @@ function SearchPage() {
 		mediaFilters,
 	}), [activeCategory, currentPage, queryFromRoute, selectedGameTypes, selectedPlatformIds, mediaFilters]);
 
-	const [isLoading, setLoading] = useState(false);
-	const [platforms, setPlatforms] = useState<IGamePlatform[]>([
-		{id: DEFAULT_PLATFORM_IDS[0], name: 'PC'},
-	]);
-	const [results, setResults] = useState<ISearchResultsState>(getInitialResults());
-	const [totals, setTotals] = useState<Record<TSearchCategory, number>>(getInitialTotals());
-	const [searchError, setSearchError] = useState<string | null>(null);
-	const requestIdRef = useRef(0);
-
-	const clearResults = useCallback(() => {
-		setResults(getInitialResults());
-		setTotals(getInitialTotals());
-	}, []);
-
-	const updateCategoryResults = useCallback(
-		<T extends TSearchCategory>(category: T, items: ISearchResultsState[T], total: number, requestId: number) => {
-			if (requestId !== requestIdRef.current) {
-				return;
-			}
-			setResults(prev => ({
-				...prev,
-				[category]: items,
-			}));
-			setTotals(prev => ({
-				...prev,
-				[category]: total,
-			}));
-		},
-		[]
+	const {currentData: result, error, isFetching, refetch} = useSearchCatalogQuery(
+		hasSearch ? toSearchRequest(searchValues) : skipToken,
+		{refetchOnMountOrArgChange: isAuthenticated},
 	);
-
-	const searchGames = useCallback(async (
-		query: string,
-		page: number,
-		gameTypes: number[],
-		platformIds: number[],
-		requestId: number
-	) => {
-		const response = (await http.get('/games/search/igdb/', {
-			query,
-			page,
-			page_size: PAGE_SIZE,
-			game_types: gameTypes.length > 0 ? gameTypes.join(',') : 'none',
-			platforms: platformIds.length > 0 ? platformIds.join(',') : 'none',
-		})) as IGameSearchResponse;
-		const items = Array.isArray(response?.results) ? response.results : [];
-		const total = resolveTotalWithHasNext(items.length, page, Boolean(response?.has_next));
-		updateCategoryResults('Игры', items, total, requestId);
-	}, [http, updateCategoryResults]);
-
-	const searchMedia = useCallback(async (
-		category: TMediaSearchCategory,
-		query: string,
-		page: number,
-		filters: IMediaSearchFilters,
-		requestId: number,
-	) => {
-		const response = (await http.get(`${MEDIA_SEARCH_PATHS[category]}/tmdb/`, {
-			query,
-			page,
-			...Object.fromEntries(getMediaFilterEntries(filters, Boolean(query))),
-		})) as ITmdbSearchResponse;
-		const items = Array.isArray(response?.results) ? response.results : [];
-		const lastPage = Math.min(response?.total_pages ?? TMDB_MAX_PAGES, TMDB_MAX_PAGES);
-		const total = Math.min(
-			response?.total_results ?? (page - 1) * TMDB_PAGE_SIZE + items.length,
-			lastPage * TMDB_PAGE_SIZE,
-		);
-		updateCategoryResults(category, items, total, requestId);
-	}, [http, updateCategoryResults]);
-
-	const searchPeople = useCallback(async (query: string, page: number, requestId: number) => {
-		const response = (await http.get('/people/search/tmdb/', {
-			query,
-			page,
-			page_size: PAGE_SIZE,
-		})) as IPersonSearchResponse;
-		const items = Array.isArray(response?.results) ? response.results : [];
-		const total = Number(response?.total_results) || resolveTotalWithoutMeta(items.length, page);
-		updateCategoryResults('Люди', items, total, requestId);
-	}, [http, updateCategoryResults]);
-
-	const searchUsers = useCallback(async (query: string, page: number, requestId: number) => {
-		const response = await http.get('/users/search/', {
-			query,
-			page,
-			page_size: PAGE_SIZE,
-		});
-		const items = (Array.isArray(response) ? response : []) as IUserSearchItem[];
-		updateCategoryResults('Пользователи', items, resolveTotalWithoutMeta(items.length, page), requestId);
-	}, [http, updateCategoryResults]);
-
-	useEffect(() => {
-		let isActive = true;
-
-		const loadPlatforms = async () => {
-			try {
-				const response = await http.get('/games/search/platforms/');
-				if (!isActive || !Array.isArray(response)) {
-					return;
-				}
-
-				const platformsById = new Map<number, IGamePlatform>();
-				(response as IGamePlatform[]).forEach(platform => {
-					if (Number.isInteger(platform?.id) && platform.id > 0 && platform.name) {
-						platformsById.set(platform.id, platform);
-					}
-				});
-				if (!platformsById.has(DEFAULT_PLATFORM_IDS[0])) {
-					platformsById.set(DEFAULT_PLATFORM_IDS[0], {id: DEFAULT_PLATFORM_IDS[0], name: 'PC'});
-				}
-
-				setPlatforms(Array.from(platformsById.values()).sort((firstPlatform, secondPlatform) => {
-					const firstPriority = POPULAR_PLATFORM_IDS.indexOf(firstPlatform.id);
-					const secondPriority = POPULAR_PLATFORM_IDS.indexOf(secondPlatform.id);
-					if (firstPriority >= 0 && secondPriority >= 0) {
-						return firstPriority - secondPriority;
-					}
-					if (firstPriority >= 0) {
-						return -1;
-					}
-					if (secondPriority >= 0) {
-						return 1;
-					}
-					return firstPlatform.name.localeCompare(secondPlatform.name);
-				}));
-			} catch {
-				return;
-			}
-		};
-
-		void loadPlatforms();
-		return () => {
-			isActive = false;
-		};
-	}, [http]);
-
-	const runSearch = useCallback(async (values: ISearchFormValues) => {
-		const nextQuery = normalizeQuery(values.query);
-		const nextPage = getPage(values.page);
-		const nextCategory = getCategory(values.activeCategory);
-
-		if (!nextQuery && !isMediaSearchCategory(nextCategory)) {
-			requestIdRef.current += 1;
-			clearResults();
-			setSearchError(null);
-			setLoading(false);
-			return;
-		}
-
-		const requestId = ++requestIdRef.current;
-		setLoading(true);
-		setSearchError(null);
-
-		try {
-			if (nextCategory === 'Игры') {
-				await searchGames(nextQuery, nextPage, values.gameTypes, values.platformIds, requestId);
-			}
-			if (isMediaSearchCategory(nextCategory)) {
-				await searchMedia(nextCategory, nextQuery, nextPage, values.mediaFilters, requestId);
-			}
-			if (nextCategory === 'Люди') {
-				await searchPeople(nextQuery, nextPage, requestId);
-			}
-			if (nextCategory === 'Пользователи') {
-				await searchUsers(nextQuery, nextPage, requestId);
-			}
-		} catch (error) {
-			if (requestId === requestIdRef.current) {
-				setResults(prev => ({...prev, [nextCategory]: []}));
-				setTotals(prev => ({...prev, [nextCategory]: 0}));
-				setSearchError(getSearchErrorText(error));
-			}
-		} finally {
-			if (requestId === requestIdRef.current) {
-				setLoading(false);
-			}
-		}
-	}, [clearResults, searchGames, searchMedia, searchPeople, searchUsers]);
+	const {currentData: platforms = DEFAULT_SEARCH_PLATFORMS} = useSearchPlatformsQuery(
+		activeCategory === 'Игры' ? undefined : skipToken,
+	);
 
 	const navigateToSearch = useCallback((values: ISearchFormValues, isReplace = false) => {
 		navigate(buildSearchUrl(values), {replace: isReplace});
@@ -621,11 +419,7 @@ function SearchPage() {
 		reset({query: queryFromRoute, platformIds: selectedPlatformIds});
 	}, [activeCategory, queryFromRoute, reset, selectedPlatformIds]);
 
-	useEffect(() => {
-		void runSearch(searchValues);
-	}, [runSearch, searchValues]);
-
-	const content = useMemo(() => {
+	const renderContent = () => {
 		if (!hasSearch) {
 			return (
 				<div className='search-page__empty-state'>
@@ -634,32 +428,33 @@ function SearchPage() {
 			);
 		}
 
-		if (searchError) {
+		if (error && !isFetching) {
 			return (
 				<div className='search-page__empty-state search-page__empty-state_error'>
-					{searchError}
+					<RequestState status='error' message={getSearchErrorText(error)} onRetry={() => void refetch()} />
 				</div>
 			);
 		}
 
-		if (activeCategory === 'Игры') {
-			return <GameCards games={results['Игры']} />;
+		switch (result?.category) {
+			case 'Игры':
+				return <GameCards games={result.items} />;
+			case 'Фильмы':
+				return <MovieCards movies={result.items} />;
+			case 'Сериалы':
+				return <ShowCards shows={result.items} />;
+			case 'Люди':
+				return <PersonCards people={result.items} />;
+			case 'Пользователи':
+				return <UserCards users={result.items} />;
+			default:
+				return <RequestState status='loading' message={CATEGORY_LOADING_TEXT[activeCategory]} />;
 		}
-		if (activeCategory === 'Фильмы') {
-			return <MovieCards movies={results['Фильмы']} />;
-		}
-		if (activeCategory === 'Сериалы') {
-			return <ShowCards shows={results['Сериалы']} />;
-		}
-		if (activeCategory === 'Люди') {
-			return <PersonCards people={results['Люди']} />;
-		}
-		return <UserCards users={results['Пользователи']} />;
-	}, [activeCategory, hasSearch, results, searchError]);
+	};
 
-	const totalForActiveCategory = totals[activeCategory] || 0;
-	const pageSize = isMediaCategory ? TMDB_PAGE_SIZE : PAGE_SIZE;
-	const showPagination = hasSearch && totalForActiveCategory > pageSize;
+	const total = result?.total || 0;
+	const pageSize = isMediaCategory ? MEDIA_PAGE_SIZE : SEARCH_PAGE_SIZE;
+	const showPagination = !error && total > pageSize;
 
 	return (
 		<div className='search-page'>
@@ -725,11 +520,11 @@ function SearchPage() {
 				>
 					<div className='search-page__results'>
 						<LoadingOverlay
-							active={isLoading}
+							active={isFetching && Boolean(result)}
 							spinner
 							text={CATEGORY_LOADING_TEXT[activeCategory]}
 						>
-							{content}
+							{renderContent()}
 						</LoadingOverlay>
 
 						{showPagination && (
@@ -737,14 +532,14 @@ function SearchPage() {
 								showSteps
 								aroundCount={2}
 								list={{
-									total: totalForActiveCategory,
+									total,
 									page: currentPage,
 									pageSize,
 								}}
-								onChange={page => {
+								onChange={nextPage => {
 									navigateToSearch({
 										...searchValues,
-										page,
+										page: nextPage,
 									}, true);
 								}}
 							/>

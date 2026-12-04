@@ -1,15 +1,16 @@
-import React, {useMemo} from 'react';
+import React from 'react';
 import {useForm, useWatch} from 'react-hook-form';
 import {Button, DropDownField, Form, InputField} from 'ui/form';
 import RequestState from 'ui/RequestState/RequestState';
-import {useBem, useFetch} from 'application/hooks';
-import CollectionCard, {ICollection} from '../../../../shared/CollectionCard/CollectionCard';
+import {useBem} from 'application/hooks';
+import CollectionCard from '../../../../shared/CollectionCard/CollectionCard';
 
 import {ROUTE_COLLECTION_CREATE} from 'routing/paths';
+import {useProfileCollectionsQuery} from '../../profileApi';
 import './collections-block.scss';
 
 interface ICollectionsBlockProps {
-	userId: number | string;
+	userId: number;
 	isCurrentUser: boolean;
 }
 
@@ -23,11 +24,10 @@ function CollectionsBlock(props: ICollectionsBlockProps) {
 	const bem = useBem('profile-collections');
 	const form = useForm({defaultValues: {ordering: '-updated_at', query: ''}});
 	const [ordering, query] = useWatch({control: form.control, name: ['ordering', 'query']});
-	const fetchConfig = useMemo(() => ({
-		url: `/collections/?author_id=${props.userId}&progress_user_id=${props.userId}&ordering=${ordering}`,
-		method: 'get',
-	}), [ordering, props.userId]);
-	const {data, isLoading, axiosError, fetch} = useFetch<ICollection[]>(fetchConfig);
+	const {currentData: data, isFetching, isError, refetch} = useProfileCollectionsQuery(
+		{userId: props.userId, ordering},
+		{refetchOnMountOrArgChange: true},
+	);
 	const collections = Array.isArray(data) ? data : [];
 	const normalizedQuery = query.trim().toLocaleLowerCase('ru-RU');
 	const filteredCollections = collections.filter(collection =>
@@ -65,10 +65,10 @@ function CollectionsBlock(props: ICollectionsBlockProps) {
 				</div>
 			</Form>
 
-			{isLoading ? (
+			{isFetching && !data ? (
 				<RequestState status='loading' />
-			) : axiosError || !Array.isArray(data) ? (
-				<RequestState status='error' message='Не удалось загрузить подборки' onRetry={fetch} />
+			) : isError || !Array.isArray(data) ? (
+				<RequestState status='error' message='Не удалось загрузить подборки' onRetry={refetch} />
 			) : filteredCollections.length > 0 ? (
 				<div className={bem.element('grid')}>
 					{filteredCollections.map(collection => (

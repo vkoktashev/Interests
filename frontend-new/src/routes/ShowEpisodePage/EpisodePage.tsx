@@ -1,10 +1,13 @@
+import RequestState from 'ui/RequestState/RequestState';
+import {skipToken} from '@reduxjs/toolkit/query';
+import {useMediaDetailQuery, useMediaUserInfoQuery} from 'api/mediaApi';
 import useSavedValues from 'hooks/useSavedValues';
 import useUnsavedChanges from 'hooks/useUnsavedChanges';
 import useSerialUpdates, {mergeEpisodesPayload} from 'hooks/useSerialUpdates';
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import LoadingOverlay from 'ui/LoadingOverlay/LoadingOverlay';
 import Loader from 'ui/Loader/Loader';
-import {useBem, useDispatch, useFetch, useSelector} from 'application/hooks';
+import {useBem, useDispatch, useSelector} from 'application/hooks';
 import {getUser} from 'reducers/auth';
 import {useParams} from 'react-router';
 import {Link} from 'ui/Link';
@@ -38,22 +41,16 @@ function EpisodePage() {
 	const [userRate, setUserRate] = useState(-1);
 	const [isOverviewExpanded, setOverviewExpanded] = useState(false);
 
-	const showEpisodeFetchConfig = useMemo(() => showId && ({
-		url: `/shows/show/${showId}/season/${showSeasonId}/episode/${showEpisodeId}/`,
-		method: 'get',
-	}), [showId, showSeasonId, showEpisodeId]);
-	const {data: showEpisode, isLoading} = useFetch(showEpisodeFetchConfig);
+	const mediaTarget = showId && showSeasonId && showEpisodeId ? {type: 'show', id: showId, season: showSeasonId, episode: showEpisodeId} as const : skipToken;
+	const {currentData: showEpisode, isLoading, refetch} = useMediaDetailQuery(mediaTarget);
 
-	const userInfoFetchConfig = useMemo(() => showId && user && ({
-		url: `/shows/show/${showId}/season/${showSeasonId}/episode/${showEpisodeId}/user_info/`,
-		method: 'get',
-	}), [showId, showSeasonId, showEpisodeId, user]);
-	const {data: userInfoResponse, isLoading: userInfoIsLoading} = useFetch(userInfoFetchConfig);
+	const {currentData: userInfoResponse, isLoading: userInfoIsLoading} = useMediaUserInfoQuery(user ? mediaTarget : skipToken);
 
 	const userInfo = useMemo(() => userInfoResponse?.user_info, [userInfoResponse]);
 	const confirmedRate = useRef(-1);
 	const sentRate = useRef<number | undefined>(undefined);
-	const {sendUpdate, pickFromSnapshot} = useSerialUpdates(`/shows/show/${showId}/episodes/`, {
+	const {sendUpdate, pickFromSnapshot} = useSerialUpdates({type: 'show', id: showId}, {
+		action: 'episodes',
 		key: `/shows/show/${showId}/episodes/${showEpisodeId}`,
 		merge: mergeEpisodesPayload,
 		toFields: episodeFields,
@@ -149,7 +146,7 @@ function EpisodePage() {
 	const canCollapseOverview = overviewPlainText.length > 420;
 
 	if (!showEpisode) {
-		return <Loader />;
+		return isLoading ? <Loader /> : <RequestState status='error' message='Не удалось загрузить эпизод' onRetry={refetch} />;
 	}
 
 	return (

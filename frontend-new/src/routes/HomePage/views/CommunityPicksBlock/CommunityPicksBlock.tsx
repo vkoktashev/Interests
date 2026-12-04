@@ -1,41 +1,18 @@
-import React, {useMemo} from "react";
-import {useBem, useFetch} from 'application/hooks';
+import {useCommunityPicksQuery} from 'api/discoveryApi';
+import type {ICommunityPick} from 'api/discoveryApi';
+import React from "react";
+import {useBem} from 'application/hooks';
 import TmdbMediaCard, {ITmdbMediaCardItem} from "../../../../shared/TmdbMediaCard/TmdbMediaCard";
 import {getUserStatusBadge} from '../../../../shared/mediaStatus';
-
-interface IPickItem {
-	id: string | number;
-	name: string;
-	poster_path?: string;
-	backdrop_path?: string;
-	release_date?: string;
-	release_date_display?: string;
-	overview?: string;
-	genres?: string;
-	platforms?: string;
-	tags?: string;
-	user_status?: string;
-	game_status?: string | null;
-	ratings_count?: number;
-	average_user_score?: number;
-}
 
 function CommunityPicksBlock() {
 	const bem = useBem('home-page');
 
-	const gamesConfig = useMemo(() => ({url: '/games/top_rated/?limit=6', method: 'get'}), []);
-	const moviesConfig = useMemo(() => ({url: '/movies/top_rated/?limit=6', method: 'get'}), []);
-	const showsConfig = useMemo(() => ({url: '/shows/top_rated/?limit=6', method: 'get'}), []);
+	const games = useCommunityPicksQuery({type: 'game', limit: 6});
+	const movies = useCommunityPicksQuery({type: 'movie', limit: 6});
+	const shows = useCommunityPicksQuery({type: 'show', limit: 6});
 
-	const {data: gamesData, isLoading: gamesLoading} = useFetch(gamesConfig as any);
-	const {data: moviesData, isLoading: moviesLoading} = useFetch(moviesConfig as any);
-	const {data: showsData, isLoading: showsLoading} = useFetch(showsConfig as any);
-
-	const games = (((gamesData as any)?.results) || []) as IPickItem[];
-	const movies = (((moviesData as any)?.results) || []) as IPickItem[];
-	const shows = (((showsData as any)?.results) || []) as IPickItem[];
-
-	const renderCard = (item: IPickItem, type: 'game' | 'movie' | 'show') => {
+	const renderCard = (item: ICommunityPick, type: 'game' | 'movie' | 'show') => {
 		const mappedItem: ITmdbMediaCardItem = {
 			id: Number.isNaN(Number(item.id)) ? (item.id as any) : Number(item.id),
 			name: item.name,
@@ -64,20 +41,23 @@ function CommunityPicksBlock() {
 		);
 	};
 
-	const renderGroup = (title: string, items: IPickItem[], type: 'game' | 'movie' | 'show', isLoading: boolean) => (
-		<div className={bem.element('trending-group')}>
-			<div className={bem.element('trending-group-head')}>
-				<h3 className={bem.element('trending-group-title')}>{title}</h3>
-				{isLoading && items.length === 0 && <span className={bem.element('trending-loading')}>Загрузка...</span>}
+	const renderGroup = (title: string, type: 'game' | 'movie' | 'show', query: typeof games) => {
+		const items = query.currentData?.results || [];
+		return (
+			<div className={bem.element('trending-group')}>
+				<div className={bem.element('trending-group-head')}>
+					<h3 className={bem.element('trending-group-title')}>{title}</h3>
+					{query.isLoading && !items.length && <span className={bem.element('trending-loading')}>Загрузка...</span>}
+				</div>
+				<div className={bem.element('trending-grid')}>
+					{items.map(item => renderCard(item, type))}
+					{!query.isLoading && !items.length && (
+						<div className={bem.element('trending-empty')}>{query.isError ? 'Не удалось загрузить рейтинг' : 'Пока недостаточно оценок'}</div>
+					)}
+				</div>
 			</div>
-			<div className={bem.element('trending-grid')}>
-				{items.map(item => renderCard(item, type))}
-				{!isLoading && items.length === 0 && (
-					<div className={bem.element('trending-empty')}>Пока недостаточно оценок</div>
-				)}
-			</div>
-		</div>
-	);
+		);
+	};
 
 	return (
 		<section className={bem.element('section', {compact: true})}>
@@ -85,9 +65,9 @@ function CommunityPicksBlock() {
 				<h2 className={bem.element('section-title')}>Выбор пользователей Interests</h2>
 				<a className={bem.element('trending-note', {cta: true})} href='/community-picks'>Полные топы</a>
 			</div>
-			{renderGroup('Игры', games, 'game', gamesLoading)}
-			{renderGroup('Фильмы', movies, 'movie', moviesLoading)}
-			{renderGroup('Сериалы', shows, 'show', showsLoading)}
+			{renderGroup('Игры', 'game', games)}
+			{renderGroup('Фильмы', 'movie', movies)}
+			{renderGroup('Сериалы', 'show', shows)}
 		</section>
 	);
 }

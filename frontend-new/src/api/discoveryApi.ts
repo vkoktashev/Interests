@@ -1,0 +1,69 @@
+import {appApi} from 'application/api';
+import type {TCalendarMap} from 'routes/CalendarPage/calendarTypes';
+import type {IUnwatchedShow} from 'routes/UnwatchedPage/views/types';
+import type {ITmdbMediaCardItem} from 'shared/TmdbMediaCard/TmdbMediaCard';
+
+export type ICommunityPick = {
+    id: string | number;
+    name: string;
+    poster_path?: string;
+    backdrop_path?: string;
+    release_date?: string;
+    release_date_display?: string;
+    overview?: string;
+    genres?: string;
+    platforms?: string;
+    tags?: string;
+    user_status?: string;
+    game_status?: string | null;
+    ratings_count?: number;
+    average_user_score?: number;
+    weighted_score?: number;
+    platform_score?: number | null;
+};
+
+type ICommunityPicksResponse = {
+    results: ICommunityPick[];
+    count: number;
+    page: number;
+    page_size: number;
+};
+
+const MEDIA_COLLECTIONS = {game: 'games', movie: 'movies', show: 'shows'};
+type TMedia = keyof typeof MEDIA_COLLECTIONS;
+
+const discoveryApi = appApi.injectEndpoints({
+    endpoints: build => ({
+        releaseCalendar: build.query<TCalendarMap, 'personal' | 'public'>({
+            query: mode => ({
+                url: mode === 'personal' ? '/users/user/release_calendar/' : '/users/user/full_release_calendar/',
+            }),
+            providesTags: (_result, _error, mode) => mode === 'personal' ? ['Calendar'] : [],
+        }),
+        unwatched: build.query<IUnwatchedShow[], void>({
+            query: () => ({url: '/shows/show/unwatched_episodes/'}),
+            providesTags: ['Unwatched'],
+        }),
+        trending: build.query<ITmdbMediaCardItem[], 'movie' | 'show'>({
+            query: type => ({url: `/${MEDIA_COLLECTIONS[type]}/trending/`}),
+            transformResponse: (response: {results?: ITmdbMediaCardItem[],} | null) =>
+                Array.isArray(response?.results) ? response.results : [],
+            providesTags: ['SearchCatalog'],
+        }),
+        communityPicks: build.query<ICommunityPicksResponse, {type: TMedia, limit?: number, page?: number, pageSize?: number,}>({
+            query: ({type, limit, page, pageSize}) => ({
+                url: `/${MEDIA_COLLECTIONS[type]}/top_rated/`,
+                params: {limit, page, page_size: pageSize},
+            }),
+            transformResponse: (response: Partial<ICommunityPicksResponse> | null, _meta, args) => ({
+                results: Array.isArray(response?.results) ? response.results : [],
+                count: Number(response?.count || 0),
+                page: Number(response?.page || args.page || 1),
+                page_size: Number(response?.page_size || args.pageSize || args.limit || 0),
+            }),
+            providesTags: ['SearchCatalog'],
+        }),
+    }),
+});
+
+export const {useReleaseCalendarQuery, useUnwatchedQuery, useTrendingQuery, useCommunityPicksQuery} = discoveryApi;
