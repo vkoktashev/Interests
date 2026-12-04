@@ -1,5 +1,5 @@
-@import "colors";
-@import "breakpoints";
+@use "colors";
+@use "breakpoints";
 
 .NotificationsView {
     position: fixed;
@@ -20,7 +20,7 @@
     &_bottom-left { bottom: 16px; left: 16px; }
     &_bottom-right { bottom: 16px; right: 16px; }
 
-    @media (max-width: $mobile-width) {
+    @media (max-width: breakpoints.$mobile-width) {
         width: calc(100vw - 16px);
 
         &_top-right, &_top-left { top: 72px; }
@@ -57,26 +57,26 @@
     box-sizing: border-box;
     width: 100%;
     padding: 14px 16px;
-    color: $newText3;
+    color: colors.$newText3;
     background:
-        linear-gradient(135deg, rgba($newAccent2, 0.16), transparent 70%),
-        rgba($newBackground2, 0.98);
-    border: 1px solid rgba($newAccent2, 0.48);
+        linear-gradient(135deg, rgba(colors.$newAccent2, 0.16), transparent 70%),
+        rgba(colors.$newBackground2, 0.98);
+    border: 1px solid rgba(colors.$newAccent2, 0.48);
     border-radius: 12px;
-    box-shadow: 0 12px 32px rgba($newBackground1, 0.7);
+    box-shadow: 0 12px 32px rgba(colors.$newBackground1, 0.7);
     backdrop-filter: blur(10px);
 
     &_error {
         background:
-            linear-gradient(135deg, rgba($newAccent1, 0.22), transparent 70%),
-            rgba($newBackground2, 0.98);
-        border-color: rgba($newAccent1, 0.62);
+            linear-gradient(135deg, rgba(colors.$newAccent1, 0.22), transparent 70%),
+            rgba(colors.$newBackground2, 0.98);
+        border-color: rgba(colors.$newAccent1, 0.62);
     }
 
     .AlertView__text-block {
         min-width: 0;
         flex: 1;
-        color: $newText3;
+        color: colors.$newText3;
     }
 
     .AlertView__message {

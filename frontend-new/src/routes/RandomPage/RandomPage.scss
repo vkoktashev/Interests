@@ -1,13 +1,14 @@
-@import "style/colors";
-@import "style/mixins";
-@import "style/project-fonts";
+@use "style/colors";
+@use "style/mixins";
+@use "style/project-fonts" as fonts;
+@use "style/breakpoints";
 
 .RandomPage {
-  @include default-page;
-  --rp-ink: #{$newText3};
-  --rp-muted: #{$newText2};
+  @include mixins.default-page;
+  --rp-ink: #{colors.$newText3};
+  --rp-muted: #{colors.$newText2};
   --rp-line: rgba(255, 255, 255, 0.08);
-  background: radial-gradient(circle at top left, $newAccent3 0%, $newBackground2 45%, $newBackground1 100%);
+  background: radial-gradient(circle at top left, colors.$newAccent3 0%, colors.$newBackground2 45%, colors.$newBackground1 100%);
   color: var(--rp-ink);
   padding: 2.5rem;
   position: relative;
@@ -19,7 +20,7 @@
   min-width: 0;
   overflow-x: hidden;
 
-  @media(max-width: $tablet-width) {
+  @media(max-width: breakpoints.$tablet-width) {
     grid-template-columns: 1fr;
     padding: 1.5rem;
     gap: 1.25rem;
@@ -37,12 +38,12 @@
   }
 
   &__header {
-    @include headline4;
+    @include fonts.headline4;
     margin: 0 0 0.4rem;
   }
 
   &__subtitle {
-    @include body1;
+    @include fonts.body1;
     margin: 0;
     color: var(--rp-muted);
   }
@@ -76,7 +77,7 @@
   }
 
   &__label {
-    @include overline;
+    @include fonts.overline;
     margin-bottom: 0.55rem;
     color: var(--rp-muted);
     letter-spacing: 0.08em;
@@ -127,15 +128,15 @@
   }
 
   &__spin {
-    @include subtitle2;
+    @include fonts.subtitle2;
     padding: 0.8rem 1.5rem;
     border-radius: 999px;
-    background: linear-gradient(120deg, $newAccent1, $newAccent2);
+    background: linear-gradient(120deg, colors.$newAccent1, colors.$newAccent2);
     box-shadow: 0 12px 28px rgba(101, 31, 255, 0.35);
   }
 
   &__hint {
-    @include caption;
+    @include fonts.caption;
     color: var(--rp-muted);
   }
 
@@ -154,7 +155,7 @@
     box-shadow: 0 24px 50px rgba(0, 0, 0, 0.5);
     min-width: 0;
 
-    @media(max-width: $tablet-width) {
+    @media(max-width: breakpoints.$tablet-width) {
       min-height: 360px;
       padding: 1.25rem;
       border-radius: 22px;
@@ -172,7 +173,7 @@
   }
 
   &__result-placeholder {
-    @include body2;
+    @include fonts.body2;
     color: var(--rp-muted);
     text-align: center;
   }
@@ -234,7 +235,7 @@
   }
 
   &__reel-item {
-    @include subtitle1;
+    @include fonts.subtitle1;
     color: var(--rp-ink);
     text-align: center;
     height: 36px;

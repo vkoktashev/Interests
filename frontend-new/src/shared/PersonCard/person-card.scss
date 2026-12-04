@@ -1,4 +1,4 @@
-@import "style/colors";
+@use "style/colors";
 
 .person-card {
   min-width: 0;
@@ -6,19 +6,19 @@
   flex-direction: column;
   border-radius: 12px;
   border: 1px solid rgba(255, 255, 255, 0.07);
-  background-color: rgba($newBackground1, 0.72);
+  background-color: rgba(colors.$newBackground1, 0.72);
   overflow: hidden;
-  color: $newText3;
+  color: colors.$newText3;
   text-decoration: none;
   box-shadow: 0 8px 22px rgba(0, 0, 0, 0.14);
   transition: transform 0.18s ease, border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
 
   &:hover {
     transform: translateY(-3px);
-    border-color: rgba($newAccent2, 0.46);
-    background-color: rgba($newAccent2, 0.15);
+    border-color: rgba(colors.$newAccent2, 0.46);
+    background-color: rgba(colors.$newAccent2, 0.15);
     box-shadow: 0 14px 28px rgba(0, 0, 0, 0.24);
-    color: $newText3;
+    color: colors.$newText3;
 
     .person-card__avatar {
       transform: scale(1.035);
@@ -32,15 +32,15 @@
     aspect-ratio: 2 / 3;
     overflow: hidden;
     background:
-      radial-gradient(circle at 50% 20%, rgba($newAccent2, 0.18), transparent 58%),
-      $newBackground2;
+      radial-gradient(circle at 50% 20%, rgba(colors.$newAccent2, 0.18), transparent 58%),
+      colors.$newBackground2;
 
     &::after {
       content: '';
       position: absolute;
       inset: auto 0 0;
       height: 34%;
-      background: linear-gradient(180deg, transparent, rgba($newBackground1, 0.44));
+      background: linear-gradient(180deg, transparent, rgba(colors.$newBackground1, 0.44));
       pointer-events: none;
     }
   }
@@ -64,7 +64,7 @@
   }
 
   &__name {
-    color: $newText3;
+    color: colors.$newText3;
     font-size: 0.95rem;
     font-weight: 650;
     line-height: 1.25;
@@ -72,7 +72,7 @@
   }
 
   &__subtitle {
-    color: $newText2;
+    color: colors.$newText2;
     font-size: 0.82rem;
     line-height: 1.3;
     overflow-wrap: anywhere;

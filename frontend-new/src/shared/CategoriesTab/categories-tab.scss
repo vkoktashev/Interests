@@ -1,6 +1,6 @@
-@import "style/colors";
-@import "style/project-fonts";
-@import "style/breakpoints";
+@use "style/colors";
+@use "style/project-fonts" as fonts;
+@use "style/breakpoints";
 
 .categories-tabs {
     box-sizing: border-box;
@@ -38,24 +38,24 @@
         max-width: 100%;
         min-width: 0;
         overflow-x: hidden;
-        background-color: $newBackground2;
+        background-color: colors.$newBackground2;
         padding: 1rem;
         border-radius: 0 8px 8px 8px;
 
-        @media (max-width: $tablet-width) {
+        @media (max-width: breakpoints.$tablet-width) {
             padding: 8px;
         }
 
-        @media (max-width: $mobile-width) {
+        @media (max-width: breakpoints.$mobile-width) {
             padding: 8px 4px;
         }
     }
 
     &__tab {
         flex-shrink: 0;
-        @include headline6;
-        background-color: $newBackground1;
-        color: $newText1;
+        @include fonts.headline6;
+        background-color: colors.$newBackground1;
+        color: colors.$newText1;
         border-radius: 8px 8px 0 0;
         border: none;
         padding: 8px 16px;
@@ -70,13 +70,13 @@
 
         &:hover {
             transform: translateY(-1px);
-            background-color: $newBackground2;
-            color: $newText2;
+            background-color: colors.$newBackground2;
+            color: colors.$newText2;
         }
 
         &_active {
-            color: $newText3;
-            background-color: $newBackground2;
+            color: colors.$newText3;
+            background-color: colors.$newBackground2;
             box-shadow: inset 0 -2px 0 rgba(79, 93, 234, 0.6);
         }
 

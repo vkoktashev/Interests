@@ -1,4 +1,4 @@
-@import "style/colors";
+@use "style/colors";
 
 .add-to-collection-button {
     display: inline-flex;
@@ -11,21 +11,21 @@
         align-items: center;
         justify-content: center;
         padding: 0;
-        border: 1px solid rgba($newBackground3, 0.75);
+        border: 1px solid rgba(colors.$newBackground3, 0.75);
         border-radius: 10px;
-        background-color: rgba($newBackground1, 0.45);
-        color: $newText2;
+        background-color: rgba(colors.$newBackground1, 0.45);
+        color: colors.$newText2;
         cursor: pointer;
         transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 
         &:hover {
-            border-color: rgba($newAccent2, 0.55);
-            background-color: rgba($newAccent2, 0.14);
-            color: $newText3;
+            border-color: rgba(colors.$newAccent2, 0.55);
+            background-color: rgba(colors.$newAccent2, 0.14);
+            color: colors.$newText3;
         }
 
         &:focus-visible {
-            outline: 2px solid rgba($newAccent2, 0.45);
+            outline: 2px solid rgba(colors.$newAccent2, 0.45);
             outline-offset: 2px;
         }
     }

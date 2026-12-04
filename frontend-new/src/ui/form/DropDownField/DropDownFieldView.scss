@@ -1,4 +1,4 @@
-@import "style/colors";
+@use "style/colors";
 
 .AppDropDownFieldView {
   $root: &;
@@ -15,9 +15,9 @@
   min-height: var(--dd-height);
   border: 1px solid rgba(255, 255, 255, 0.1);
   background:
-    linear-gradient(180deg, rgba($newAccent2, 0.07), rgba($newAccent1, 0.03)),
-    rgba($newBackground2, 0.9);
-  color: $newText3;
+    linear-gradient(180deg, rgba(colors.$newAccent2, 0.07), rgba(colors.$newAccent1, 0.03)),
+    rgba(colors.$newBackground2, 0.9);
+  color: colors.$newText3;
   transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
 
   &_size {
@@ -42,17 +42,17 @@
 
   &:focus-within:not(&_disabled),
   &_opened:not(&_disabled) {
-    border-color: rgba($newAccent2, 0.35);
-    box-shadow: 0 0 0 3px rgba($newAccent2, 0.1);
+    border-color: rgba(colors.$newAccent2, 0.35);
+    box-shadow: 0 0 0 3px rgba(colors.$newAccent2, 0.1);
     background:
-      linear-gradient(180deg, rgba($newAccent2, 0.1), rgba($newAccent1, 0.05)),
-      rgba($newBackground2, 0.92);
+      linear-gradient(180deg, rgba(colors.$newAccent2, 0.1), rgba(colors.$newAccent1, 0.05)),
+      rgba(colors.$newBackground2, 0.92);
   }
 
   &_disabled {
     cursor: not-allowed;
     opacity: 0.75;
-    background: rgba($newBackground2, 0.55);
+    background: rgba(colors.$newBackground2, 0.55);
   }
 
   &_is-invalid {
@@ -82,7 +82,7 @@
     position: absolute;
     left: 12px;
     right: 42px;
-    color: rgba($newText2, 0.9);
+    color: rgba(colors.$newText2, 0.9);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -90,7 +90,7 @@
   }
 
   &__selected-items-text {
-    color: $newText3;
+    color: colors.$newText3;
     font-size: var(--dd-font-size);
     white-space: nowrap;
     overflow: hidden;
@@ -105,7 +105,7 @@
     transform: translateY(-50%);
     width: 18px;
     height: 18px;
-    color: $newText2;
+    color: colors.$newText2;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -126,22 +126,22 @@
     }
 
     svg path {
-      stroke: $newText2;
+      stroke: colors.$newText2;
     }
   }
 
   &_opened {
     #{$root}__icon-chevron {
       transform: translateY(-50%) rotate(180deg);
-      color: $newText3;
+      color: colors.$newText3;
 
       svg rect {
-        fill: rgba($newAccent2, 0.12);
-        stroke: rgba($newAccent2, 0.24);
+        fill: rgba(colors.$newAccent2, 0.12);
+        stroke: rgba(colors.$newAccent2, 0.24);
       }
 
       svg path {
-        stroke: $newText3;
+        stroke: colors.$newText3;
       }
     }
   }
@@ -156,7 +156,7 @@
 
     &:hover {
       opacity: 1;
-      color: $newText3;
+      color: colors.$newText3;
     }
   }
 
@@ -173,7 +173,7 @@
   &__drop-down {
     width: min(var(--width), calc(100vw - 24px));
     max-width: calc(100vw - 24px);
-    background: rgba($newBackground2, 0.96);
+    background: rgba(colors.$newBackground2, 0.96);
     border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: 12px;
     box-shadow: 0 18px 40px rgba(0, 0, 0, 0.3);
@@ -201,7 +201,7 @@
     transform: translateY(-50%);
     width: 16px;
     height: 16px;
-    color: $newText2;
+    color: colors.$newText2;
     pointer-events: none;
   }
 
@@ -211,17 +211,17 @@
     border-radius: 10px;
     border: 1px solid rgba(255, 255, 255, 0.08);
     background: rgba(255, 255, 255, 0.03);
-    color: $newText3;
+    color: colors.$newText3;
     padding: 0 10px 0 34px;
     outline: none;
 
     &::placeholder {
-      color: $newText2;
+      color: colors.$newText2;
     }
 
     &:focus {
-      border-color: rgba($newAccent2, 0.3);
-      box-shadow: 0 0 0 3px rgba($newAccent2, 0.08);
+      border-color: rgba(colors.$newAccent2, 0.3);
+      box-shadow: 0 0 0 3px rgba(colors.$newAccent2, 0.08);
     }
   }
 }

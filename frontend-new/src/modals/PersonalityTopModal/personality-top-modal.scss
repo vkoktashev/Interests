@@ -1,4 +1,4 @@
-@import "style/colors";
+@use "style/colors";
 
 .personality-top-modal {
   width: min(680px, calc(100vw - 32px));
@@ -6,8 +6,8 @@
   box-sizing: border-box;
   border: 1px solid rgba(255, 255, 255, 0.09);
   border-radius: 16px;
-  background: rgba($newBackground2, 0.99);
-  color: $newText3;
+  background: rgba(colors.$newBackground2, 0.99);
+  color: colors.$newText3;
 
   &__body {
     min-height: 180px;
@@ -21,7 +21,7 @@
     overflow-y: auto;
     padding-right: 5px;
     scrollbar-width: thin;
-    scrollbar-color: rgba($newAccent2, 0.42) rgba(255, 255, 255, 0.035);
+    scrollbar-color: rgba(colors.$newAccent2, 0.42) rgba(255, 255, 255, 0.035);
   }
 
   &__row {
@@ -36,12 +36,12 @@
     transition: background-color 0.16s ease;
 
     &:hover {
-      background: rgba($newAccent2, 0.13);
+      background: rgba(colors.$newAccent2, 0.13);
     }
   }
 
   &__position {
-    color: $newText2;
+    color: colors.$newText2;
     font-size: 0.82rem;
     font-variant-numeric: tabular-nums;
     text-align: center;
@@ -50,7 +50,7 @@
   &__name {
     min-width: 0;
     overflow: hidden;
-    color: $newText3;
+    color: colors.$newText3;
     font-size: 0.92rem;
     white-space: nowrap;
     text-overflow: ellipsis;
@@ -64,7 +64,7 @@
   }
 
   &__points {
-    color: $newText2;
+    color: colors.$newText2;
     font-size: 0.86rem;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
@@ -76,7 +76,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    color: $newText2;
+    color: colors.$newText2;
     text-align: center;
   }
 

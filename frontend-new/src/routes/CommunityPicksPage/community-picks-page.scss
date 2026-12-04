@@ -1,9 +1,11 @@
-@import "style/colors";
-@import "style/mixins";
+@use "style/colors";
+@use "style/mixins";
+@use "style/breakpoints";
+@use "style/project-fonts" as fonts;
 
 .community-picks-page {
-  @include default-page;
-  color: $newText3;
+  @include mixins.default-page;
+  color: colors.$newText3;
   background: radial-gradient(circle at top left, #070a2a 0%, #121315 42%, #030304 100%);
   padding: 2rem 1.25rem 3rem;
   max-width: 1240px;
@@ -19,13 +21,13 @@
   }
 
   &__title {
-    @include headline4;
+    @include fonts.headline4;
     margin: 0 0 0.45rem;
   }
 
   &__subtitle {
-    @include body2;
-    color: $newText2;
+    @include fonts.body2;
+    color: colors.$newText2;
     margin: 0;
     max-width: 52rem;
   }
@@ -44,8 +46,8 @@
   }
 
   &__sorter-label {
-    @include caption;
-    color: $newText2;
+    @include fonts.caption;
+    color: colors.$newText2;
   }
 
   &__sorter-switch {
@@ -84,7 +86,7 @@
   }
 
   .tmdb-media-card:has(.status-badge_planned) {
-    box-shadow: 0 0 0 1px rgba($newAccent2, 0.12) inset;
+    box-shadow: 0 0 0 1px rgba(colors.$newAccent2, 0.12) inset;
   }
 
   .tmdb-media-card:has(.status-badge_done) {
@@ -92,15 +94,15 @@
   }
 
   &__rank {
-    @include headline6;
+    @include fonts.headline6;
     height: 52px;
     border-radius: 14px;
     border: 1px solid rgba(255, 255, 255, 0.08);
-    background: linear-gradient(180deg, rgba($newAccent2, 0.1), rgba($newAccent1, 0.05));
+    background: linear-gradient(180deg, rgba(colors.$newAccent2, 0.1), rgba(colors.$newAccent1, 0.05));
     display: flex;
     align-items: center;
     justify-content: center;
-    color: $newAccent2;
+    color: colors.$newAccent2;
     position: sticky;
     top: 0.5rem;
   }
@@ -138,7 +140,7 @@
 
   &__points {
     border: 1px solid rgba(255, 255, 255, 0.08);
-    background: rgba($newBackground2, 0.88);
+    background: rgba(colors.$newBackground2, 0.88);
     border-radius: 12px;
     padding: 0.65rem 0.75rem;
     display: grid;
@@ -149,7 +151,7 @@
 
   &__points_top1 {
     border-color: rgba(245, 191, 66, 0.28);
-    background: linear-gradient(180deg, rgba(245, 191, 66, 0.08), rgba($newBackground2, 0.9));
+    background: linear-gradient(180deg, rgba(245, 191, 66, 0.08), rgba(colors.$newBackground2, 0.9));
   }
 
   &__points_top2 {
@@ -164,12 +166,12 @@
     font-size: 1.25rem;
     font-weight: 700;
     line-height: 1.1;
-    color: $newAccent2;
+    color: colors.$newAccent2;
   }
 
   &__points-label {
-    @include caption;
-    color: $newText2;
+    @include fonts.caption;
+    color: colors.$newText2;
   }
 
   &__points-status {
@@ -178,8 +180,8 @@
   }
 
   &__points-meta {
-    @include caption;
-    color: $newText2;
+    @include fonts.caption;
+    color: colors.$newText2;
     margin-top: 0.25rem;
     line-height: 1.25;
   }
@@ -188,12 +190,12 @@
     border: 1px dashed rgba(255, 255, 255, 0.12);
     border-radius: 14px;
     padding: 1rem;
-    color: $newText2;
+    color: colors.$newText2;
     text-align: center;
-    background: rgba($newBackground2, 0.6);
+    background: rgba(colors.$newBackground2, 0.6);
   }
 
-  @media (max-width: $tablet-width) {
+  @media (max-width: breakpoints.$tablet-width) {
     padding: 1.25rem 0.8rem 2rem;
 
     &__header {

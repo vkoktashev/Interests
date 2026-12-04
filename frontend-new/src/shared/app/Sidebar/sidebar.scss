@@ -1,4 +1,4 @@
-@import "style/colors";
+@use "style/colors";
 
 $sidebar-open-width: 248px;
 $sidebar-collapsed-width: 72px;
@@ -56,7 +56,7 @@ $layout-top-offset: 52px;
     &__collapse {
         border: 1px solid transparent;
         background: transparent;
-        color: $newText3;
+        color: colors.$newText3;
         width: 100%;
         min-height: 42px;
         border-radius: 10px;
@@ -84,11 +84,11 @@ $layout-top-offset: 52px;
         padding: 8px 10px;
         border-radius: 10px;
         text-decoration: none;
-        color: $newText3;
+        color: colors.$newText3;
 
         &:visited,
         &:active {
-            color: $newText3;
+            color: colors.$newText3;
             text-decoration: none;
         }
     }

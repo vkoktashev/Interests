@@ -1,5 +1,5 @@
-@import "style/colors";
-@import "style/breakpoints";
+@use "style/colors";
+@use "style/breakpoints";
 
 .score-block {
     display: flex;
@@ -21,20 +21,20 @@
         line-height: 2em;
         border-radius: 6px;
 
-        @media (max-width: $tablet-width) {
+        @media (max-width: breakpoints.$tablet-width) {
             font-size: 25px;
             height: 50px;
             width: 50px;
         }
 
         &_green {
-            background-color: $metacriticGreen !important;
+            background-color: colors.$metacriticGreen !important;
         }
         &_yellow {
-            background-color: $metacriticYellow !important;
+            background-color: colors.$metacriticYellow !important;
         }
         &_red {
-            background-color: $metacriticRed !important;
+            background-color: colors.$metacriticRed !important;
         }
     }
     &__text {
@@ -43,7 +43,7 @@
         text-align: center;
         padding-left: 3px;
 
-        @media (max-width: $tablet-width) {
+        @media (max-width: breakpoints.$tablet-width) {
             font-size: 10px;
         }
     }

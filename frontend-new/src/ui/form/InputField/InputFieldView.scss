@@ -1,4 +1,4 @@
-@import "style/colors";
+@use "style/colors";
 
 .AppInputFieldView {
   $root: &;
@@ -13,7 +13,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  color: $newText3;
+  color: colors.$newText3;
 
   &_size {
     &_sm {
@@ -41,7 +41,7 @@
   &__text-before,
   &__text-after {
     flex-shrink: 0;
-    color: $newText2;
+    color: colors.$newText2;
     font-size: 0.9rem;
     line-height: 1.2;
   }
@@ -56,8 +56,8 @@
     border-radius: var(--input-radius);
     border: 1px solid rgba(255, 255, 255, 0.1);
     background:
-      linear-gradient(180deg, rgba($newAccent2, 0.07), rgba($newAccent1, 0.03)),
-      rgba($newBackground2, 0.9);
+      linear-gradient(180deg, rgba(colors.$newAccent2, 0.07), rgba(colors.$newAccent1, 0.03)),
+      rgba(colors.$newBackground2, 0.9);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
     transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
   }
@@ -69,13 +69,13 @@
     border: none;
     outline: none;
     background: transparent;
-    color: $newText3;
+    color: colors.$newText3;
     font-size: var(--input-font-size);
     line-height: 1.2;
     padding: 0 var(--input-padding-x);
 
     &::placeholder {
-      color: rgba($newText2, 0.9);
+      color: rgba(colors.$newText2, 0.9);
     }
   }
 
@@ -98,7 +98,7 @@
     position: absolute;
     top: 50%;
     transform: translateY(-50%);
-    color: $newText2;
+    color: colors.$newText2;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -118,7 +118,7 @@
 
     &:hover {
       opacity: 1;
-      color: $newText3;
+      color: colors.$newText3;
     }
   }
 
@@ -130,7 +130,7 @@
     justify-content: center;
     height: 100%;
     padding: 0 10px;
-    color: $newText2;
+    color: colors.$newText2;
     background: rgba(255, 255, 255, 0.03);
     border-color: rgba(255, 255, 255, 0.06);
     border-style: solid;
@@ -152,7 +152,7 @@
 
   &_disabled {
     #{$root}__input-wrapper {
-      background: rgba($newBackground2, 0.55);
+      background: rgba(colors.$newBackground2, 0.55);
       border-color: rgba(255, 255, 255, 0.06);
       opacity: 0.75;
     }
@@ -171,15 +171,15 @@
 
   &:not(&_disabled):focus-within {
     #{$root}__input-wrapper {
-      border-color: rgba($newAccent2, 0.38);
-      box-shadow: 0 0 0 3px rgba($newAccent2, 0.1);
+      border-color: rgba(colors.$newAccent2, 0.38);
+      box-shadow: 0 0 0 3px rgba(colors.$newAccent2, 0.1);
       background:
-        linear-gradient(180deg, rgba($newAccent2, 0.1), rgba($newAccent1, 0.05)),
-        rgba($newBackground2, 0.92);
+        linear-gradient(180deg, rgba(colors.$newAccent2, 0.1), rgba(colors.$newAccent1, 0.05)),
+        rgba(colors.$newBackground2, 0.92);
     }
 
     #{$root}__lead-icon {
-      color: $newText3;
+      color: colors.$newText3;
     }
   }
 }

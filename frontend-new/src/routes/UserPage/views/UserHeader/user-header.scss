@@ -1,5 +1,6 @@
-@import "style/colors";
-@import "style/mixins";
+@use "style/colors";
+@use "style/mixins";
+@use "style/project-fonts" as fonts;
 
 .user-header {
     position: relative;
@@ -10,7 +11,7 @@
     flex-wrap: wrap;
     background:
         linear-gradient(120deg, rgba(79, 93, 234, 0.18), transparent 45%),
-        $newBackground2;
+        colors.$newBackground2;
     border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: 12px;
     padding: 16px 20px;
@@ -48,7 +49,7 @@
     }
 
     &__username {
-        @include headline5;
+        @include fonts.headline5;
         margin: 0;
     }
 
@@ -91,12 +92,12 @@
 
     &__activity-label {
         font-size: 0.8rem;
-        color: $newText2;
+        color: colors.$newText2;
     }
 
     &__activity-value {
         font-size: 0.85rem;
-        color: $newText3;
+        color: colors.$newText3;
         font-weight: 500;
     }
 
@@ -117,31 +118,31 @@
 
     &__stat-label {
         font-size: 0.8rem;
-        color: $newText2;
+        color: colors.$newText2;
     }
 
     &__stat-value {
         font-size: 0.9rem;
         font-weight: 600;
-        color: $newText3;
+        color: colors.$newText3;
     }
 
     &__subscribe-button {
-        @include secondaryFont;
+        @include fonts.secondaryFont;
         font-weight: 600;
         font-size: 14px;
         line-height: 19px;
         letter-spacing: 1.25px;
         text-transform: uppercase;
-        background-color: $newAccent2;
-        color: $newText3;
+        background-color: colors.$newAccent2;
+        color: colors.$newText3;
         border: none;
         border-radius: 8px;
         padding: 10px 14px;
         min-width: 164px;
 
         &:hover {
-            background-color: $newAccent1;
+            background-color: colors.$newAccent1;
         }
     }
 

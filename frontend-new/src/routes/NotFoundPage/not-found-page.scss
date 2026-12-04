@@ -1,8 +1,9 @@
-@import "style/colors";
-@import "style/mixins";
+@use "sass:color";
+@use "style/colors";
+@use "style/mixins";
 
 .not-found-page {
-    @include default-page;
+    @include mixins.default-page;
 
     &__body {
         display: flex;
@@ -16,7 +17,7 @@
     &__description {
         margin: 8px 0 16px;
         max-width: 560px;
-        color: $newText2;
+        color: colors.$newText2;
     }
 
     &__image-wrapper {
@@ -36,14 +37,14 @@
         margin-top: 16px;
         padding: 10px 20px;
         border-radius: 6px;
-        background: $newAccent1;
-        color: $newText3;
+        background: colors.$newAccent1;
+        color: colors.$newText3;
         text-decoration: none;
         font-weight: 600;
     }
 
     &__link:hover {
-        background: darken($newAccent1, 6%);
+        background: color.adjust(colors.$newAccent1, $lightness: -6%);
     }
 }
 

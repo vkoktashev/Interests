@@ -1,4 +1,4 @@
-@import "style/colors";
+@use "style/colors";
 
 .episode-row {
     width: 100%;
@@ -32,8 +32,8 @@
         }
 
         .CheckboxFieldView__input:checked + .CheckboxFieldView__label::before {
-            border-color: $newAccent2;
-            background-color: $newAccent2;
+            border-color: colors.$newAccent2;
+            background-color: colors.$newAccent2;
         }
     }
 
@@ -41,12 +41,12 @@
         display: inline-flex;
         align-items: center;
         gap: 6px;
-        color: $newText2;
+        color: colors.$newText2;
         font-size: 0.75rem;
     }
 
     &__code {
-        color: $newText3;
+        color: colors.$newText3;
         font-weight: 700;
         border: 1px solid rgba(255, 255, 255, 0.14);
         border-radius: 6px;
@@ -63,7 +63,7 @@
     }
 
     &__name {
-        color: $newText3;
+        color: colors.$newText3;
         text-decoration: none;
         font-size: 0.94rem;
         line-height: 1.3;

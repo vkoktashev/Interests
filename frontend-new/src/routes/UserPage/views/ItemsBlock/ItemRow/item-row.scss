@@ -1,4 +1,4 @@
-@import "style/colors";
+@use "style/colors";
 
 .item-row {
     width: 100%;
@@ -7,7 +7,7 @@
     border: 1px solid rgba(255, 255, 255, 0.1);
     background:
         linear-gradient(145deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.015)),
-        $newBackground2;
+        colors.$newBackground2;
     overflow: hidden;
     transition: border-color 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease;
 
@@ -44,7 +44,7 @@
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        color: $newText3;
+        color: colors.$newText3;
         font-size: 1.6rem;
         font-weight: 700;
         background:
@@ -68,7 +68,7 @@
     }
 
     &__name {
-        color: $newText3;
+        color: colors.$newText3;
         font-size: 1.75rem;
         line-height: 1.2;
         text-decoration: none;
@@ -123,12 +123,12 @@
         font-size: 0.7rem;
         letter-spacing: 0.05em;
         text-transform: uppercase;
-        color: $newText2;
+        color: colors.$newText2;
         line-height: 1;
     }
 
     &__status-value {
-        color: $newAccent2;
+        color: colors.$newAccent2;
         font-size: 0.94rem;
         font-weight: 700;
         line-height: 1.2;
@@ -140,7 +140,7 @@
         display: inline-flex;
         align-items: center;
         gap: 6px;
-        color: $newText3;
+        color: colors.$newText3;
         font-size: 1.35rem;
         line-height: 1.2;
         font-weight: 700;
@@ -162,7 +162,7 @@
     }
 
     &__review-title {
-        color: $newText3;
+        color: colors.$newText3;
         font-size: 0.76rem;
         letter-spacing: 0.05em;
         text-transform: uppercase;
@@ -171,7 +171,7 @@
     }
 
     &__review-body {
-        color: $newText2;
+        color: colors.$newText2;
         font-size: 0.92rem;
         line-height: 1.4;
         white-space: pre-wrap;

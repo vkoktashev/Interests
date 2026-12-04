@@ -1,16 +1,16 @@
-@import "style/colors";
+@use "style/colors";
 
 .AppCheckboxFieldView {
   $root: &;
 
   --checkbox-size: 18px;
   --checkbox-radius: 6px;
-  --checkbox-accent: #{$newAccent2};
+  --checkbox-accent: #{colors.$newAccent2};
 
   position: relative;
   display: inline-flex;
   align-items: flex-start;
-  color: $newText3;
+  color: colors.$newText3;
 
   &_size {
     &_lg {
@@ -103,7 +103,7 @@
   }
 
   &__label-text {
-    color: $newText3;
+    color: colors.$newText3;
     line-height: 1.3;
     overflow-wrap: anywhere;
 
@@ -122,15 +122,15 @@
 
   &:focus-within:not(&_disabled) {
     #{$root}__control {
-      border-color: rgba($newAccent2, 0.4);
-      box-shadow: 0 0 0 3px rgba($newAccent2, 0.12);
+      border-color: rgba(colors.$newAccent2, 0.4);
+      box-shadow: 0 0 0 3px rgba(colors.$newAccent2, 0.12);
     }
   }
 
   &_checked {
     #{$root}__control {
-      border-color: rgba($newAccent2, 0.38);
-      background: rgba($newAccent2, 0.2);
+      border-color: rgba(colors.$newAccent2, 0.38);
+      background: rgba(colors.$newAccent2, 0.2);
     }
 
     #{$root}__mark {
@@ -150,7 +150,7 @@
     #{$root}__input:checked + #{$root}__label #{$root}__control,
     &#{$root}_checked #{$root}__control {
       border-color: var(--checkbox-custom-color);
-      background: rgba($newAccent2, 0.2);
+      background: rgba(colors.$newAccent2, 0.2);
     }
   }
 
@@ -181,8 +181,8 @@
   // Sync visual state with native checkbox for external control changes
   &__input:checked + #{$root}__label {
     #{$root}__control {
-      border-color: rgba($newAccent2, 0.38);
-      background: rgba($newAccent2, 0.2);
+      border-color: rgba(colors.$newAccent2, 0.38);
+      background: rgba(colors.$newAccent2, 0.2);
     }
 
     #{$root}__mark {

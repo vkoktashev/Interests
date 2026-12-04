@@ -1,5 +1,5 @@
-@import "style/colors";
-@import "style/project-fonts";
+@use "style/colors";
+@use "style/project-fonts" as fonts;
 
 .LogsBlock {
     display: flex;
@@ -11,10 +11,10 @@
         grid-template-columns: 1fr auto;
         padding: 10px 12px;
         border-radius: 12px;
-        background-color: $newBackground2;
+        background-color: colors.$newBackground2;
         box-shadow: inset 0 0 0 1px rgba(63, 64, 65, 0.35);
         flex-wrap: wrap;
-        color: $newText2;
+        color: colors.$newText2;
         gap: 12px;
 
         @media (max-width: 770px) {
@@ -46,8 +46,8 @@
     &__mobile-expand {
         border: none;
         border-radius: 8px;
-        color: $newText3;
-        background-color: $newBackground3;
+        color: colors.$newText3;
+        background-color: colors.$newBackground3;
         margin-left: auto;
         padding: 4px 6px;
         font-size: 18px;

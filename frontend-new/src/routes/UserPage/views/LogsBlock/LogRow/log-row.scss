@@ -1,5 +1,5 @@
-@import "style/colors";
-@import "style/breakpoints";
+@use "style/colors";
+@use "style/breakpoints";
 
 .log-row {
     position: relative;
@@ -11,11 +11,11 @@
     padding: 7px 10px 7px 0;
     border-radius: 12px;
     background-color: transparent;
-    color: $newText2;
+    color: colors.$newText2;
     transition: background-color 0.2s ease;
 
     &:hover {
-        background-color: rgba($newBackground2, 0.72);
+        background-color: rgba(colors.$newBackground2, 0.72);
     }
 
     &:hover > &__delete-button {
@@ -26,7 +26,7 @@
     &__time {
         align-self: start;
         padding-top: 10px;
-        color: $newText2;
+        color: colors.$newText2;
         font-size: 12px;
         line-height: 1.2;
         letter-spacing: 0.2px;
@@ -58,7 +58,7 @@
         }
 
         &:focus-visible {
-            outline: 2px solid $newAccent2;
+            outline: 2px solid colors.$newAccent2;
             outline-offset: 2px;
         }
     }
@@ -69,7 +69,7 @@
         width: 100%;
         height: 100%;
         border-radius: 9px;
-        background-color: $newBackground3;
+        background-color: colors.$newBackground3;
     }
 
     &__cover {
@@ -80,26 +80,26 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        color: rgba($newText3, 0.78);
+        color: rgba(colors.$newText3, 0.78);
         font-size: 24px;
 
         &_game {
-            background: linear-gradient(145deg, rgba($calendarGamesColor, 0.72), rgba($newBackground2, 0.96));
+            background: linear-gradient(145deg, rgba(colors.$calendarGamesColor, 0.72), rgba(colors.$newBackground2, 0.96));
         }
 
         &_movie {
-            background: linear-gradient(145deg, rgba($calendarMoviesColor, 0.72), rgba($newBackground2, 0.96));
+            background: linear-gradient(145deg, rgba(colors.$calendarMoviesColor, 0.72), rgba(colors.$newBackground2, 0.96));
         }
 
         &_show,
         &_season,
         &_episode {
-            background: linear-gradient(145deg, rgba($calendarEpisodesColor, 0.72), rgba($newBackground2, 0.96));
+            background: linear-gradient(145deg, rgba(colors.$calendarEpisodesColor, 0.72), rgba(colors.$newBackground2, 0.96));
         }
 
         &_person,
         &_user {
-            background: linear-gradient(145deg, rgba($newAccent2, 0.56), rgba($newBackground2, 0.96));
+            background: linear-gradient(145deg, rgba(colors.$newAccent2, 0.56), rgba(colors.$newBackground2, 0.96));
         }
     }
 
@@ -120,7 +120,7 @@
     &__content {
         grid-row: 2;
         min-width: 0;
-        color: $newText2;
+        color: colors.$newText2;
         font-size: 16px;
         line-height: 1.45;
         overflow-wrap: anywhere;
@@ -128,22 +128,22 @@
 
     &__action,
     &__type {
-        color: $newText2;
+        color: colors.$newText2;
     }
 
     &__target,
     &__result {
-        color: $newText3;
+        color: colors.$newText3;
     }
 
     &__separator {
         margin: 0;
-        color: $newText2;
+        color: colors.$newText2;
     }
 
     &__link {
         border-bottom: 1px solid transparent;
-        color: $newText3;
+        color: colors.$newText3;
         font-size: inherit;
         font-weight: 600;
         line-height: inherit;
@@ -158,7 +158,7 @@
         }
 
         &:hover {
-            border-bottom-color: rgba($newText3, 0.5);
+            border-bottom-color: rgba(colors.$newText3, 0.5);
         }
     }
 
@@ -173,7 +173,7 @@
     }
 
     &__muted {
-        color: $newText2;
+        color: colors.$newText2;
         font-weight: 400;
     }
 
@@ -183,7 +183,7 @@
         padding: 2px 7px;
         border-radius: 999px;
         background-color: rgba(243, 193, 43, 0.14);
-        color: $metacriticYellow;
+        color: colors.$metacriticYellow;
         font-size: 12px;
         font-weight: 600;
         line-height: 1.35;
@@ -194,18 +194,18 @@
         align-self: center;
         margin-left: 2px;
         padding: 4px 8px;
-        border: 1px solid $newBackground3;
+        border: 1px solid colors.$newBackground3;
         border-radius: 10px;
-        background-color: $newBackground2;
-        color: $newText3;
+        background-color: colors.$newBackground2;
+        color: colors.$newText3;
         opacity: 0;
         pointer-events: none;
         transition: opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
 
         &:hover {
-            border-color: $newText2;
-            background-color: $newBackground3;
-            color: $newText3;
+            border-color: colors.$newText2;
+            background-color: colors.$newBackground3;
+            color: colors.$newText3;
         }
 
         &_hidden {
@@ -241,8 +241,8 @@
         align-self: center;
         padding: 4px 8px;
         border-radius: 999px;
-        background-color: $newBackground3;
-        color: $newText3;
+        background-color: colors.$newBackground3;
+        color: colors.$newText3;
         text-align: left;
     }
 
@@ -271,7 +271,7 @@
         margin-left: 6px;
     }
 
-    @media (max-width: $mobile-width) {
+    @media (max-width: breakpoints.$mobile-width) {
         grid-template-columns: 42px 56px minmax(0, 1fr) auto;
         gap: 10px;
         min-height: 98px;
@@ -369,7 +369,7 @@
         grid-area: delete;
     }
 
-    @media (max-width: $mobile-width) {
+    @media (max-width: breakpoints.$mobile-width) {
         &_grouped {
             grid-template-areas: "media details time delete";
             grid-template-columns: 44px minmax(0, 1fr) auto auto;

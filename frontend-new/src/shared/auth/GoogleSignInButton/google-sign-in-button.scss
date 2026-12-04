@@ -1,4 +1,4 @@
-@import "style/colors";
+@use "style/colors";
 
 .google-sign-in-button {
   display: flex;
@@ -27,7 +27,7 @@
     position: relative;
     z-index: 1;
     padding: 0 10px;
-    color: rgba($newText2, 0.85);
+    color: rgba(colors.$newText2, 0.85);
     font-size: 0.82rem;
     background: rgba(#17191d, 0.9);
     border-radius: 8px;

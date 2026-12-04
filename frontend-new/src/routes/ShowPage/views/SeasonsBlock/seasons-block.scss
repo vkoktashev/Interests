@@ -1,5 +1,5 @@
-@import "style/colors";
-@import "style/mixins";
+@use "style/colors";
+@use "style/mixins";
 
 .seasons-block {
     display: grid;
@@ -14,7 +14,7 @@
     }
 
     &__all-button {
-        @include default-button;
+        @include mixins.default-button;
         width: fit-content;
         min-height: 32px;
         padding: 0 14px;

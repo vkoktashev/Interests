@@ -1,4 +1,4 @@
-@import "style/colors";
+@use "style/colors";
 
 .status-badge {
     display: inline-flex;
@@ -6,10 +6,10 @@
     max-width: 100%;
     padding: 4px 8px;
     overflow: hidden;
-    border: 1px solid rgba($newText3, 0.12);
+    border: 1px solid rgba(colors.$newText3, 0.12);
     border-radius: 999px;
-    background: rgba($newBackground1, 0.82);
-    color: $newText3;
+    background: rgba(colors.$newBackground1, 0.82);
+    color: colors.$newText3;
     font-size: 0.72rem;
     font-weight: 600;
     line-height: 1.1;
@@ -26,7 +26,7 @@
         border-color: rgba(79, 93, 234, 0.4);
         background:
             linear-gradient(rgba(79, 93, 234, 0.18), rgba(79, 93, 234, 0.18)),
-            rgba($newBackground1, 0.82);
+            rgba(colors.$newBackground1, 0.82);
         color: #cbd5ff;
     }
 
@@ -34,7 +34,7 @@
         border-color: rgba(52, 211, 153, 0.36);
         background:
             linear-gradient(rgba(52, 211, 153, 0.14), rgba(52, 211, 153, 0.14)),
-            rgba($newBackground1, 0.82);
+            rgba(colors.$newBackground1, 0.82);
         color: #bbf7d0;
     }
 
@@ -42,7 +42,7 @@
         border-color: rgba(250, 204, 21, 0.34);
         background:
             linear-gradient(rgba(250, 204, 21, 0.12), rgba(250, 204, 21, 0.12)),
-            rgba($newBackground1, 0.82);
+            rgba(colors.$newBackground1, 0.82);
         color: #fde68a;
     }
 
@@ -50,7 +50,7 @@
         border-color: rgba(248, 113, 113, 0.34);
         background:
             linear-gradient(rgba(248, 113, 113, 0.12), rgba(248, 113, 113, 0.12)),
-            rgba($newBackground1, 0.82);
+            rgba(colors.$newBackground1, 0.82);
         color: #fecaca;
     }
 
@@ -58,7 +58,7 @@
         border-color: rgba(251, 146, 60, 0.5);
         background:
             linear-gradient(rgba(251, 146, 60, 0.18), rgba(251, 146, 60, 0.18)),
-            rgba($newBackground1, 0.86);
+            rgba(colors.$newBackground1, 0.86);
         color: #fed7aa;
         box-shadow: 0 0 0 1px rgba(251, 146, 60, 0.05);
     }

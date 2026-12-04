@@ -1,4 +1,4 @@
-@import "style/colors";
+@use "style/colors";
 
 .media-gallery-block {
   margin-top: 14px;
@@ -6,7 +6,7 @@
   border: 1px solid rgba(255, 255, 255, 0.06);
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0)),
-    rgba($newBackground1, 0.5);
+    rgba(colors.$newBackground1, 0.5);
   padding: 14px;
   backdrop-filter: blur(8px);
 
@@ -23,7 +23,7 @@
     font-weight: 500;
     font-size: 1.1rem;
     line-height: 1.2;
-    color: $newText3;
+    color: colors.$newText3;
   }
 
   &__toggle {
@@ -37,7 +37,7 @@
     border: 0;
     background: transparent;
     padding: 0 78px 0 0;
-    color: $newText3;
+    color: colors.$newText3;
     font: inherit;
     font-size: 1.05rem;
     font-weight: 500;
@@ -50,13 +50,13 @@
     top: 50%;
     right: 0;
     flex-shrink: 0;
-    color: $newText2;
+    color: colors.$newText2;
     transform: translateY(-50%);
     transition: transform 0.2s ease, color 0.2s ease;
 
     &_expanded {
       transform: translateY(-50%) rotate(180deg);
-      color: $newText3;
+      color: colors.$newText3;
     }
   }
 
@@ -103,8 +103,8 @@
     justify-content: center;
     border-radius: 10px;
     border: 1px solid rgba(255, 255, 255, 0.1);
-    background: rgba($newBackground2, 0.68);
-    color: $newText3;
+    background: rgba(colors.$newBackground2, 0.68);
+    color: colors.$newText3;
     cursor: pointer;
     transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
 
@@ -116,9 +116,9 @@
     }
 
     &:hover {
-      border-color: rgba($newAccent2, 0.44);
-      background: rgba($newAccent2, 0.22);
-      color: $newText3;
+      border-color: rgba(colors.$newAccent2, 0.44);
+      background: rgba(colors.$newAccent2, 0.22);
+      color: colors.$newText3;
     }
   }
 

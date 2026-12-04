@@ -1,5 +1,5 @@
-@import "style/colors";
-@import "style/breakpoints";
+@use "style/colors";
+@use "style/breakpoints";
 
 .logs-by-day {
     display: flex;
@@ -15,7 +15,7 @@
         align-items: center;
         gap: 10px;
         margin-bottom: 10px;
-        color: $newText3;
+        color: colors.$newText3;
         font-size: 15px;
         font-weight: 600;
         line-height: 1.3;
@@ -25,7 +25,7 @@
             content: "";
             flex: 1 1 auto;
             height: 1px;
-            background-color: rgba($newBackground3, 0.7);
+            background-color: rgba(colors.$newBackground3, 0.7);
         }
     }
 
@@ -42,7 +42,7 @@
             bottom: 18px;
             left: 26px;
             width: 1px;
-            background-color: rgba($newBackground3, 0.72);
+            background-color: rgba(colors.$newBackground3, 0.72);
         }
     }
 
@@ -57,7 +57,7 @@
         gap: 18px;
         min-width: 0;
         padding: 13px 0;
-        border-bottom: 1px solid rgba($newBackground3, 0.7);
+        border-bottom: 1px solid rgba(colors.$newBackground3, 0.7);
 
         &:first-child {
             padding-top: 3px;
@@ -76,18 +76,18 @@
         gap: 10px;
         min-width: 0;
         padding: 6px 0;
-        color: $newText3;
+        color: colors.$newText3;
         text-decoration: none;
 
         &:hover &-name {
             text-decoration: underline;
-            text-decoration-color: rgba($newText3, 0.5);
+            text-decoration-color: rgba(colors.$newText3, 0.5);
             text-underline-offset: 3px;
         }
 
         &:focus-visible {
             border-radius: 8px;
-            outline: 2px solid $newAccent2;
+            outline: 2px solid colors.$newAccent2;
             outline-offset: 3px;
         }
     }
@@ -97,9 +97,9 @@
         flex: 0 0 auto;
         width: 36px;
         height: 36px;
-        border: 2px solid $newBackground3;
+        border: 2px solid colors.$newBackground3;
         border-radius: 50%;
-        background-color: $newBackground3;
+        background-color: colors.$newBackground3;
         object-fit: cover;
     }
 
@@ -115,7 +115,7 @@
     }
 
     &__author-name {
-        color: $newText3;
+        color: colors.$newText3;
         font-size: 17px;
         font-weight: 600;
         line-height: 1.3;
@@ -123,7 +123,7 @@
 
     &__author-count {
         margin-top: 3px;
-        color: $newText2;
+        color: colors.$newText2;
         font-size: 12px;
         line-height: 1.25;
     }
@@ -162,7 +162,7 @@
         margin: 0;
         padding: 6px 12px;
         border-radius: 10px;
-        background-color: $newBackground2;
+        background-color: colors.$newBackground2;
         font-size: 15px;
         line-height: 1.2;
         letter-spacing: 0.3px;
@@ -180,7 +180,7 @@
         }
     }
 
-    @media (max-width: $mobile-width) {
+    @media (max-width: breakpoints.$mobile-width) {
         gap: 16px;
 
         &__date {

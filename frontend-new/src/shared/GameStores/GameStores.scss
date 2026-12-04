@@ -1,5 +1,5 @@
-@import "style/colors";
-@import "style/mixins";
+@use "style/colors";
+@use "style/mixins";
 
 .GameStores {
   display: flex;
@@ -9,7 +9,7 @@
 
   &__label {
     margin: 0;
-    color: $newText2;
+    color: colors.$newText2;
     font-size: 0.9rem;
     line-height: 1.2;
   }
@@ -26,7 +26,7 @@
     border-radius: 10px;
     border: 1px solid rgba(255, 255, 255, 0.08);
     background: rgba(255, 255, 255, 0.03);
-    color: $newText2;
+    color: colors.$newText2;
     display: inline-flex;
     align-items: center;
     justify-content: center;

@@ -1,8 +1,8 @@
-@import "style/colors";
-@import "style/mixins";
+@use "style/colors";
+@use "style/mixins";
 
 .UnwatchedPage {
-    @include default-page;
+    @include mixins.default-page;
     position: relative;
 
     &__body {
@@ -21,19 +21,19 @@
         background:
             radial-gradient(circle at right top, rgba(79, 93, 234, 0.2), transparent 46%),
             linear-gradient(145deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.01)),
-            $newBackground2;
+            colors.$newBackground2;
     }
 
     &__title {
         margin: 0;
-        color: $newText3;
+        color: colors.$newText3;
         font-size: clamp(1.4rem, 2.8vw, 2.05rem);
         line-height: 1.1;
     }
 
     &__subtitle {
         margin: 0.4rem 0 0;
-        color: $newText2;
+        color: colors.$newText2;
         font-size: 0.95rem;
     }
 
@@ -55,7 +55,7 @@
     }
 
     &__stat-value {
-        color: $newText3;
+        color: colors.$newText3;
         font-size: 1.15rem;
         font-weight: 700;
         line-height: 1.1;
@@ -63,7 +63,7 @@
 
     &__stat-label {
         margin-top: 3px;
-        color: $newText2;
+        color: colors.$newText2;
         font-size: 0.75rem;
     }
 
@@ -82,7 +82,7 @@
         border-radius: 14px;
         padding: 18px;
         text-align: center;
-        color: $newText2;
+        color: colors.$newText2;
         background: rgba(255, 255, 255, 0.02);
     }
 
@@ -111,7 +111,7 @@
     }
 
     &__save-info {
-        color: $newText3;
+        color: colors.$newText3;
         font-size: 0.92rem;
         font-weight: 600;
     }

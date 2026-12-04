@@ -1,14 +1,16 @@
-@import "style/mixins";
-@import "style/colors";
+@use "style/mixins";
+@use "style/colors";
+@use "style/breakpoints";
+@use "style/project-fonts" as fonts;
 
 .home-page {
-    @include default-page;
-    --hp-ink: #{$newText3};
-    --hp-muted: #{$newText2};
-    --hp-accent: #{$newAccent1};
-    --hp-accent-strong: #{$newAccent2};
-    --hp-surface: #{$newBackground2};
-    --hp-surface-soft: #{$newBackground3};
+    @include mixins.default-page;
+    --hp-ink: #{colors.$newText3};
+    --hp-muted: #{colors.$newText2};
+    --hp-accent: #{colors.$newAccent1};
+    --hp-accent-strong: #{colors.$newAccent2};
+    --hp-surface: #{colors.$newBackground2};
+    --hp-surface-soft: #{colors.$newBackground3};
     --hp-line: rgba(255, 255, 255, 0.08);
     --hp-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
     --link-color: var(--hp-ink);
@@ -39,7 +41,7 @@
     }
 
     &__badge {
-        @include overline;
+        @include fonts.overline;
         display: inline-flex;
         align-items: center;
         padding: 0.35rem 0.9rem;
@@ -50,14 +52,14 @@
     }
 
     &__title {
-        @include headline3;
+        @include fonts.headline3;
         font-size: clamp(2.4rem, 3.5vw, 3.7rem);
         line-height: 1.05;
         margin: 0 0 1.2rem;
     }
 
     &__subtitle {
-        @include body1;
+        @include fonts.body1;
         font-size: 1.05rem;
         line-height: 1.7;
         color: var(--hp-muted);
@@ -73,7 +75,7 @@
     }
 
     &__button {
-        @include subtitle2;
+        @include fonts.subtitle2;
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -111,7 +113,7 @@
     }
 
     &__quick-item {
-        @include caption;
+        @include fonts.caption;
         padding: 0.55rem 1rem;
         border-radius: 999px;
         background: var(--hp-surface);
@@ -142,13 +144,13 @@
     }
 
     &__card-title {
-        @include overline;
+        @include fonts.overline;
         color: var(--hp-muted);
         margin: 0 0 0.6rem;
     }
 
     &__card-value {
-        @include headline6;
+        @include fonts.headline6;
         margin: 0 0 0.4rem;
     }
 
@@ -160,7 +162,7 @@
     }
 
     &__card-note {
-        @include body2;
+        @include fonts.body2;
         margin: 0;
         color: var(--hp-muted);
     }
@@ -176,13 +178,13 @@
         align-items: center;
         justify-content: space-between;
         gap: 0.6rem;
-        @include body2;
+        @include fonts.body2;
         color: var(--hp-muted);
     }
 
     &__card-list-count {
         color: var(--hp-ink);
-        @include subtitle2;
+        @include fonts.subtitle2;
     }
 
     &__section {
@@ -204,7 +206,7 @@
     }
 
     &__section-title {
-        @include headline5;
+        @include fonts.headline5;
         margin: 0 0 2rem;
     }
 
@@ -224,7 +226,7 @@
     }
 
     &__trending-note {
-        @include overline;
+        @include fonts.overline;
         color: var(--hp-muted);
         padding: 0.35rem 0.8rem;
         border-radius: 999px;
@@ -266,12 +268,12 @@
     }
 
     &__trending-group-title {
-        @include headline6;
+        @include fonts.headline6;
         margin: 0;
     }
 
     &__trending-loading {
-        @include caption;
+        @include fonts.caption;
         color: var(--hp-muted);
     }
 
@@ -316,24 +318,24 @@
         }
 
         .tmdb-media-card__name {
-            @include subtitle1;
+            @include fonts.subtitle1;
             color: var(--hp-ink);
             line-height: 1.25;
         }
 
         .tmdb-media-card__score {
-            @include subtitle2;
+            @include fonts.subtitle2;
             color: #f2c94c;
         }
 
         .tmdb-media-card__meta {
-            @include caption;
+            @include fonts.caption;
             color: var(--hp-muted);
             gap: 0.4rem 0.8rem;
         }
 
         .tmdb-media-card__overview {
-            @include body2;
+            @include fonts.body2;
             color: var(--hp-muted);
             line-height: 1.45;
             -webkit-line-clamp: 3;
@@ -387,7 +389,7 @@
     }
 
     &__trending-card-title {
-        @include subtitle1;
+        @include fonts.subtitle1;
         margin: 0;
         color: var(--hp-ink);
         line-height: 1.25;
@@ -396,13 +398,13 @@
     }
 
     &__trending-card-score {
-        @include subtitle2;
+        @include fonts.subtitle2;
         color: #f2c94c;
         flex-shrink: 0;
     }
 
     &__trending-card-meta {
-        @include caption;
+        @include fonts.caption;
         color: var(--hp-muted);
         display: flex;
         flex-wrap: wrap;
@@ -410,7 +412,7 @@
     }
 
     &__trending-card-overview {
-        @include body2;
+        @include fonts.body2;
         margin: 0;
         color: var(--hp-muted);
         line-height: 1.45;
@@ -421,7 +423,7 @@
     }
 
     &__trending-empty {
-        @include body2;
+        @include fonts.body2;
         color: var(--hp-muted);
         padding: 1rem;
         border-radius: 14px;
@@ -442,12 +444,12 @@
     }
 
     &__feature-title {
-        @include headline6;
+        @include fonts.headline6;
         margin: 0 0 0.7rem;
     }
 
     &__feature-text {
-        @include body1;
+        @include fonts.body1;
         margin: 0;
         color: var(--hp-muted);
         line-height: 1.7;
@@ -475,18 +477,18 @@
     }
 
     &__step-label {
-        @include subtitle2;
+        @include fonts.subtitle2;
         margin: 0 0 0.5rem;
         color: var(--hp-accent);
     }
 
     &__step-title {
-        @include headline6;
+        @include fonts.headline6;
         margin: 0 0 0.6rem;
     }
 
     &__step-text {
-        @include body2;
+        @include fonts.body2;
         margin: 0;
         color: var(--hp-muted);
         line-height: 1.6;
@@ -506,12 +508,12 @@
     }
 
     &__status-title {
-        @include headline6;
+        @include fonts.headline6;
         margin: 0 0 0.6rem;
     }
 
     &__status-text {
-        @include body2;
+        @include fonts.body2;
         margin: 0;
         color: var(--hp-muted);
         line-height: 1.7;
@@ -531,12 +533,12 @@
     }
 
     &__social-title {
-        @include headline6;
+        @include fonts.headline6;
         margin: 0 0 0.8rem;
     }
 
     &__social-text {
-        @include body2;
+        @include fonts.body2;
         margin: 0;
         color: var(--hp-muted);
         line-height: 1.7;
@@ -554,18 +556,18 @@
     }
 
     &__cta-title {
-        @include headline4;
+        @include fonts.headline4;
         margin: 0 0 1rem;
     }
 
     &__cta-text {
-        @include body1;
+        @include fonts.body1;
         margin: 0 0 2rem;
         color: rgba(255, 255, 255, 0.8);
     }
 
     &__link {
-        @include subtitle2;
+        @include fonts.subtitle2;
         font-weight: 600;
         color: var(--hp-accent-strong);
     }
@@ -697,7 +699,7 @@
     }
 
     .home-page__trending-group-title {
-        @include subtitle1;
+        @include fonts.subtitle1;
     }
 
     .home-page__trending-grid {
@@ -729,7 +731,7 @@
         }
 
         .tmdb-media-card__name {
-            @include subtitle2;
+            @include fonts.subtitle2;
             display: -webkit-box;
             -webkit-box-orient: vertical;
             -webkit-line-clamp: 2;
@@ -738,7 +740,7 @@
         }
 
         .tmdb-media-card__meta {
-            @include caption;
+            @include fonts.caption;
             gap: 0.2rem 0.5rem;
         }
 
@@ -747,13 +749,13 @@
         }
     }
 
-    @media (max-width: $tablet-width) {
+    @media (max-width: breakpoints.$tablet-width) {
         .home-page__trending-grid {
             grid-template-columns: repeat(2, minmax(0, 1fr));
         }
     }
 
-    @media (max-width: $mobile-width) {
+    @media (max-width: breakpoints.$mobile-width) {
         padding: 1rem;
         margin-bottom: 1.5rem;
 

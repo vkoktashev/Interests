@@ -1,4 +1,4 @@
-@import "style/breakpoints";
+@use "style/breakpoints";
 
 .profile-collections {
     width: 100%;
@@ -39,7 +39,7 @@
         gap: 1rem;
     }
 
-    @media (max-width: $mobile-width) {
+    @media (max-width: breakpoints.$mobile-width) {
         &__toolbar {
             align-items: stretch;
             flex-direction: column;

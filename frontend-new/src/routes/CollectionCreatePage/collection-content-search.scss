@@ -1,5 +1,5 @@
-@import "style/colors";
-@import "style/project-fonts";
+@use "style/colors";
+@use "style/project-fonts" as fonts;
 
 .collection-content-search {
     position: relative;
@@ -12,18 +12,18 @@
     }
 
     &__input {
-        @include body1;
+        @include fonts.body1;
         width: 100%;
         min-height: 44px;
         padding: 0.65rem 2.6rem;
-        border: 1px solid rgba($newBackground3, 0.8);
+        border: 1px solid rgba(colors.$newBackground3, 0.8);
         border-radius: 0.65rem;
         outline: none;
-        background-color: $newBackground1;
-        color: $newText3;
+        background-color: colors.$newBackground1;
+        color: colors.$newText3;
 
         &:focus {
-            border-color: rgba($newAccent2, 0.75);
+            border-color: rgba(colors.$newAccent2, 0.75);
         }
     }
 
@@ -31,7 +31,7 @@
     &__clear {
         position: absolute;
         z-index: 1;
-        color: $newText2;
+        color: colors.$newText2;
     }
 
     &__search-icon {
@@ -59,25 +59,25 @@
         max-height: 420px;
         overflow-y: auto;
         padding: 0.5rem;
-        border: 1px solid rgba($newBackground3, 0.8);
+        border: 1px solid rgba(colors.$newBackground3, 0.8);
         border-radius: 0.7rem;
-        background-color: $newBackground1;
-        box-shadow: 0 12px 30px rgba($newBackground1, 0.45);
+        background-color: colors.$newBackground1;
+        box-shadow: 0 12px 30px rgba(colors.$newBackground1, 0.45);
     }
 
     &__section + &__section {
         margin-top: 0.5rem;
         padding-top: 0.5rem;
-        border-top: 1px solid rgba($newBackground3, 0.55);
+        border-top: 1px solid rgba(colors.$newBackground3, 0.55);
     }
 
     &__section-title {
-        @include caption;
+        @include fonts.caption;
         display: flex;
         align-items: center;
         gap: 0.4rem;
         padding: 0.3rem 0.45rem;
-        color: $newAccent2;
+        color: colors.$newAccent2;
     }
 
     &__result {
@@ -90,13 +90,13 @@
         border: 0;
         border-radius: 0.5rem;
         background: transparent;
-        color: $newText3;
+        color: colors.$newText3;
         text-align: left;
         cursor: pointer;
 
         &_active,
         &:hover {
-            background-color: rgba($newBackground3, 0.45);
+            background-color: rgba(colors.$newBackground3, 0.45);
         }
 
         &:disabled {
@@ -110,7 +110,7 @@
         height: 44px;
         overflow: hidden;
         border-radius: 0.35rem;
-        background-color: $newBackground3;
+        background-color: colors.$newBackground3;
 
         img {
             width: 100%;
@@ -120,7 +120,7 @@
     }
 
     &__result-name {
-        @include body2;
+        @include fonts.body2;
         overflow-wrap: anywhere;
     }
 
@@ -134,8 +134,8 @@
 
     &__result-year,
     &__state {
-        @include caption;
-        color: $newText2;
+        @include fonts.caption;
+        color: colors.$newText2;
     }
 
     &__state {

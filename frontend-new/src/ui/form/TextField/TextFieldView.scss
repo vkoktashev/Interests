@@ -1,4 +1,4 @@
-@import "style/colors";
+@use "style/colors";
 
 .AppTextFieldView {
   $root: &;
@@ -45,9 +45,9 @@
     border-radius: var(--textarea-radius);
     border: 1px solid rgba(255, 255, 255, 0.1);
     background:
-      linear-gradient(180deg, rgba($newAccent2, 0.05), rgba($newAccent1, 0.02)),
-      rgba($newBackground2, 0.88);
-    color: $newText3;
+      linear-gradient(180deg, rgba(colors.$newAccent2, 0.05), rgba(colors.$newAccent1, 0.02)),
+      rgba(colors.$newBackground2, 0.88);
+    color: colors.$newText3;
     padding: var(--textarea-padding);
     outline: none;
     font-size: var(--textarea-font-size);
@@ -56,7 +56,7 @@
     transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
 
     &::placeholder {
-      color: rgba($newText2, 0.9);
+      color: rgba(colors.$newText2, 0.9);
     }
 
     &::-webkit-scrollbar {
@@ -77,14 +77,14 @@
     right: 12px;
     width: 18px;
     height: 18px;
-    color: $newText2;
+    color: colors.$newText2;
     cursor: pointer;
     opacity: 0.75;
     transition: opacity 0.15s ease, color 0.15s ease;
 
     &:hover {
       opacity: 1;
-      color: $newText3;
+      color: colors.$newText3;
     }
   }
 
@@ -93,7 +93,7 @@
       resize: none;
       cursor: not-allowed;
       opacity: 0.75;
-      background: rgba($newBackground2, 0.55);
+      background: rgba(colors.$newBackground2, 0.55);
       border-color: rgba(255, 255, 255, 0.06);
     }
   }
@@ -107,15 +107,15 @@
 
   &:not(&_disabled):focus-within {
     #{$root}__textarea {
-      border-color: rgba($newAccent2, 0.38);
-      box-shadow: 0 0 0 3px rgba($newAccent2, 0.1);
+      border-color: rgba(colors.$newAccent2, 0.38);
+      box-shadow: 0 0 0 3px rgba(colors.$newAccent2, 0.1);
       background:
-        linear-gradient(180deg, rgba($newAccent2, 0.09), rgba($newAccent1, 0.04)),
-        rgba($newBackground2, 0.92);
+        linear-gradient(180deg, rgba(colors.$newAccent2, 0.09), rgba(colors.$newAccent1, 0.04)),
+        rgba(colors.$newBackground2, 0.92);
     }
 
     #{$root}__clear {
-      color: $newText3;
+      color: colors.$newText3;
       opacity: 0.95;
     }
   }
