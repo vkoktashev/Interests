@@ -104,8 +104,14 @@ function Footer({ className }: any) {
 				<div className={bem.element('copyright')}>
 					{`© 2020-${currentYear} Interests`}
 				</div>
-				<div className={bem.element('bottom-note')}>
-					Создано для удобного учета фильмов, сериалов и игр
+				<div className={bem.element('creators')}>
+					<span>Создатели</span>
+					<a href='https://moondela.ru/' className={bem.element('link')} target='_blank' rel='noreferrer'>
+						moondela.ru
+					</a>
+					<a href='https://redtigerino.ru/' className={bem.element('link')} target='_blank' rel='noreferrer'>
+						redtigerino.ru
+					</a>
 				</div>
 			</div>
 		</footer>
