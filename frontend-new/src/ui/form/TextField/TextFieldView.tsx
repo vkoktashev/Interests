@@ -1,6 +1,6 @@
-import React, {useEffect} from 'react';
-import {useBem} from '@steroidsjs/core/hooks';
-import Icon from '@steroidsjs/core/ui/content/Icon';
+import React, {useEffect, useRef} from 'react';
+import {useBem} from 'application/hooks';
+import Icon from 'ui/Icon';
 import './TextFieldView.scss';
 
 type TTextFieldInputProps = {
@@ -11,7 +11,6 @@ type TTextFieldInputProps = {
 	placeholder?: string,
 	disabled?: boolean,
 	required?: boolean,
-	ref?: React.MutableRefObject<HTMLTextAreaElement | null>,
 } & React.TextareaHTMLAttributes<HTMLTextAreaElement>;
 
 type TTextFieldViewProps = {
@@ -25,12 +24,13 @@ type TTextFieldViewProps = {
 	disabled?: boolean,
 	required?: boolean,
 	inputProps: TTextFieldInputProps,
+	inputRef?: (input: HTMLTextAreaElement | null) => void,
 	onClear?: () => void,
 };
 
 function TextFieldView(props: TTextFieldViewProps) {
 	const bem = useBem('AppTextFieldView');
-	const textareaRef = props.inputProps?.ref;
+	const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 	const isDisabled = !!(props.disabled ?? props.inputProps?.disabled);
 	const isFilled = String(props.inputProps?.value ?? '').length > 0;
 
@@ -62,6 +62,10 @@ function TextFieldView(props: TTextFieldViewProps) {
 		>
 			<textarea
 				{...props.inputProps}
+				ref={element => {
+					textareaRef.current = element;
+					props.inputRef?.(element);
+				}}
 				className={bem.element('textarea')}
 				id={props.id}
 				placeholder={props.inputProps?.placeholder}

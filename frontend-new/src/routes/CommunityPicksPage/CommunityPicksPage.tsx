@@ -1,7 +1,7 @@
 import React, {useEffect, useState} from 'react';
-import LoadingOverlay from 'react-loading-overlay';
-import Pagination from '@steroidsjs/core/ui/list/Pagination/Pagination';
-import {useBem, useComponents} from '@steroidsjs/core/hooks';
+import LoadingOverlay from 'ui/LoadingOverlay/LoadingOverlay';
+import Pagination from 'ui/Pagination/Pagination';
+import {useBem, useComponents} from 'application/hooks';
 import CategoriesTab from '../../shared/CategoriesTab';
 import StatusBadge from '../../shared/StatusBadge';
 import TmdbMediaCard, {ITmdbMediaCardItem} from '../../shared/TmdbMediaCard/TmdbMediaCard';

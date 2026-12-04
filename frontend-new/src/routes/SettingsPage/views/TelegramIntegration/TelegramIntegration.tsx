@@ -1,7 +1,7 @@
 import React, {useCallback, useEffect, useState} from 'react';
-import {useBem, useComponents, useDispatch} from '@steroidsjs/core/hooks';
-import {showNotification} from '@steroidsjs/core/actions/notifications';
-import {Button} from '@steroidsjs/core/ui/form';
+import {useBem, useComponents, useDispatch} from 'application/hooks';
+import {showNotification} from 'reducers/notifications';
+import {Button} from 'ui/form';
 
 export interface ITelegramLinkStatus {
 	is_available: boolean,

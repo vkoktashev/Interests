@@ -1,0 +1,59 @@
+@use 'style/colors';
+
+.PaginationButtonView {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: colors.$newText3;
+
+    &__page {
+        display: flex;
+
+        &:first-child button { border-radius: 10px 0 0 10px; }
+        &:last-child button { border-radius: 0 10px 10px 0; }
+    }
+
+    &__page-button {
+        display: inline-flex;
+        min-width: 32px;
+        min-height: 40px;
+        align-items: center;
+        justify-content: center;
+        padding: 6px 12px;
+        border: 1px solid colors.$newBackground3;
+        background: transparent;
+        color: inherit;
+        font: inherit;
+
+        &:not(:disabled):hover,
+        &[aria-current='page'] {
+            background-color: colors.$newBackground2;
+        }
+
+        &[aria-current='page'] {
+            border-color: colors.$newAccent2;
+        }
+
+        &:disabled {
+            opacity: 0.45;
+            cursor: default;
+        }
+
+        @media (max-width: 540px) {
+            padding: 6px;
+        }
+    }
+
+    &__page-icon {
+        svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        path { stroke: currentColor; }
+        &_rotate { transform: rotate(180deg); }
+    }
+}

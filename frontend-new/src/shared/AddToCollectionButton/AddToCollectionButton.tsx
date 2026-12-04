@@ -1,7 +1,7 @@
 import React from 'react';
-import {openModal} from '@steroidsjs/core/actions/modal';
-import {useBem, useDispatch, useSelector} from '@steroidsjs/core/hooks';
-import {getUser} from '@steroidsjs/core/reducers/auth';
+import {openModal} from 'reducers/dialogs';
+import {useBem, useDispatch, useSelector} from 'application/hooks';
+import {getUser} from 'reducers/auth';
 import {MdPlaylistAdd} from 'react-icons/md';
 
 import LoginForm from '../../modals/LoginForm';

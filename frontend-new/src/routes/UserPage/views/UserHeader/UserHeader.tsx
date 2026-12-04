@@ -1,5 +1,5 @@
 import React from 'react';
-import {useBem} from '@steroidsjs/core/hooks';
+import {useBem} from 'application/hooks';
 import {getDefaultAvatarUrl} from '../../../../shared/avatar';
 import './user-header.scss';
 

@@ -1,5 +1,5 @@
 import React, {useEffect, useMemo, useRef, useState} from 'react';
-import {useBem} from '@steroidsjs/core/hooks';
+import {useBem} from 'application/hooks';
 import './google-sign-in-button.scss';
 
 declare global {
@@ -56,7 +56,7 @@ function GoogleSignInButton(props: TGoogleSignInButtonProps) {
 	const [isScriptReady, setScriptReady] = useState(false);
 
 	const clientId = useMemo(
-		() => props.clientId || process.env.REACT_APP_GOOGLE_CLIENT_ID,
+		() => props.clientId || import.meta.env.REACT_APP_GOOGLE_CLIENT_ID,
 		[props.clientId],
 	);
 

@@ -1,6 +1,6 @@
 import React from 'react';
-import {useBem} from '@steroidsjs/core/hooks';
-import useUniqueId from '@steroidsjs/core/hooks/useUniqueId';
+import {useBem} from 'application/hooks';
+import {useUniqueId} from 'application/hooks';
 import './RadioListFieldView.scss';
 
 type TRadioListItem = {
@@ -32,7 +32,7 @@ type TRadioListFieldViewProps = {
 	items: TRadioListItem[];
 	selectedIds: Array<string | number | boolean>;
 	onItemSelect: (id: string | number | boolean) => void;
-	renderItem: (props: TRadioRenderProps) => JSX.Element;
+	renderItem: (props: TRadioRenderProps) => React.JSX.Element;
 	disabled?: boolean;
 	size?: string;
 };

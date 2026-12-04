@@ -1,7 +1,7 @@
 import React from 'react';
-import {useBem} from '@steroidsjs/core/hooks';
-import {Link} from '@steroidsjs/core/ui/nav';
-import {ROUTE_COLLECTION} from '../../routes';
+import {useBem} from 'application/hooks';
+import {Link} from 'ui/Link';
+import {ROUTE_COLLECTION} from 'routing/paths';
 import './collection-card.scss';
 
 interface ICollectionCover {

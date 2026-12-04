@@ -17,7 +17,7 @@ jobs:
           cd /home/interests/Interests
           sudo git fetch origin production
           sudo git reset --hard origin/production
-          sudo bash ./build-frontend.sh
+          sudo bash ./scripts/build-frontend.sh
           sudo docker compose build
           sudo mkdir -p backups
           sudo flock -w 3600 backups/.backup.lock docker compose up -d

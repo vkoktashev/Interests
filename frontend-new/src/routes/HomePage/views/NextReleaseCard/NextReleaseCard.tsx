@@ -1,13 +1,13 @@
 import React, {useMemo} from "react";
-import {useBem, useFetch} from '@steroidsjs/core/hooks';
-import {Link} from '@steroidsjs/core/ui/nav';
+import {useBem, useFetch} from 'application/hooks';
+import {Link} from 'ui/Link';
 import {
 	ROUTE_CALENDAR,
 	ROUTE_GAME,
 	ROUTE_MOVIE,
 	ROUTE_SHOW,
 	ROUTE_SHOW_EPISODE,
-} from '../../../index';
+} from 'routing/paths';
 import StatusBadge from '../../../../shared/StatusBadge';
 import {getGameReleaseStatusBadge} from '../../../../shared/mediaStatus';
 

@@ -1,6 +1,5 @@
 import React from 'react';
-import {useBem} from '@steroidsjs/core/hooks';
-import {InputType} from '@steroidsjs/core/ui/form/PasswordField/PasswordField';
+import {useBem} from 'application/hooks';
 import {FaEye, FaEyeSlash} from 'react-icons/fa';
 import './PasswordFieldView.scss';
 
@@ -30,7 +29,7 @@ function PasswordFieldView(props: TPasswordFieldViewProps) {
 	const bem = useBem('AppPasswordFieldView');
 	const isDisabled = !!(props.disabled ?? props.inputProps?.disabled);
 	const isFilled = !!(props.input?.value ?? props.inputProps?.value);
-	const isPasswordType = (props.inputProps?.type || InputType.PASSWORD) === InputType.PASSWORD;
+	const isPasswordType = (props.inputProps?.type || 'password') === 'password';
 
 	return (
 		<div

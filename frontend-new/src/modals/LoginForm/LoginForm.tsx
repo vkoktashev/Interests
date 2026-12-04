@@ -1,32 +1,32 @@
 import React, {useCallback, useState} from 'react';
-import Modal from '@steroidsjs/core/ui/modal/Modal';
-import { IModalProps } from '@steroidsjs/core/ui/modal/Modal/Modal';
-import {useBem, useComponents, useDispatch} from '@steroidsjs/core/hooks';
+import {useForm} from 'react-hook-form';
+import Modal from 'ui/Modal/Modal';
+import { IModalProps } from 'ui/Modal/Modal';
+import {useBem, useComponents, useDispatch} from 'application/hooks';
 import './login-form.scss';
-import {openModal} from '@steroidsjs/core/actions/modal';
+import {openModal} from 'reducers/dialogs';
 import RegisterForm from '../RegisterForm';
 import ResetPasswordForm from '../ResetPasswordForm';
-import {login} from '@steroidsjs/core/actions/auth';
-import {Button, Form, InputField, PasswordField} from '@steroidsjs/core/ui/form';
-import {Link} from '@steroidsjs/core/ui/nav';
+import {login} from 'actions/auth';
+import {Button, Form, InputField, PasswordField} from 'ui/form';
+import {Link} from 'ui/Link';
 import GoogleSignInButton from '../../shared/auth/GoogleSignInButton';
 
 export function LoginForm(props: IModalProps) {
 	const bem = useBem('login-form');
 	const dispatch = useDispatch();
 	const {http} = useComponents();
+	const form = useForm({defaultValues: {username: '', password: ''}});
 	const [isLoading, setLoading] = useState(false);
 	const [error, setError] = useState('');
 
-	const onSubmit = useCallback(async (values: Record<string, string>) => {
+	const onSubmit = useCallback(async (values: {username: string, password: string}) => {
 		setError('');
 		setLoading(true);
 
 		try {
 			const response = await http.post('/users/auth/login/', values);
-			dispatch(login(response.access, false, {
-				refreshToken: response.refresh,
-			}));
+			dispatch(login(response.access, response.refresh));
 			props.onClose();
 		} catch (e) {
 			const errorMessage = e.response?.data?.detail || __('Внутренняя ошибка сервера');
@@ -52,9 +52,7 @@ export function LoginForm(props: IModalProps) {
 
 		try {
 			const response = await http.post('/users/auth/google_login/', {credential});
-			dispatch(login(response.access, false, {
-				refreshToken: response.refresh,
-			}));
+			dispatch(login(response.access, response.refresh));
 			props.onClose();
 		} catch (e) {
 			const errorMessage = e.response?.data?.error || __('Не удалось войти через Google');
@@ -72,7 +70,7 @@ export function LoginForm(props: IModalProps) {
 			className={bem.block()}
 			onClose={props.onClose}
 		>
-			<Form onSubmit={onSubmit} className={bem.element('form')}>
+			<Form methods={form} onSubmit={onSubmit} className={bem.element('form')}>
 				<div className={bem.element('intro')}>
 					<div className={bem.element('intro-title')}>{__('С возвращением')}</div>
 					<div className={bem.element('intro-text')}>
@@ -88,7 +86,7 @@ export function LoginForm(props: IModalProps) {
 
 				<div className={bem.element('fields')}>
 					<InputField
-						attribute='username'
+						name='username'
 						label={__('Логин')}
 						className={bem.element('input')}
 						placeholder={__('Ваш никнейм или email')}
@@ -96,7 +94,7 @@ export function LoginForm(props: IModalProps) {
 					/>
 
 					<PasswordField
-						attribute='password'
+						name='password'
 						label={__('Пароль')}
 						className={bem.element('input')}
 						inputProps={{autoComplete: 'current-password'}}

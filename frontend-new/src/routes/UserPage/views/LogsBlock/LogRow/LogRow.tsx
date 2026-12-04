@@ -1,8 +1,8 @@
 import React, {useState} from "react";
-import {useBem, useSelector} from '@steroidsjs/core/hooks';
+import {useBem, useSelector} from 'application/hooks';
 import formatHours from '../../../../../shared/formatHours';
 import "./log-row.scss";
-import {Link} from '@steroidsjs/core/ui/nav';
+import {Link} from 'ui/Link';
 import {MdLocalMovies, MdLiveTv, MdPerson, MdVideogameAsset} from 'react-icons/md';
 import {
 	ROUTE_GAME,
@@ -12,8 +12,8 @@ import {
 	ROUTE_SHOW_EPISODE,
 	ROUTE_SHOW_SEASON,
 	ROUTE_USER
-} from '../../../../index';
-import {getUser} from '@steroidsjs/core/reducers/auth';
+} from 'routing/paths';
+import {getUser} from 'reducers/auth';
 import LogReactions from '../LogReactions/LogReactions';
 
 function LogRow({ log, grouped = false, compact = false, showUsername = false, onDeleteLog, className }) {

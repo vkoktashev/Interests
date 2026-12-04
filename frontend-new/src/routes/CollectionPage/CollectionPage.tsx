@@ -1,13 +1,12 @@
 import React, {useCallback, useMemo, useState} from 'react';
-import {useHistory} from 'react-router-dom';
-import {Button} from '@steroidsjs/core/ui/form';
-import {Loader} from '@steroidsjs/core/ui/layout';
-import {Link} from '@steroidsjs/core/ui/nav';
-import {goToRoute} from '@steroidsjs/core/actions/router';
-import {showNotification} from '@steroidsjs/core/actions/notifications';
-import {getUser} from '@steroidsjs/core/reducers/auth';
-import {getRouteParams} from '@steroidsjs/core/reducers/router';
-import {useBem, useComponents, useDispatch, useFetch, useSelector} from '@steroidsjs/core/hooks';
+import {useNavigate, useParams, useSearchParams} from 'react-router';
+import {Button} from 'ui/form';
+import Loader from 'ui/Loader/Loader';
+import {Link} from 'ui/Link';
+import {useGoToRoute} from 'routing/navigation';
+import {showNotification} from 'reducers/notifications';
+import {getUser} from 'reducers/auth';
+import {useBem, useComponents, useDispatch, useFetch, useSelector} from 'application/hooks';
 
 import {getDefaultAvatarUrl} from '../../shared/avatar';
 import StatusBadge from '../../shared/StatusBadge';
@@ -21,7 +20,7 @@ import {
 	ROUTE_ROOT,
 	ROUTE_SHOW,
 	ROUTE_USER,
-} from '../index';
+} from 'routing/paths';
 import './collection-page.scss';
 
 type TDisplayMode = 'mixed' | 'grouped';
@@ -186,11 +185,14 @@ function CollectionItemCard({item}: {item: ICollectionItem}) {
 
 function CollectionPage() {
 	const bem = useBem('collection-page');
-	const history = useHistory();
+	const navigate = useNavigate();
 	const dispatch = useDispatch();
+	const goToRoute = useGoToRoute();
 	const {http} = useComponents();
 	const currentUser = useSelector(getUser);
-	const {collectionId, progressUserId} = useSelector(getRouteParams);
+	const {collectionId} = useParams();
+	const [searchParams] = useSearchParams();
+	const progressUserId = searchParams.get('progressUserId');
 	const [isDeleting, setDeleting] = useState(false);
 	const [isSubscribing, setSubscribing] = useState(false);
 	const [isCloning, setCloning] = useState(false);
@@ -223,7 +225,7 @@ function CollectionPage() {
 				throw new Error('Cloned collection id is missing');
 			}
 			dispatch(showNotification('Подборка склонирована', 'success'));
-			dispatch(goToRoute(ROUTE_COLLECTION, {collectionId: clonedCollection.id}));
+			goToRoute(ROUTE_COLLECTION, {collectionId: clonedCollection.id});
 		} catch (requestError) {
 			const responseData = requestError?.response?.data;
 			dispatch(showNotification(
@@ -235,7 +237,7 @@ function CollectionPage() {
 		} finally {
 			setCloning(false);
 		}
-	}, [collection, currentUser?.id, dispatch, http, isCloning, isOwner]);
+	}, [collection, currentUser?.id, dispatch, goToRoute, http, isCloning, isOwner]);
 	const toggleSubscription = useCallback(async () => {
 		if (!collection || !currentUser?.id || isOwner || isSubscribing) {
 			return;
@@ -281,10 +283,10 @@ function CollectionPage() {
 		try {
 			await http.send('DELETE', `/collections/${collection.id}/`);
 			dispatch(showNotification('Подборка удалена', 'success'));
-			dispatch(goToRoute(ROUTE_USER, {
+			goToRoute(ROUTE_USER, {
 				userId: currentUser.id,
 				tab: 'collections',
-			}, false, true));
+			}, false, true);
 		} catch (requestError) {
 			const responseData = requestError?.response?.data;
 			dispatch(showNotification(
@@ -295,17 +297,17 @@ function CollectionPage() {
 			));
 			setDeleting(false);
 		}
-	}, [collection, currentUser?.id, dispatch, http, isDeleting, isOwner]);
+	}, [collection, currentUser?.id, dispatch, goToRoute, http, isDeleting, isOwner]);
 
 	const backButton = (
 		<button
 			type='button'
 			className={bem.element('back')}
 			onClick={() => {
-				if (history.length > 1) {
-					history.goBack();
+				if (window.history.length > 1) {
+					navigate(-1);
 				} else {
-					dispatch(goToRoute(ROUTE_ROOT));
+					goToRoute(ROUTE_ROOT);
 				}
 			}}
 		>

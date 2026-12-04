@@ -1,8 +1,10 @@
-import React, {useState} from 'react';
-import {useBem} from '@steroidsjs/core/hooks';
-import {Link} from '@steroidsjs/core/ui/nav';
+import {useState} from 'react';
+import {Link} from 'react-router';
 
-import {ROUTE_MOVIE, ROUTE_PERSON, ROUTE_SHOW} from '../../../index';
+import {useBem} from 'application/hooks';
+import {getRouteHref} from 'routing/navigation';
+import {ROUTE_MOVIE, ROUTE_PERSON, ROUTE_SHOW} from 'routing/paths';
+
 import './people-block.scss';
 
 interface ITrackedProject {
@@ -64,6 +66,7 @@ function PeopleBlock({people, showKnownFor}: IPeopleBlockProps) {
 	return (
 		<div className={bem.block()}>
 			{people.map(person => {
+				const personHref = getRouteHref(ROUTE_PERSON, {personId: person.id});
 				const projects = person.projects || [];
 				const isExpanded = expandedPeople.has(person.id);
 				const visibleProjects = isExpanded ? projects : projects.slice(0, VISIBLE_PROJECTS_COUNT);
@@ -81,8 +84,7 @@ function PeopleBlock({people, showKnownFor}: IPeopleBlockProps) {
 				return (
 					<article className={bem.element('card')} key={person.id}>
 						<Link
-							toRoute={ROUTE_PERSON}
-							toRouteParams={{personId: person.id}}
+							to={personHref}
 							className={bem.element('portrait-link')}
 							title={person.name}
 						>
@@ -102,8 +104,7 @@ function PeopleBlock({people, showKnownFor}: IPeopleBlockProps) {
 						<div className={bem.element('content')}>
 							<div className={bem.element('person-info')}>
 								<Link
-									toRoute={ROUTE_PERSON}
-									toRouteParams={{personId: person.id}}
+									to={personHref}
 									className={bem.element('name')}
 								>
 									{person.name || 'Без имени'}
@@ -128,8 +129,7 @@ function PeopleBlock({people, showKnownFor}: IPeopleBlockProps) {
 											{visibleProjects.map(project => (
 												<Link
 													key={`${project.type}-${project.id}`}
-													toRoute={project.type}
-													toRouteParams={getProjectRouteParams(project)}
+													to={getRouteHref(project.type, getProjectRouteParams(project))}
 													className={bem.element('project')}
 													title={project.name}
 												>

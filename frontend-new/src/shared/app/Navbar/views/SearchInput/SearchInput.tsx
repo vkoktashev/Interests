@@ -1,9 +1,9 @@
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {FaSearch, FaTimes} from 'react-icons/fa';
 import { MdVideogameAsset, MdLocalMovies, MdLiveTv } from 'react-icons/md';
-import {useBem, useComponents, useDispatch} from '@steroidsjs/core/hooks';
-import {goToRoute} from '@steroidsjs/core/actions/router';
-import {ROUTE_GAME, ROUTE_MOVIE, ROUTE_SHOW} from '../../../../../routes';
+import {useBem, useComponents} from 'application/hooks';
+import {useGoToRoute} from 'routing/navigation';
+import {ROUTE_GAME, ROUTE_MOVIE, ROUTE_SHOW} from 'routing/paths';
 import useWindowDimensions from '../../../../../hooks/useWindowDimensions';
 import StatusBadge from '../../../../StatusBadge';
 import {getGameReleaseStatusBadge, getUserStatusBadge} from '../../../../mediaStatus';
@@ -77,7 +77,8 @@ function getReleaseYear(date?: string, displayDate?: string) {
 
 export function SearchInput({ onSubmit, className, autoFocus = false }: ISearchInputProps) {
 	const bem = useBem('search-input');
-	const dispatch = useDispatch();
+
+	const goToRoute = useGoToRoute();
 	const {http} = useComponents();
 	const {width} = useWindowDimensions();
 	const [query, setQuery] = useState('');
@@ -187,7 +188,7 @@ export function SearchInput({ onSubmit, className, autoFocus = false }: ISearchI
 				statusBadge: getUserStatusBadge('game', hint.user_status) || undefined,
 				releaseStatusBadge: getGameReleaseStatusBadge(hint.game_status) || undefined,
 				href: `/game/${hint.slug}`,
-				onClick: () => dispatch(goToRoute(ROUTE_GAME, {gameId: hint.slug})),
+				onClick: () => goToRoute(ROUTE_GAME, {gameId: hint.slug}),
 			}))),
 		},
 		{
@@ -201,7 +202,7 @@ export function SearchInput({ onSubmit, className, autoFocus = false }: ISearchI
 				year: getReleaseYear(hint.tmdb_release_date),
 				statusBadge: getUserStatusBadge('movie', hint.user_status) || undefined,
 				href: `/movie/${hint.tmdb_id}`,
-				onClick: () => dispatch(goToRoute(ROUTE_MOVIE, {movieId: hint.tmdb_id})),
+				onClick: () => goToRoute(ROUTE_MOVIE, {movieId: hint.tmdb_id}),
 			}))),
 		},
 		{
@@ -215,11 +216,11 @@ export function SearchInput({ onSubmit, className, autoFocus = false }: ISearchI
 				year: getReleaseYear(hint.tmdb_release_date),
 				statusBadge: getUserStatusBadge('show', hint.user_status) || undefined,
 				href: `/show/${hint.tmdb_id}`,
-				onClick: () => dispatch(goToRoute(ROUTE_SHOW, {showId: hint.tmdb_id})),
+				onClick: () => goToRoute(ROUTE_SHOW, {showId: hint.tmdb_id}),
 			}))),
 		},
 	];
-	}, [dispatch, hints.games, hints.movies, hints.shows, maxItemsPerSection]);
+	}, [goToRoute, hints.games, hints.movies, hints.shows, maxItemsPerSection]);
 	const selectableHints = useMemo(() => sections.flatMap(section => section.items), [sections]);
 
 	const handleInputKeyDown = useCallback((event: React.KeyboardEvent<HTMLInputElement>) => {

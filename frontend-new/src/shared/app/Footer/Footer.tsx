@@ -2,8 +2,8 @@ import React from "react";
 import { FaTelegramPlane, FaDiscord } from "react-icons/fa";
 import classnames from "classnames";
 import "./footer.scss";
-import {Icon} from '@steroidsjs/core/ui/content';
-import {useBem} from '@steroidsjs/core/hooks';
+import Icon from 'ui/Icon';
+import {useBem} from 'application/hooks';
 
 function Footer({ className }: any) {
 	const bem = useBem('footer');
@@ -84,7 +84,13 @@ function Footer({ className }: any) {
 						<a href='https://www.igdb.com/' className={bem.element('igdb-logo')} target='_blank' rel='noreferrer'>
 							IGDB
 						</a>
-						<a href='https://www.themoviedb.org/' className={bem.element('tmdb-link')} target='_blank' rel='noreferrer'>
+						<a
+							href='https://www.themoviedb.org/'
+							className={bem.element('tmdb-link')}
+							aria-label='The Movie Database'
+							target='_blank'
+							rel='noreferrer'
+						>
 							<Icon
 								className={bem.element('tmdb-logo')}
 								name='tmdbLogo'

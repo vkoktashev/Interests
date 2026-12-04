@@ -1,7 +1,7 @@
 import React, {useMemo, useState} from 'react';
-import Modal from '@steroidsjs/core/ui/modal/Modal';
-import {IModalProps} from '@steroidsjs/core/ui/modal/Modal/Modal';
-import {useBem} from '@steroidsjs/core/hooks';
+import Modal from 'ui/Modal/Modal';
+import {IModalProps} from 'ui/Modal/Modal';
+import {useBem} from 'application/hooks';
 
 import PersonCard, {IPersonCardItem} from '../../shared/PersonCard';
 

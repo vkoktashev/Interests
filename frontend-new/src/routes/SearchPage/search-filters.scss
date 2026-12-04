@@ -1,10 +1,10 @@
 @import "style/colors";
 
-.game-filters {
+.search-filters {
     margin-top: 12px;
     border: 1px solid rgba(255, 255, 255, 0.1);
     border-radius: 12px;
-    background: rgba(4, 4, 5, 0.28);
+    background: rgba($newBackground1, 0.28);
 
     &__summary {
         position: relative;
@@ -72,6 +72,33 @@
     &__platforms {
         width: min(100%, 520px);
         margin-bottom: 0;
+    }
+
+    & &__field {
+        min-width: 0;
+        margin-bottom: 0;
+
+        .FieldLayoutView__label {
+            display: block;
+            margin-bottom: 10px;
+            color: $newText2;
+            font-size: 0.84rem;
+            line-height: inherit;
+        }
+    }
+
+    &__actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        margin-top: 16px;
+    }
+
+    &__hint {
+        margin-top: 8px;
+        color: $newText2;
+        font-size: 0.84rem;
     }
 
     @media (max-width: 520px) {

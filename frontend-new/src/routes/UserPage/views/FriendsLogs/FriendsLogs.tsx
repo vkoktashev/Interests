@@ -1,31 +1,27 @@
 import * as React from 'react';
-import useBem from '@steroidsjs/core/hooks/useBem';
+import {useBem} from 'application/hooks';
 import LogsBlock from '../LogsBlock';
+import type {ILogFilters} from '../LogsBlock/LogsBlock';
 import {useCallback, useRef, useState} from 'react';
-import {useComponents} from '@steroidsjs/core/hooks';
+import {useComponents} from 'application/hooks';
 
 interface IUserLogsProps {
     className?: string,
     userId: number,
 }
 
-const USER_FRIENDS_LOGS_FORM = 'user_friends_logs_form';
-
 function FriendsLogs(props: IUserLogsProps) {
     const bem = useBem('FriendsLogs');
     const {http} = useComponents();
     const [logs, setLogs] = useState<any>({count: 0, log: [], compact_feed: false});
     const requestIdRef = useRef(0);
-    const lastAppliedRef = useRef(0);
-
-    const requestUserLogs = useCallback(async (values) => {
+    const requestUserLogs = useCallback(async (values: ILogFilters) => {
         const requestId = ++requestIdRef.current;
         const response = await http.get(`/users/user/friends_log/`, values);
-        if (requestId > lastAppliedRef.current) {
-            lastAppliedRef.current = requestId;
+        if (requestId === requestIdRef.current) {
             setLogs(response);
         }
-    }, []);
+    }, [http]);
 
     const onDeleteLog = useCallback(() => {
 
@@ -35,10 +31,9 @@ function FriendsLogs(props: IUserLogsProps) {
     return (
         <LogsBlock
             className={bem(bem.block(), props.className)}
-            formId={USER_FRIENDS_LOGS_FORM}
             logs={logs}
             onDeleteLog={onDeleteLog}
-            onFormSubmit={requestUserLogs}
+            loadLogs={requestUserLogs}
             showUsername
         />
     );

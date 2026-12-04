@@ -3,13 +3,13 @@ import useSavedValues from 'hooks/useSavedValues';
 import useUnsavedChanges, {STATUS_RESET_MESSAGE} from 'hooks/useUnsavedChanges';
 import useSerialUpdates from 'hooks/useSerialUpdates';
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
-import LoadingOverlay from "react-loading-overlay";
+import LoadingOverlay from 'ui/LoadingOverlay/LoadingOverlay';
 import {SiThemoviedatabase} from 'react-icons/si';
-import {useBem, useComponents, useDispatch, useFetch, useSelector} from '@steroidsjs/core/hooks';
-import {getUser} from '@steroidsjs/core/reducers/auth';
-import {Loader} from '@steroidsjs/core/ui/layout';
-import {getRouteParams} from '@steroidsjs/core/reducers/router';
-import {openModal} from '@steroidsjs/core/actions/modal';
+import {useBem, useComponents, useDispatch, useFetch, useSelector} from 'application/hooks';
+import {getUser} from 'reducers/auth';
+import Loader from 'ui/Loader/Loader';
+import {useParams} from 'react-router';
+import {openModal} from 'reducers/dialogs';
 import Rating from '../../shared/Rating';
 import StatusButtonGroup from '../../shared/StatusButtonGroup';
 import FriendsActivity from '../../shared/FriendsActivity';
@@ -25,7 +25,7 @@ import formatDuration from '../../shared/formatDuration';
 
 import "./show-page.scss";
 import LoginForm from '../../modals/LoginForm';
-import {TextField} from '@steroidsjs/core/ui/form';
+import {TextField} from 'ui/form';
 import {savedNotification} from '../../shared/saveNotifications';
 
 /**
@@ -37,7 +37,7 @@ function ShowPage(props) {
     const dispatch = useDispatch();
     const {http} = useComponents();
 	const user = useSelector(getUser);
-	const { showId } = useSelector(getRouteParams);
+	const { showId } = useParams();
 	const [review, setReview] = useState("");
 	const [pendingEpisodes, setPendingEpisodes] = useState<any[]>([]);
 	const [savedEpisodes, setSavedEpisodes] = useState<any[]>([]);

@@ -1,19 +1,21 @@
 import React, {useCallback, useState} from 'react';
+import {useForm} from 'react-hook-form';
 
 import './reset-password-form.scss';
-import {useBem, useComponents} from '@steroidsjs/core/hooks';
-import {IModalProps} from '@steroidsjs/core/ui/modal/Modal/Modal';
-import Modal from '@steroidsjs/core/ui/modal/Modal';
-import {Button, EmailField, Form} from '@steroidsjs/core/ui/form';
+import {useBem, useComponents} from 'application/hooks';
+import {IModalProps} from 'ui/Modal/Modal';
+import Modal from 'ui/Modal/Modal';
+import {Button, InputField, Form} from 'ui/form';
 
 export function ResetPasswordForm(props: IModalProps) {
     const bem = useBem('reset-password-form');
 	const {http} = useComponents();
+	const form = useForm({defaultValues: {email: ''}});
 	const [error, setError] = useState('');
 	const [isLoading, setLoading] = useState(false);
 	const [emailSent, setEmailSent] = useState(false);
 
-	const onSubmit = useCallback(async (values: Record<string, string>) => {
+	const onSubmit = useCallback(async (values: {email: string}) => {
 		setLoading(true);
 		setError('');
 		try {
@@ -35,7 +37,7 @@ export function ResetPasswordForm(props: IModalProps) {
             onClose={props.onClose}
 			title={__('Сбросить пароль')}
 		>
-			<Form onSubmit={onSubmit} className={bem.element('form')}>
+			<Form methods={form} onSubmit={onSubmit} className={bem.element('form')}>
 				<div className={bem.element('intro')}>
 					<div className={bem.element('intro-title')}>{__('Восстановление доступа')}</div>
 					<div className={bem.element('intro-text')}>
@@ -58,8 +60,9 @@ export function ResetPasswordForm(props: IModalProps) {
 				{!emailSent && (
 					<>
 						<div className={bem.element('fields')}>
-							<EmailField
-								attribute='email'
+							<InputField
+								type='email'
+								name='email'
 								label={__('Почта')}
 								placeholder='name@example.com'
 								className={bem.element('input')}

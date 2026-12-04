@@ -1,8 +1,8 @@
 import React from "react";
 import "./card-user.scss";
-import {Link} from '@steroidsjs/core/ui/nav';
-import {ROUTE_USER} from '../../routes';
-import {useBem} from '@steroidsjs/core/hooks';
+import {Link} from 'ui/Link';
+import {ROUTE_USER} from 'routing/paths';
+import {useBem} from 'application/hooks';
 import {getDefaultAvatarUrl} from '../avatar';
 
 interface IUserCard {

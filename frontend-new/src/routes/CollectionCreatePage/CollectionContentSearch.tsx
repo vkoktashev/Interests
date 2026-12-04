@@ -1,7 +1,7 @@
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {FaSearch, FaTimes} from 'react-icons/fa';
 import {MdLiveTv, MdLocalMovies, MdVideogameAsset} from 'react-icons/md';
-import {useBem, useComponents} from '@steroidsjs/core/hooks';
+import {useBem, useComponents} from 'application/hooks';
 import StatusBadge from '../../shared/StatusBadge';
 import {getGameReleaseStatusBadge} from '../../shared/mediaStatus';
 

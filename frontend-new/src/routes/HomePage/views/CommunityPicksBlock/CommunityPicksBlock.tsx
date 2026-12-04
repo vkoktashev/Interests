@@ -1,5 +1,5 @@
 import React, {useMemo} from "react";
-import {useBem, useFetch} from "@steroidsjs/core/hooks";
+import {useBem, useFetch} from 'application/hooks';
 import TmdbMediaCard, {ITmdbMediaCardItem} from "../../../../shared/TmdbMediaCard/TmdbMediaCard";
 import {getUserStatusBadge} from '../../../../shared/mediaStatus';
 

@@ -1,72 +1,43 @@
-import * as React from 'react';
-import {useBem} from '@steroidsjs/core/hooks';
-import {Link} from '@steroidsjs/core/ui/nav';
-import {ROUTE_GAME, ROUTE_MOVIE, ROUTE_SHOW} from '../../../index';
+import {Link} from 'react-router';
+
+import {useBem} from 'application/hooks';
+import {getRouteHref} from 'routing/navigation';
+import {ROUTE_GAME, ROUTE_MOVIE, ROUTE_SHOW} from 'routing/paths';
+
 import StatusBadge from '../../../../shared/StatusBadge';
 import {getGameReleaseStatusBadge} from '../../../../shared/mediaStatus';
+import {getCandidatePoster, getCandidateTitle, TRandomCandidate} from '../../randomizer';
 import './RandomCard.scss';
 
-interface IRandomCardProps {
-    className?: string,
-    winner: any,
+function getCandidateHref(candidate: TRandomCandidate) {
+    switch (candidate.type) {
+        case 'game':
+            return getRouteHref(ROUTE_GAME, {gameId: candidate.slug});
+        case 'movie':
+            return getRouteHref(ROUTE_MOVIE, {movieId: candidate.tmdb_id});
+        case 'show':
+            return getRouteHref(ROUTE_SHOW, {showId: candidate.tmdb_id});
+    }
 }
 
-function RandomCard(props: IRandomCardProps) {
+export default function RandomCard({winner}: {winner: TRandomCandidate,}) {
     const bem = useBem('RandomCard');
-    const {winner} = props;
-    const releaseStatusBadge = winner?.type === 'game'
-        ? getGameReleaseStatusBadge(winner.game_status)
-        : null;
-
-    const getRoute = (item: any) => {
-        switch (item.type) {
-            case 'game':
-                return ROUTE_GAME;
-            case 'movie':
-                return ROUTE_MOVIE;
-            case 'show':
-                return ROUTE_SHOW;
-        }
-    }
-
-    const getRouteParams = (item: any) => {
-        switch (item.type) {
-            case 'game':
-                return {
-                    gameId: item.slug,
-                };
-            case 'movie':
-                return {
-                    movieId: item.tmdb_id,
-                };
-            case 'show':
-                return {
-                    showId: item.tmdb_id,
-                };
-        }
-    }
+    const title = getCandidateTitle(winner);
+    const poster = getCandidatePoster(winner);
+    const href = getCandidateHref(winner);
+    const releaseStatus = winner.type === 'game' ? getGameReleaseStatusBadge(winner.game_status) : null;
 
     return (
-        <div className={bem(bem.block(), props.className)}>
-            <img
-                src={winner?.tmdb_poster_path || winner?.poster_path}
-                className={bem.element('poster')}
-                alt='poster'
-            />
+        <div className={bem.block({'has-poster': Boolean(poster)})}>
+            {poster && <img src={poster} className={bem.element('poster')} alt='' />}
             <div className={bem.element('content')}>
-                <Link
-                    toRoute={getRoute(props.winner)}
-                    toRouteParams={getRouteParams(props.winner)}
-                    className={bem.element('link')}
-                >
-                    {winner.tmdb_name || winner.name}
-                </Link>
-                {releaseStatusBadge && (
-                    <StatusBadge label={releaseStatusBadge.label} tone={releaseStatusBadge.tone} size='sm' />
+                {href ? (
+                    <Link to={href} className={bem.element('title')}>{title}</Link>
+                ) : <span className={bem.element('title')}>{title}</span>}
+                {releaseStatus && (
+                    <StatusBadge label={releaseStatus.label} tone={releaseStatus.tone} size='sm' />
                 )}
             </div>
         </div>
     );
 }
-
-export default RandomCard;

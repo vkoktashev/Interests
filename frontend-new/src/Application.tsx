@@ -1,33 +1,25 @@
-import useApplication from '@steroidsjs/core/hooks/useApplication';
-import LocaleComponent from '@steroidsjs/core/components/LocaleComponent';
-import customIcons from 'icons/index';
+import React from 'react';
+import {Provider} from 'react-redux';
+import {createBrowserRouter} from 'react-router';
+import {RouterProvider} from 'react-router/dom';
 
 import 'style/index.scss';
-import HttpComponent from 'components/HttpComponent';
+import {createServices, ServicesContext} from 'application/services';
+import Layout from 'shared/Layout';
+import routes from 'routes';
 
-export const config = {
-    reducers: require('reducers').default,
-    routes: () => require('routes').default,
-    layoutView: () => require('shared/Layout').default,
-    screen: {},
-    components: {
-        locale: LocaleComponent,
-        http: {
-            className: HttpComponent,
-            apiUrl: process.env.APP_BACKEND_URL,
-        },
-    },
-    onInit: ({ui}) => {
-        ui.addViews(require('./ui/bootstrap').default);
-        ui.addFields(require('@steroidsjs/core/ui/form').default);
-        ui.addFormatters(require('@steroidsjs/core/ui/format').default);
-        ui.addIcons(require('@steroidsjs/bootstrap/icons/index').default(customIcons));
-    },
-    theme: {},
-};
+const services = createServices();
+const router = createBrowserRouter([{
+    Component: Layout,
+    children: routes,
+}]);
 
 export default function Application() {
-    const {renderApplication} = useApplication(config);
-
-    return renderApplication();
+    return (
+        <ServicesContext.Provider value={services}>
+            <Provider store={services.store}>
+                <RouterProvider router={router} />
+            </Provider>
+        </ServicesContext.Provider>
+    );
 }

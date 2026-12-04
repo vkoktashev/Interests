@@ -1,0 +1,14 @@
+.LoaderView {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    &__icon {
+        animation: Loader-spin 1.1s infinite linear;
+    }
+}
+
+@keyframes Loader-spin {
+    to { transform: rotate(360deg); }
+}

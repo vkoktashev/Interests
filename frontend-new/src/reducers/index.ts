@@ -1,25 +1,15 @@
-// eslint-disable-next-line import/no-extraneous-dependencies
-import {combineReducers} from 'redux';
-import {
-    form,
-    auth,
-    fields,
-    list,
-    notifications,
-    router,
-    modal,
-} from '@steroidsjs/core/reducers';
-import projectModals from './modals';
+import {combineReducers} from '@reduxjs/toolkit';
+import auth from './auth';
+import dialogs from './dialogs';
+import notifications from './notifications';
+import ui from './ui';
 
-export default (asyncReducers: any) => combineReducers({
-    form,
+const rootReducer = combineReducers({
     auth,
-    fields,
-    list,
+    dialogs,
     notifications,
-    modal,
-    // router,
-    projectModals,
-    ...asyncReducers,
-    router: (state, action) => router(asyncReducers.router ? asyncReducers.router(state, action) : {}, action),
+    ui,
 });
+
+export type RootState = ReturnType<typeof rootReducer>;
+export default rootReducer;

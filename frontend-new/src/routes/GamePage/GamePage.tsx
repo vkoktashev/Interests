@@ -2,17 +2,17 @@ import useSavedValues from 'hooks/useSavedValues';
 import useUnsavedChanges, {STATUS_RESET_MESSAGE} from 'hooks/useUnsavedChanges';
 import useSerialUpdates from 'hooks/useSerialUpdates';
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
-import LoadingOverlay from "react-loading-overlay";
-import {getUser} from '@steroidsjs/core/reducers/auth';
-import {getRouteParam} from '@steroidsjs/core/reducers/router';
-import {openModal} from '@steroidsjs/core/actions/modal';
-import {useBem, useDispatch, useFetch, useSelector} from '@steroidsjs/core/hooks';
-import {showNotification} from '@steroidsjs/core/actions/notifications';
+import LoadingOverlay from 'ui/LoadingOverlay/LoadingOverlay';
+import {getUser} from 'reducers/auth';
+import {useParams} from 'react-router';
+import {openModal} from 'reducers/dialogs';
+import {useBem, useDispatch, useFetch, useSelector} from 'application/hooks';
+import {showNotification} from 'reducers/notifications';
 import _uniq from 'lodash/uniq';
 import {FaPencilAlt, FaTwitch, FaYoutube} from 'react-icons/fa';
 import {SiIgdb} from 'react-icons/si';
 import {GiTigerHead} from 'react-icons/gi';
-import {Loader} from '@steroidsjs/core/ui/layout'
+import Loader from 'ui/Loader/Loader';
 import SaveDock from '../../shared/SaveDock';
 import StatusButtonGroup from '../../shared/StatusButtonGroup';
 import FriendsActivity from '../../shared/FriendsActivity';
@@ -32,7 +32,7 @@ import {getGameReleaseStatusBadge} from '../../shared/mediaStatus';
 import {GAME_TYPE_LABELS} from '../SearchPage/views/searchTypes';
 import {IGamePricesResponse} from '../../interfaces/IGamePrice';
 import "./game-page.scss";
-import {TextField} from '@steroidsjs/core/ui/form';
+import {TextField} from 'ui/form';
 
 const HLTB_REFRESH_POLL_INTERVAL_MS = 3000;
 const HLTB_REFRESH_MAX_POLLS = 20;
@@ -47,7 +47,7 @@ function HltbIcon(props: {className?: string}) {
 
 export function GamePage() {
 	const user = useSelector(getUser);
-	const gameId = useSelector(state => getRouteParam(state, 'gameId'));
+	const gameId = useParams().gameId;
 	return <GamePageContent key={`${user?.id}:${gameId}`} />;
 }
 
@@ -55,7 +55,7 @@ function GamePageContent() {
 	const bem = useBem('game-page');
 	const user = useSelector(getUser);
 	const dispatch = useDispatch();
-	const gameId = useSelector(state => getRouteParam(state, 'gameId'));
+	const gameId = useParams().gameId;
 
 	const [review, setReview] = useState("");
 	const [spentTime, setSpentTime] = useState("");
@@ -68,7 +68,7 @@ function GamePageContent() {
 	const [isGameTimeRequestStarted, setGameTimeRequestStarted] = useState(false);
 	const [visibleGameTime, setVisibleGameTime] = useState<{gameId: any; data: any}>();
 	const [isMobileViewport, setIsMobileViewport] = useState(false);
-	const lastExternalSyncNotificationKey = useRef<string>();
+	const lastExternalSyncNotificationKey = useRef<string | undefined>(undefined);
 
 	const gameFetchConfig = useMemo(() => gameId && ({
 		url: `/games/game/${gameId}/`,

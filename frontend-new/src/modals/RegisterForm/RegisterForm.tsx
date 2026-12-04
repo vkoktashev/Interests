@@ -1,22 +1,27 @@
 import React, {useCallback, useState} from 'react';
-import Modal from '@steroidsjs/core/ui/modal/Modal';
-import {useBem, useComponents, useDispatch, useSelector} from '@steroidsjs/core/hooks';
-import {IModalProps} from '@steroidsjs/core/ui/modal/Modal/Modal';
+import {useForm, useWatch} from 'react-hook-form';
+import Modal from 'ui/Modal/Modal';
+import {useBem, useComponents, useDispatch} from 'application/hooks';
+import {IModalProps} from 'ui/Modal/Modal';
 import './register-form.scss';
-import {login} from '@steroidsjs/core/actions/auth';
-import {formChange} from '@steroidsjs/core/actions/form';
+import {login} from 'actions/auth';
 import {
 	Button,
-	EmailField,
 	Form,
 	InputField,
 	PasswordField,
 	RadioListField
-} from '@steroidsjs/core/ui/form';
-import {getFormValues} from '@steroidsjs/core/reducers/form';
+} from 'ui/form';
 import GoogleSignInButton from '../../shared/auth/GoogleSignInButton';
 
-const REGISTRATION_FORM = 'registration_form';
+interface IRegistrationValues {
+	username: string,
+	email: string,
+	password: string,
+	passwordConfirm: string,
+	gender: string,
+}
+
 const genderItems = [
 	{
 		id: 'male',
@@ -36,7 +41,11 @@ export function RegisterForm(props: IModalProps) {
 	const [error, setError] = useState('');
 	const [isRegistrationSuccess, setRegistrationSuccess] = useState(false);
 	const [googleSignupPending, setGoogleSignupPending] = useState<{signupToken: string, email: string} | null>(null);
-	const {username, email, password, passwordConfirm} = useSelector(state => getFormValues(state, REGISTRATION_FORM) || {});
+	const form = useForm<IRegistrationValues>({
+		defaultValues: {username: '', email: '', password: '', passwordConfirm: '', gender: 'male'},
+	});
+	const {setValue} = form;
+	const {username, email, password, passwordConfirm} = useWatch({control: form.control});
 	const passwordsMismatch = !!passwordConfirm?.length && password !== passwordConfirm;
 	const passwordTooShort = !!password?.length && password.length < 6;
 	const isGoogleMode = !!googleSignupPending;
@@ -49,7 +58,10 @@ export function RegisterForm(props: IModalProps) {
 			|| passwordTooShort
 			|| isRegistrationSuccess);
 
-	const onRegistration = useCallback(async (values: Record<string, string>) => {
+	const onRegistration = useCallback(async (values: IRegistrationValues) => {
+		if (isInvalid || isLoading) {
+			return;
+		}
 		setLoading(true);
 		setError('');
 		try {
@@ -59,9 +71,7 @@ export function RegisterForm(props: IModalProps) {
 					username: values.username,
 					gender: values.gender,
 				});
-				dispatch(login(response.access, false, {
-					refreshToken: response.refresh,
-				}));
+				dispatch(login(response.access, response.refresh));
 				props.onClose();
 				return;
 			}
@@ -77,7 +87,7 @@ export function RegisterForm(props: IModalProps) {
 		} finally {
 			setLoading(false);
 		}
-    }, [dispatch, googleSignupPending, http, props]);
+    }, [dispatch, googleSignupPending, http, isInvalid, isLoading, props]);
 
 	const onGoogleCredential = useCallback(async (credential: string) => {
 		setLoading(true);
@@ -88,7 +98,7 @@ export function RegisterForm(props: IModalProps) {
 				signupToken: response.signup_token,
 				email: response.email,
 			});
-			dispatch(formChange(REGISTRATION_FORM, 'username', response.suggested_username || ''));
+			setValue('username', response.suggested_username || '');
 		} catch (error) {
 			const data = error?.response?.data;
 			const errorMessage = data?.error || __('Не удалось продолжить регистрацию через Google');
@@ -96,7 +106,7 @@ export function RegisterForm(props: IModalProps) {
 		} finally {
 			setLoading(false);
 		}
-	}, [dispatch, http]);
+	}, [http, setValue]);
 
 	return (
 		<Modal
@@ -107,11 +117,9 @@ export function RegisterForm(props: IModalProps) {
 			title={__('Регистрация')}
 		>
 			<Form
-				formId={REGISTRATION_FORM}
-				initialValues={{gender: 'male'}}
+				methods={form}
 				onSubmit={onRegistration}
 				className={bem.element('form')}
-				useRedux
 			>
 				<div className={bem.element('intro')}>
 					<div className={bem.element('intro-title')}>
@@ -152,14 +160,14 @@ export function RegisterForm(props: IModalProps) {
 				{!isRegistrationSuccess && (
 					<div className={bem.element('fields')}>
 						<InputField
-							attribute='username'
+							name='username'
 							label={__('Никнейм')}
 							placeholder={__('Например, cinefox')}
 							className={bem.element('input')}
 							inputProps={{autoComplete: 'username'}}
 						/>
 						<RadioListField
-							attribute='gender'
+							name='gender'
 							items={genderItems}
 							label={__('Пол')}
 							fieldLayoutClassName={bem.element('input')}
@@ -171,15 +179,16 @@ export function RegisterForm(props: IModalProps) {
 							</div>
 						) : (
 							<>
-								<EmailField
-									attribute='email'
+								<InputField
+									type='email'
+									name='email'
 									label={__('Электронная почта')}
 									placeholder='name@example.com'
 									className={bem.element('input')}
 									inputProps={{autoComplete: 'email'}}
 								/>
 								<PasswordField
-									attribute='password'
+									name='password'
 									label={__('Пароль')}
 									className={bem.element('input')}
 									showSecurityBar
@@ -190,7 +199,7 @@ export function RegisterForm(props: IModalProps) {
 								</div>
 
 								<PasswordField
-									attribute='passwordConfirm'
+									name='passwordConfirm'
 									label={__('Подтверждение пароля')}
 									className={bem.element('input')}
 									inputProps={{autoComplete: 'new-password'}}

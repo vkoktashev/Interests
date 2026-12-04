@@ -1,6 +1,6 @@
 import React, {useEffect, useMemo, useState} from 'react';
 import classnames from 'classnames';
-import {useBem} from '@steroidsjs/core/hooks';
+import {useBem} from 'application/hooks';
 import './input-number.scss';
 
 interface IInputNumberProps {

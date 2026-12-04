@@ -1,0 +1,20 @@
+@use 'style/colors';
+
+.IconView {
+    display: inline-flex;
+
+    &_action {
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: inherit;
+        font: inherit;
+
+        &:focus-visible {
+            outline: 2px solid colors.$newAccent2;
+            outline-offset: 2px;
+        }
+    }
+}

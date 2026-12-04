@@ -1,10 +1,10 @@
 import React, {useCallback, useEffect, useMemo, useState} from 'react';
 import classnames from 'classnames';
-import {Link} from '@steroidsjs/core/ui/nav';
-import {useBem} from '@steroidsjs/core/hooks';
+import {Link} from 'ui/Link';
+import {useBem} from 'application/hooks';
 import {FaChevronDown, FaRegClock} from 'react-icons/fa';
 import EpisodeRow from '../EpisodeRow';
-import {ROUTE_SHOW} from '../../../index';
+import {ROUTE_SHOW} from 'routing/paths';
 import {ISetEpisodesPayload, IUnwatchedShow} from '../types';
 import pluralizeRu from '../pluralizeRu';
 import formatDuration from '../../../../shared/formatDuration';

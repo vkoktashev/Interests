@@ -1,16 +1,15 @@
 import {useCallback, useEffect, useState} from 'react';
-import {reInit, setUser} from '@steroidsjs/core/actions/auth';
-import {useComponents, useDispatch, useSelector} from '@steroidsjs/core/hooks';
-import {getInitializeCounter, isInitialized} from '@steroidsjs/core/reducers/auth';
+import {useComponents, useDispatch, useSelector} from 'application/hooks';
+import {getInitializeCounter, isInitialized, reInit, setUser} from 'reducers/auth';
+import type {IAuthUser} from 'reducers/auth';
 import axios from 'axios';
 
-import HttpComponent, {isSessionExpiredError} from 'components/HttpComponent';
+import {isSessionExpiredError} from 'components/HttpComponent';
 
 const INIT_TIMEOUT_MS = 10000;
 
 export default function useSessionInitialization() {
-    // Steroids types the component slot with its own HTTP interface.
-    const http = useComponents().http as unknown as HttpComponent;
+    const {http} = useComponents();
     const dispatch = useDispatch();
     const initializeCounter = useSelector(getInitializeCounter);
     const initialized = useSelector(isInitialized);
@@ -33,12 +32,12 @@ export default function useSessionInitialization() {
             cancelToken: request.token,
             timeout: INIT_TIMEOUT_MS,
         })
-            .then(result => {
+            .then((result: {user?: IAuthUser,}) => {
                 if (!result || typeof result !== 'object' || (sessionId && !result.user?.id)) {
                     throw new Error('Invalid session initialization response');
                 }
                 if (active && sessionId === http.getSessionId()) {
-                    dispatch(setUser(result.user));
+                    dispatch(setUser(result.user ?? null));
                 }
             })
             .catch(error => {

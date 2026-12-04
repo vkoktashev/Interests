@@ -1,5 +1,5 @@
 import React from "react";
-import {useBem} from '@steroidsjs/core/hooks';
+import {useBem} from 'application/hooks';
 import {ResponsiveLine} from "@nivo/line";
 import {CHART_COLORS, nivoTheme} from "../chartConfig";
 import {IScoresStats} from "../types";

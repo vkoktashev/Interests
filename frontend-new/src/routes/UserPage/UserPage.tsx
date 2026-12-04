@@ -1,7 +1,7 @@
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import { FaLock } from "react-icons/fa";
-import LoadingOverlay from "react-loading-overlay";
-import {useBem, useComponents, useDispatch, useFetch, useSelector} from '@steroidsjs/core/hooks';
+import LoadingOverlay from 'ui/LoadingOverlay/LoadingOverlay';
+import {useBem, useComponents, useDispatch, useFetch, useSelector} from 'application/hooks';
 import {useQueryParams, StringParam} from "use-query-params";
 
 import GameBlock from './views/ItemsBlock/GameBlock';
@@ -14,13 +14,13 @@ import PeopleBlock from './views/PeopleBlock';
 import CollectionsBlock from './views/CollectionsBlock';
 
 import "./user-page.scss";
-import {getRouteParams} from "@steroidsjs/core/reducers/router";
-import {getUser} from '@steroidsjs/core/reducers/auth';
-import {Loader} from '@steroidsjs/core/ui/layout';
+import {useParams} from 'react-router';
+import {getUser} from 'reducers/auth';
+import Loader from 'ui/Loader/Loader';
 import UserLogs from './views/UserLogs/UserLogs';
 import FriendsLogs from './views/FriendsLogs/FriendsLogs';
 import UserHeader from './views/UserHeader';
-import {showNotification} from '@steroidsjs/core/actions/notifications';
+import {showNotification} from 'reducers/notifications';
 import {isSessionExpiredError} from 'components/HttpComponent';
 import {EMPTY_LIST_QUERY, LIST_QUERY_PARAMS} from './views/ItemsBlock/listQuery';
 
@@ -47,7 +47,7 @@ function UserPage() {
 	const currentUser = useSelector(getUser);
 	const {http} = useComponents();
 	const dispatch = useDispatch();
-	const {userId} = useSelector(getRouteParams);
+	const userId = Number(useParams().userId);
 
 	const [urlQuery, setUrlQuery] = useQueryParams({
 		tab: StringParam,
@@ -220,7 +220,7 @@ function UserPage() {
 						{activeCategory === "Лента" && (
 							<div>
 								<div hidden={!user.is_available}>
-									<UserLogs userId={userId} onLoad={onFeedLoad}/>
+									<UserLogs key={userId} userId={userId} onLoad={onFeedLoad}/>
 								</div>
 								<h4 hidden={user.is_available || isLoading}>
 									<FaLock style={{marginRight: "1rem"}}/>

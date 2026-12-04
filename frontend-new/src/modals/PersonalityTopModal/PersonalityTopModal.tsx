@@ -1,8 +1,8 @@
 import React, {useMemo} from 'react';
-import {useBem, useFetch} from '@steroidsjs/core/hooks';
-import {Loader} from '@steroidsjs/core/ui/layout';
-import Modal from '@steroidsjs/core/ui/modal/Modal';
-import {IModalProps} from '@steroidsjs/core/ui/modal/Modal/Modal';
+import {useBem, useFetch} from 'application/hooks';
+import Loader from 'ui/Loader/Loader';
+import Modal from 'ui/Modal/Modal';
+import {IModalProps} from 'ui/Modal/Modal';
 
 import PersonLink from '../../shared/PersonLink';
 import {IPersonalityScoreStat} from '../../routes/UserPage/views/StatisticsBlock/types';

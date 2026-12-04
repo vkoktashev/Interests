@@ -1,9 +1,9 @@
 import React, {useRef, useState} from 'react';
-import {Link} from '@steroidsjs/core/ui/nav';
-import {useBem} from '@steroidsjs/core/hooks';
-import {CheckboxField} from '@steroidsjs/core/ui/form';
+import {Link} from 'ui/Link';
+import {useBem} from 'application/hooks';
+import {CheckboxField} from 'ui/form';
 import Rating from '../../../../shared/Rating';
-import {ROUTE_SHOW_EPISODE} from '../../../index';
+import {ROUTE_SHOW_EPISODE} from 'routing/paths';
 import {ISetEpisodesPayload, IUnwatchedEpisode} from '../types';
 import './episode-row.scss';
 
@@ -56,7 +56,7 @@ function EpisodeRow({
 			<div className={bem.element('left')}>
 				<CheckboxField
 					fieldLayoutClassName={bem.element('checkbox')}
-					attribute={[showID, episode.tmdb_id].join('_')}
+					name={[showID, episode.tmdb_id].join('_')}
 				/>
 				<div className={bem.element('meta')}>
 					<span className={bem.element('code')}>

@@ -1,8 +1,8 @@
 import React, {useEffect, useMemo, useState} from 'react';
-import {useBem, useComponents} from '@steroidsjs/core/hooks';
-import {Button} from '@steroidsjs/core/ui/form';
+import {useBem, useComponents} from 'application/hooks';
+import {Button} from 'ui/form';
 import "./confirm-page.scss";
-import {ROUTE_ROOT} from '../index';
+import {ROUTE_ROOT} from 'routing/paths';
 
 /**
  * Основная страница приложения

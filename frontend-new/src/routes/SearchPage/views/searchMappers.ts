@@ -1,4 +1,4 @@
-import {ROUTE_GAME, ROUTE_MOVIE, ROUTE_PERSON, ROUTE_SHOW} from '../../index';
+import {ROUTE_GAME, ROUTE_MOVIE, ROUTE_PERSON, ROUTE_SHOW} from 'routing/paths';
 import {getGameReleaseStatusBadge, getUserStatusBadge} from '../../../shared/mediaStatus';
 import {GAME_TYPE_LABELS, IGameSearchItem, IPersonSearchItem, ISearchCardData, ITmdbMediaItem} from './searchTypes';
 

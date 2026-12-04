@@ -12,23 +12,22 @@ import {
 	FaTimes,
 } from 'react-icons/fa';
 import {MdAdminPanelSettings, MdLiveTv, MdSettings} from 'react-icons/md';
-import {useBem, useDispatch, useSelector} from '@steroidsjs/core/hooks';
-import {goToRoute} from '@steroidsjs/core/actions/router';
-import {openModal} from '@steroidsjs/core/actions/modal';
-import {logout} from '@steroidsjs/core/actions/auth';
+import {useBem, useDispatch, useSelector} from 'application/hooks';
+import {useGoToRoute} from 'routing/navigation';
+import {openModal} from 'reducers/dialogs';
+import {logout} from 'actions/auth';
 
 import useWindowDimensions from '../../../hooks/useWindowDimensions';
-import {getUser} from '@steroidsjs/core/reducers/auth';
-import {collapseSidebar, toggleSidebar} from '../../../actions/modals';
-import {getSidebarIsCollapsed, getSidebarIsOpen} from '../../../reducers/modals';
-import {goToRouteWithParams} from '../../../actions/router';
+import {getUser} from 'reducers/auth';
+import {collapseSidebar, getSidebarIsCollapsed, getSidebarIsOpen, toggleSidebar} from 'reducers/ui';
 import {
 	ROUTE_CALENDAR,
 	ROUTE_RANDOMIZER,
+	ROUTE_ROOT,
 	ROUTE_SETTINGS,
 	ROUTE_UNWATCHED,
 	ROUTE_USER,
-} from '../../../routes';
+} from 'routing/paths';
 import LoginForm from '../../../modals/LoginForm';
 import RegisterForm from '../../../modals/RegisterForm';
 import './sidebar.scss';
@@ -49,6 +48,7 @@ const DJANGO_ADMIN_URL = 'https://django-admin.your-interests.ru/admin/';
 export function Sidebar(props: {className?: string}) {
 	const bem = useBem('sidebar');
 	const dispatch = useDispatch();
+	const goToRoute = useGoToRoute();
 	const {width} = useWindowDimensions();
 	const user = useSelector(getUser);
 	const sidebarIsCollapsed = useSelector(getSidebarIsCollapsed);
@@ -62,27 +62,28 @@ export function Sidebar(props: {className?: string}) {
 	}, [dispatch, isMobile]);
 
 	const openProfile = useCallback(() => {
-		dispatch(goToRoute(ROUTE_USER, {userId: user?.id}));
+		goToRoute(ROUTE_USER, {userId: user?.id});
 		closeSidebarOnMobile();
-	}, [closeSidebarOnMobile, dispatch, user?.id]);
+	}, [closeSidebarOnMobile, goToRoute, user?.id]);
 
 	const openFriends = useCallback(() => {
-		dispatch(goToRouteWithParams(ROUTE_USER, {
+		goToRoute(ROUTE_USER, {
 			userId: user?.id,
 			tab: 'friends',
-		}));
+		}, false, true);
 		closeSidebarOnMobile();
-	}, [closeSidebarOnMobile, dispatch, user?.id]);
+	}, [closeSidebarOnMobile, goToRoute, user?.id]);
 
 	const openRoute = useCallback((route: string) => {
-		dispatch(goToRoute(route));
+		goToRoute(route);
 		closeSidebarOnMobile();
-	}, [closeSidebarOnMobile, dispatch]);
+	}, [closeSidebarOnMobile, goToRoute]);
 
 	const logoutAction = useCallback(() => {
 		dispatch(logout());
+		goToRoute(ROUTE_ROOT);
 		closeSidebarOnMobile();
-	}, [closeSidebarOnMobile, dispatch]);
+	}, [closeSidebarOnMobile, dispatch, goToRoute]);
 
 	const openLogin = useCallback(() => {
 		dispatch(openModal(LoginForm));

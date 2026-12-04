@@ -2,7 +2,7 @@ import useSavedValues from 'hooks/useSavedValues';
 import useUnsavedChanges, {STATUS_RESET_MESSAGE} from 'hooks/useUnsavedChanges';
 import useSerialUpdates from 'hooks/useSerialUpdates';
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
-import LoadingOverlay from "react-loading-overlay";
+import LoadingOverlay from 'ui/LoadingOverlay/LoadingOverlay';
 import {SiThemoviedatabase} from 'react-icons/si';
 
 import SaveDock from '../../shared/SaveDock';
@@ -19,20 +19,20 @@ import AddToCollectionButton from '../../shared/AddToCollectionButton';
 import ItemCollectionsBlock from '../../shared/ItemCollectionsBlock';
 
 import "./movie-page.scss";
-import {useBem, useDispatch, useFetch, useSelector} from '@steroidsjs/core/hooks';
-import {getUser} from '@steroidsjs/core/reducers/auth';
-import {getRouteParam} from '@steroidsjs/core/reducers/router';
-import {Loader} from '@steroidsjs/core/ui/layout';
-import {openModal} from '@steroidsjs/core/actions/modal';
+import {useBem, useDispatch, useFetch, useSelector} from 'application/hooks';
+import {getUser} from 'reducers/auth';
+import {useParams} from 'react-router';
+import Loader from 'ui/Loader/Loader';
+import {openModal} from 'reducers/dialogs';
 import LoginForm from '../../modals/LoginForm';
-import {TextField} from '@steroidsjs/core/ui/form';
+import {TextField} from 'ui/form';
 
 export function MoviePage() {
 	const bem = useBem('movie-page');
 	const pageRef = useRef<HTMLDivElement>(null);
 	const user = useSelector(getUser);
 	const dispatch = useDispatch();
-	const movieId = useSelector(state => getRouteParam(state, 'movieId'));
+	const movieId = useParams().movieId;
 	const [review, setReview] = useState("");
 	const [userStatus, setUserStatus] = useState("Не смотрел");
 	const [userRate, setUserRate] = useState(0);

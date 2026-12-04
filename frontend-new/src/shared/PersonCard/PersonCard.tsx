@@ -1,10 +1,10 @@
-import React from 'react';
-import {Link} from '@steroidsjs/core/ui/nav';
-import {useBem} from '@steroidsjs/core/hooks';
+import {Link} from 'react-router';
 
-import {ROUTE_PERSON} from '../../routes';
+import {useBem} from 'application/hooks';
+import {getRouteHref} from 'routing/navigation';
+import {ROUTE_PERSON} from 'routing/paths';
+
 import {getDefaultAvatarUrl} from '../avatar';
-
 import './person-card.scss';
 
 export interface IPersonCardItem {
@@ -31,9 +31,8 @@ export default function PersonCard(props: IPersonCardProps) {
 
 	return (
 		<Link
-			className={[bem.block({compact: props.compact}), props.className].filter(Boolean).join(' ')}
-			toRoute={ROUTE_PERSON}
-			toRouteParams={{personId: props.person.id}}
+			className={bem(bem.block({compact: props.compact}), props.className)}
+			to={getRouteHref(ROUTE_PERSON, {personId: props.person.id})}
 			onClick={props.onClick}
 		>
 			<span className={bem.element('portrait')}>

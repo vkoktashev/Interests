@@ -1,8 +1,8 @@
 import React, {useMemo} from 'react';
-import {useBem, useFetch} from '@steroidsjs/core/hooks';
-import {Link} from '@steroidsjs/core/ui/nav';
+import {useBem, useFetch} from 'application/hooks';
+import {Link} from 'ui/Link';
 
-import {ROUTE_COLLECTION, ROUTE_USER} from '../../routes';
+import {ROUTE_COLLECTION, ROUTE_USER} from 'routing/paths';
 import './item-collections-block.scss';
 
 type TCollectionMediaType = 'game' | 'movie' | 'show';

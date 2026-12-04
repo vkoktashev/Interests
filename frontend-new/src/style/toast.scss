@@ -2,31 +2,58 @@
 @import "breakpoints";
 
 .NotificationsView {
+    position: fixed;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
     width: min(460px, calc(100vw - 32px));
     min-width: 0;
     pointer-events: none;
 
-    &.NotificationsView_top-right {
+    &_top-right {
         top: 76px;
         right: 16px;
     }
 
+    &_top-left { top: 76px; left: 16px; }
+    &_bottom-left { bottom: 16px; left: 16px; }
+    &_bottom-right { bottom: 16px; right: 16px; }
+
     @media (max-width: $mobile-width) {
         width: calc(100vw - 16px);
 
-        &.NotificationsView_top-right {
-            top: 72px;
-            right: 8px;
-        }
+        &_top-right, &_top-left { top: 72px; }
+
+        &_top-right, &_bottom-right { right: 8px; }
+        &_top-left, &_bottom-left { left: 8px; }
     }
 }
 
 .NotificationsItemView {
     width: 100%;
     pointer-events: auto;
+
+    @media (prefers-reduced-motion: no-preference) {
+        animation: notification-appear 0.2s ease-out;
+        transition: opacity 0.16s ease-in;
+    }
+
+    &_closing {
+        opacity: 0;
+        pointer-events: none;
+    }
+}
+
+@keyframes notification-appear {
+    from { opacity: 0; }
+    to { opacity: 1; }
 }
 
 .NotificationsItemView .AlertView {
+    display: flex;
+    align-items: center;
+    gap: 8px;
     box-sizing: border-box;
     width: 100%;
     padding: 14px 16px;
@@ -47,6 +74,8 @@
     }
 
     .AlertView__text-block {
+        min-width: 0;
+        flex: 1;
         color: $newText3;
     }
 

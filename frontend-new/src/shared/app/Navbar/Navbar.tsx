@@ -4,21 +4,21 @@ import { FaBars, FaUserCircle, FaSignInAlt, FaSearch, FaTimes } from 'react-icon
 import useWindowDimensions from '../../../hooks/useWindowDimensions';
 import SearchInput from './views/SearchInput';
 
-import {useBem, useDispatch, useSelector} from '@steroidsjs/core/hooks';
-import {getUser} from '@steroidsjs/core/reducers/auth';
-import {goToRoute} from '@steroidsjs/core/actions/router';
-import {openModal} from '@steroidsjs/core/actions/modal';
-import {Button} from '@steroidsjs/core/ui/form';
+import {useBem, useDispatch, useSelector} from 'application/hooks';
+import {getUser} from 'reducers/auth';
+import {useGoToRoute} from 'routing/navigation';
+import {openModal} from 'reducers/dialogs';
+import {Button} from 'ui/form';
 import LoginForm from '../../../modals/LoginForm';
-import {ROUTE_ROOT, ROUTE_SEARCH, ROUTE_USER} from '../../../routes';
-import {toggleSidebar} from '../../../actions/modals';
+import {ROUTE_ROOT, ROUTE_SEARCH, ROUTE_USER} from 'routing/paths';
+import {toggleSidebar} from 'reducers/ui';
 import './navbar.scss';
-import {goToRouteWithParams} from '../../../actions/router';
 
 const MOBILE_BREAKPOINT = 600;
 
 export function Navbar(props: any) {
 	const dispatch = useDispatch();
+	const goToRoute = useGoToRoute();
 	const bem = useBem('navbar');
 	const { width } = useWindowDimensions();
 	const user = useSelector(getUser);
@@ -49,22 +49,22 @@ export function Navbar(props: any) {
 	const onSearchSubmit = useCallback((event: FormEvent, value: string) => {
 		event.preventDefault();
 		closeOnMobile();
-		dispatch(goToRouteWithParams(ROUTE_SEARCH, {
+		goToRoute(ROUTE_SEARCH, {
 			query: value,
-		}));
-	}, [closeOnMobile, dispatch]);
+		}, false, true);
+	}, [closeOnMobile, goToRoute]);
 
 	const onUserClick = useCallback(() => {
-		dispatch(goToRoute(ROUTE_USER, {
+		goToRoute(ROUTE_USER, {
 			userId: user?.id,
-		}));
+		});
 		closeOnMobile();
-	}, [closeOnMobile, dispatch, user?.id]);
+	}, [closeOnMobile, goToRoute, user?.id]);
 
 	const onTitleClick = useCallback(() => {
-		dispatch(goToRoute(ROUTE_ROOT));
+		goToRoute(ROUTE_ROOT);
 		closeOnMobile();
-	}, [closeOnMobile, dispatch]);
+	}, [closeOnMobile, goToRoute]);
 
 	return (
 		<div className={bem(bem.block(), props.className)}>

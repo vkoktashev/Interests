@@ -1,12 +1,10 @@
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
-import LoadingOverlay from 'react-loading-overlay';
-import {Form, InputField} from '@steroidsjs/core/ui/form';
-import Pagination from '@steroidsjs/core/ui/list/Pagination/Pagination';
-import {formChange} from '@steroidsjs/core/actions/form';
-import {getFormValues} from '@steroidsjs/core/reducers/form';
-import {getRouteParams} from '@steroidsjs/core/reducers/router';
-import {useComponents, useDispatch, useSelector} from '@steroidsjs/core/hooks';
-import {push, replace} from 'connected-react-router';
+import {useForm} from 'react-hook-form';
+import LoadingOverlay from 'ui/LoadingOverlay/LoadingOverlay';
+import {Form, InputField} from 'ui/form';
+import Pagination from 'ui/Pagination/Pagination';
+import {useComponents} from 'application/hooks';
+import {useNavigate, useSearchParams} from 'react-router';
 import CategoriesTab from '../../shared/CategoriesTab';
 import GameCards from './views/GameCards';
 import MovieCards from './views/MovieCards';
@@ -46,7 +44,6 @@ import './search-page.scss';
 const PAGE_SIZE = 12;
 const TMDB_PAGE_SIZE = 20;
 const TMDB_MAX_PAGES = 500;
-const SEARCH_PAGE_FORM = 'search_page_form';
 const GAME_TYPES_STORAGE_KEY = 'search.gameTypes';
 const PLATFORMS_STORAGE_KEY = 'search.platforms';
 
@@ -122,18 +119,6 @@ function normalizeQuery(value: unknown): string {
 	return String(value).trim();
 }
 
-function decodeQueryParam(value: unknown): string {
-	if (!value) {
-		return '';
-	}
-	const rawValue = String(value).replace(/\+/g, ' ');
-	try {
-		return decodeURIComponent(rawValue);
-	} catch {
-		return rawValue;
-	}
-}
-
 function getCategory(value: unknown): TSearchCategory {
 	if (SEARCH_CATEGORIES.includes(value as TSearchCategory)) {
 		return value as TSearchCategory;
@@ -162,7 +147,7 @@ function normalizeGameTypes(values: number[]): number[] {
 }
 
 function parseGameTypes(value: string): number[] | null {
-	const normalizedValue = decodeQueryParam(value);
+	const normalizedValue = normalizeQuery(value);
 	if (normalizedValue === 'none') {
 		return [];
 	}
@@ -244,7 +229,7 @@ function normalizePlatformIds(values: number[]): number[] {
 }
 
 function parsePlatformIds(value: string): number[] | null {
-	const normalizedValue = decodeQueryParam(value);
+	const normalizedValue = normalizeQuery(value);
 	if (normalizedValue === 'none') {
 		return [];
 	}
@@ -364,21 +349,35 @@ function resolveTotalWithHasNext(itemsLength: number, page: number, hasNext: boo
 }
 
 function SearchPage() {
-	const dispatch = useDispatch();
+	const navigate = useNavigate();
 	const {http} = useComponents();
 
-	const routeParams = useSelector(getRouteParams) || {};
-	const queryFromRoute = normalizeQuery(decodeQueryParam(routeParams.query));
-	const activeCategory = getCategoryBySlug(routeParams.category);
+	const [searchParams] = useSearchParams();
+	const queryFromRoute = normalizeQuery(searchParams.get('query'));
+	const activeCategory = getCategoryBySlug(searchParams.get('category'));
 	const isMediaCategory = isMediaSearchCategory(activeCategory);
-	const page = getPage(routeParams.page);
+	const page = getPage(searchParams.get('page'));
 	const currentPage = isMediaCategory ? Math.min(page, TMDB_MAX_PAGES) : page;
-	const selectedGameTypes = useMemo(() => getGameTypes(routeParams.game_types), [routeParams.game_types]);
-	const selectedPlatformIds = useMemo(() => getPlatformIds(routeParams.platforms), [routeParams.platforms]);
-	const {year, genre, original_language, min_rating, sort} = routeParams;
-	const mediaFilters = useMemo(() => readMediaFilters({year, genre, original_language, min_rating, sort}),
-		[year, genre, original_language, min_rating, sort]);
-	const queryInput = useSelector(state => getFormValues(state, SEARCH_PAGE_FORM)?.query) ?? queryFromRoute;
+	const gameTypesParam = searchParams.get('game_types');
+	const platformsParam = searchParams.get('platforms');
+	const selectedGameTypes = useMemo(() => getGameTypes(gameTypesParam), [gameTypesParam]);
+	const selectedPlatformIds = useMemo(() => getPlatformIds(platformsParam), [platformsParam]);
+	const year = searchParams.get('year');
+	const genre = searchParams.get('genre');
+	const originalLanguage = searchParams.get('original_language');
+	const minRating = searchParams.get('min_rating');
+	const sort = searchParams.get('sort');
+	const mediaFilters = useMemo(() => readMediaFilters({
+		year,
+		genre,
+		original_language: originalLanguage,
+		min_rating: minRating,
+		sort,
+	}), [year, genre, originalLanguage, minRating, sort]);
+	const form = useForm<Pick<ISearchFormValues, 'query' | 'platformIds'>>({
+		defaultValues: {query: queryFromRoute, platformIds: selectedPlatformIds},
+	});
+	const {reset} = form;
 	const hasSearch = isMediaCategory || Boolean(queryFromRoute);
 	const searchValues = useMemo(() => ({
 		query: queryFromRoute,
@@ -570,15 +569,14 @@ function SearchPage() {
 	}, [clearResults, searchGames, searchMedia, searchPeople, searchUsers]);
 
 	const navigateToSearch = useCallback((values: ISearchFormValues, isReplace = false) => {
-		const action = isReplace ? replace : push;
-		dispatch(action(buildSearchUrl(values)));
-	}, [dispatch]);
+		navigate(buildSearchUrl(values), {replace: isReplace});
+	}, [navigate]);
 
 	const submitQuery = useCallback((query: string) => {
 		navigateToSearch({...searchValues, query, page: 1});
 	}, [navigateToSearch, searchValues]);
 
-	const submitSearch = useCallback((values: Pick<ISearchFormValues, 'query'>) => {
+	const submitSearch = useCallback((values: Pick<ISearchFormValues, 'query' | 'platformIds'>) => {
 		submitQuery(values.query);
 	}, [submitQuery]);
 
@@ -620,14 +618,8 @@ function SearchPage() {
 	}, [navigateToSearch, searchValues, selectedPlatformIds]);
 
 	useEffect(() => {
-		dispatch(formChange(SEARCH_PAGE_FORM, {
-			query: queryFromRoute,
-			page: currentPage,
-			activeCategory,
-			gameTypes: selectedGameTypes,
-			platformIds: selectedPlatformIds,
-		}));
-	}, [activeCategory, currentPage, dispatch, queryFromRoute, selectedGameTypes, selectedPlatformIds]);
+		reset({query: queryFromRoute, platformIds: selectedPlatformIds});
+	}, [activeCategory, queryFromRoute, reset, selectedPlatformIds]);
 
 	useEffect(() => {
 		void runSearch(searchValues);
@@ -672,60 +664,46 @@ function SearchPage() {
 	return (
 		<div className='search-page'>
 			<div className='search-page__body'>
-				<Form
-					formId={SEARCH_PAGE_FORM}
-					className='search-page__form'
-					initialValues={{
-						query: queryFromRoute,
-						page: currentPage,
-						activeCategory,
-						gameTypes: selectedGameTypes,
-						platformIds: selectedPlatformIds,
-					}}
-					onSubmit={submitSearch}
-					useRedux
-				>
+				<div className='search-page__form'>
 					<div className='search-page__form-head'>
 						<div>
 							<h1 className='search-page__title'>Поиск</h1>
 							<p className='search-page__subtitle'>Найдите игры, фильмы, сериалы, людей и пользователей</p>
 						</div>
 					</div>
-					<div className='search-page__input-wrap'>
-						<InputField
-							attribute='query'
-							inputProps={{onKeyDown: submitSearchOnEnter}}
-							label={__('Что ищем')}
-						/>
-					</div>
-					{activeCategory === 'Игры' && (
-						<GameFilters
-							platforms={platforms}
-							selectedPlatformIds={selectedPlatformIds}
-							selectedTypeIds={selectedGameTypes}
-							onPlatformChange={changePlatforms}
-							onTypeChange={changeGameType}
-						/>
-					)}
+					<Form methods={form} onSubmit={submitSearch}>
+						<div className='search-page__input-wrap'>
+							<InputField
+								name='query'
+								inputProps={{onKeyDown: submitSearchOnEnter}}
+								label={__('Что ищем')}
+							/>
+						</div>
+						{activeCategory === 'Игры' && (
+							<GameFilters
+								platforms={platforms}
+								selectedPlatformIds={selectedPlatformIds}
+								selectedTypeIds={selectedGameTypes}
+								onPlatformChange={changePlatforms}
+								onTypeChange={changeGameType}
+							/>
+						)}
+					</Form>
 					{isMediaSearchCategory(activeCategory) && (
 						<MediaFilters
 							key={activeCategory}
 							category={activeCategory}
-							hasTitleQuery={Boolean(normalizeQuery(queryInput))}
+							hasTitleQuery={Boolean(queryFromRoute)}
 							filters={mediaFilters}
-							onApply={filters => navigateToSearch({
+							onChange={filters => navigateToSearch({
 								...searchValues,
-								query: normalizeQuery(queryInput),
 								page: 1,
 								mediaFilters: readMediaFilters(filters),
 							})}
-							onBrowse={() => {
-								dispatch(formChange(SEARCH_PAGE_FORM, {query: ''}));
-								submitQuery('');
-							}}
+							onBrowse={() => submitQuery('')}
 						/>
 					)}
-				</Form>
+				</div>
 
 				<CategoriesTab
 					className='search-page__tabs'
@@ -738,6 +716,7 @@ function SearchPage() {
 						}
 						navigateToSearch({
 							...searchValues,
+							query: form.getValues('query'),
 							activeCategory: normalizedCategory,
 							page: 1,
 							mediaFilters: EMPTY_MEDIA_FILTERS,

@@ -1,9 +1,12 @@
 import axios, {AxiosRequestConfig, AxiosResponse, CancelToken, Method, ResponseType} from 'axios';
-import {setUser} from '@steroidsjs/core/actions/auth';
-import {showNotification} from '@steroidsjs/core/actions/notifications';
-import type {IComponents} from '@steroidsjs/core/providers/ComponentsProvider';
+import type ClientStorage from './ClientStorage';
 
 import AuthSession, {IAuthSession} from './AuthSession';
+
+interface IHttpServices {
+    clientStorage: ClientStorage,
+    onSessionExpired: () => void,
+}
 
 const REFRESH_PATH = '/users/auth/refresh-token/';
 const REFRESH_TIMEOUT_MS = 10000;
@@ -66,7 +69,7 @@ export default class HttpComponent {
 
     private expired: {sessionId: string, error: Error,} | null = null;
 
-    constructor(private readonly components: IComponents, config: {apiUrl?: string,} = {}) {
+    constructor(private readonly components: IHttpServices, config: {apiUrl?: string,} = {}) {
         const origin = typeof window === 'undefined' ? '' : window.location.origin;
         this.apiUrl = (config.apiUrl || origin).replace(/\/+$/, '');
         this.session = new AuthSession(components.clientStorage);
@@ -207,7 +210,7 @@ export default class HttpComponent {
         // Web Locks also coalesce refreshes from different tabs where the browser supports them.
         const locks = typeof navigator === 'undefined' ? undefined : navigator.locks;
         const renew = () => this.requestNewTokens(current);
-        const pending = locks ? locks.request(REFRESH_LOCK, renew) as Promise<IAuthSession> : renew();
+        const pending = locks ? Promise.resolve(locks.request(REFRESH_LOCK, renew)) : renew();
         const promise = pending.finally(() => {
             if (this.refreshing?.promise === promise) {
                 this.refreshing = null;
@@ -275,11 +278,7 @@ export default class HttpComponent {
             sessionId: session.id,
             error: sessionError,
         };
-        this.components.store.dispatch(setUser(null));
-        this.components.store.dispatch(showNotification(
-            'Сессия истекла. Войдите снова.',
-            'error',
-        ));
+        this.components.onSessionExpired();
         return sessionError;
     }
 }

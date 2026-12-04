@@ -1,10 +1,11 @@
-import React, {useMemo, useState} from 'react';
-import {Button, DropDownField, Form, InputField} from '@steroidsjs/core/ui/form';
-import {Loader} from '@steroidsjs/core/ui/layout';
-import {useBem, useFetch} from '@steroidsjs/core/hooks';
+import React, {useMemo} from 'react';
+import {useForm, useWatch} from 'react-hook-form';
+import {Button, DropDownField, Form, InputField} from 'ui/form';
+import Loader from 'ui/Loader/Loader';
+import {useBem, useFetch} from 'application/hooks';
 import CollectionCard, {ICollection} from '../../../../shared/CollectionCard/CollectionCard';
 
-import {ROUTE_COLLECTION_CREATE} from '../../../index';
+import {ROUTE_COLLECTION_CREATE} from 'routing/paths';
 import './collections-block.scss';
 
 interface ICollectionsBlockProps {
@@ -19,12 +20,10 @@ const SORT_OPTIONS = [
 	{id: '-created_at', label: 'По созданию: новые'},
 	{id: 'created_at', label: 'По созданию: старые'},
 ];
-const SORT_FORM_ID = 'profile_collections_sort';
-
 function CollectionsBlock(props: ICollectionsBlockProps) {
 	const bem = useBem('profile-collections');
-	const [ordering, setOrdering] = useState('-updated_at');
-	const [query, setQuery] = useState('');
+	const form = useForm({defaultValues: {ordering: '-updated_at', query: ''}});
+	const [ordering, query] = useWatch({control: form.control, name: ['ordering', 'query']});
 	const fetchConfig = useMemo(() => props.isAvailable ? ({
 		url: `/collections/?author_id=${props.userId}&progress_user_id=${props.userId}&ordering=${ordering}`,
 		method: 'get',
@@ -46,25 +45,18 @@ function CollectionsBlock(props: ICollectionsBlockProps) {
 	return (
 		<div className={bem.block()}>
 			<Form
-				formId={SORT_FORM_ID}
+				methods={form}
 				className={bem.element('toolbar')}
-				initialValues={{ordering, query}}
-				onChange={values => {
-					setOrdering(values.ordering || '-updated_at');
-					setQuery(values.query || '');
-				}}
-				onBeforeSubmit={() => false}
-				useRedux
 			>
 				<InputField
-					attribute='query'
+					name='query'
 					label='Поиск по названию'
 					placeholder='Название подборки'
 					className={bem.element('search-field')}
 				/>
 				<div className={bem.element('toolbar-actions')}>
 					<DropDownField
-						attribute='ordering'
+						name='ordering'
 						label='Сортировка'
 						items={SORT_OPTIONS}
 						className={bem.element('sort-field')}

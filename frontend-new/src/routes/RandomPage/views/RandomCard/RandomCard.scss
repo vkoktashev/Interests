@@ -4,7 +4,6 @@
 
 .RandomCard {
   display: grid;
-  grid-template-columns: 160px minmax(0, 1fr);
   gap: 1.5rem;
   align-items: center;
   width: 100%;
@@ -31,24 +30,27 @@
     }
   }
 
-  @media(max-width: $tablet-width) {
-    grid-template-columns: 140px minmax(0, 1fr);
+  &_has-poster {
+    grid-template-columns: 160px minmax(0, 1fr);
+
+    @media(max-width: $tablet-width) {
+      grid-template-columns: 140px minmax(0, 1fr);
+    }
+
+    @media(max-width: 480px) {
+      grid-template-columns: 110px minmax(0, 1fr);
+      gap: 0.9rem;
+    }
+
+    @media(max-width: 420px) {
+      grid-template-columns: 1fr;
+      justify-items: center;
+      text-align: center;
+      gap: 0.75rem;
+    }
   }
 
-  @media(max-width: 560px) {
-    grid-template-columns: 110px minmax(0, 1fr);
-    gap: 0.9rem;
-    align-items: start;
-  }
-
-  @media(max-width: 420px) {
-    grid-template-columns: 1fr;
-    justify-items: center;
-    text-align: center;
-    gap: 0.75rem;
-  }
-
-  &__link {
+  &__title {
     @include headline5;
     color: $newText3;
     display: inline-flex;
@@ -57,7 +59,6 @@
     max-width: 100%;
     white-space: normal;
     overflow-wrap: anywhere;
-    word-break: break-word;
 
     @media(max-width: 480px) {
       font-size: 1.1rem;
@@ -70,19 +71,9 @@
     flex-wrap: wrap;
     gap: 8px 10px;
     min-width: 0;
-  }
 
-  .AppButtonView,
-  .AppButtonView__link,
-  .AppButtonView__text {
-    min-width: 0;
-    max-width: 100%;
-    width: auto;
-  }
-
-  .AppButtonView__text {
-    white-space: normal;
-    overflow-wrap: anywhere;
-    word-break: break-word;
+    @media(max-width: 420px) {
+      justify-content: center;
+    }
   }
 }
