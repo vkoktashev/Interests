@@ -15,7 +15,7 @@
     transition: background-color 0.2s ease;
 
     &:hover {
-        background-color: rgba(colors.$newBackground2, 0.72);
+        background-color: colors.alpha(colors.$newBackground2, 0.72);
     }
 
     &:hover > &__delete-button {
@@ -48,7 +48,7 @@
         border-radius: 9px;
         overflow: hidden;
         text-decoration: none;
-        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.09);
+        box-shadow: inset 0 0 0 1px colors.alpha(colors.$ink, 0.09);
 
         .AppButtonView__link,
         .AppButtonView__text {
@@ -80,26 +80,26 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        color: rgba(colors.$newText3, 0.78);
+        color: colors.alpha(colors.$newText3, 0.78);
         font-size: 24px;
 
         &_game {
-            background: linear-gradient(145deg, rgba(colors.$calendarGamesColor, 0.72), rgba(colors.$newBackground2, 0.96));
+            background: linear-gradient(145deg, rgba(colors.$calendarGamesColor, 0.72), colors.alpha(colors.$newBackground2, 0.96));
         }
 
         &_movie {
-            background: linear-gradient(145deg, rgba(colors.$calendarMoviesColor, 0.72), rgba(colors.$newBackground2, 0.96));
+            background: linear-gradient(145deg, rgba(colors.$calendarMoviesColor, 0.72), colors.alpha(colors.$newBackground2, 0.96));
         }
 
         &_show,
         &_season,
         &_episode {
-            background: linear-gradient(145deg, rgba(colors.$calendarEpisodesColor, 0.72), rgba(colors.$newBackground2, 0.96));
+            background: linear-gradient(145deg, rgba(colors.$calendarEpisodesColor, 0.72), colors.alpha(colors.$newBackground2, 0.96));
         }
 
         &_person,
         &_user {
-            background: linear-gradient(145deg, rgba(colors.$newAccent2, 0.56), rgba(colors.$newBackground2, 0.96));
+            background: linear-gradient(145deg, colors.alpha(colors.$newAccent2, 0.56), colors.alpha(colors.$newBackground2, 0.96));
         }
     }
 
@@ -158,7 +158,7 @@
         }
 
         &:hover {
-            border-bottom-color: rgba(colors.$newText3, 0.5);
+            border-bottom-color: colors.alpha(colors.$newText3, 0.5);
         }
     }
 
@@ -233,7 +233,7 @@
     }
 
     &_compact:hover {
-        background-color: rgba(63, 64, 65, 0.22);
+        background-color: colors.alpha(colors.$newBackground3, 0.22);
     }
 
     &_compact &__time {

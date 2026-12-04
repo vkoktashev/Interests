@@ -6,9 +6,9 @@
     max-width: 100%;
     padding: 4px 8px;
     overflow: hidden;
-    border: 1px solid rgba(colors.$newText3, 0.12);
+    border: 1px solid colors.alpha(colors.$newText3, 0.12);
     border-radius: 999px;
-    background: rgba(colors.$newBackground1, 0.82);
+    background: colors.alpha(colors.$newBackground1, 0.82);
     color: colors.$newText3;
     font-size: 0.72rem;
     font-weight: 600;
@@ -23,43 +23,43 @@
     }
 
     &_planned {
-        border-color: rgba(79, 93, 234, 0.4);
+        border-color: colors.alpha(colors.$newAccent2, 0.4);
         background:
-            linear-gradient(rgba(79, 93, 234, 0.18), rgba(79, 93, 234, 0.18)),
-            rgba(colors.$newBackground1, 0.82);
-        color: #cbd5ff;
+            linear-gradient(colors.alpha(colors.$newAccent2, 0.18), colors.alpha(colors.$newAccent2, 0.18)),
+            colors.alpha(colors.$newBackground1, 0.82);
+        color: colors.$accentText;
     }
 
     &_done {
         border-color: rgba(52, 211, 153, 0.36);
         background:
             linear-gradient(rgba(52, 211, 153, 0.14), rgba(52, 211, 153, 0.14)),
-            rgba(colors.$newBackground1, 0.82);
-        color: #bbf7d0;
+            colors.alpha(colors.$newBackground1, 0.82);
+        color: colors.$successText;
     }
 
     &_progress {
         border-color: rgba(250, 204, 21, 0.34);
         background:
             linear-gradient(rgba(250, 204, 21, 0.12), rgba(250, 204, 21, 0.12)),
-            rgba(colors.$newBackground1, 0.82);
-        color: #fde68a;
+            colors.alpha(colors.$newBackground1, 0.82);
+        color: colors.$warningText;
     }
 
     &_stopped {
         border-color: rgba(248, 113, 113, 0.34);
         background:
             linear-gradient(rgba(248, 113, 113, 0.12), rgba(248, 113, 113, 0.12)),
-            rgba(colors.$newBackground1, 0.82);
-        color: #fecaca;
+            colors.alpha(colors.$newBackground1, 0.82);
+        color: colors.$dangerText;
     }
 
     &_earlyAccess {
         border-color: rgba(251, 146, 60, 0.5);
         background:
             linear-gradient(rgba(251, 146, 60, 0.18), rgba(251, 146, 60, 0.18)),
-            rgba(colors.$newBackground1, 0.86);
-        color: #fed7aa;
+            colors.alpha(colors.$newBackground1, 0.86);
+        color: colors.$bronzeText;
         box-shadow: 0 0 0 1px rgba(251, 146, 60, 0.05);
     }
 }

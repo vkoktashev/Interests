@@ -21,10 +21,10 @@
         width: 100%;
         padding: 16px;
         border-radius: 12px;
-        border: 1px dashed rgba(255, 255, 255, 0.14);
+        border: 1px dashed colors.alpha(colors.$ink, 0.14);
         color: colors.$newText2;
         text-align: center;
-        background: rgba(255, 255, 255, 0.02);
+        background: colors.alpha(colors.$ink, 0.02);
     }
 
     @media (max-width: 760px) {

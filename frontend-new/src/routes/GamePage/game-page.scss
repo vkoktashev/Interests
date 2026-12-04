@@ -27,8 +27,8 @@
       position: absolute;
       inset: 0;
       background:
-        radial-gradient(circle at 15% 10%, rgba(colors.$newAccent2, 0.2), transparent 60%),
-        linear-gradient(180deg, rgba(4, 4, 5, 0.28), rgba(4, 4, 5, 0.62));
+        radial-gradient(circle at 15% 10%, colors.alpha(colors.$newAccent2, 0.2), transparent 60%),
+        linear-gradient(180deg, colors.alpha(colors.$newBackground1, 0.28), colors.alpha(colors.$newBackground1, 0.62));
     }
   }
 
@@ -48,9 +48,9 @@
     align-items: stretch;
     padding: 16px;
     border-radius: 16px;
-    background: rgba(colors.$newBackground1, 0.72);
+    background: colors.alpha(colors.$newBackground1, 0.72);
     backdrop-filter: blur(10px);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    border-bottom: 1px solid colors.alpha(colors.$ink, 0.06);
   }
 
   &__poster {
@@ -59,9 +59,9 @@
     align-self: start;
     border-radius: 14px;
     overflow: hidden;
-    background: rgba(255, 255, 255, 0.02);
-    border: 1px solid rgba(255, 255, 255, 0.06);
-    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.28);
+    background: colors.alpha(colors.$ink, 0.02);
+    border: 1px solid colors.alpha(colors.$ink, 0.06);
+    box-shadow: 0 16px 40px colors.alpha(colors.$shadow, 0.28);
   }
 
   &__poster-image {
@@ -114,8 +114,8 @@
     align-items: center;
     justify-content: center;
     border-radius: 10px;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid colors.alpha(colors.$ink, 0.1);
+    background: colors.alpha(colors.$ink, 0.03);
     color: colors.$newText2;
     cursor: pointer;
     transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
@@ -123,8 +123,8 @@
     &:hover {
       transform: translateY(-1px);
       color: colors.$newText3;
-      border-color: rgba(colors.$newAccent2, 0.36);
-      background: rgba(colors.$newAccent2, 0.12);
+      border-color: colors.alpha(colors.$newAccent2, 0.36);
+      background: colors.alpha(colors.$newAccent2, 0.12);
     }
   }
 
@@ -146,10 +146,10 @@
     flex-direction: column;
     gap: 12px;
     border-radius: 14px;
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    border: 1px solid colors.alpha(colors.$ink, 0.08);
     background:
-      linear-gradient(160deg, rgba(colors.$newAccent2, 0.08), rgba(colors.$newAccent1, 0.03)),
-      rgba(colors.$newBackground2, 0.78);
+      linear-gradient(160deg, colors.alpha(colors.$newAccent2, 0.08), colors.alpha(colors.$newAccent1, 0.03)),
+      colors.alpha(colors.$newBackground2, 0.78);
     padding: 14px;
   }
 
@@ -180,8 +180,8 @@
 
   &__time-to-beat {
     padding: 12px 0;
-    border-top: 1px solid rgba(255, 255, 255, 0.05);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    border-top: 1px solid colors.alpha(colors.$ink, 0.05);
+    border-bottom: 1px solid colors.alpha(colors.$ink, 0.05);
   }
 
   &__time-to-beat + &__resources {
@@ -194,7 +194,7 @@
     flex-direction: column;
     gap: 10px;
     padding-top: 2px;
-    border-top: 1px solid rgba(255, 255, 255, 0.05);
+    border-top: 1px solid colors.alpha(colors.$ink, 0.05);
   }
 
   &__stores {
@@ -246,8 +246,8 @@
     font-size: 0.9rem;
     line-height: 1.35;
     border-radius: 12px;
-    border: 1px dashed rgba(255, 255, 255, 0.1);
-    background: rgba(255, 255, 255, 0.02);
+    border: 1px dashed colors.alpha(colors.$ink, 0.1);
+    background: colors.alpha(colors.$ink, 0.02);
     padding: 10px 12px;
   }
 
@@ -259,8 +259,8 @@
     width: auto;
     max-width: 100%;
     border-radius: 999px;
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid colors.alpha(colors.$ink, 0.08);
+    background: colors.alpha(colors.$ink, 0.03);
     padding: 7px 10px;
     text-decoration: none;
     color: colors.$newText3;
@@ -276,8 +276,8 @@
     }
 
     &_igm:hover {
-      border-color: rgba(colors.$newAccent2, 0.35);
-      background: rgba(colors.$newAccent2, 0.12);
+      border-color: colors.alpha(colors.$newAccent2, 0.35);
+      background: colors.alpha(colors.$newAccent2, 0.12);
     }
   }
 
@@ -304,7 +304,7 @@
   }
 
   &__price-card-discount {
-    color: #c8f9e8;
+    color: colors.$successText;
     font-size: 0.66rem;
     line-height: 1;
     border-radius: 999px;
@@ -320,8 +320,8 @@
     align-items: center;
     justify-content: center;
     border-radius: 10px;
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid colors.alpha(colors.$ink, 0.08);
+    background: colors.alpha(colors.$ink, 0.03);
     color: colors.$newText2;
     text-decoration: none;
     transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
@@ -331,21 +331,21 @@
     }
 
     &_twitch:hover {
-      color: #ddd6fe;
+      color: colors.$violetText;
       border-color: rgba(145, 70, 255, 0.35);
       background: rgba(145, 70, 255, 0.12);
     }
 
     &_youtube:hover {
-      color: #fecaca;
+      color: colors.$dangerText;
       border-color: rgba(239, 68, 68, 0.35);
       background: rgba(239, 68, 68, 0.12);
     }
 
     &_hltb:hover {
       color: colors.$newText3;
-      border-color: rgba(colors.$newAccent2, 0.35);
-      background: rgba(colors.$newAccent2, 0.12);
+      border-color: colors.alpha(colors.$newAccent2, 0.35);
+      background: colors.alpha(colors.$newAccent2, 0.12);
     }
 
     &_redTigerino {
@@ -355,7 +355,7 @@
     }
 
     &_redTigerino:hover {
-      color: #fee2e2;
+      color: colors.$dangerText;
       border-color: rgba(239, 68, 68, 0.42);
       background: rgba(239, 68, 68, 0.16);
     }
@@ -384,8 +384,8 @@
     flex-direction: column;
     gap: 10px;
     border-radius: 14px;
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    background: rgba(colors.$newBackground2, 0.72);
+    border: 1px solid colors.alpha(colors.$ink, 0.08);
+    background: colors.alpha(colors.$newBackground2, 0.72);
     padding: 12px 14px;
   }
 
@@ -397,7 +397,7 @@
 
   &__actions-statuses {
     padding-top: 10px;
-    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    border-top: 1px solid colors.alpha(colors.$ink, 0.06);
   }
 
   &__rating {
@@ -413,7 +413,7 @@
   }
 
   &__overview {
-    background: rgba(colors.$newBackground2, 0.8);
+    background: colors.alpha(colors.$newBackground2, 0.8);
     padding: 16px;
     border-radius: 16px;
 
@@ -443,10 +443,10 @@
 
   &__content-card {
     border-radius: 14px;
-    border: 1px solid rgba(255, 255, 255, 0.07);
+    border: 1px solid colors.alpha(colors.$ink, 0.07);
     background:
-      linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0)),
-      rgba(colors.$newBackground1, 0.46);
+      linear-gradient(180deg, colors.alpha(colors.$ink, 0.02), colors.alpha(colors.$ink, 0)),
+      colors.alpha(colors.$newBackground1, 0.46);
     padding: 14px;
     min-width: 0;
   }
@@ -470,8 +470,8 @@
     font-size: 0.95rem;
     line-height: 1.45;
     border-radius: 12px;
-    border: 1px dashed rgba(255, 255, 255, 0.1);
-    background: rgba(255, 255, 255, 0.02);
+    border: 1px dashed colors.alpha(colors.$ink, 0.1);
+    background: colors.alpha(colors.$ink, 0.02);
     padding: 12px;
   }
 
@@ -512,8 +512,8 @@
   }
 
   &__overview-toggle {
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid colors.alpha(colors.$ink, 0.08);
+    background: colors.alpha(colors.$ink, 0.03);
     color: colors.$newText2;
     border-radius: 999px;
     padding: 7px 12px;
@@ -523,8 +523,8 @@
 
     &:hover {
       color: colors.$newText3;
-      border-color: rgba(colors.$newAccent2, 0.35);
-      background: rgba(colors.$newAccent2, 0.12);
+      border-color: colors.alpha(colors.$newAccent2, 0.35);
+      background: colors.alpha(colors.$newAccent2, 0.12);
     }
   }
 

@@ -11,56 +11,60 @@ export const CHART_COLORS = [
 	'#14b8a6',
 ];
 
+export function getArcLabelColor({color}: {color: string,}) {
+	return color === CHART_COLORS[0] || color === CHART_COLORS[1] ? '#fff' : '#192237';
+}
+
 export const nivoTheme = {
 	text: {
-		fill: '#f1f1fb',
+		fill: 'var(--color-text)',
 		fontSize: 12,
 	},
 	axis: {
 		domain: {
 			line: {
-				stroke: 'rgba(255, 255, 255, 0.16)',
+				stroke: 'color-mix(in srgb, var(--color-ink) 16%, transparent)',
 			},
 		},
 		ticks: {
 			line: {
-				stroke: 'rgba(255, 255, 255, 0.16)',
+				stroke: 'color-mix(in srgb, var(--color-ink) 16%, transparent)',
 			},
 			text: {
-				fill: '#a6a6ab',
+				fill: 'var(--color-text-muted)',
 				fontSize: 11,
 			},
 		},
 		legend: {
 			text: {
-				fill: '#a6a6ab',
+				fill: 'var(--color-text-muted)',
 				fontSize: 11,
 			},
 		},
 	},
 	grid: {
 		line: {
-			stroke: 'rgba(255, 255, 255, 0.08)',
+			stroke: 'color-mix(in srgb, var(--color-ink) 8%, transparent)',
 		},
 	},
 	tooltip: {
 		container: {
-			background: '#191a1b',
-			color: '#f1f1fb',
+			background: 'var(--color-surface)',
+			color: 'var(--color-text)',
 			fontSize: 12,
 			borderRadius: 10,
-			boxShadow: '0 8px 24px rgba(0, 0, 0, 0.35)',
-			border: '1px solid rgba(255, 255, 255, 0.08)',
+			boxShadow: '0 8px 24px color-mix(in srgb, var(--color-shadow) 35%, transparent)',
+			border: '1px solid color-mix(in srgb, var(--color-ink) 8%, transparent)',
 		},
 	},
 	labels: {
 		text: {
-			fill: '#f1f1fb',
+			fill: 'var(--color-text)',
 		},
 	},
 	legends: {
 		text: {
-			fill: '#a6a6ab',
+			fill: 'var(--color-text-muted)',
 		},
 	},
 };

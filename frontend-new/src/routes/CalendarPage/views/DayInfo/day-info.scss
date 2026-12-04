@@ -14,7 +14,7 @@
     &__category {
         margin-top: 12px;
         padding-top: 10px;
-        border-top: 1px solid rgba(255, 255, 255, 0.08);
+        border-top: 1px solid colors.alpha(colors.$ink, 0.08);
     }
 
     &__category-header {
@@ -56,8 +56,8 @@
 
         &:hover,
         &:focus-visible {
-            color: #c7d0ff;
-            border-color: rgba(199, 208, 255, 0.55);
+            color: colors.$accentText;
+            border-color: colors.alpha(colors.$accentText, 0.55);
             outline: none;
         }
     }
@@ -66,8 +66,8 @@
         margin-top: 12px;
         padding: 14px;
         border-radius: 10px;
-        border: 1px dashed rgba(255, 255, 255, 0.16);
-        background: rgba(255, 255, 255, 0.02);
+        border: 1px dashed colors.alpha(colors.$ink, 0.16);
+        background: colors.alpha(colors.$ink, 0.02);
         color: colors.$newText2;
         text-align: center;
     }

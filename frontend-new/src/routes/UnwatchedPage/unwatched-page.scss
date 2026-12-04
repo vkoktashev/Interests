@@ -16,11 +16,11 @@
         gap: 14px;
         margin-bottom: 1rem;
         padding: 1rem;
-        border: 1px solid rgba(79, 93, 234, 0.3);
+        border: 1px solid colors.alpha(colors.$newAccent2, 0.3);
         border-radius: 16px;
         background:
-            radial-gradient(circle at right top, rgba(79, 93, 234, 0.2), transparent 46%),
-            linear-gradient(145deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.01)),
+            radial-gradient(circle at right top, colors.alpha(colors.$newAccent2, 0.2), transparent 46%),
+            linear-gradient(145deg, colors.alpha(colors.$ink, 0.03), colors.alpha(colors.$ink, 0.01)),
             colors.$newBackground2;
     }
 
@@ -47,8 +47,8 @@
     &__stat {
         min-width: 90px;
         border-radius: 10px;
-        border: 1px solid rgba(255, 255, 255, 0.12);
-        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid colors.alpha(colors.$ink, 0.12);
+        background: colors.alpha(colors.$ink, 0.04);
         padding: 8px 10px;
         display: flex;
         flex-direction: column;
@@ -78,12 +78,12 @@
     }
 
     &__empty {
-        border: 1px dashed rgba(255, 255, 255, 0.14);
+        border: 1px dashed colors.alpha(colors.$ink, 0.14);
         border-radius: 14px;
         padding: 18px;
         text-align: center;
         color: colors.$newText2;
-        background: rgba(255, 255, 255, 0.02);
+        background: colors.alpha(colors.$ink, 0.02);
     }
 
     &__save-episodes-block {
@@ -94,10 +94,10 @@
         min-height: 56px;
         z-index: 1000;
         border-radius: 12px;
-        border: 1px solid rgba(79, 93, 234, 0.4);
+        border: 1px solid colors.alpha(colors.$newAccent2, 0.4);
         background:
-            linear-gradient(145deg, rgba(79, 93, 234, 0.22), rgba(79, 93, 234, 0.08)),
-            rgba(19, 20, 21, 0.95);
+            linear-gradient(145deg, colors.alpha(colors.$newAccent2, 0.22), colors.alpha(colors.$newAccent2, 0.08)),
+            colors.alpha(colors.$newBackground2, 0.95);
         display: flex;
         align-items: center;
         justify-content: space-between;

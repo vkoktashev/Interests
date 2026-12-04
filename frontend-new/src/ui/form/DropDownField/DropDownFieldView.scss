@@ -13,10 +13,10 @@
   cursor: pointer;
   border-radius: var(--dd-radius);
   min-height: var(--dd-height);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid colors.alpha(colors.$ink, 0.1);
   background:
-    linear-gradient(180deg, rgba(colors.$newAccent2, 0.07), rgba(colors.$newAccent1, 0.03)),
-    rgba(colors.$newBackground2, 0.9);
+    linear-gradient(180deg, colors.alpha(colors.$newAccent2, 0.07), colors.alpha(colors.$newAccent1, 0.03)),
+    colors.alpha(colors.$newBackground2, 0.9);
   color: colors.$newText3;
   transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
 
@@ -42,17 +42,17 @@
 
   &:focus-within:not(&_disabled),
   &_opened:not(&_disabled) {
-    border-color: rgba(colors.$newAccent2, 0.35);
-    box-shadow: 0 0 0 3px rgba(colors.$newAccent2, 0.1);
+    border-color: colors.alpha(colors.$newAccent2, 0.35);
+    box-shadow: 0 0 0 3px colors.alpha(colors.$newAccent2, 0.1);
     background:
-      linear-gradient(180deg, rgba(colors.$newAccent2, 0.1), rgba(colors.$newAccent1, 0.05)),
-      rgba(colors.$newBackground2, 0.92);
+      linear-gradient(180deg, colors.alpha(colors.$newAccent2, 0.1), colors.alpha(colors.$newAccent1, 0.05)),
+      colors.alpha(colors.$newBackground2, 0.92);
   }
 
   &_disabled {
     cursor: not-allowed;
     opacity: 0.75;
-    background: rgba(colors.$newBackground2, 0.55);
+    background: colors.alpha(colors.$newBackground2, 0.55);
   }
 
   &_is-invalid {
@@ -82,7 +82,7 @@
     position: absolute;
     left: 12px;
     right: 42px;
-    color: rgba(colors.$newText2, 0.9);
+    color: colors.alpha(colors.$newText2, 0.9);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -121,8 +121,8 @@
     }
 
     svg rect {
-      fill: rgba(255, 255, 255, 0.05);
-      stroke: rgba(255, 255, 255, 0.08);
+      fill: colors.alpha(colors.$ink, 0.05);
+      stroke: colors.alpha(colors.$ink, 0.08);
     }
 
     svg path {
@@ -136,8 +136,8 @@
       color: colors.$newText3;
 
       svg rect {
-        fill: rgba(colors.$newAccent2, 0.12);
-        stroke: rgba(colors.$newAccent2, 0.24);
+        fill: colors.alpha(colors.$newAccent2, 0.12);
+        stroke: colors.alpha(colors.$newAccent2, 0.24);
       }
 
       svg path {
@@ -173,10 +173,10 @@
   &__drop-down {
     width: min(var(--width), calc(100vw - 24px));
     max-width: calc(100vw - 24px);
-    background: rgba(colors.$newBackground2, 0.96);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: colors.alpha(colors.$newBackground2, 0.96);
+    border: 1px solid colors.alpha(colors.$ink, 0.08);
     border-radius: 12px;
-    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.3);
+    box-shadow: 0 18px 40px colors.alpha(colors.$shadow, 0.3);
     overflow: hidden;
     backdrop-filter: blur(10px);
   }
@@ -191,7 +191,7 @@
   &__search {
     position: relative;
     padding: 8px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    border-bottom: 1px solid colors.alpha(colors.$ink, 0.06);
   }
 
   &__search-icon {
@@ -209,8 +209,8 @@
     width: 100%;
     min-height: 36px;
     border-radius: 10px;
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid colors.alpha(colors.$ink, 0.08);
+    background: colors.alpha(colors.$ink, 0.03);
     color: colors.$newText3;
     padding: 0 10px 0 34px;
     outline: none;
@@ -220,8 +220,8 @@
     }
 
     &:focus {
-      border-color: rgba(colors.$newAccent2, 0.3);
-      box-shadow: 0 0 0 3px rgba(colors.$newAccent2, 0.08);
+      border-color: colors.alpha(colors.$newAccent2, 0.3);
+      box-shadow: 0 0 0 3px colors.alpha(colors.$newAccent2, 0.08);
     }
   }
 }

@@ -1,4 +1,3 @@
-@use "sass:color";
 @use "style/colors";
 @use "style/project-fonts" as fonts;
 
@@ -13,11 +12,11 @@
 		align-items: stretch;
 		width: fit-content;
 		border-radius: 12px;
-		border: 1px solid rgba(255, 255, 255, 0.1);
+		border: 1px solid colors.alpha(colors.$ink, 0.1);
 		background:
-			linear-gradient(180deg, rgba(colors.$newAccent2, 0.08) 0%, rgba(colors.$newAccent1, 0.03) 100%),
+			linear-gradient(180deg, colors.alpha(colors.$newAccent2, 0.08) 0%, colors.alpha(colors.$newAccent1, 0.03) 100%),
 			colors.$newBackground2;
-		box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+		box-shadow: inset 0 1px 0 colors.alpha(colors.$ink, 0.03);
 		overflow: hidden;
 	}
 
@@ -34,14 +33,14 @@
 		line-height: 1.2;
 
 		&::placeholder {
-			color: rgba(colors.$newText2, 0.8);
+			color: colors.alpha(colors.$newText2, 0.8);
 		}
 	}
 
 	&__button {
 		border: none;
 		outline: none;
-		background: rgba(255, 255, 255, 0.02);
+		background: colors.alpha(colors.$ink, 0.02);
 		color: colors.$newText3;
 		font-size: 16px;
 		font-weight: 600;
@@ -49,8 +48,8 @@
 		transition: background-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
 
 		&:hover:not(:disabled) {
-			background: rgba(colors.$newAccent2, 0.14);
-			color: color.adjust(colors.$newAccent2, $lightness: 22%);
+			background: colors.alpha(colors.$newAccent2, 0.14);
+			color: colors.$accentText;
 		}
 
 		&:disabled {
@@ -68,8 +67,8 @@
 
 	&__hint {
 		@include fonts.headline6;
-		border: 1px solid rgba(255, 255, 255, 0.08);
-		background: rgba(255, 255, 255, 0.03);
+		border: 1px solid colors.alpha(colors.$ink, 0.08);
+		background: colors.alpha(colors.$ink, 0.03);
 		color: colors.$newText2;
 		padding: 6px 10px;
 		border-radius: 999px;
@@ -78,8 +77,8 @@
 
 		&:hover {
 			color: colors.$newText3;
-			border-color: rgba(colors.$newAccent2, 0.35);
-			background: rgba(colors.$newAccent2, 0.12);
+			border-color: colors.alpha(colors.$newAccent2, 0.35);
+			background: colors.alpha(colors.$newAccent2, 0.12);
 		}
 	}
 }

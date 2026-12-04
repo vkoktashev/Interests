@@ -12,7 +12,7 @@
         align-items: center;
         justify-content: center;
         gap: 8px;
-        background: rgba(colors.$newBackground1, 0.7);
+        background: colors.alpha(colors.$newBackground1, 0.7);
         color: colors.$newText3;
         text-align: center;
     }

@@ -33,14 +33,14 @@
 
     &:hover,
     &:focus-visible {
-      background: rgba(255, 255, 255, 0.04);
+      background: colors.alpha(colors.$ink, 0.04);
     }
 
     &_select {
       background:
-        linear-gradient(180deg, rgba(colors.$newAccent2, 0.12), rgba(colors.$newAccent1, 0.08)),
-        rgba(255, 255, 255, 0.02);
-      box-shadow: inset 0 0 0 1px rgba(colors.$newAccent2, 0.18);
+        linear-gradient(180deg, colors.alpha(colors.$newAccent2, 0.12), colors.alpha(colors.$newAccent1, 0.08)),
+        colors.alpha(colors.$ink, 0.02);
+      box-shadow: inset 0 0 0 1px colors.alpha(colors.$newAccent2, 0.18);
     }
   }
 

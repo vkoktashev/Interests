@@ -67,7 +67,7 @@ function YearsChart({ chartData, hidden }: IYearsChartProps) {
 				pointSize={8}
 				pointColor='#4f5dea'
 				pointBorderWidth={2}
-				pointBorderColor='#191a1b'
+				pointBorderColor='var(--color-surface)'
 				enableGridX={false}
 				enableGridY
 				useMesh

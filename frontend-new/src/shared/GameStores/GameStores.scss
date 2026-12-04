@@ -24,8 +24,8 @@
     width: 34px;
     height: 34px;
     border-radius: 10px;
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid colors.alpha(colors.$ink, 0.08);
+    background: colors.alpha(colors.$ink, 0.03);
     color: colors.$newText2;
     display: inline-flex;
     align-items: center;
@@ -38,32 +38,32 @@
     }
 
     &_steam:hover {
-      color: #bfdbfe;
+      color: colors.$infoText;
       border-color: rgba(59, 130, 246, 0.3);
       background: rgba(59, 130, 246, 0.12);
     }
 
     &_epic-games:hover {
-      color: #f3f4f6;
-      border-color: rgba(255,255,255,0.2);
-      background: rgba(255,255,255,0.08);
+      color: colors.$newText3;
+      border-color: colors.alpha(colors.$ink, 0.2);
+      background: colors.alpha(colors.$ink, 0.08);
     }
 
     &_playstation-store:hover {
-      color: #bfdbfe;
+      color: colors.$infoText;
       border-color: rgba(37, 99, 235, 0.3);
       background: rgba(37, 99, 235, 0.12);
     }
 
     &_xbox-store:hover,
     &_xbox360:hover {
-      color: #bbf7d0;
+      color: colors.$successText;
       border-color: rgba(34, 197, 94, 0.3);
       background: rgba(34, 197, 94, 0.12);
     }
 
     &_gog:hover {
-      color: #ddd6fe;
+      color: colors.$violetText;
       border-color: rgba(139, 92, 246, 0.28);
       background: rgba(139, 92, 246, 0.12);
     }

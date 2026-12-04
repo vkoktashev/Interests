@@ -6,7 +6,7 @@
     width: min(520px, calc(100vw - 32px));
     max-width: calc(100vw - 32px);
     box-sizing: border-box;
-    border: 1px solid rgba(colors.$newBackground3, 0.7);
+    border: 1px solid colors.alpha(colors.$newBackground3, 0.7);
     border-radius: 1rem;
     background-color: colors.$newBackground2;
     color: colors.$newText3;
@@ -36,9 +36,9 @@
         gap: 1rem;
         min-height: 3.25rem;
         padding: 0.5rem 0.6rem 0.5rem 0.9rem;
-        border: 1px solid rgba(colors.$newBackground3, 0.5);
+        border: 1px solid colors.alpha(colors.$newBackground3, 0.5);
         border-radius: 0.75rem;
-        background-color: rgba(colors.$newBackground1, 0.45);
+        background-color: colors.alpha(colors.$newBackground1, 0.45);
     }
 
     &__collection-title {
@@ -69,16 +69,16 @@
         @include fonts.body2;
         margin-bottom: 0.75rem;
         padding: 0.75rem;
-        border: 1px solid rgba(colors.$newAccent1, 0.5);
+        border: 1px solid colors.alpha(colors.$newAccent1, 0.5);
         border-radius: 0.75rem;
-        background-color: rgba(colors.$newAccent3, 0.55);
+        background-color: colors.alpha(colors.$newAccent3, 0.55);
         color: colors.$newText3;
     }
 
     &__footer {
         margin-top: 1rem;
         padding-top: 1rem;
-        border-top: 1px solid rgba(colors.$newBackground3, 0.45);
+        border-top: 1px solid colors.alpha(colors.$newBackground3, 0.45);
     }
 
     &__create-button {

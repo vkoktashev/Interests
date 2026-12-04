@@ -1,10 +1,11 @@
 import React, {FormEvent, useCallback, useMemo, useState} from 'react';
-import { FaBars, FaUserCircle, FaSignInAlt, FaSearch, FaTimes } from 'react-icons/fa';
+import { FaBars, FaUserCircle, FaSignInAlt, FaSearch, FaTimes, FaMoon, FaSun } from 'react-icons/fa';
 
 import useWindowDimensions from '../../../hooks/useWindowDimensions';
 import SearchInput from './views/SearchInput';
 
 import {useBem, useDispatch, useSelector} from 'application/hooks';
+import {toggleTheme, useTheme} from 'application/theme';
 import {getUser} from 'reducers/auth';
 import {useGoToRoute} from 'routing/navigation';
 import {openModal} from 'reducers/dialogs';
@@ -22,6 +23,8 @@ export function Navbar(props: any) {
 	const bem = useBem('navbar');
 	const { width } = useWindowDimensions();
 	const user = useSelector(getUser);
+	const theme = useTheme();
+	const themeAction = theme === 'dark' ? 'Включить светлую тему' : 'Включить тёмную тему';
 	const [isMobileSearchOpen, setMobileSearchOpen] = useState(false);
 	const isMobile = useMemo(() => width <= MOBILE_BREAKPOINT, [width]);
 
@@ -90,6 +93,16 @@ export function Navbar(props: any) {
 			</div>
 
 			<div className={bem.element('right')}>
+				<button
+					type='button'
+					className={bem.element('theme-toggle')}
+					aria-label={themeAction}
+					title={themeAction}
+					onClick={toggleTheme}
+				>
+					{theme === 'dark' ? <FaSun aria-hidden='true' /> : <FaMoon aria-hidden='true' />}
+				</button>
+
 				{isMobile && (
 					<button type='button' onClick={toggleMobileSearch} className={bem.element('search-toggle')}>
 						{isMobileSearchOpen ? <FaTimes /> : <FaSearch />}

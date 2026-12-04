@@ -32,7 +32,7 @@
     &__form,
     &__auth-card {
         padding: 1.25rem;
-        border: 1px solid rgba(colors.$newBackground3, 0.7);
+        border: 1px solid colors.alpha(colors.$newBackground3, 0.7);
         border-radius: 1rem;
         background-color: colors.$newBackground2;
     }
@@ -55,7 +55,7 @@
     &__content-section {
         margin-top: 1.75rem;
         padding-top: 1.25rem;
-        border-top: 1px solid rgba(colors.$newBackground3, 0.55);
+        border-top: 1px solid colors.alpha(colors.$newBackground3, 0.55);
     }
 
     &__section-title {
@@ -72,7 +72,7 @@
         @include fonts.body2;
         margin-top: 1.25rem;
         padding: 1rem;
-        border: 1px dashed rgba(colors.$newBackground3, 0.7);
+        border: 1px dashed colors.alpha(colors.$newBackground3, 0.7);
         border-radius: 0.7rem;
         color: colors.$newText2;
         text-align: center;
@@ -82,10 +82,10 @@
         @include fonts.body2;
         margin: 1rem 0 0;
         padding: 0.75rem;
-        border: 1px solid rgba(colors.$newAccent1, 0.5);
+        border: 1px solid colors.alpha(colors.$newAccent1, 0.5);
         border-radius: 0.75rem;
         color: colors.$newText3;
-        background-color: rgba(colors.$newAccent3, 0.55);
+        background-color: colors.alpha(colors.$newAccent3, 0.55);
     }
 
     &__actions {

@@ -11,21 +11,21 @@
         align-items: center;
         justify-content: center;
         padding: 0;
-        border: 1px solid rgba(colors.$newBackground3, 0.75);
+        border: 1px solid colors.alpha(colors.$newBackground3, 0.75);
         border-radius: 10px;
-        background-color: rgba(colors.$newBackground1, 0.45);
+        background-color: colors.alpha(colors.$newBackground1, 0.45);
         color: colors.$newText2;
         cursor: pointer;
         transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 
         &:hover {
-            border-color: rgba(colors.$newAccent2, 0.55);
-            background-color: rgba(colors.$newAccent2, 0.14);
+            border-color: colors.alpha(colors.$newAccent2, 0.55);
+            background-color: colors.alpha(colors.$newAccent2, 0.14);
             color: colors.$newText3;
         }
 
         &:focus-visible {
-            outline: 2px solid rgba(colors.$newAccent2, 0.45);
+            outline: 2px solid colors.alpha(colors.$newAccent2, 0.45);
             outline-offset: 2px;
         }
     }

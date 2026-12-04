@@ -129,12 +129,12 @@ function ActivityStats({ data }: IActivityStatsProps) {
 							monthLegendOffset={12}
 							margin={{top: 22, right: 0, bottom: 0, left: 0}}
 							colors={ACTIVITY_COLORS}
-							emptyColor='rgba(166, 166, 171, 0.08)'
+							emptyColor='color-mix(in srgb, var(--color-text-muted) 8%, transparent)'
 							minValue={1}
 							maxValue={maxValue}
 							daySpacing={2}
 							dayBorderWidth={1}
-							dayBorderColor='rgba(255, 255, 255, 0.04)'
+							dayBorderColor='color-mix(in srgb, var(--color-ink) 4%, transparent)'
 							dayRadius={2}
 							square
 							tooltip={renderTooltip}

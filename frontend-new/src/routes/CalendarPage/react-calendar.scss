@@ -23,9 +23,9 @@
 
     &:enabled:hover,
     &:enabled:focus {
-        background: rgba(79, 93, 234, 0.2);
-        border-color: rgba(79, 93, 234, 0.45);
-        color: #fff !important;
+        background: colors.alpha(colors.$newAccent2, 0.2);
+        border-color: colors.alpha(colors.$newAccent2, 0.45);
+        color: colors.$ink !important;
     }
 }
 
@@ -36,49 +36,49 @@
 }
 
 .react-calendar__month-view__days__day--neighboringMonth {
-    color: rgba(166, 166, 171, 0.55) !important;
+    color: colors.alpha(colors.$newText2, 0.55) !important;
 }
 
 .react-calendar__tile {
     min-height: 76px;
     border-radius: 6px;
     border: 1px solid transparent;
-    background: rgba(255, 255, 255, 0.035);
+    background: colors.alpha(colors.$ink, 0.035);
     color: colors.$newText3;
     transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.14s ease;
     padding: 6px 3px;
 
     &:enabled:hover,
     &:enabled:focus {
-        background: rgba(79, 93, 234, 0.12);
-        border-color: rgba(79, 93, 234, 0.45);
+        background: colors.alpha(colors.$newAccent2, 0.12);
+        border-color: colors.alpha(colors.$newAccent2, 0.45);
         transform: translateY(-1px);
     }
 }
 
 .react-calendar__tile--now {
-    background: rgba(255, 255, 255, 0.08);
-    border-color: rgba(255, 255, 255, 0.3);
+    background: colors.alpha(colors.$ink, 0.08);
+    border-color: colors.alpha(colors.$ink, 0.3);
 }
 
 .react-calendar__tile:disabled,
 .react-calendar button:disabled {
-    background: rgba(255, 255, 255, 0.015) !important;
-    color: rgba(166, 166, 171, 0.38) !important;
-    border-color: rgba(255, 255, 255, 0.03) !important;
+    background: colors.alpha(colors.$ink, 0.015) !important;
+    color: colors.alpha(colors.$newText2, 0.38) !important;
+    border-color: colors.alpha(colors.$ink, 0.03) !important;
     opacity: 1;
 }
 
 .react-calendar__month-view__days__day--neighboringMonth:disabled {
-    background: rgba(255, 255, 255, 0.02) !important;
-    color: rgba(166, 166, 171, 0.38) !important;
+    background: colors.alpha(colors.$ink, 0.02) !important;
+    color: colors.alpha(colors.$newText2, 0.38) !important;
 }
 
 .react-calendar__tile--active,
 .react-calendar__tile--hasActive {
-    background: rgba(79, 93, 234, 0.34) !important;
+    background: colors.alpha(colors.$newAccent2, 0.34) !important;
     border-color: rgba(120, 133, 255, 0.95) !important;
-    color: #ffffff !important;
+    color: colors.$ink !important;
     box-shadow: inset 0 0 0 1px rgba(120, 133, 255, 0.3);
 }
 

@@ -54,7 +54,7 @@ function ScoreStats({ data }: IScoreStatsProps) {
 					lineWidth={2}
 					pointSize={6}
 					pointBorderWidth={1}
-					pointBorderColor='#191a1b'
+					pointBorderColor='var(--color-surface)'
 					enableGridX={false}
 					enableGridY
 					useMesh
@@ -84,7 +84,7 @@ function ScoreStats({ data }: IScoreStatsProps) {
 							itemHeight: 16,
 							itemsSpacing: 8,
 							symbolSize: 10,
-							itemTextColor: '#f1f1fb',
+							itemTextColor: 'var(--color-text)',
 						},
 					]}
 					tooltip={({point}) => (

@@ -420,7 +420,7 @@ function SeasonPage() {
 											pointSize={8}
 											pointColor='#4f5dea'
 											pointBorderWidth={2}
-											pointBorderColor='#191a1b'
+											pointBorderColor='var(--color-surface)'
 											enableGridX={false}
 											enableGridY
 											yScale={{type: 'linear', min: 0, max: 10}}

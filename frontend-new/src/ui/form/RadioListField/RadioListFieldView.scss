@@ -22,15 +22,15 @@
     display: block;
     width: 100%;
     min-width: 0;
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    background: rgba(colors.$newBackground2, 0.88);
+    border: 1px solid colors.alpha(colors.$ink, 0.08);
+    background: colors.alpha(colors.$newBackground2, 0.88);
     border-radius: 12px;
     padding: 0.6rem 0.75rem;
     transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
 
     &:hover {
-      border-color: rgba(colors.$newAccent2, 0.2);
-      background: rgba(colors.$newBackground2, 0.95);
+      border-color: colors.alpha(colors.$newAccent2, 0.2);
+      background: colors.alpha(colors.$newBackground2, 0.95);
     }
   }
 
@@ -45,8 +45,8 @@
   }
 
   .AppRadioFieldView:focus-within {
-    border-color: rgba(colors.$newAccent2, 0.32);
-    box-shadow: 0 0 0 3px rgba(colors.$newAccent2, 0.1);
+    border-color: colors.alpha(colors.$newAccent2, 0.32);
+    box-shadow: 0 0 0 3px colors.alpha(colors.$newAccent2, 0.1);
   }
 
   .AppRadioFieldView_hasError {

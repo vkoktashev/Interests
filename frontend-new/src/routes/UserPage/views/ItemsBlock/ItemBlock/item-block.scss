@@ -64,6 +64,10 @@
 
         &_active {
             background-color: colors.$newAccent2;
+
+            :root[data-theme='light'] & {
+                color: #fff;
+            }
         }
     }
     &__label {

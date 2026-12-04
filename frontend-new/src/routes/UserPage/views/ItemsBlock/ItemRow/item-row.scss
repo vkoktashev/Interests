@@ -4,17 +4,17 @@
     width: 100%;
     margin-bottom: 10px;
     border-radius: 12px;
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    border: 1px solid colors.alpha(colors.$ink, 0.1);
     background:
-        linear-gradient(145deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.015)),
+        linear-gradient(145deg, colors.alpha(colors.$ink, 0.03), colors.alpha(colors.$ink, 0.015)),
         colors.$newBackground2;
     overflow: hidden;
     transition: border-color 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease;
 
     &:hover {
-        border-color: rgba(79, 93, 234, 0.45);
+        border-color: colors.alpha(colors.$newAccent2, 0.45);
         transform: translateY(-1px);
-        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        box-shadow: 0 10px 20px colors.alpha(colors.$shadow, 0.2);
     }
 
     &__main {
@@ -25,8 +25,8 @@
 
     &__media {
         height: 100%;
-        border-right: 1px solid rgba(255, 255, 255, 0.08);
-        background: rgba(255, 255, 255, 0.03);
+        border-right: 1px solid colors.alpha(colors.$ink, 0.08);
+        background: colors.alpha(colors.$ink, 0.03);
     }
 
     &__poster,
@@ -48,8 +48,8 @@
         font-size: 1.6rem;
         font-weight: 700;
         background:
-            linear-gradient(145deg, rgba(79, 93, 234, 0.22), rgba(79, 93, 234, 0.08)),
-            rgba(255, 255, 255, 0.04);
+            linear-gradient(145deg, colors.alpha(colors.$newAccent2, 0.22), colors.alpha(colors.$newAccent2, 0.08)),
+            colors.alpha(colors.$ink, 0.04);
     }
 
     &__content {
@@ -62,7 +62,7 @@
 
     &__aside {
         padding: 10px;
-        border-left: 1px solid rgba(255, 255, 255, 0.08);
+        border-left: 1px solid colors.alpha(colors.$ink, 0.08);
         display: flex;
         align-items: center;
     }
@@ -79,7 +79,7 @@
 
         &:hover,
         &:focus-visible {
-            color: #c7d0ff;
+            color: colors.$accentText;
             outline: none;
             text-decoration: underline;
             text-underline-offset: 3px;
@@ -107,8 +107,8 @@
         min-height: 70px;
         padding: 7px 9px;
         border-radius: 10px;
-        border: 1px solid rgba(255, 255, 255, 0.1);
-        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid colors.alpha(colors.$ink, 0.1);
+        background: colors.alpha(colors.$ink, 0.03);
         display: flex;
         flex-direction: column;
         justify-content: center;
@@ -147,16 +147,16 @@
     }
 
     &__value-icon {
-        color: rgba(241, 241, 251, 0.86);
+        color: colors.alpha(colors.$newText3, 0.86);
         font-size: 0.92rem;
 
         &_star {
-            color: #f2c94c;
+            color: colors.$warningText;
         }
     }
 
     &__review {
-        border-top: 1px solid rgba(255, 255, 255, 0.08);
+        border-top: 1px solid colors.alpha(colors.$ink, 0.08);
         padding: 10px 12px;
         background: rgba(0, 0, 0, 0.2);
     }
@@ -219,7 +219,7 @@
         &__aside {
             grid-column: 1 / -1;
             border-left: none;
-            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            border-top: 1px solid colors.alpha(colors.$ink, 0.08);
             padding: 8px 10px;
         }
 
@@ -265,7 +265,7 @@
         &__media {
             height: 156px;
             border-right: none;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            border-bottom: 1px solid colors.alpha(colors.$ink, 0.08);
         }
 
         &__aside {

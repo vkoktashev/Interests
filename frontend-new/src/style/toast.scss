@@ -59,18 +59,18 @@
     padding: 14px 16px;
     color: colors.$newText3;
     background:
-        linear-gradient(135deg, rgba(colors.$newAccent2, 0.16), transparent 70%),
-        rgba(colors.$newBackground2, 0.98);
-    border: 1px solid rgba(colors.$newAccent2, 0.48);
+        linear-gradient(135deg, colors.alpha(colors.$newAccent2, 0.16), transparent 70%),
+        colors.alpha(colors.$newBackground2, 0.98);
+    border: 1px solid colors.alpha(colors.$newAccent2, 0.48);
     border-radius: 12px;
-    box-shadow: 0 12px 32px rgba(colors.$newBackground1, 0.7);
+    box-shadow: 0 12px 32px colors.alpha(colors.$shadow, 0.7);
     backdrop-filter: blur(10px);
 
     &_error {
         background:
-            linear-gradient(135deg, rgba(colors.$newAccent1, 0.22), transparent 70%),
-            rgba(colors.$newBackground2, 0.98);
-        border-color: rgba(colors.$newAccent1, 0.62);
+            linear-gradient(135deg, colors.alpha(colors.$newAccent1, 0.22), transparent 70%),
+            colors.alpha(colors.$newBackground2, 0.98);
+        border-color: colors.alpha(colors.$newAccent1, 0.62);
     }
 
     .AlertView__text-block {
@@ -87,6 +87,6 @@
     .AlertView__icon-close {
         margin-left: 12px;
         opacity: 0.72;
-        filter: invert(1);
+        filter: var(--theme-close-icon-filter);
     }
 }

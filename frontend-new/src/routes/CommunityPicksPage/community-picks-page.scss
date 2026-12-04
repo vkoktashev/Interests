@@ -6,7 +6,7 @@
 .community-picks-page {
   @include mixins.default-page;
   color: colors.$newText3;
-  background: radial-gradient(circle at top left, #070a2a 0%, #121315 42%, #030304 100%);
+  background: radial-gradient(circle at top left, colors.$newAccent3 0%, colors.$surfaceInset 42%, colors.$newBackground1 100%);
   padding: 2rem 1.25rem 3rem;
   max-width: 1240px;
   margin: 0 auto;
@@ -86,7 +86,7 @@
   }
 
   .tmdb-media-card:has(.status-badge_planned) {
-    box-shadow: 0 0 0 1px rgba(colors.$newAccent2, 0.12) inset;
+    box-shadow: 0 0 0 1px colors.alpha(colors.$newAccent2, 0.12) inset;
   }
 
   .tmdb-media-card:has(.status-badge_done) {
@@ -97,8 +97,8 @@
     @include fonts.headline6;
     height: 52px;
     border-radius: 14px;
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    background: linear-gradient(180deg, rgba(colors.$newAccent2, 0.1), rgba(colors.$newAccent1, 0.05));
+    border: 1px solid colors.alpha(colors.$ink, 0.08);
+    background: linear-gradient(180deg, colors.alpha(colors.$newAccent2, 0.1), colors.alpha(colors.$newAccent1, 0.05));
     display: flex;
     align-items: center;
     justify-content: center;
@@ -110,20 +110,20 @@
   &__rank_top1 {
     background: linear-gradient(180deg, rgba(245, 191, 66, 0.22), rgba(245, 191, 66, 0.08));
     border-color: rgba(245, 191, 66, 0.35);
-    color: #f5bf42;
+    color: colors.$warningText;
     box-shadow: 0 0 18px rgba(245, 191, 66, 0.18);
   }
 
   &__rank_top2 {
     background: linear-gradient(180deg, rgba(196, 202, 214, 0.16), rgba(196, 202, 214, 0.05));
     border-color: rgba(196, 202, 214, 0.28);
-    color: #c4cad6;
+    color: colors.$newText2;
   }
 
   &__rank_top3 {
     background: linear-gradient(180deg, rgba(196, 131, 93, 0.18), rgba(196, 131, 93, 0.06));
     border-color: rgba(196, 131, 93, 0.28);
-    color: #c4835d;
+    color: colors.$bronzeText;
   }
 
   &__row-main {
@@ -139,8 +139,8 @@
   }
 
   &__points {
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    background: rgba(colors.$newBackground2, 0.88);
+    border: 1px solid colors.alpha(colors.$ink, 0.08);
+    background: colors.alpha(colors.$newBackground2, 0.88);
     border-radius: 12px;
     padding: 0.65rem 0.75rem;
     display: grid;
@@ -151,7 +151,7 @@
 
   &__points_top1 {
     border-color: rgba(245, 191, 66, 0.28);
-    background: linear-gradient(180deg, rgba(245, 191, 66, 0.08), rgba(colors.$newBackground2, 0.9));
+    background: linear-gradient(180deg, rgba(245, 191, 66, 0.08), colors.alpha(colors.$newBackground2, 0.9));
   }
 
   &__points_top2 {
@@ -187,12 +187,12 @@
   }
 
   &__empty {
-    border: 1px dashed rgba(255, 255, 255, 0.12);
+    border: 1px dashed colors.alpha(colors.$ink, 0.12);
     border-radius: 14px;
     padding: 1rem;
     color: colors.$newText2;
     text-align: center;
-    background: rgba(colors.$newBackground2, 0.6);
+    background: colors.alpha(colors.$newBackground2, 0.6);
   }
 
   @media (max-width: breakpoints.$tablet-width) {

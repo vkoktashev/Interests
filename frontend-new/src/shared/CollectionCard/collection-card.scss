@@ -1,4 +1,3 @@
-@use "sass:color";
 @use "style/colors";
 @use "style/project-fonts" as fonts;
 
@@ -7,9 +6,9 @@
         display: block;
         min-width: 0;
         overflow: hidden;
-        border: 1px solid rgba(colors.$newBackground3, 0.65);
+        border: 1px solid colors.alpha(colors.$newBackground3, 0.65);
         border-radius: 0.9rem;
-        background-color: color.mix(colors.$newBackground3, colors.$newBackground2, 32%);
+        background-color: color-mix(in srgb, colors.$newBackground3 32%, colors.$newBackground2);
         color: inherit;
         text-decoration: none;
         transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease;
@@ -29,10 +28,10 @@
         }
 
         &:hover {
-            background-color: color.mix(colors.$newBackground3, colors.$newBackground2, 42%);
-            border-color: rgba(colors.$newAccent2, 0.5);
+            background-color: color-mix(in srgb, colors.$newBackground3 42%, colors.$newBackground2);
+            border-color: colors.alpha(colors.$newAccent2, 0.5);
             transform: translateY(-2px);
-            box-shadow: 0 10px 24px rgba(colors.$newBackground1, 0.32);
+            box-shadow: 0 10px 24px colors.alpha(colors.$shadow, 0.32);
         }
 
         &:hover .profile-collections__cover-image {
@@ -48,7 +47,7 @@
         aspect-ratio: 2 / 1;
         padding: 0.6rem;
         overflow: hidden;
-        background: linear-gradient(145deg, colors.$newBackground1, rgba(colors.$newBackground3, 0.7));
+        background: linear-gradient(145deg, colors.$newBackground1, colors.alpha(colors.$newBackground3, 0.7));
 
         &_single {
             grid-template-columns: minmax(0, 32%);
@@ -73,7 +72,7 @@
         overflow: hidden;
         border-radius: 0.55rem;
         background-color: colors.$newBackground2;
-        box-shadow: 0 4px 12px rgba(colors.$newBackground1, 0.3);
+        box-shadow: 0 4px 12px colors.alpha(colors.$shadow, 0.3);
     }
 
     &__cover-image,
@@ -94,7 +93,7 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        background: linear-gradient(145deg, rgba(colors.$newAccent2, 0.18), rgba(colors.$newAccent3, 0.35));
+        background: linear-gradient(145deg, colors.alpha(colors.$newAccent2, 0.18), colors.alpha(colors.$newAccent3, 0.35));
         color: colors.$newText2;
     }
 
@@ -117,7 +116,7 @@
         @include fonts.body2;
         margin-top: 0.75rem;
         padding-top: 0.75rem;
-        border-top: 1px solid rgba(colors.$newBackground3, 0.65);
+        border-top: 1px solid colors.alpha(colors.$newBackground3, 0.65);
         color: colors.$newText2;
         line-height: 1.5;
         white-space: pre-wrap;
@@ -144,7 +143,7 @@
         flex-shrink: 0;
         padding: 0.2rem 0.45rem;
         border-radius: 999px;
-        background-color: rgba(colors.$newBackground3, 0.55);
+        background-color: colors.alpha(colors.$newBackground3, 0.55);
         color: colors.$newText2;
     }
 
@@ -185,7 +184,7 @@
         height: 5px;
         overflow: hidden;
         border-radius: 999px;
-        background-color: rgba(colors.$newBackground3, 0.6);
+        background-color: colors.alpha(colors.$newBackground3, 0.6);
     }
 
     &__progress-fill {

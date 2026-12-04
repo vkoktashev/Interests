@@ -12,14 +12,14 @@
 
         &_required::after {
             margin-left: 3px;
-            color: #ef4444;
+            color: colors.$dangerText;
             content: '*';
         }
     }
 
     &__invalid-feedback {
         margin-top: 5px;
-        color: #ef4444;
+        color: colors.$dangerText;
         font-size: 0.875rem;
     }
 }

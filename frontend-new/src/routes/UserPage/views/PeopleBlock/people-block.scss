@@ -1,4 +1,3 @@
-@use "sass:color";
 @use "style/colors";
 @use "style/breakpoints";
 
@@ -17,15 +16,15 @@
         min-height: 174px;
         box-sizing: border-box;
         overflow: hidden;
-        border: 1px solid rgba(colors.$newText3, 0.1);
+        border: 1px solid colors.alpha(colors.$newText3, 0.1);
         border-radius: 12px;
-        background: linear-gradient(145deg, rgba(colors.$newBackground3, 0.36), rgba(colors.$newBackground2, 0.6));
+        background: linear-gradient(145deg, colors.alpha(colors.$newBackground3, 0.36), colors.alpha(colors.$newBackground2, 0.6));
         transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
 
         &:hover,
         &:focus-within {
-            border-color: rgba(colors.$newAccent2, 0.55);
-            box-shadow: 0 10px 22px rgba(colors.$newBackground1, 0.38);
+            border-color: colors.alpha(colors.$newAccent2, 0.55);
+            box-shadow: 0 10px 22px colors.alpha(colors.$shadow, 0.38);
             transform: translateY(-2px);
         }
     }
@@ -36,7 +35,7 @@
         width: 116px;
         height: 174px;
         overflow: hidden;
-        background-color: rgba(colors.$newText3, 0.04);
+        background-color: colors.alpha(colors.$newText3, 0.04);
         text-decoration: none;
 
         &:focus-visible {
@@ -63,7 +62,7 @@
         justify-content: center;
         color: colors.$newText2;
         font-size: 2.2rem;
-        background: linear-gradient(145deg, rgba(colors.$newText3, 0.09), rgba(colors.$newText3, 0.02));
+        background: linear-gradient(145deg, colors.alpha(colors.$newText3, 0.09), colors.alpha(colors.$newText3, 0.02));
     }
 
     &__content {
@@ -83,7 +82,7 @@
         flex-direction: column;
         gap: 4px;
         padding-bottom: 12px;
-        border-bottom: 1px solid rgba(colors.$newText3, 0.08);
+        border-bottom: 1px solid colors.alpha(colors.$newText3, 0.08);
     }
 
     &__name {
@@ -97,7 +96,7 @@
         text-decoration: none;
 
         &:hover {
-            color: color.adjust(colors.$newAccent2, $lightness: 18%);
+            color: colors.$accentText;
         }
     }
 
@@ -132,7 +131,7 @@
 
     &__projects-count {
         flex-shrink: 0;
-        color: rgba(colors.$newText2, 0.72);
+        color: colors.alpha(colors.$newText2, 0.72);
         font-size: 0.7rem;
         line-height: 1.2;
     }
@@ -157,27 +156,27 @@
     }
 
     &__project {
-        border: 1px solid rgba(colors.$newAccent2, 0.35);
+        border: 1px solid colors.alpha(colors.$newAccent2, 0.35);
         color: colors.$newText3;
-        background-color: rgba(colors.$newAccent2, 0.12);
+        background-color: colors.alpha(colors.$newAccent2, 0.12);
         overflow-wrap: anywhere;
         text-decoration: none;
 
         &:hover {
-            border-color: rgba(colors.$newAccent2, 0.7);
-            background-color: rgba(colors.$newAccent2, 0.24);
+            border-color: colors.alpha(colors.$newAccent2, 0.7);
+            background-color: colors.alpha(colors.$newAccent2, 0.24);
         }
     }
 
     &__more {
         border: 0;
         color: colors.$newText2;
-        background-color: rgba(colors.$newText3, 0.05);
+        background-color: colors.alpha(colors.$newText3, 0.05);
         cursor: pointer;
 
         &:hover {
             color: colors.$newText3;
-            background-color: rgba(colors.$newText3, 0.1);
+            background-color: colors.alpha(colors.$newText3, 0.1);
         }
     }
 
@@ -190,11 +189,11 @@
     &__empty {
         width: 100%;
         padding: 16px;
-        border: 1px dashed rgba(colors.$newText3, 0.14);
+        border: 1px dashed colors.alpha(colors.$newText3, 0.14);
         border-radius: 12px;
         color: colors.$newText2;
         text-align: center;
-        background: rgba(colors.$newText3, 0.02);
+        background: colors.alpha(colors.$newText3, 0.02);
     }
 
     @media (max-width: breakpoints.$tablet-width) {

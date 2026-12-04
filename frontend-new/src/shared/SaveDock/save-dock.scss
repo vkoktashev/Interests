@@ -1,4 +1,3 @@
-@use "sass:color";
 @use "style/colors";
 
 @keyframes save-dock-appear {
@@ -13,9 +12,9 @@
 }
 
 @keyframes save-dock-pulse {
-  0% { box-shadow: 0 0 18px rgba(colors.$newAccent1, 0.4), 0 0 0 0 rgba(colors.$newAccent1, 0.6); }
-  70% { box-shadow: 0 0 18px rgba(colors.$newAccent1, 0.4), 0 0 0 12px rgba(colors.$newAccent1, 0); }
-  100% { box-shadow: 0 0 18px rgba(colors.$newAccent1, 0.4), 0 0 0 0 rgba(colors.$newAccent1, 0); }
+  0% { box-shadow: 0 0 18px colors.alpha(colors.$newAccent1, 0.4), 0 0 0 0 colors.alpha(colors.$newAccent1, 0.6); }
+  70% { box-shadow: 0 0 18px colors.alpha(colors.$newAccent1, 0.4), 0 0 0 12px colors.alpha(colors.$newAccent1, 0); }
+  100% { box-shadow: 0 0 18px colors.alpha(colors.$newAccent1, 0.4), 0 0 0 0 colors.alpha(colors.$newAccent1, 0); }
 }
 
 .save-dock {
@@ -40,9 +39,9 @@
     padding: 10px 12px;
     border-radius: 10px;
     border: 1px solid rgba(#f87171, 0.55);
-    background: rgba(colors.$newBackground2, 0.97);
-    box-shadow: 0 8px 24px rgba(colors.$newBackground1, 0.5);
-    color: #fecaca;
+    background: colors.alpha(colors.$newBackground2, 0.97);
+    box-shadow: 0 8px 24px colors.alpha(colors.$shadow, 0.5);
+    color: colors.$dangerText;
     font-size: 0.85rem;
     line-height: 1.4;
     overflow-wrap: anywhere;
@@ -60,16 +59,16 @@
     flex-shrink: 0;
     border: 1px solid rgba(#fff, 0.18);
     background: colors.$newAccent1;
-    color: colors.$newText3;
+    color: #fff;
     font-weight: 600;
-    box-shadow: 0 0 18px rgba(colors.$newAccent1, 0.4);
+    box-shadow: 0 0 18px colors.alpha(colors.$newAccent1, 0.4);
     animation: save-dock-pulse 1.2s ease-out 0.25s 1;
     transition: background-color 0.15s ease, transform 0.15s ease;
 
     &:hover:not(.AppButtonView_disabled):not(.AppButtonView_loading),
     &:focus-visible {
-      background: color.adjust(colors.$newAccent1, $lightness: 8%);
-      color: colors.$newText3;
+      background: color-mix(in srgb, colors.$newAccent1 88%, #fff);
+      color: #fff;
       transform: translateY(-1px);
     }
 
@@ -86,11 +85,11 @@
   &_bar &__panel {
     justify-content: space-between;
     padding: 10px 10px 10px 18px;
-    border: 1px solid rgba(colors.$newAccent2, 0.45);
+    border: 1px solid colors.alpha(colors.$newAccent2, 0.45);
     border-radius: 14px;
-    background: rgba(colors.$newBackground2, 0.92);
+    background: colors.alpha(colors.$newBackground2, 0.92);
     backdrop-filter: blur(10px);
-    box-shadow: 0 10px 30px rgba(colors.$newBackground1, 0.6);
+    box-shadow: 0 10px 30px colors.alpha(colors.$shadow, 0.6);
   }
 
   &__label {
@@ -108,7 +107,7 @@
       height: 8px;
       border-radius: 50%;
       background: colors.$newAccent1;
-      box-shadow: 0 0 8px rgba(colors.$newAccent1, 0.9);
+      box-shadow: 0 0 8px colors.alpha(colors.$newAccent1, 0.9);
     }
   }
 

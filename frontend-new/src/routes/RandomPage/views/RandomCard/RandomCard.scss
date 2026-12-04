@@ -17,7 +17,7 @@
     height: 240px;
     object-fit: cover;
     border-radius: 16px;
-    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+    box-shadow: 0 18px 40px colors.alpha(colors.$shadow, 0.45);
 
     @media(max-width: breakpoints.$tablet-width) {
       width: 140px;
