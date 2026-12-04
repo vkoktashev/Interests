@@ -56,7 +56,7 @@ function GoogleSignInButton(props: TGoogleSignInButtonProps) {
 	const [isScriptReady, setScriptReady] = useState(false);
 
 	const clientId = useMemo(
-		() => props.clientId || process.env.REACT_APP_GOOGLE_CLIENT_ID,
+		() => props.clientId || import.meta.env.REACT_APP_GOOGLE_CLIENT_ID,
 		[props.clientId],
 	);
 

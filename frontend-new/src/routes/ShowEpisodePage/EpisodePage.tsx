@@ -2,7 +2,7 @@ import useSavedValues from 'hooks/useSavedValues';
 import useUnsavedChanges from 'hooks/useUnsavedChanges';
 import useSerialUpdates, {mergeEpisodesPayload} from 'hooks/useSerialUpdates';
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
-import LoadingOverlay from "react-loading-overlay";
+import LoadingOverlay from 'ui/LoadingOverlay/LoadingOverlay';
 import Loader from 'ui/Loader/Loader';
 import {useBem, useDispatch, useFetch, useSelector} from 'application/hooks';
 import {getUser} from 'reducers/auth';
@@ -52,7 +52,7 @@ function EpisodePage() {
 
 	const userInfo = useMemo(() => userInfoResponse?.user_info, [userInfoResponse]);
 	const confirmedRate = useRef(-1);
-	const sentRate = useRef<number>();
+	const sentRate = useRef<number | undefined>(undefined);
 	const {sendUpdate, pickFromSnapshot} = useSerialUpdates(`/shows/show/${showId}/episodes/`, {
 		key: `/shows/show/${showId}/episodes/${showEpisodeId}`,
 		merge: mergeEpisodesPayload,

@@ -1,5 +1,5 @@
 import React, {useEffect, useState} from 'react';
-import LoadingOverlay from 'react-loading-overlay';
+import LoadingOverlay from 'ui/LoadingOverlay/LoadingOverlay';
 import Pagination from 'ui/Pagination/Pagination';
 import {useBem, useComponents} from 'application/hooks';
 import CategoriesTab from '../../shared/CategoriesTab';

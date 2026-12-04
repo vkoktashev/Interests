@@ -202,8 +202,7 @@
         box-sizing: border-box;
     }
 
-    // react-loading-overlay wrappers can inherit intrinsic width from children.
-    &__results [class*='loading_overlay'] {
+    &__results .LoadingOverlay {
         max-width: 100%;
         min-width: 0;
         box-sizing: border-box;

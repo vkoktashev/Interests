@@ -32,7 +32,7 @@ type TRadioListFieldViewProps = {
 	items: TRadioListItem[];
 	selectedIds: Array<string | number | boolean>;
 	onItemSelect: (id: string | number | boolean) => void;
-	renderItem: (props: TRadioRenderProps) => JSX.Element;
+	renderItem: (props: TRadioRenderProps) => React.JSX.Element;
 	disabled?: boolean;
 	size?: string;
 };

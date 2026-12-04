@@ -1,6 +1,6 @@
 import React, {useCallback, useEffect, useMemo, useState} from 'react';
 import Calendar from 'react-calendar';
-import LoadingOverlay from 'react-loading-overlay';
+import LoadingOverlay from 'ui/LoadingOverlay/LoadingOverlay';
 import Loader from 'ui/Loader/Loader';
 import {useBem, useFetch, useSelector} from 'application/hooks';
 import {getUser} from 'reducers/auth';

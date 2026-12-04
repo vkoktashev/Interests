@@ -1,10 +1,8 @@
-@import "style/clean";
-@import "style/colors";
-@import "style/project-fonts";
-@import "style/breakpoints";
+@use "style/colors";
+@use "style/breakpoints";
 
 .Layout {
-    background-color: $newBackground1;
+    background-color: colors.$newBackground1;
     padding-top: 52px;
     overflow-x: hidden;
     height: 100%;
@@ -19,7 +17,7 @@
     "sidebar content"
     "footer footer";
 
-    @media (max-width: $mobile-width) {
+    @media (max-width: breakpoints.$mobile-width) {
         display: grid;
         grid-template-columns: auto;
         grid-template-rows: auto 1fr auto;
@@ -57,8 +55,8 @@
         max-width: calc(100% - 24px);
         padding: 12px;
         border-radius: 8px;
-        background-color: $newBackground2;
-        color: $newText3;
+        background-color: colors.$newBackground2;
+        color: colors.$newText3;
     }
 
     &__content {
@@ -67,11 +65,11 @@
         display: flex;
         justify-content: center;
 
-        @media (max-width: $tablet-width) {
+        @media (max-width: breakpoints.$tablet-width) {
             padding: 8px;
         }
 
-        @media (max-width: $mobile-width) {
+        @media (max-width: breakpoints.$mobile-width) {
             padding: 4px;
         }
     }

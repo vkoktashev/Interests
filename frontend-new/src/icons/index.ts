@@ -1,19 +1,35 @@
+import arrowDown from './common/arrow_down_24x24.svg?raw';
+import arrowLeft from './common/arrow_left_24x24.svg?raw';
+import circleCross from './common/circle_cross_16x16.svg?raw';
+import crossLarge from './common/cross_12x12.svg?raw';
+import crossSmall from './common/cross_8x8.svg?raw';
+import defaultIcon from './common/default_24x24.svg?raw';
+import doubleArrowLeft from './common/double_arrow_left.svg?raw';
+import error from './common/error_24x24.svg?raw';
+import info from './common/info_24x24.svg?raw';
+import loadingThick from './common/loading_icon_thick.svg?raw';
+import loadingPurple from './common/loading_purple.svg?raw';
+import search from './common/search.svg?raw';
+import success from './common/success_24x24.svg?raw';
+import warning from './common/warning_24x24.svg?raw';
+import tmdbLogo from './tmdb-logo.svg?raw';
+
 const icons = new Map<string, string>([
-    ['arrow_down_24x24', require('./common/arrow_down_24x24.svg')],
-    ['arrow_left_24x24', require('./common/arrow_left_24x24.svg')],
-    ['circle_cross_16x16', require('./common/circle_cross_16x16.svg')],
-    ['cross_8x8', require('./common/cross_8x8.svg')],
-    ['cross_12x12', require('./common/cross_12x12.svg')],
-    ['default_24x24', require('./common/default_24x24.svg')],
-    ['double_arrow_left', require('./common/double_arrow_left.svg')],
-    ['error_24x24', require('./common/error_24x24.svg')],
-    ['info_24x24', require('./common/info_24x24.svg')],
-    ['loading_icon_thick', require('./common/loading_icon_thick.svg')],
-    ['loading_purple', require('./common/loading_purple.svg')],
-    ['search', require('./common/search.svg')],
-    ['success_24x24', require('./common/success_24x24.svg')],
-    ['tmdbLogo', require('./tmdb-logo.svg')],
-    ['warning_24x24', require('./common/warning_24x24.svg')],
+    ['arrow_down_24x24', arrowDown],
+    ['arrow_left_24x24', arrowLeft],
+    ['circle_cross_16x16', circleCross],
+    ['cross_8x8', crossSmall],
+    ['cross_12x12', crossLarge],
+    ['default_24x24', defaultIcon],
+    ['double_arrow_left', doubleArrowLeft],
+    ['error_24x24', error],
+    ['info_24x24', info],
+    ['loading_icon_thick', loadingThick],
+    ['loading_purple', loadingPurple],
+    ['search', search],
+    ['success_24x24', success],
+    ['tmdbLogo', tmdbLogo],
+    ['warning_24x24', warning],
 ]);
 
 export default icons;

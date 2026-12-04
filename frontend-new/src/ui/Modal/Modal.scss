@@ -1,10 +1,6 @@
 @use 'style/colors';
 @use 'style/breakpoints';
 
-body.ModalView_body-open {
-    overflow: hidden;
-}
-
 .ModalView {
     &_overlay {
         position: fixed;

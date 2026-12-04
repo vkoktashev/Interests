@@ -3,7 +3,7 @@ import useSavedValues from 'hooks/useSavedValues';
 import useUnsavedChanges, {STATUS_RESET_MESSAGE} from 'hooks/useUnsavedChanges';
 import useSerialUpdates from 'hooks/useSerialUpdates';
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
-import LoadingOverlay from "react-loading-overlay";
+import LoadingOverlay from 'ui/LoadingOverlay/LoadingOverlay';
 import {SiThemoviedatabase} from 'react-icons/si';
 import {useBem, useComponents, useDispatch, useFetch, useSelector} from 'application/hooks';
 import {getUser} from 'reducers/auth';

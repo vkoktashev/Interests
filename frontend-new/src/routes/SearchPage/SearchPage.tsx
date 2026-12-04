@@ -1,6 +1,6 @@
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {useForm, useWatch} from 'react-hook-form';
-import LoadingOverlay from 'react-loading-overlay';
+import LoadingOverlay from 'ui/LoadingOverlay/LoadingOverlay';
 import {Form, InputField} from 'ui/form';
 import Pagination from 'ui/Pagination/Pagination';
 import {useComponents} from 'application/hooks';

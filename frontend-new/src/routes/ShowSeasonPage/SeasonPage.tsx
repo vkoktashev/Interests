@@ -3,7 +3,7 @@ import useUnsavedChanges from 'hooks/useUnsavedChanges';
 import useSavedValues from 'hooks/useSavedValues';
 import useSerialUpdates from 'hooks/useSerialUpdates';
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
-import LoadingOverlay from "react-loading-overlay";
+import LoadingOverlay from 'ui/LoadingOverlay/LoadingOverlay';
 import {ResponsiveLine} from '@nivo/line';
 import {showNotification} from 'reducers/notifications';
 import {openModal} from 'reducers/dialogs';

@@ -13,7 +13,7 @@ export function createServices() {
             store.dispatch(setUser(null));
             store.dispatch(showNotification('Сессия истекла. Войдите снова.', 'error'));
         },
-    }, {apiUrl: process.env.APP_BACKEND_URL});
+    }, {apiUrl: import.meta.env.APP_BACKEND_URL});
     store = createAppStore({http});
 
     return {

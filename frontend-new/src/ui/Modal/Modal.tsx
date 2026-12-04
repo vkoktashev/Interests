@@ -35,7 +35,7 @@ export default function Modal({
             shouldCloseOnEsc={shouldCloseOnEsc}
             shouldCloseOnOverlayClick={shouldCloseOnOverlayClick}
             shouldReturnFocusAfterClose={shouldReturnFocusAfterClose}
-            bodyOpenClassName='ModalView_body-open'
+            bodyOpenClassName='body-hide-scroll'
             aria={title ? {labelledby: titleId} : undefined}
             className={bem(bem.element('body', {size}), className)}
             overlayClassName={{

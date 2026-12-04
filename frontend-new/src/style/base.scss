@@ -1,16 +1,45 @@
-@import url('https://fonts.googleapis.com/css?family=Nunito:400,500,600,700&display=swap');
+@use 'colors';
+@use 'project-fonts' as fonts;
 
 * {
     margin: 0;
     padding: 0;
+}
+
+*, *::before, *::after {
     box-sizing: border-box;
+}
+
+#root, html, body {
+    height: 100%;
 }
 
 html {
     font-family: Nunito, sans-serif;
 }
 
+body {
+    min-height: 100vh;
+    background-color: colors.$newBackground1;
+    font-family: fonts.$font-stack;
+    font-weight: 400;
+    line-height: 1.5;
+    scroll-behavior: smooth;
+    text-rendering: optimizeSpeed;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    font-weight: 600;
+}
+
 ul, li {
+    list-style-type: none;
+}
+
+ul[class], ol[class] {
+    padding: 0;
     list-style: none;
 }
 
@@ -18,8 +47,49 @@ a {
     color: inherit;
     font-family: inherit;
     text-decoration: none;
+
+    &:not([class]) {
+        text-decoration-skip-ink: auto;
+    }
+
+    &:link, &:visited, &:active {
+        color: colors.$newText3;
+    }
+
+    &:hover {
+        color: colors.$newAccent2;
+    }
 }
 
 button {
+    cursor: pointer;
     font-family: inherit;
+}
+
+// Form components with their own focus styles can override these defaults.
+:where(input) {
+    outline: none;
+}
+
+:where(input:focus-visible) {
+    outline: 2px solid colors.$newAccent2;
+    outline-offset: 2px;
+}
+
+img {
+    display: block;
+    max-width: 100%;
+}
+
+article > * + * {
+    margin-top: 1em;
+}
+
+.body-hide-scroll {
+    overflow: hidden;
+}
+
+*::selection {
+    background: colors.$newAccent2;
+    color: colors.$newText3;
 }

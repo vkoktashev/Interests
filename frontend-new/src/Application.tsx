@@ -1,6 +1,7 @@
 import React from 'react';
 import {Provider} from 'react-redux';
-import {createBrowserRouter, RouterProvider} from 'react-router';
+import {createBrowserRouter} from 'react-router';
+import {RouterProvider} from 'react-router/dom';
 
 import 'style/index.scss';
 import {createServices, ServicesContext} from 'application/services';

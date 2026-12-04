@@ -1,0 +1,125 @@
+{
+  "src/application/services.tsx": {
+    "prefer-const": {
+      "count": 1
+    }
+  },
+  "src/modals/CastModal/CastModal.tsx": {
+    "@typescript-eslint/no-use-before-define": {
+      "count": 2
+    }
+  },
+  "src/modals/PersonalityTopModal/PersonalityTopModal.tsx": {
+    "jsx-a11y/click-events-have-key-events": {
+      "count": 1
+    },
+    "jsx-a11y/no-static-element-interactions": {
+      "count": 1
+    }
+  },
+  "src/modals/RegisterForm/RegisterForm.tsx": {
+    "@typescript-eslint/no-shadow": {
+      "count": 2
+    }
+  },
+  "src/modals/ResetPasswordForm/ResetPasswordForm.tsx": {
+    "@typescript-eslint/no-shadow": {
+      "count": 1
+    }
+  },
+  "src/routes/GamePage/GamePage.tsx": {
+    "@typescript-eslint/no-use-before-define": {
+      "count": 4
+    },
+    "prefer-const": {
+      "count": 2
+    }
+  },
+  "src/routes/MoviePage/MoviePage.tsx": {
+    "@typescript-eslint/no-use-before-define": {
+      "count": 1
+    }
+  },
+  "src/routes/RandomPage/RandomPage.tsx": {
+    "jsx-a11y/alt-text": {
+      "count": 1
+    }
+  },
+  "src/routes/SearchPage/SearchPage.tsx": {
+    "@typescript-eslint/no-shadow": {
+      "count": 5
+    }
+  },
+  "src/routes/ShowEpisodePage/EpisodePage.tsx": {
+    "@typescript-eslint/no-use-before-define": {
+      "count": 1
+    }
+  },
+  "src/routes/UserPage/UserPage.tsx": {
+    "prefer-const": {
+      "count": 2
+    }
+  },
+  "src/routes/UserPage/views/LogsBlock/LogRow/LogRow.tsx": {
+    "@typescript-eslint/no-use-before-define": {
+      "count": 11
+    }
+  },
+  "src/routes/UserPage/views/LogsBlock/LogsByDay/LogsByDay.tsx": {
+    "@typescript-eslint/no-shadow": {
+      "count": 1
+    },
+    "@typescript-eslint/no-use-before-define": {
+      "count": 1
+    },
+    "prefer-const": {
+      "count": 2
+    }
+  },
+  "src/shared/CollectionItemsEditor/CollectionItemsEditor.tsx": {
+    "jsx-a11y/no-autofocus": {
+      "count": 1
+    }
+  },
+  "src/shared/FriendsActivity/views/FriendActivity/FriendActivity.tsx": {
+    "@typescript-eslint/no-use-before-define": {
+      "count": 1
+    }
+  },
+  "src/shared/GameStores/GameStores.tsx": {
+    "@typescript-eslint/no-shadow": {
+      "count": 1
+    }
+  },
+  "src/shared/PersonCard/PersonCard.tsx": {
+    "@typescript-eslint/no-use-before-define": {
+      "count": 2
+    }
+  },
+  "src/shared/ScoreBlock/ScoreBlock.tsx": {
+    "@typescript-eslint/no-shadow": {
+      "count": 1
+    }
+  },
+  "src/shared/app/Navbar/Navbar.tsx": {
+    "jsx-a11y/no-autofocus": {
+      "count": 1
+    }
+  },
+  "src/ui/form/CheckboxField/CheckboxFieldView.tsx": {
+    "jsx-a11y/click-events-have-key-events": {
+      "count": 1
+    },
+    "jsx-a11y/no-static-element-interactions": {
+      "count": 1
+    }
+  },
+  "src/ui/form/RadioField/RadioFieldView.tsx": {
+    "jsx-a11y/click-events-have-key-events": {
+      "count": 1
+    },
+    "jsx-a11y/no-static-element-interactions": {
+      "count": 1
+    }
+  }
+}

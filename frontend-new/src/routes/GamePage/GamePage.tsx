@@ -2,7 +2,7 @@ import useSavedValues from 'hooks/useSavedValues';
 import useUnsavedChanges, {STATUS_RESET_MESSAGE} from 'hooks/useUnsavedChanges';
 import useSerialUpdates from 'hooks/useSerialUpdates';
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
-import LoadingOverlay from "react-loading-overlay";
+import LoadingOverlay from 'ui/LoadingOverlay/LoadingOverlay';
 import {getUser} from 'reducers/auth';
 import {useParams} from 'react-router';
 import {openModal} from 'reducers/dialogs';
@@ -68,7 +68,7 @@ function GamePageContent() {
 	const [isGameTimeRequestStarted, setGameTimeRequestStarted] = useState(false);
 	const [visibleGameTime, setVisibleGameTime] = useState<{gameId: any; data: any}>();
 	const [isMobileViewport, setIsMobileViewport] = useState(false);
-	const lastExternalSyncNotificationKey = useRef<string>();
+	const lastExternalSyncNotificationKey = useRef<string | undefined>(undefined);
 
 	const gameFetchConfig = useMemo(() => gameId && ({
 		url: `/games/game/${gameId}/`,

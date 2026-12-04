@@ -1,5 +1,5 @@
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
-import LoadingOverlay from "react-loading-overlay";
+import LoadingOverlay from 'ui/LoadingOverlay/LoadingOverlay';
 import useSerialUpdates from 'hooks/useSerialUpdates';
 
 import DetailEpisodeRow from '../../../../shared/DetailEpisodeRow';

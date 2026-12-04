@@ -1,6 +1,6 @@
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import { FaLock } from "react-icons/fa";
-import LoadingOverlay from "react-loading-overlay";
+import LoadingOverlay from 'ui/LoadingOverlay/LoadingOverlay';
 import {useBem, useComponents, useDispatch, useFetch, useSelector} from 'application/hooks';
 import {useQueryParams, StringParam} from "use-query-params";
 

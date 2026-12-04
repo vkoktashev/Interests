@@ -1,7 +1,7 @@
 import useUnsavedChanges from 'hooks/useUnsavedChanges';
 import React, {useCallback, useEffect, useMemo, useState} from 'react';
 import {useForm, useWatch} from 'react-hook-form';
-import LoadingOverlay from 'react-loading-overlay';
+import LoadingOverlay from 'ui/LoadingOverlay/LoadingOverlay';
 import {useBem, useComponents, useDispatch, useFetch, useSelector} from 'application/hooks';
 import {getUser} from 'reducers/auth';
 import {Button, Form} from 'ui/form';
