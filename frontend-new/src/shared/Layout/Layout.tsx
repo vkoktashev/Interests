@@ -1,5 +1,5 @@
 import React, {useEffect, useRef} from 'react';
-import {Outlet, useLocation, useMatches, useSearchParams} from 'react-router';
+import {Outlet, useLocation, useMatches, useNavigation, useSearchParams} from 'react-router';
 import {QueryParamProvider} from 'use-query-params';
 
 import {useBem} from 'application/hooks';
@@ -38,6 +38,7 @@ export default function Layout() {
     const previousRouteId = useRef(routeId);
     const [searchParams] = useSearchParams();
     const {pathname} = useLocation();
+    const navigation = useNavigation();
     const handle = route?.handle as {title?: string, waitForSession?: boolean,};
     const documentTitle = getDocumentTitle(routeId, handle?.title, searchParams.get('query'), pathname);
     const {initialization, retry} = useSessionInitialization();
@@ -75,7 +76,7 @@ export default function Layout() {
             <Navbar className={bem.element('header')} />
             <Sidebar className={bem.element('sidebar')} />
             <QueryParamProvider adapter={QueryAdapter}>
-                <div className={bem.element('content')}>
+                <div className={bem.element('content')} aria-busy={navigation.state !== 'idle'}>
                     <Notifications />
                     {connectionError}
                     {waitsForSession ? (

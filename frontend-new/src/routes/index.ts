@@ -1,4 +1,8 @@
+import {createElement} from 'react';
+import type {ComponentType} from 'react';
 import type {RouteObject} from 'react-router';
+import Loader from 'ui/Loader/Loader';
+import RequestState from 'ui/RequestState/RequestState';
 import {
     ROUTE_ROOT,
     ROUTE_GAME,
@@ -24,53 +28,51 @@ import {
     NOT_FOUND,
     routePaths,
 } from 'routing/paths';
-import HomePage from './HomePage';
-import GamePage from './GamePage';
-import MoviePage from './MoviePage';
-import SettingsPage from './SettingsPage';
-import RandomPage from './RandomPage/RandomPage';
-import CalendarPage from './CalendarPage';
-import UnwatchedPage from './UnwatchedPage';
 import ConfirmPage from './ConfirmPage';
 import ConfirmPasswordPage from './ConfirmPasswordPage';
 import NotFoundPage from './NotFoundPage';
-import SearchPage from './SearchPage';
-import UserPage from './UserPage';
-import ShowPage from './ShowPage';
-import ShowEpisodePage from './ShowEpisodePage';
-import ShowSeasonPage from './ShowSeasonPage';
 import FAQPage from './FAQPage';
-import CommunityPicksPage from './CommunityPicksPage';
-import PersonPage from './PersonPage';
-import CollectionCreatePage from './CollectionCreatePage';
-import CollectionPage from './CollectionPage';
-import CollectionEditPage from './CollectionEditPage';
-import EditorialCollectionsPage from './EditorialCollectionsPage';
+
+function PageLoadError() {
+    return createElement(RequestState, {
+        status: 'error',
+        message: 'Не удалось открыть страницу',
+        onRetry: () => window.location.reload(),
+    });
+}
+
+function lazyPage(load: () => Promise<{default: ComponentType,}>): Pick<RouteObject, 'lazy' | 'HydrateFallback' | 'ErrorBoundary'> {
+    return {
+        lazy: async () => ({Component: (await load()).default}),
+        HydrateFallback: Loader,
+        ErrorBoundary: PageLoadError,
+    };
+}
 
 const routes: RouteObject[] = [
     {id: ROUTE_ROOT,
         path: routePaths[ROUTE_ROOT],
-        Component: HomePage,
+        ...lazyPage(() => import('./HomePage')),
         handle: {title: __('Interests')}},
     {id: ROUTE_GAME,
         path: routePaths[ROUTE_GAME],
-        Component: GamePage,
+        ...lazyPage(() => import('./GamePage')),
         handle: {title: __('Игра')}},
     {id: ROUTE_MOVIE,
         path: routePaths[ROUTE_MOVIE],
-        Component: MoviePage,
+        ...lazyPage(() => import('./MoviePage')),
         handle: {title: __('Фильм')}},
     {id: ROUTE_SETTINGS,
         path: routePaths[ROUTE_SETTINGS],
-        Component: SettingsPage,
+        ...lazyPage(() => import('./SettingsPage')),
         handle: {title: __('Настройки'), waitForSession: true}},
     {id: ROUTE_RANDOMIZER,
         path: routePaths[ROUTE_RANDOMIZER],
-        Component: RandomPage,
+        ...lazyPage(() => import('./RandomPage/RandomPage')),
         handle: {title: __('Рандомайзер'), waitForSession: true}},
     {id: ROUTE_CALENDAR,
         path: routePaths[ROUTE_CALENDAR],
-        Component: CalendarPage,
+        ...lazyPage(() => import('./CalendarPage')),
         handle: {title: __('Календарь')}},
     {id: ROUTE_FAQ,
         path: routePaths[ROUTE_FAQ],
@@ -78,27 +80,27 @@ const routes: RouteObject[] = [
         handle: {title: __('FAQ')}},
     {id: ROUTE_COMMUNITY_PICKS,
         path: routePaths[ROUTE_COMMUNITY_PICKS],
-        Component: CommunityPicksPage,
+        ...lazyPage(() => import('./CommunityPicksPage')),
         handle: {title: __('Выбор пользователей Interests')}},
     {id: ROUTE_EDITORIAL_COLLECTIONS,
         path: routePaths[ROUTE_EDITORIAL_COLLECTIONS],
-        Component: EditorialCollectionsPage,
+        ...lazyPage(() => import('./EditorialCollectionsPage')),
         handle: {title: __('Подборки редакции')}},
     {id: ROUTE_COLLECTION_CREATE,
         path: routePaths[ROUTE_COLLECTION_CREATE],
-        Component: CollectionCreatePage,
+        ...lazyPage(() => import('./CollectionCreatePage')),
         handle: {title: __('Создание подборки'), waitForSession: true}},
     {id: ROUTE_COLLECTION,
         path: routePaths[ROUTE_COLLECTION],
-        Component: CollectionPage,
+        ...lazyPage(() => import('./CollectionPage')),
         handle: {title: __('Подборка')}},
     {id: ROUTE_COLLECTION_EDIT,
         path: routePaths[ROUTE_COLLECTION_EDIT],
-        Component: CollectionEditPage,
+        ...lazyPage(() => import('./CollectionEditPage')),
         handle: {title: __('Редактирование подборки'), waitForSession: true}},
     {id: ROUTE_UNWATCHED,
         path: routePaths[ROUTE_UNWATCHED],
-        Component: UnwatchedPage,
+        ...lazyPage(() => import('./UnwatchedPage')),
         handle: {title: __('Непросмотренное'), waitForSession: true}},
     {id: ROUTE_EMAIL_CONFIRM,
         path: routePaths[ROUTE_EMAIL_CONFIRM],
@@ -110,27 +112,27 @@ const routes: RouteObject[] = [
         handle: {title: __('Подтверждение пароля')}},
     {id: ROUTE_SEARCH,
         path: routePaths[ROUTE_SEARCH] + '/*',
-        Component: SearchPage,
+        ...lazyPage(() => import('./SearchPage')),
         handle: {title: __('Поиск')}},
     {id: ROUTE_USER,
         path: routePaths[ROUTE_USER],
-        Component: UserPage,
+        ...lazyPage(() => import('./UserPage')),
         handle: {title: __('Пользователь')}},
     {id: ROUTE_SHOW,
         path: routePaths[ROUTE_SHOW],
-        Component: ShowPage,
+        ...lazyPage(() => import('./ShowPage')),
         handle: {title: __('Сериал')}},
     {id: ROUTE_PERSON,
         path: routePaths[ROUTE_PERSON],
-        Component: PersonPage,
+        ...lazyPage(() => import('./PersonPage')),
         handle: {title: __('Человек')}},
     {id: ROUTE_SHOW_SEASON,
         path: routePaths[ROUTE_SHOW_SEASON],
-        Component: ShowSeasonPage,
+        ...lazyPage(() => import('./ShowSeasonPage')),
         handle: {title: __('Сезон сериала')}},
     {id: ROUTE_SHOW_EPISODE,
         path: routePaths[ROUTE_SHOW_EPISODE],
-        Component: ShowEpisodePage,
+        ...lazyPage(() => import('./ShowEpisodePage')),
         handle: {title: __('Серия сериала')}},
     {id: NOT_FOUND,
         path: routePaths[NOT_FOUND],
