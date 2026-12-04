@@ -28,8 +28,8 @@
       position: absolute;
       inset: 0;
       background:
-        radial-gradient(circle at 18% 10%, rgba(colors.$newAccent2, 0.18), transparent 62%),
-        linear-gradient(180deg, rgba(4, 4, 5, 0.26), rgba(4, 4, 5, 0.68));
+        radial-gradient(circle at 18% 10%, colors.alpha(colors.$newAccent2, 0.18), transparent 62%),
+        linear-gradient(180deg, colors.alpha(colors.$newBackground1, 0.26), colors.alpha(colors.$newBackground1, 0.68));
     }
   }
 
@@ -48,9 +48,9 @@
     gap: 18px;
     align-items: stretch;
     padding: 16px;
-    background: rgba(colors.$newBackground1, 0.72);
+    background: colors.alpha(colors.$newBackground1, 0.72);
     backdrop-filter: blur(10px);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    border-bottom: 1px solid colors.alpha(colors.$ink, 0.06);
   }
 
   &__poster {
@@ -59,9 +59,9 @@
     align-self: start;
     border-radius: 14px;
     overflow: hidden;
-    background: rgba(255, 255, 255, 0.02);
-    border: 1px solid rgba(255, 255, 255, 0.06);
-    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.28);
+    background: colors.alpha(colors.$ink, 0.02);
+    border: 1px solid colors.alpha(colors.$ink, 0.06);
+    box-shadow: 0 16px 40px colors.alpha(colors.$shadow, 0.28);
   }
 
   &__poster-img {
@@ -112,7 +112,7 @@
     flex-direction: column;
     gap: 8px;
     padding-top: 12px;
-    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    border-top: 1px solid colors.alpha(colors.$ink, 0.06);
   }
 
   &__resource-group-label {
@@ -135,8 +135,8 @@
     align-items: center;
     justify-content: center;
     border-radius: 10px;
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid colors.alpha(colors.$ink, 0.08);
+    background: colors.alpha(colors.$ink, 0.03);
     color: colors.$newText2;
     text-decoration: none;
     transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
@@ -175,10 +175,10 @@
     flex-direction: column;
     gap: 12px;
     border-radius: 14px;
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    border: 1px solid colors.alpha(colors.$ink, 0.08);
     background:
-      linear-gradient(160deg, rgba(colors.$newAccent2, 0.08), rgba(colors.$newAccent1, 0.03)),
-      rgba(colors.$newBackground2, 0.78);
+      linear-gradient(160deg, colors.alpha(colors.$newAccent2, 0.08), colors.alpha(colors.$newAccent1, 0.03)),
+      colors.alpha(colors.$newBackground2, 0.78);
     padding: 14px;
   }
 
@@ -216,8 +216,8 @@
     gap: 12px;
     margin-top: 14px;
     border-radius: 16px;
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    background: rgba(colors.$newBackground2, 0.9);
+    border: 1px solid colors.alpha(colors.$ink, 0.08);
+    background: colors.alpha(colors.$newBackground2, 0.9);
     padding: 16px;
     backdrop-filter: blur(9px);
   }
@@ -240,9 +240,9 @@
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    border: 1px solid rgba(colors.$newAccent2, 0.3);
+    border: 1px solid colors.alpha(colors.$newAccent2, 0.3);
     border-radius: 999px;
-    background: rgba(colors.$newAccent2, 0.11);
+    background: colors.alpha(colors.$newAccent2, 0.11);
     padding: 7px 10px 7px 13px;
     color: colors.$newText3;
     font: inherit;
@@ -253,8 +253,8 @@
 
     &:hover {
       transform: translateY(-1px);
-      border-color: rgba(colors.$newAccent2, 0.55);
-      background: rgba(colors.$newAccent2, 0.19);
+      border-color: colors.alpha(colors.$newAccent2, 0.55);
+      background: colors.alpha(colors.$newAccent2, 0.19);
     }
   }
 
@@ -265,7 +265,7 @@
     align-items: center;
     justify-content: center;
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.09);
+    background: colors.alpha(colors.$ink, 0.09);
     padding: 0 6px;
     color: colors.$newText2;
     font-size: 0.74rem;
@@ -278,7 +278,7 @@
     overflow-x: auto;
     padding: 2px 2px 8px;
     scrollbar-width: thin;
-    scrollbar-color: rgba(colors.$newAccent2, 0.38) rgba(255, 255, 255, 0.025);
+    scrollbar-color: colors.alpha(colors.$newAccent2, 0.38) colors.alpha(colors.$ink, 0.025);
   }
 
   &__people-group {
@@ -321,8 +321,8 @@
     gap: 10px;
     min-width: 0;
     border-radius: 14px;
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    background: rgba(colors.$newBackground2, 0.72);
+    border: 1px solid colors.alpha(colors.$ink, 0.08);
+    background: colors.alpha(colors.$newBackground2, 0.72);
     padding: 12px 14px;
   }
 
@@ -336,7 +336,7 @@
 
   &__actions-statuses {
     padding-top: 10px;
-    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    border-top: 1px solid colors.alpha(colors.$ink, 0.06);
     min-width: 0;
   }
 
@@ -351,17 +351,17 @@
   &__media-card {
     margin-top: 14px;
     border-radius: 14px;
-    border: 1px solid rgba(255, 255, 255, 0.06);
+    border: 1px solid colors.alpha(colors.$ink, 0.06);
     background:
-      linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0)),
-      rgba(colors.$newBackground1, 0.5);
+      linear-gradient(180deg, colors.alpha(colors.$ink, 0.02), colors.alpha(colors.$ink, 0)),
+      colors.alpha(colors.$newBackground1, 0.5);
     padding: 14px;
     backdrop-filter: blur(8px);
   }
 
   &__overview {
     margin-top: 14px;
-    background: rgba(colors.$newBackground2, 0.8);
+    background: colors.alpha(colors.$newBackground2, 0.8);
     padding: 16px;
     border-radius: 16px;
     backdrop-filter: blur(8px);
@@ -388,10 +388,10 @@
 
   &__content-card {
     border-radius: 14px;
-    border: 1px solid rgba(255, 255, 255, 0.07);
+    border: 1px solid colors.alpha(colors.$ink, 0.07);
     background:
-      linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0)),
-      rgba(colors.$newBackground1, 0.46);
+      linear-gradient(180deg, colors.alpha(colors.$ink, 0.02), colors.alpha(colors.$ink, 0)),
+      colors.alpha(colors.$newBackground1, 0.46);
     padding: 14px;
     min-width: 0;
   }
@@ -416,8 +416,8 @@
     font-size: 0.95rem;
     line-height: 1.45;
     border-radius: 12px;
-    border: 1px dashed rgba(255, 255, 255, 0.1);
-    background: rgba(255, 255, 255, 0.02);
+    border: 1px dashed colors.alpha(colors.$ink, 0.1);
+    background: colors.alpha(colors.$ink, 0.02);
     padding: 12px;
   }
 
@@ -458,8 +458,8 @@
   }
 
   &__overview-toggle {
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid colors.alpha(colors.$ink, 0.08);
+    background: colors.alpha(colors.$ink, 0.03);
     color: colors.$newText2;
     border-radius: 999px;
     padding: 7px 12px;
@@ -469,8 +469,8 @@
 
     &:hover {
       color: colors.$newText3;
-      border-color: rgba(colors.$newAccent2, 0.35);
-      background: rgba(colors.$newAccent2, 0.12);
+      border-color: colors.alpha(colors.$newAccent2, 0.35);
+      background: colors.alpha(colors.$newAccent2, 0.12);
     }
   }
 

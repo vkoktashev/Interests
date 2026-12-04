@@ -28,8 +28,8 @@
         box-sizing: border-box;
         padding: 0 10px;
         border-radius: 999px;
-        border: 1px solid rgba(255,255,255,0.08);
-        background: rgba(255,255,255,0.03);
+        border: 1px solid colors.alpha(colors.$ink, 0.08);
+        background: colors.alpha(colors.$ink, 0.03);
         color: colors.$newText3;
         font-size: 0.88rem;
         line-height: 1;
@@ -41,13 +41,13 @@
         margin-right: 0;
 
         &_green {
-            color: #55d79a;
+            color: colors.$successText;
         }
         &_yellow {
-            color: #e8c75f;
+            color: colors.$warningText;
         }
         &_red {
-            color: #ee7b76;
+            color: colors.$dangerText;
         }
     }
 }

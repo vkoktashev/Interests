@@ -2,10 +2,10 @@
 
 .season-block {
     border-radius: 14px;
-    border: 1px solid rgba(255, 255, 255, 0.07);
+    border: 1px solid colors.alpha(colors.$ink, 0.07);
     background:
-      linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0)),
-      rgba(colors.$newBackground1, 0.34);
+      linear-gradient(180deg, colors.alpha(colors.$ink, 0.02), colors.alpha(colors.$ink, 0)),
+      colors.alpha(colors.$newBackground1, 0.34);
     padding: 12px;
 
     &__header {
@@ -50,15 +50,15 @@
         padding: 4px 8px;
         font-size: 0.78rem;
         color: colors.$newText2;
-        border: 1px solid rgba(255, 255, 255, 0.06);
-        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid colors.alpha(colors.$ink, 0.06);
+        background: colors.alpha(colors.$ink, 0.03);
 
         &_completed {
-            color: #c7f9d4;
+            color: colors.$successText;
             border-color: rgba(34, 197, 94, 0.22);
             background:
               linear-gradient(180deg, rgba(34, 197, 94, 0.14), rgba(34, 197, 94, 0.08)),
-              rgba(255, 255, 255, 0.02);
+              colors.alpha(colors.$ink, 0.02);
             box-shadow: inset 0 0 0 1px rgba(34, 197, 94, 0.08);
         }
     }
@@ -84,8 +84,8 @@
         gap: 10px;
         padding: 8px 10px;
         border-radius: 10px;
-        border: 1px solid rgba(255, 255, 255, 0.06);
-        background: rgba(255, 255, 255, 0.02);
+        border: 1px solid colors.alpha(colors.$ink, 0.06);
+        background: colors.alpha(colors.$ink, 0.02);
 
         &::-webkit-details-marker {
             display: none;
@@ -95,8 +95,8 @@
             content: '';
             width: 8px;
             height: 8px;
-            border-right: 2px solid rgba(255, 255, 255, 0.45);
-            border-bottom: 2px solid rgba(255, 255, 255, 0.45);
+            border-right: 2px solid colors.alpha(colors.$ink, 0.45);
+            border-bottom: 2px solid colors.alpha(colors.$ink, 0.45);
             transform: rotate(45deg);
             transition: transform 0.15s ease;
             flex-shrink: 0;
@@ -106,7 +106,7 @@
         &::after {
             content: 'Развернуть';
             margin-left: auto;
-            color: rgba(255, 255, 255, 0.5);
+            color: colors.$newText2;
             font-size: 0.8rem;
         }
     }
@@ -130,9 +130,9 @@
         width: 16px;
         height: 16px;
         border-radius: 4px;
-        border: 1px solid rgba(255, 255, 255, 0.18);
+        border: 1px solid colors.alpha(colors.$ink, 0.18);
         accent-color: colors.$newAccent2;
-        background: rgba(255, 255, 255, 0.03);
+        background: colors.alpha(colors.$ink, 0.03);
         cursor: pointer;
         vertical-align: middle;
     }
@@ -148,8 +148,8 @@
     &__episode {
         border-radius: 10px;
         overflow: hidden;
-        background: rgba(255, 255, 255, 0.02);
-        border: 1px solid rgba(255, 255, 255, 0.05);
+        background: colors.alpha(colors.$ink, 0.02);
+        border: 1px solid colors.alpha(colors.$ink, 0.05);
     }
 
     @media (max-width: 760px) {

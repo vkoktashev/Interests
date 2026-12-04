@@ -1,4 +1,3 @@
-@use "sass:color";
 @use "style/mixins";
 @use "style/colors";
 @use "style/breakpoints";
@@ -10,17 +9,17 @@
     margin: 0 auto;
     padding: 2rem 1.25rem 3rem;
     box-sizing: border-box;
-    background: radial-gradient(circle at top left, color.mix(colors.$newAccent3, colors.$newBackground1, 45%) 0%, color.mix(colors.$newBackground2, colors.$newBackground1, 70%) 42%, colors.$newBackground1 100%);
+    background: radial-gradient(circle at top left, color-mix(in srgb, colors.$newAccent3 45%, colors.$newBackground1) 0%, color-mix(in srgb, colors.$newBackground2 70%, colors.$newBackground1) 42%, colors.$newBackground1 100%);
 
     &__header {
         padding: 1.25rem;
         margin-bottom: 1.5rem;
-        border: 1px solid rgba(colors.$newAccent2, 0.3);
+        border: 1px solid colors.alpha(colors.$newAccent2, 0.3);
         border-radius: 1rem;
         background:
-            radial-gradient(circle at right top, rgba(colors.$newAccent2, 0.2), transparent 48%),
+            radial-gradient(circle at right top, colors.alpha(colors.$newAccent2, 0.2), transparent 48%),
             colors.$newBackground2;
-        box-shadow: 0 16px 28px rgba(colors.$newBackground1, 0.2);
+        box-shadow: 0 16px 28px colors.alpha(colors.$shadow, 0.2);
     }
 
     &__title {
@@ -51,10 +50,10 @@
         padding: 0.75rem;
         height: 46px;
         border-radius: 12px;
-        border: 1px solid rgba(colors.$newText3, 0.14);
+        border: 1px solid colors.alpha(colors.$newText3, 0.14);
         background:
-            linear-gradient(120deg, rgba(colors.$newAccent2, 0.12), rgba(colors.$newAccent2, 0.02) 42%),
-            rgba(colors.$newBackground1, 0.66);
+            linear-gradient(120deg, colors.alpha(colors.$newAccent2, 0.12), colors.alpha(colors.$newAccent2, 0.02) 42%),
+            colors.alpha(colors.$newBackground1, 0.66);
         transition: border-color 0.16s ease, box-shadow 0.16s ease;
 
         &::placeholder {
@@ -63,8 +62,8 @@
 
         &:focus {
             outline: none;
-            border-color: rgba(colors.$newAccent2, 0.62);
-            box-shadow: 0 0 0 3px rgba(colors.$newAccent2, 0.18);
+            border-color: colors.alpha(colors.$newAccent2, 0.62);
+            box-shadow: 0 0 0 3px colors.alpha(colors.$newAccent2, 0.18);
         }
     }
 
@@ -79,9 +78,9 @@
         padding: 1.5rem;
         color: colors.$newText2;
         text-align: center;
-        border: 1px dashed rgba(colors.$newText3, 0.12);
+        border: 1px dashed colors.alpha(colors.$newText3, 0.12);
         border-radius: 14px;
-        background: rgba(colors.$newBackground2, 0.6);
+        background: colors.alpha(colors.$newBackground2, 0.6);
     }
 
     @media (max-width: breakpoints.$tablet-width) {

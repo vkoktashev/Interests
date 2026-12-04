@@ -52,8 +52,8 @@
         gap: 1rem;
         padding: 1.5rem;
         border-radius: 16px;
-        background: linear-gradient(135deg, rgba(colors.$newBackground2, 0.95), rgba(colors.$newBackground1, 0.85));
-        border: 1px solid rgba(colors.$newBackground3, 0.9);
+        background: linear-gradient(135deg, colors.alpha(colors.$newBackground2, 0.95), colors.alpha(colors.$newBackground1, 0.85));
+        border: 1px solid colors.alpha(colors.$newBackground3, 0.9);
         margin-bottom: 1.5rem;
     }
 
@@ -82,9 +82,9 @@
     &__card {
         padding: 1.25rem;
         border-radius: 16px;
-        background: rgba(colors.$newBackground1, 0.75);
-        border: 1px solid rgba(colors.$newBackground3, 0.8);
-        box-shadow: 0 16px 32px rgba(0, 0, 0, 0.25);
+        background: colors.alpha(colors.$newBackground1, 0.75);
+        border: 1px solid colors.alpha(colors.$newBackground3, 0.8);
+        box-shadow: 0 16px 32px colors.alpha(colors.$shadow, 0.25);
     }
 
     &__option-list {
@@ -100,8 +100,8 @@
         margin-top: 0.75rem;
         padding: 0.75rem 0.9rem;
         border-radius: 12px;
-        background: rgba(colors.$newAccent3, 0.35);
-        border: 1px solid rgba(colors.$newAccent3, 0.6);
+        background: colors.alpha(colors.$newAccent3, 0.35);
+        border: 1px solid colors.alpha(colors.$newAccent3, 0.6);
         color: colors.$newText3;
         font-size: 0.95rem;
     }
@@ -110,14 +110,14 @@
         margin-top: 0.25rem;
         padding: 1rem;
         border-radius: 14px;
-        border: 1px solid rgba(255, 255, 255, 0.06);
-        background: rgba(7, 8, 12, 0.22);
+        border: 1px solid colors.alpha(colors.$ink, 0.06);
+        background: colors.alpha(colors.$surfaceDeep, 0.22);
 
         &_linked {
             border-color: rgba(64, 196, 142, 0.28);
             background:
                 linear-gradient(180deg, rgba(64, 196, 142, 0.06), rgba(64, 196, 142, 0.02)),
-                rgba(7, 8, 12, 0.22);
+                colors.alpha(colors.$surfaceDeep, 0.22);
         }
 
         & + & {
@@ -151,13 +151,13 @@
         padding: 0.35rem 0.65rem;
         font-size: 0.78rem;
         line-height: 1;
-        border: 1px solid rgba(255, 255, 255, 0.08);
+        border: 1px solid colors.alpha(colors.$ink, 0.08);
         color: colors.$newText2;
-        background: rgba(255, 255, 255, 0.03);
+        background: colors.alpha(colors.$ink, 0.03);
 
         &_linked {
             border-color: rgba(64, 196, 142, 0.35);
-            color: #c8f9e8;
+            color: colors.$successText;
             background: rgba(64, 196, 142, 0.1);
         }
     }
@@ -197,7 +197,7 @@
     &__footer {
         margin-top: 1.5rem;
         padding-top: 1rem;
-        border-top: 1px solid rgba(colors.$newBackground3, 0.7);
+        border-top: 1px solid colors.alpha(colors.$newBackground3, 0.7);
     }
 
     @media (max-width: breakpoints.$tablet-width) {

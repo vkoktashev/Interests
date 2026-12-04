@@ -7,7 +7,7 @@
     align-items: center;
     gap: 10px;
     padding: 8px 10px;
-    background: rgba(255, 255, 255, 0.01);
+    background: colors.alpha(colors.$ink, 0.01);
 
     &__left {
         display: inline-flex;
@@ -27,8 +27,8 @@
         }
 
         .CheckboxFieldView__label::before {
-            border-color: rgba(255, 255, 255, 0.35);
-            background-color: rgba(255, 255, 255, 0.02);
+            border-color: colors.alpha(colors.$ink, 0.35);
+            background-color: colors.alpha(colors.$ink, 0.02);
         }
 
         .CheckboxFieldView__input:checked + .CheckboxFieldView__label::before {
@@ -48,10 +48,10 @@
     &__code {
         color: colors.$newText3;
         font-weight: 700;
-        border: 1px solid rgba(255, 255, 255, 0.14);
+        border: 1px solid colors.alpha(colors.$ink, 0.14);
         border-radius: 6px;
         padding: 1px 6px;
-        background: rgba(255, 255, 255, 0.04);
+        background: colors.alpha(colors.$ink, 0.04);
     }
 
     &__date {
@@ -79,7 +79,7 @@
 
         &:hover,
         &:focus-visible {
-            color: #c7d0ff;
+            color: colors.$accentText;
             outline: none;
             text-decoration: underline;
             text-underline-offset: 2px;

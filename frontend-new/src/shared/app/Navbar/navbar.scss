@@ -13,9 +13,9 @@
     gap: 16px;
     padding: 10px 16px;
     background:
-        linear-gradient(140deg, rgba(79, 93, 234, 0.12), transparent 40%),
-        rgba(25, 26, 27, 0.92);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        linear-gradient(140deg, colors.alpha(colors.$newAccent2, 0.12), transparent 40%),
+        colors.alpha(colors.$newBackground2, 0.92);
+    border-bottom: 1px solid colors.alpha(colors.$ink, 0.1);
     backdrop-filter: blur(8px);
     z-index: 1100;
     color: colors.$newText3 !important;
@@ -28,6 +28,7 @@
 
     &__sidebar-button,
     &__search-toggle,
+    &__theme-toggle,
     &__title,
     &__user-button {
         border: none;
@@ -48,11 +49,12 @@
         justify-content: center;
 
         &:hover {
-            background: rgba(255, 255, 255, 0.08);
+            background: colors.alpha(colors.$ink, 0.08);
         }
     }
 
-    &__search-toggle {
+    &__search-toggle,
+    &__theme-toggle {
         width: 36px;
         height: 36px;
         border-radius: 8px;
@@ -62,7 +64,12 @@
         justify-content: center;
 
         &:hover {
-            background: rgba(255, 255, 255, 0.08);
+            background: colors.alpha(colors.$ink, 0.08);
+        }
+
+        &:focus-visible {
+            outline: 2px solid colors.$newAccent2;
+            outline-offset: 2px;
         }
 
         svg {
@@ -83,8 +90,8 @@
         border-radius: 6px;
 
         &:hover {
-            color: #ffffff;
-            background: rgba(255, 255, 255, 0.06);
+            color: colors.$ink;
+            background: colors.alpha(colors.$ink, 0.06);
         }
 
         &_mobileHidden {
@@ -125,13 +132,13 @@
         gap: 8px;
         padding: 8px 12px;
         border-radius: 10px;
-        background: rgba(255, 255, 255, 0.06);
+        background: colors.alpha(colors.$ink, 0.06);
         font-weight: 500;
         font-size: 0.93rem;
         white-space: nowrap;
 
         &:hover {
-            background: rgba(255, 255, 255, 0.12);
+            background: colors.alpha(colors.$ink, 0.12);
         }
     }
 

@@ -7,15 +7,15 @@
     min-width: 0;
     border-radius: 12px;
     overflow: hidden;
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    background: linear-gradient(155deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.01));
+    border: 1px solid colors.alpha(colors.$ink, 0.08);
+    background: linear-gradient(155deg, colors.alpha(colors.$ink, 0.03), colors.alpha(colors.$ink, 0.01));
     transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
 
     &:hover,
     &:focus-within {
         transform: translateY(-2px);
-        border-color: rgba(79, 93, 234, 0.45);
-        box-shadow: 0 10px 22px rgba(0, 0, 0, 0.24);
+        border-color: colors.alpha(colors.$newAccent2, 0.45);
+        box-shadow: 0 10px 22px colors.alpha(colors.$shadow, 0.24);
     }
 
     &__link {
@@ -80,7 +80,7 @@
         background-position: center;
         background-repeat: no-repeat;
         background-size: cover;
-        background-color: rgba(255, 255, 255, 0.05);
+        background-color: colors.alpha(colors.$ink, 0.05);
         display: block;
         object-fit: cover;
     }
@@ -90,8 +90,8 @@
         height: 100%;
         min-height: 220px;
         background:
-            linear-gradient(145deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.02)),
-            rgba(255, 255, 255, 0.05);
+            linear-gradient(145deg, colors.alpha(colors.$ink, 0.1), colors.alpha(colors.$ink, 0.02)),
+            colors.alpha(colors.$ink, 0.05);
     }
 
     &__body {
@@ -144,7 +144,7 @@
         position: absolute;
         top: 8px;
         left: 8px;
-        box-shadow: 0 3px 10px rgba(colors.$newBackground1, 0.5);
+        box-shadow: 0 3px 10px colors.alpha(colors.$shadow, 0.5);
     }
 
     &__kind {
@@ -153,8 +153,8 @@
         width: fit-content;
         padding: 3px 8px;
         border-radius: 999px;
-        border: 1px solid rgba(79, 93, 234, 0.45);
-        background: rgba(79, 93, 234, 0.16);
+        border: 1px solid colors.alpha(colors.$newAccent2, 0.45);
+        background: colors.alpha(colors.$newAccent2, 0.16);
         color: colors.$newText3;
         font-size: 0.74rem;
         font-weight: 600;

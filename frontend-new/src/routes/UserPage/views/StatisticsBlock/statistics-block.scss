@@ -9,9 +9,9 @@
     &__overview,
     &__section {
         background:
-            linear-gradient(120deg, rgba(79, 93, 234, 0.14), transparent 45%),
+            linear-gradient(120deg, colors.alpha(colors.$newAccent2, 0.14), transparent 45%),
             colors.$newBackground2;
-        border: 1px solid rgba(255, 255, 255, 0.08);
+        border: 1px solid colors.alpha(colors.$ink, 0.08);
         border-radius: 12px;
         padding: 14px;
     }
@@ -61,8 +61,8 @@
         gap: 6px;
         padding: 5px 9px;
         border-radius: 8px;
-        background: rgba(255, 255, 255, 0.05);
-        border: 1px solid rgba(255, 255, 255, 0.08);
+        background: colors.alpha(colors.$ink, 0.05);
+        border: 1px solid colors.alpha(colors.$ink, 0.08);
     }
 
     &__metric-label {
@@ -83,21 +83,21 @@
     }
 
     &__chart-card {
-        background-color: rgba(4, 4, 5, 0.45);
-        border: 1px solid rgba(255, 255, 255, 0.06);
+        background-color: colors.alpha(colors.$newBackground1, 0.45);
+        border: 1px solid colors.alpha(colors.$ink, 0.06);
         border-radius: 10px;
         padding: 10px;
         transition: transform 0.18s ease, border-color 0.18s ease;
 
         &:hover {
             transform: translateY(-1px);
-            border-color: rgba(79, 93, 234, 0.45);
+            border-color: colors.alpha(colors.$newAccent2, 0.45);
         }
     }
 
     &__panel-card {
-        background-color: rgba(4, 4, 5, 0.45);
-        border: 1px solid rgba(255, 255, 255, 0.06);
+        background-color: colors.alpha(colors.$newBackground1, 0.45);
+        border: 1px solid colors.alpha(colors.$ink, 0.06);
         border-radius: 10px;
         padding: 10px;
     }
@@ -125,7 +125,7 @@
         margin-top: 9px;
         border: 0;
         border-radius: 8px;
-        background: rgba(colors.$newAccent2, 0.11);
+        background: colors.alpha(colors.$newAccent2, 0.11);
         padding: 8px 10px;
         color: colors.$newText2;
         font: inherit;
@@ -134,7 +134,7 @@
         transition: background-color 0.16s ease, color 0.16s ease;
 
         &:hover {
-            background: rgba(colors.$newAccent2, 0.2);
+            background: colors.alpha(colors.$newAccent2, 0.2);
             color: colors.$newText3;
         }
     }
@@ -144,9 +144,9 @@
         justify-content: space-between;
         align-items: center;
         gap: 10px;
-        border: 1px solid rgba(255, 255, 255, 0.06);
+        border: 1px solid colors.alpha(colors.$ink, 0.06);
         border-radius: 8px;
-        background: rgba(255, 255, 255, 0.03);
+        background: colors.alpha(colors.$ink, 0.03);
         padding: 7px 9px;
     }
 
@@ -180,9 +180,9 @@
     }
 
     &__funnel-pie-card {
-        border: 1px solid rgba(255, 255, 255, 0.06);
+        border: 1px solid colors.alpha(colors.$ink, 0.06);
         border-radius: 8px;
-        background: rgba(255, 255, 255, 0.03);
+        background: colors.alpha(colors.$ink, 0.03);
         padding: 8px;
     }
 
@@ -216,9 +216,9 @@
     }
 
     &__scores-metric {
-        border: 1px solid rgba(255, 255, 255, 0.06);
+        border: 1px solid colors.alpha(colors.$ink, 0.06);
         border-radius: 8px;
-        background: rgba(255, 255, 255, 0.03);
+        background: colors.alpha(colors.$ink, 0.03);
         padding: 8px;
         color: colors.$newText2;
         font-size: 0.82rem;
@@ -241,9 +241,9 @@
     }
 
     &__backlog-metric {
-        border: 1px solid rgba(255, 255, 255, 0.06);
+        border: 1px solid colors.alpha(colors.$ink, 0.06);
         border-radius: 8px;
-        background: rgba(255, 255, 255, 0.03);
+        background: colors.alpha(colors.$ink, 0.03);
         padding: 8px;
         display: flex;
         flex-direction: column;
@@ -268,9 +268,9 @@
     }
 
     &__backlog-card {
-        border: 1px solid rgba(255, 255, 255, 0.06);
+        border: 1px solid colors.alpha(colors.$ink, 0.06);
         border-radius: 8px;
-        background: rgba(255, 255, 255, 0.03);
+        background: colors.alpha(colors.$ink, 0.03);
         padding: 8px;
     }
 
@@ -317,9 +317,9 @@
     }
 
     &__activity-metric {
-        border: 1px solid rgba(255, 255, 255, 0.06);
+        border: 1px solid colors.alpha(colors.$ink, 0.06);
         border-radius: 8px;
-        background: rgba(255, 255, 255, 0.03);
+        background: colors.alpha(colors.$ink, 0.03);
         padding: 7px 8px;
         display: flex;
         flex-direction: column;
@@ -338,16 +338,16 @@
     }
 
     &__activity-calendar {
-        border: 1px solid rgba(255, 255, 255, 0.06);
+        border: 1px solid colors.alpha(colors.$ink, 0.06);
         border-radius: 10px;
-        background: rgba(colors.$newBackground1, 0.36);
+        background: colors.alpha(colors.$newBackground1, 0.36);
         padding: 10px;
     }
 
     &__activity-calendar-scroll {
         overflow: visible;
         overscroll-behavior-inline: contain;
-        scrollbar-color: rgba(colors.$newText2, 0.4) transparent;
+        scrollbar-color: colors.alpha(colors.$newText2, 0.4) transparent;
         scrollbar-width: thin;
 
         &::-webkit-scrollbar {
@@ -360,7 +360,7 @@
 
         &::-webkit-scrollbar-thumb {
             border-radius: 10px;
-            background: rgba(colors.$newText2, 0.32);
+            background: colors.alpha(colors.$newText2, 0.32);
         }
     }
 
@@ -389,11 +389,11 @@
         display: block;
         width: 11px;
         height: 11px;
-        border: 1px solid rgba(255, 255, 255, 0.04);
+        border: 1px solid colors.alpha(colors.$ink, 0.04);
         border-radius: 2px;
 
         &_empty {
-            background: rgba(colors.$newText2, 0.08);
+            background: colors.alpha(colors.$newText2, 0.08);
         }
     }
 
@@ -419,8 +419,8 @@
         color: colors.$newText2;
         font-size: 0.88rem;
         border-radius: 10px;
-        border: 1px dashed rgba(255, 255, 255, 0.16);
-        background: rgba(4, 4, 5, 0.25);
+        border: 1px dashed colors.alpha(colors.$ink, 0.16);
+        background: colors.alpha(colors.$newBackground1, 0.25);
         padding: 12px;
     }
 
@@ -429,11 +429,11 @@
         flex-direction: column;
         gap: 4px;
         color: colors.$newText3;
-        background: rgba(colors.$newBackground2, 0.95);
-        border: 1px solid rgba(255, 255, 255, 0.14);
+        background: colors.alpha(colors.$newBackground2, 0.95);
+        border: 1px solid colors.alpha(colors.$ink, 0.14);
         border-radius: 10px;
         padding: 8px 10px;
-        box-shadow: 0 8px 22px rgba(0, 0, 0, 0.32);
+        box-shadow: 0 8px 22px colors.alpha(colors.$shadow, 0.32);
         backdrop-filter: blur(2px);
 
         &_activity {

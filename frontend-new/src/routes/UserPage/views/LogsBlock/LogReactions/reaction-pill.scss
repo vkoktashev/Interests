@@ -8,19 +8,19 @@
     min-height: 30px;
     border: 1px solid transparent;
     border-radius: 999px;
-    background-color: rgba(colors.$newBackground3, 0.45);
+    background-color: colors.alpha(colors.$newBackground3, 0.45);
     color: colors.$newText2;
     transition: background-color 0.15s ease, border-color 0.15s ease;
 
     &:hover {
-        border-color: rgba(colors.$newText2, 0.45);
+        border-color: colors.alpha(colors.$newText2, 0.45);
         background-color: colors.$newBackground3;
     }
 
     &_selected,
     &_selected:hover {
-        border-color: rgba(colors.$newAccent2, 0.8);
-        background-color: rgba(colors.$newAccent2, 0.24);
+        border-color: colors.alpha(colors.$newAccent2, 0.8);
+        background-color: colors.alpha(colors.$newAccent2, 0.24);
         color: colors.$newText3;
     }
 
@@ -81,7 +81,7 @@
         border-radius: 14px;
         background-color: colors.$newBackground2;
         color: colors.$newText3;
-        box-shadow: 0 8px 28px rgba(colors.$newBackground1, 0.6);
+        box-shadow: 0 8px 28px colors.alpha(colors.$shadow, 0.6);
 
         &:focus-visible {
             outline: 2px solid colors.$newAccent2;

@@ -19,7 +19,7 @@
       right: 0;
       top: 50%;
       height: 1px;
-      background: rgba(255, 255, 255, 0.08);
+      background: colors.alpha(colors.$ink, 0.08);
     }
   }
 
@@ -27,9 +27,9 @@
     position: relative;
     z-index: 1;
     padding: 0 10px;
-    color: rgba(colors.$newText2, 0.85);
+    color: colors.alpha(colors.$newText2, 0.85);
     font-size: 0.82rem;
-    background: rgba(#17191d, 0.9);
+    background: colors.alpha(colors.$surfaceInput, 0.9);
     border-radius: 8px;
   }
 
@@ -60,7 +60,7 @@
     position: absolute;
     inset: 0;
     border-radius: 999px;
-    background: rgba(7, 8, 12, 0.35);
+    background: colors.alpha(colors.$surfaceDeep, 0.35);
     cursor: not-allowed;
   }
 }

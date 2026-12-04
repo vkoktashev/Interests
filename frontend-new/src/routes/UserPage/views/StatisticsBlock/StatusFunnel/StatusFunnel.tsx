@@ -2,7 +2,7 @@ import React from "react";
 import {useBem} from 'application/hooks';
 import {IStatusFunnel} from "../types";
 import {ResponsivePie} from "@nivo/pie";
-import {CHART_COLORS, nivoTheme} from "../chartConfig";
+import {CHART_COLORS, getArcLabelColor, nivoTheme} from "../chartConfig";
 
 interface IStatusFunnelProps {
 	data?: IStatusFunnel;
@@ -67,7 +67,7 @@ function StatusFunnel({ data }: IStatusFunnelProps) {
 									}}
 									enableArcLinkLabels={false}
 									arcLabelsSkipAngle={12}
-									arcLabelsTextColor='#f1f1fb'
+									arcLabelsTextColor={getArcLabelColor}
 									tooltip={({datum}) => (
 										<div className={bem.element('tooltip')}>
 											<div>{datum.label}</div>
@@ -84,7 +84,7 @@ function StatusFunnel({ data }: IStatusFunnelProps) {
 											itemWidth: 84,
 											itemHeight: 16,
 											symbolSize: 9,
-											itemTextColor: '#f1f1fb',
+											itemTextColor: 'var(--color-text)',
 										},
 									]}
 								/>

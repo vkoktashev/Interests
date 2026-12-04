@@ -1,4 +1,3 @@
-@use "sass:color";
 @use 'style/colors';
 
 .friends-activity {
@@ -16,13 +15,13 @@
 		flex-direction: column;
 		gap: 12px;
 		background:
-			linear-gradient(180deg, rgba(colors.$newAccent2, 0.09) 0%, rgba(colors.$newAccent1, 0.03) 100%),
+			linear-gradient(180deg, colors.alpha(colors.$newAccent2, 0.09) 0%, colors.alpha(colors.$newAccent1, 0.03) 100%),
 			colors.$newBackground2;
 		color: colors.$newText3;
-		border: 1px solid rgba(255, 255, 255, 0.08);
+		border: 1px solid colors.alpha(colors.$ink, 0.08);
 		border-radius: 14px;
 		padding: 14px;
-		box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22);
+		box-shadow: 0 12px 30px colors.alpha(colors.$shadow, 0.22);
 
 		&__header {
 				display: flex;
@@ -44,7 +43,7 @@
 				border-radius: 50%;
 				object-fit: cover;
 				background-color: colors.$newBackground3;
-				border: 1px solid rgba(255, 255, 255, 0.12);
+				border: 1px solid colors.alpha(colors.$ink, 0.12);
 		}
 
 		&__header-meta {
@@ -67,7 +66,7 @@
 				text-decoration: none;
 
 				&:hover {
-						color: color.adjust(colors.$newAccent2, $lightness: 18%);
+						color: colors.$accentText;
 				}
 		}
 
@@ -110,8 +109,8 @@
 				align-items: center;
 				padding: 5px 9px;
 				border-radius: 999px;
-				border: 1px solid rgba(colors.$newAccent2, 0.18);
-				background: rgba(colors.$newAccent2, 0.09);
+				border: 1px solid colors.alpha(colors.$newAccent2, 0.18);
+				background: colors.alpha(colors.$newAccent2, 0.09);
 				color: colors.$newText3;
 				font-size: 0.82rem;
 				line-height: 1.1;
@@ -122,8 +121,8 @@
 				align-items: center;
 				padding: 4px 9px;
 				border-radius: 999px;
-				border: 1px solid rgba(255, 255, 255, 0.08);
-				background: rgba(255, 255, 255, 0.05);
+				border: 1px solid colors.alpha(colors.$ink, 0.08);
+				background: colors.alpha(colors.$ink, 0.05);
 				color: colors.$newText2;
 				font-size: 0.82rem;
 				line-height: 1.1;
@@ -131,7 +130,7 @@
 
 		&__review {
 				padding-top: 2px;
-				border-top: 1px solid rgba(255, 255, 255, 0.05);
+				border-top: 1px solid colors.alpha(colors.$ink, 0.05);
 				padding-top: 8px;
 		}
 

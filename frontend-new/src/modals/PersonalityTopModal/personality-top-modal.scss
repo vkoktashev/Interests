@@ -4,9 +4,9 @@
   width: min(680px, calc(100vw - 32px));
   max-width: calc(100vw - 32px);
   box-sizing: border-box;
-  border: 1px solid rgba(255, 255, 255, 0.09);
+  border: 1px solid colors.alpha(colors.$ink, 0.09);
   border-radius: 16px;
-  background: rgba(colors.$newBackground2, 0.99);
+  background: colors.alpha(colors.$newBackground2, 0.99);
   color: colors.$newText3;
 
   &__body {
@@ -21,7 +21,7 @@
     overflow-y: auto;
     padding-right: 5px;
     scrollbar-width: thin;
-    scrollbar-color: rgba(colors.$newAccent2, 0.42) rgba(255, 255, 255, 0.035);
+    scrollbar-color: colors.alpha(colors.$newAccent2, 0.42) colors.alpha(colors.$ink, 0.035);
   }
 
   &__row {
@@ -32,11 +32,11 @@
     min-height: 44px;
     padding: 7px 10px;
     border-radius: 9px;
-    background: rgba(255, 255, 255, 0.035);
+    background: colors.alpha(colors.$ink, 0.035);
     transition: background-color 0.16s ease;
 
     &:hover {
-      background: rgba(colors.$newAccent2, 0.13);
+      background: colors.alpha(colors.$newAccent2, 0.13);
     }
   }
 

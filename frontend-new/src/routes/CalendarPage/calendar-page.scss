@@ -18,11 +18,11 @@
         gap: 16px;
         margin-bottom: 1rem;
         padding: 1rem;
-        border: 1px solid rgba(79, 93, 234, 0.32);
+        border: 1px solid colors.alpha(colors.$newAccent2, 0.32);
         border-radius: 16px;
         background:
-            radial-gradient(circle at right top, rgba(79, 93, 234, 0.2), transparent 45%),
-            linear-gradient(145deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.01)),
+            radial-gradient(circle at right top, colors.alpha(colors.$newAccent2, 0.2), transparent 45%),
+            linear-gradient(145deg, colors.alpha(colors.$ink, 0.04), colors.alpha(colors.$ink, 0.01)),
             colors.$newBackground2;
     }
 
@@ -50,8 +50,8 @@
         min-height: 38px;
         padding: 0 14px;
         border-radius: 999px;
-        border: 1px solid rgba(255, 255, 255, 0.1);
-        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid colors.alpha(colors.$ink, 0.1);
+        background: colors.alpha(colors.$ink, 0.04);
         color: colors.$newText2;
         font-size: 0.92rem;
         font-weight: 600;
@@ -60,8 +60,8 @@
 
         &:hover:not(:disabled) {
             color: colors.$newText3;
-            border-color: rgba(colors.$newAccent2, 0.45);
-            background: rgba(colors.$newAccent2, 0.12);
+            border-color: colors.alpha(colors.$newAccent2, 0.45);
+            background: colors.alpha(colors.$newAccent2, 0.12);
         }
 
         &:disabled {
@@ -71,11 +71,11 @@
 
         &_active {
             color: colors.$newText3;
-            border-color: rgba(colors.$newAccent2, 0.8);
+            border-color: colors.alpha(colors.$newAccent2, 0.8);
             background:
-                linear-gradient(145deg, rgba(colors.$newAccent2, 0.32), rgba(colors.$newAccent1, 0.18)),
-                rgba(255, 255, 255, 0.06);
-            box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+                linear-gradient(145deg, colors.alpha(colors.$newAccent2, 0.32), colors.alpha(colors.$newAccent1, 0.18)),
+                colors.alpha(colors.$ink, 0.06);
+            box-shadow: inset 0 0 0 1px colors.alpha(colors.$ink, 0.04);
         }
     }
 
@@ -90,8 +90,8 @@
         min-width: 110px;
         padding: 10px 12px;
         border-radius: 12px;
-        background: rgba(255, 255, 255, 0.04);
-        border: 1px solid rgba(255, 255, 255, 0.12);
+        background: colors.alpha(colors.$ink, 0.04);
+        border: 1px solid colors.alpha(colors.$ink, 0.12);
         display: flex;
         flex-direction: column;
     }
@@ -119,12 +119,12 @@
     &__calendar-card,
     &__day-card,
     &__timeline-card {
-        border: 1px solid rgba(255, 255, 255, 0.1);
+        border: 1px solid colors.alpha(colors.$ink, 0.1);
         border-radius: 14px;
         background:
-            linear-gradient(145deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.015)),
+            linear-gradient(145deg, colors.alpha(colors.$ink, 0.03), colors.alpha(colors.$ink, 0.015)),
             colors.$newBackground2;
-        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
+        box-shadow: 0 10px 24px colors.alpha(colors.$shadow, 0.18);
     }
 
     &__calendar-card {
@@ -202,8 +202,8 @@
         font-size: 0.6rem;
         font-weight: 800;
         color: colors.$newText3;
-        background: rgba(255, 255, 255, 0.16);
-        border: 1px solid rgba(255, 255, 255, 0.2);
+        background: colors.alpha(colors.$ink, 0.16);
+        border: 1px solid colors.alpha(colors.$ink, 0.2);
     }
 
     @media (max-width: 980px) {

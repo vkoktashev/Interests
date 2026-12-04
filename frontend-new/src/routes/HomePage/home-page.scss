@@ -11,11 +11,11 @@
     --hp-accent-strong: #{colors.$newAccent2};
     --hp-surface: #{colors.$newBackground2};
     --hp-surface-soft: #{colors.$newBackground3};
-    --hp-line: rgba(255, 255, 255, 0.08);
-    --hp-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    --hp-line: #{colors.alpha(colors.$ink, 0.08)};
+    --hp-shadow: 0 24px 60px #{colors.alpha(colors.$shadow, 0.45)};
     --link-color: var(--hp-ink);
     color: var(--hp-ink);
-    background: radial-gradient(circle at top left, #0d1254 0%, #191a1b 45%, #040405 100%);
+    background: radial-gradient(circle at top left, colors.$newAccent3 0%, colors.$newBackground2 45%, colors.$newBackground1 100%);
     padding: 3.5rem 1.5rem 5rem;
 
     a {
@@ -46,7 +46,7 @@
         align-items: center;
         padding: 0.35rem 0.9rem;
         border-radius: 999px;
-        background: rgba(101, 31, 255, 0.18);
+        background: colors.alpha(colors.$newAccent1, 0.18);
         color: var(--hp-ink);
         margin-bottom: 1.2rem;
     }
@@ -85,12 +85,12 @@
         background: var(--hp-accent);
         color: #fff !important;
         transition: transform 0.2s ease, box-shadow 0.2s ease;
-        box-shadow: 0 10px 24px rgba(101, 31, 255, 0.35);
+        box-shadow: 0 10px 24px colors.alpha(colors.$newAccent1, 0.35);
     }
 
     &__button:hover {
         transform: translateY(-2px);
-        box-shadow: 0 14px 28px rgba(79, 93, 234, 0.4);
+        box-shadow: 0 14px 28px colors.alpha(colors.$newAccent2, 0.4);
     }
 
     &__button--ghost {
@@ -135,8 +135,8 @@
     }
 
     &__card--accent {
-        background: linear-gradient(135deg, rgba(101, 31, 255, 0.2), rgba(79, 93, 234, 0.15));
-        border-color: rgba(101, 31, 255, 0.3);
+        background: linear-gradient(135deg, colors.alpha(colors.$newAccent1, 0.2), colors.alpha(colors.$newAccent2, 0.15));
+        border-color: colors.alpha(colors.$newAccent1, 0.3);
     }
 
     &__card--outline {
@@ -190,7 +190,7 @@
     &__section {
         max-width: 1200px;
         margin: 0 auto 4rem;
-        background: rgba(25, 26, 27, 0.85);
+        background: colors.alpha(colors.$newBackground2, 0.85);
         border-radius: 28px;
         padding: 2.5rem;
         border: 1px solid var(--hp-line);
@@ -198,7 +198,7 @@
     }
 
     &__section--steps {
-        background: linear-gradient(135deg, rgba(13, 18, 84, 0.45), rgba(25, 26, 27, 0.9));
+        background: linear-gradient(135deg, colors.alpha(colors.$newAccent3, 0.45), colors.alpha(colors.$newBackground2, 0.9));
     }
 
     &__section--social {
@@ -231,21 +231,21 @@
         padding: 0.35rem 0.8rem;
         border-radius: 999px;
         border: 1px solid var(--hp-line);
-        background: rgba(255, 255, 255, 0.03);
+        background: colors.alpha(colors.$ink, 0.03);
 
         &_cta {
-            color: #fff;
-            border-color: rgba(101, 31, 255, 0.38);
-            background: linear-gradient(135deg, rgba(79, 93, 234, 0.2), rgba(101, 31, 255, 0.22));
-            box-shadow: 0 8px 18px rgba(101, 31, 255, 0.2);
+            color: colors.$ink;
+            border-color: colors.alpha(colors.$newAccent1, 0.38);
+            background: linear-gradient(135deg, colors.alpha(colors.$newAccent2, 0.2), colors.alpha(colors.$newAccent1, 0.22));
+            box-shadow: 0 8px 18px colors.alpha(colors.$newAccent1, 0.2);
             text-decoration: none;
             transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
         }
 
         &_cta:hover {
             transform: translateY(-1px);
-            border-color: rgba(101, 31, 255, 0.5);
-            box-shadow: 0 10px 22px rgba(101, 31, 255, 0.28);
+            border-color: colors.alpha(colors.$newAccent1, 0.5);
+            box-shadow: 0 10px 22px colors.alpha(colors.$newAccent1, 0.28);
         }
     }
 
@@ -290,14 +290,14 @@
         padding: 0.85rem;
         border-radius: 16px;
         border: 1px solid var(--hp-line);
-        background: rgba(16, 17, 18, 0.94);
-        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+        background: colors.alpha(colors.$surfaceInset, 0.94);
+        box-shadow: 0 12px 28px colors.alpha(colors.$shadow, 0.28);
         transition: transform 0.16s ease, border-color 0.16s ease;
         text-decoration: none;
 
         &:hover {
             transform: translateY(-2px);
-            border-color: rgba(79, 93, 234, 0.42);
+            border-color: colors.alpha(colors.$newAccent2, 0.42);
         }
 
         .tmdb-media-card__poster {
@@ -325,7 +325,7 @@
 
         .tmdb-media-card__score {
             @include fonts.subtitle2;
-            color: #f2c94c;
+            color: colors.$warningText;
         }
 
         .tmdb-media-card__meta {
@@ -348,8 +348,8 @@
         height: 128px;
         border-radius: 12px;
         overflow: hidden;
-        background: rgba(255, 255, 255, 0.03);
-        border: 1px solid rgba(255, 255, 255, 0.06);
+        background: colors.alpha(colors.$ink, 0.03);
+        border: 1px solid colors.alpha(colors.$ink, 0.06);
         flex-shrink: 0;
     }
 
@@ -371,7 +371,7 @@
         color: var(--hp-ink);
         font-weight: 700;
         font-size: 1.5rem;
-        background: linear-gradient(145deg, rgba(79, 93, 234, 0.22), rgba(101, 31, 255, 0.12));
+        background: linear-gradient(145deg, colors.alpha(colors.$newAccent2, 0.22), colors.alpha(colors.$newAccent1, 0.12));
     }
 
     &__trending-card-body {
@@ -399,7 +399,7 @@
 
     &__trending-card-score {
         @include fonts.subtitle2;
-        color: #f2c94c;
+        color: colors.$warningText;
         flex-shrink: 0;
     }
 
@@ -428,15 +428,15 @@
         padding: 1rem;
         border-radius: 14px;
         border: 1px dashed var(--hp-line);
-        background: rgba(255, 255, 255, 0.02);
+        background: colors.alpha(colors.$ink, 0.02);
     }
 
     &__feature {
-        background: #101112;
+        background: colors.$surfaceInset;
         border-radius: 20px;
         padding: 1.7rem;
         border: 1px solid var(--hp-line);
-        box-shadow: 0 14px 32px rgba(0, 0, 0, 0.35);
+        box-shadow: 0 14px 32px colors.alpha(colors.$shadow, 0.35);
     }
 
     &__feature--wide {
@@ -472,8 +472,8 @@
     &__step {
         padding: 1.8rem;
         border-radius: 20px;
-        background: rgba(16, 17, 18, 0.95);
-        border: 1px dashed rgba(255, 255, 255, 0.18);
+        background: colors.alpha(colors.$surfaceInset, 0.95);
+        border: 1px dashed colors.alpha(colors.$ink, 0.18);
     }
 
     &__step-label {
@@ -503,7 +503,7 @@
     &__status-card {
         padding: 1.6rem;
         border-radius: 18px;
-        background: #101112;
+        background: colors.$surfaceInset;
         border: 1px solid var(--hp-line);
     }
 
@@ -529,7 +529,7 @@
         padding: 1.8rem;
         border-radius: 18px;
         border: 1px solid var(--hp-line);
-        background: #101112;
+        background: colors.$surfaceInset;
     }
 
     &__social-title {
@@ -547,12 +547,12 @@
     &__cta-banner {
         max-width: 1200px;
         margin: 0 auto;
-        background: linear-gradient(120deg, #0d1254, #1a1c2b);
+        background: linear-gradient(120deg, colors.$newAccent3, colors.$surfacePanel);
         color: #fff;
         border-radius: 28px;
         padding: 3rem;
         text-align: center;
-        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+        box-shadow: 0 20px 50px colors.alpha(colors.$shadow, 0.45);
     }
 
     &__cta-title {

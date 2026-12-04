@@ -1,13 +1,35 @@
 
-$newBackground1: #040405;
-$newBackground2: #191A1B;
-$newBackground3: #3F4041;
-$newText1: #2E2E2F;
-$newText2: #A6A6AB;
-$newText3: #F1F1FB;
-$newAccent1: #651FFF;
-$newAccent2: #4F5DEA;
-$newAccent3: #0D1254;
+@use 'sass:math';
+
+$newBackground1: var(--color-background);
+$newBackground2: var(--color-surface);
+$newBackground3: var(--color-surface-raised);
+$newText1: var(--color-text-subtle);
+$newText2: var(--color-text-muted);
+$newText3: var(--color-text);
+$newAccent1: var(--color-accent-primary);
+$newAccent2: var(--color-accent);
+$newAccent3: var(--color-accent-surface);
+
+$ink: var(--color-ink);
+$surfaceInset: var(--color-surface-inset);
+$surfacePanel: var(--color-surface-panel);
+$surfaceInput: var(--color-surface-input);
+$surfaceModal: var(--color-surface-modal);
+$surfaceDeep: var(--color-surface-deep);
+$successSurface: var(--color-success-surface);
+$accentText: var(--color-accent-text);
+$successText: var(--color-success-text);
+$dangerText: var(--color-danger-text);
+$warningText: var(--color-warning-text);
+$infoText: var(--color-info-text);
+$violetText: var(--color-violet-text);
+$bronzeText: var(--color-bronze-text);
+$shadow: var(--color-shadow);
+
+@function alpha($color, $opacity) {
+    @return color-mix(in srgb, $color math.percentage($opacity), transparent);
+}
 
 $calendarGamesColor: rgb(30, 117, 42);
 $calendarMoviesColor: rgb(131, 23, 23);

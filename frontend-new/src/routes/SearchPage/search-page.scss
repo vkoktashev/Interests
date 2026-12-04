@@ -32,10 +32,10 @@
         border-radius: 1rem;
         border: 1px solid rgba(95, 109, 255, 0.3);
         background:
-            radial-gradient(circle at right top, rgba(79, 93, 234, 0.2), transparent 48%),
-            linear-gradient(160deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.015)),
+            radial-gradient(circle at right top, colors.alpha(colors.$newAccent2, 0.2), transparent 48%),
+            linear-gradient(160deg, colors.alpha(colors.$ink, 0.04), colors.alpha(colors.$ink, 0.015)),
             colors.$newBackground2;
-        box-shadow: 0 16px 28px rgba(0, 0, 0, 0.2);
+        box-shadow: 0 16px 28px colors.alpha(colors.$shadow, 0.2);
     }
 
     &__form-head {
@@ -65,8 +65,8 @@
         min-height: 30px;
         padding: 6px 10px;
         border-radius: 999px;
-        border: 1px solid rgba(79, 93, 234, 0.5);
-        background: rgba(79, 93, 234, 0.16);
+        border: 1px solid colors.alpha(colors.$newAccent2, 0.5);
+        background: colors.alpha(colors.$newAccent2, 0.16);
         color: colors.$newText3;
         font-size: 0.82rem;
         font-weight: 600;
@@ -117,25 +117,25 @@
         min-width: 0;
         height: 46px;
         border-radius: 12px;
-        border: 1px solid rgba(255, 255, 255, 0.14);
+        border: 1px solid colors.alpha(colors.$ink, 0.14);
         background:
-            linear-gradient(120deg, rgba(79, 93, 234, 0.12), rgba(79, 93, 234, 0.02) 42%),
-            rgba(16, 16, 18, 0.66);
+            linear-gradient(120deg, colors.alpha(colors.$newAccent2, 0.12), colors.alpha(colors.$newAccent2, 0.02) 42%),
+            colors.alpha(colors.$surfaceInset, 0.66);
         color: colors.$newText3;
         font-size: 1rem;
         transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
 
         &:focus {
             outline: none;
-            border-color: rgba(79, 93, 234, 0.62);
-            box-shadow: 0 0 0 3px rgba(79, 93, 234, 0.18);
+            border-color: colors.alpha(colors.$newAccent2, 0.62);
+            box-shadow: 0 0 0 3px colors.alpha(colors.$newAccent2, 0.18);
             background:
-                linear-gradient(120deg, rgba(79, 93, 234, 0.2), rgba(79, 93, 234, 0.06) 42%),
-                rgba(16, 16, 18, 0.8);
+                linear-gradient(120deg, colors.alpha(colors.$newAccent2, 0.2), colors.alpha(colors.$newAccent2, 0.06) 42%),
+                colors.alpha(colors.$surfaceInset, 0.8);
         }
 
         &::placeholder {
-            color: rgba(166, 166, 171, 0.9);
+            color: colors.alpha(colors.$newText2, 0.9);
         }
     }
 
@@ -212,9 +212,9 @@
         width: 100%;
         padding: 20px;
         border-radius: 12px;
-        border: 1px dashed rgba(255, 255, 255, 0.16);
+        border: 1px dashed colors.alpha(colors.$ink, 0.16);
         color: colors.$newText2;
-        background: rgba(255, 255, 255, 0.02);
+        background: colors.alpha(colors.$ink, 0.02);
         text-align: center;
         font-size: 1rem;
 

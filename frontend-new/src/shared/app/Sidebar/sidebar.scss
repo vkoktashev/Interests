@@ -36,10 +36,10 @@ $layout-top-offset: 52px;
         display: flex;
         flex-direction: column;
         overflow: hidden;
-        border-right: 1px solid rgba(255, 255, 255, 0.12);
+        border-right: 1px solid colors.alpha(colors.$ink, 0.12);
         background:
-            linear-gradient(170deg, rgba(79, 93, 234, 0.15), transparent 35%),
-            rgba(19, 20, 21, 0.95);
+            linear-gradient(170deg, colors.alpha(colors.$newAccent2, 0.15), transparent 35%),
+            colors.alpha(colors.$newBackground2, 0.95);
         backdrop-filter: blur(8px);
     }
 
@@ -72,8 +72,8 @@ $layout-top-offset: 52px;
         &:focus-visible {
             outline: none;
             transform: translateX(2px);
-            border-color: rgba(79, 93, 234, 0.45);
-            background: rgba(79, 93, 234, 0.18);
+            border-color: colors.alpha(colors.$newAccent2, 0.45);
+            background: colors.alpha(colors.$newAccent2, 0.18);
         }
     }
 
@@ -94,7 +94,7 @@ $layout-top-offset: 52px;
     }
 
     &__item_accent {
-        color: #ffaeae;
+        color: colors.$dangerText;
 
         &:hover,
         &:focus-visible {
@@ -123,7 +123,7 @@ $layout-top-offset: 52px;
     }
 
     &__footer {
-        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        border-top: 1px solid colors.alpha(colors.$ink, 0.1);
         padding: 10px;
     }
 
@@ -151,7 +151,7 @@ $layout-top-offset: 52px;
             position: static;
             height: 100%;
             max-height: none;
-            border-right: 1px solid rgba(255, 255, 255, 0.14);
+            border-right: 1px solid colors.alpha(colors.$ink, 0.14);
         }
 
         .sidebar__menu {

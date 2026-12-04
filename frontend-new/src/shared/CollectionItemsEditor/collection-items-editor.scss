@@ -29,13 +29,13 @@
         gap: 0.7rem;
         min-height: 64px;
         padding: 0.5rem 0.7rem 0.5rem 0.35rem;
-        border: 1px solid rgba(colors.$newBackground3, 0.65);
+        border: 1px solid colors.alpha(colors.$newBackground3, 0.65);
         border-radius: 0.7rem;
         background-color: colors.$newBackground1;
 
         &_dragging {
-            border-color: rgba(colors.$newAccent2, 0.75);
-            box-shadow: 0 8px 24px rgba(colors.$newBackground1, 0.4);
+            border-color: colors.alpha(colors.$newAccent2, 0.75);
+            box-shadow: 0 8px 24px colors.alpha(colors.$shadow, 0.4);
         }
     }
 
@@ -59,7 +59,7 @@
 
         &:hover,
         &:focus-visible {
-            background-color: rgba(colors.$newBackground3, 0.5);
+            background-color: colors.alpha(colors.$newBackground3, 0.5);
             color: colors.$newText3;
         }
 
@@ -73,7 +73,7 @@
 
         &:hover,
         &:focus-visible {
-            background-color: rgba(colors.$newAccent1, 0.16);
+            background-color: colors.alpha(colors.$newAccent1, 0.16);
             color: colors.$newAccent1;
         }
 
@@ -177,7 +177,7 @@
         min-width: 0;
         box-sizing: border-box;
         padding: 0.6rem;
-        border: 1px solid rgba(colors.$newBackground3, 0.65);
+        border: 1px solid colors.alpha(colors.$newBackground3, 0.65);
         border-radius: 0.5rem;
         background-color: colors.$newBackground2;
         color: colors.$newText3;

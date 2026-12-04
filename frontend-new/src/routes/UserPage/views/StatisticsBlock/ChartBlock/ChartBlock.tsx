@@ -1,6 +1,6 @@
 import React, {useMemo} from "react";
 import {ResponsivePie} from '@nivo/pie';
-import {CHART_COLORS, nivoTheme} from "../chartConfig";
+import {CHART_COLORS, getArcLabelColor, nivoTheme} from "../chartConfig";
 import {IUserStats} from "../types";
 
 interface IChartBlockProps {
@@ -40,7 +40,7 @@ function DistributionChart({title, chartData}: {title: string, chartData: IDistr
 					colors={CHART_COLORS}
 					enableArcLinkLabels={false}
 					arcLabelsSkipAngle={9}
-					arcLabelsTextColor='#f1f1fb'
+					arcLabelsTextColor={getArcLabelColor}
 					tooltip={({datum}) => (
 						<div className='stats-block__tooltip'>
 							<div>{datum.label}</div>
@@ -57,7 +57,7 @@ function DistributionChart({title, chartData}: {title: string, chartData: IDistr
 							itemHeight: 20,
 							itemsSpacing: 8,
 							symbolSize: 12,
-							itemTextColor: '#f1f1fb',
+							itemTextColor: 'var(--color-text)',
 						},
 					]}
 				/>

@@ -10,9 +10,9 @@
     gap: 16px;
     flex-wrap: wrap;
     background:
-        linear-gradient(120deg, rgba(79, 93, 234, 0.18), transparent 45%),
+        linear-gradient(120deg, colors.alpha(colors.$newAccent2, 0.18), transparent 45%),
         colors.$newBackground2;
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    border: 1px solid colors.alpha(colors.$ink, 0.08);
     border-radius: 12px;
     padding: 16px 20px;
 
@@ -29,9 +29,9 @@
         width: 72px;
         object-fit: cover;
         object-position: center;
-        background-color: rgba(255, 255, 255, 0.08);
+        background-color: colors.alpha(colors.$ink, 0.08);
         border-radius: 999px;
-        border: 2px solid rgba(255, 255, 255, 0.14);
+        border: 2px solid colors.alpha(colors.$ink, 0.14);
     }
 
     &__meta {
@@ -59,12 +59,12 @@
         font-weight: 600;
         padding: 4px 8px;
         border-radius: 999px;
-        color: #a8f5d9;
+        color: colors.$successText;
         background: rgba(64, 196, 142, 0.14);
         border: 1px solid rgba(64, 196, 142, 0.35);
 
         &_private {
-            color: #ffced4;
+            color: colors.$dangerText;
             background: rgba(255, 108, 124, 0.12);
             border: 1px solid rgba(255, 108, 124, 0.34);
         }
@@ -78,8 +78,8 @@
         width: fit-content;
         border-radius: 999px;
         padding: 4px 10px;
-        background: rgba(255, 255, 255, 0.05);
-        border: 1px solid rgba(255, 255, 255, 0.1);
+        background: colors.alpha(colors.$ink, 0.05);
+        border: 1px solid colors.alpha(colors.$ink, 0.1);
     }
 
     &__activity-dot {
@@ -113,7 +113,7 @@
         gap: 6px;
         padding: 4px 8px;
         border-radius: 8px;
-        background: rgba(255, 255, 255, 0.05);
+        background: colors.alpha(colors.$ink, 0.05);
     }
 
     &__stat-label {

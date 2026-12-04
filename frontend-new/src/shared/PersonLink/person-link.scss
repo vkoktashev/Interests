@@ -1,13 +1,23 @@
 @use "style/colors";
 
-.person-link {
+.person-link:any-link {
   color: colors.$newText3;
-  text-decoration: none;
-  border-bottom: 1px solid rgba(colors.$newAccent2, 0.3);
-  transition: color 0.15s ease, border-color 0.15s ease;
+  transition: color 0.15s ease;
 
-  &:hover {
-    color: colors.$newAccent2;
-    border-bottom-color: rgba(colors.$newAccent2, 0.7);
+  .AppButtonView__text {
+    text-decoration: underline;
+    text-decoration-color: colors.alpha(colors.$accentText, 0.55);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.16em;
+    transition: text-decoration-color 0.15s ease;
+  }
+
+  &:hover,
+  &:focus-visible {
+    color: colors.$accentText;
+
+    .AppButtonView__text {
+      text-decoration-color: currentColor;
+    }
   }
 }

@@ -62,7 +62,7 @@
         border: 1px solid colors.$newBackground3;
         border-radius: 18px;
         background-color: colors.$newBackground2;
-        box-shadow: 0 8px 28px rgba(colors.$newBackground1, 0.6);
+        box-shadow: 0 8px 28px colors.alpha(colors.$shadow, 0.6);
     }
 
     &__quick-picker {
@@ -84,7 +84,7 @@
 
         &_selected {
             border-color: colors.$newAccent2;
-            background-color: rgba(colors.$newAccent2, 0.24);
+            background-color: colors.alpha(colors.$newAccent2, 0.24);
         }
     }
 
@@ -104,7 +104,7 @@
 
         &_selected {
             border-color: colors.$newAccent2;
-            background-color: rgba(colors.$newAccent2, 0.24);
+            background-color: colors.alpha(colors.$newAccent2, 0.24);
         }
     }
 
@@ -150,7 +150,7 @@
             border: 1px solid colors.$newBackground3;
             border-radius: 14px;
             background-color: colors.$newBackground2;
-            box-shadow: 0 8px 28px rgba(colors.$newBackground1, 0.6);
+            box-shadow: 0 8px 28px colors.alpha(colors.$shadow, 0.6);
             opacity: 0;
             visibility: hidden;
             pointer-events: none;

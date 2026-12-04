@@ -1,11 +1,10 @@
-@use "sass:color";
 @use "style/colors";
 
 .show-block {
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    border: 1px solid colors.alpha(colors.$ink, 0.1);
     border-radius: 14px;
     background:
-        linear-gradient(145deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.015)),
+        linear-gradient(145deg, colors.alpha(colors.$ink, 0.03), colors.alpha(colors.$ink, 0.015)),
         colors.$newBackground2;
     overflow: hidden;
 
@@ -16,7 +15,7 @@
         align-items: center;
         gap: 10px;
         padding: 10px 12px;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        border-bottom: 1px solid colors.alpha(colors.$ink, 0.08);
         overflow: hidden;
 
         &::before {
@@ -26,8 +25,8 @@
             width: var(--watch-progress, 0%);
             background: linear-gradient(
                 90deg,
-                rgba(colors.$newAccent2, 0.16),
-                rgba(colors.$newAccent1, 0.08)
+                colors.alpha(colors.$newAccent2, 0.16),
+                colors.alpha(colors.$newAccent1, 0.08)
             );
             transition: width 0.25s ease;
             pointer-events: none;
@@ -43,8 +42,8 @@
         height: 56px;
         border-radius: 10px;
         overflow: hidden;
-        border: 1px solid rgba(255, 255, 255, 0.12);
-        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid colors.alpha(colors.$ink, 0.12);
+        background: colors.alpha(colors.$ink, 0.04);
 
         img {
             width: 100%;
@@ -64,8 +63,8 @@
         font-weight: 700;
         font-size: 1.1rem;
         background:
-            linear-gradient(145deg, rgba(79, 93, 234, 0.24), rgba(79, 93, 234, 0.08)),
-            rgba(255, 255, 255, 0.04);
+            linear-gradient(145deg, colors.alpha(colors.$newAccent2, 0.24), colors.alpha(colors.$newAccent2, 0.08)),
+            colors.alpha(colors.$ink, 0.04);
     }
 
     &__name-link {
@@ -92,11 +91,11 @@
         font-size: 0.84rem;
 
         > span {
-            border: 1px solid rgba(255, 255, 255, 0.12);
+            border: 1px solid colors.alpha(colors.$ink, 0.12);
             border-radius: 999px;
             padding: 3px 8px;
             white-space: nowrap;
-            background: rgba(255, 255, 255, 0.04);
+            background: colors.alpha(colors.$ink, 0.04);
         }
     }
 
@@ -114,13 +113,13 @@
     }
 
     &__meta &__status_active {
-        border-color: rgba(colors.$newAccent2, 0.42);
-        background-color: rgba(colors.$newAccent2, 0.14);
+        border-color: colors.alpha(colors.$newAccent2, 0.42);
+        background-color: colors.alpha(colors.$newAccent2, 0.14);
     }
 
     &__meta &__status_planned {
-        border-color: rgba(colors.$newAccent1, 0.38);
-        background-color: rgba(colors.$newAccent1, 0.1);
+        border-color: colors.alpha(colors.$newAccent1, 0.38);
+        background-color: colors.alpha(colors.$newAccent1, 0.1);
     }
 
     &__meta &__status_canceled {
@@ -133,11 +132,11 @@
         align-items: center;
         gap: 5px;
         color: colors.$newText3;
-        border-color: rgba(colors.$newAccent2, 0.46);
-        background: linear-gradient(135deg, rgba(colors.$newAccent2, 0.22), rgba(colors.$newAccent1, 0.12));
+        border-color: colors.alpha(colors.$newAccent2, 0.46);
+        background: linear-gradient(135deg, colors.alpha(colors.$newAccent2, 0.22), colors.alpha(colors.$newAccent1, 0.12));
 
         svg {
-            color: color.adjust(colors.$newAccent2, $lightness: 16%);
+            color: colors.$accentText;
             font-size: 0.78rem;
         }
     }
@@ -150,13 +149,13 @@
     }
 
     &__season {
-        border: 1px solid rgba(255, 255, 255, 0.1);
+        border: 1px solid colors.alpha(colors.$ink, 0.1);
         border-radius: 12px;
-        background: rgba(255, 255, 255, 0.02);
+        background: colors.alpha(colors.$ink, 0.02);
         overflow: hidden;
 
         &[open] {
-            border-color: rgba(79, 93, 234, 0.35);
+            border-color: colors.alpha(colors.$newAccent2, 0.35);
         }
     }
 
@@ -169,7 +168,7 @@
         cursor: pointer;
         padding: 8px 10px;
         color: colors.$newText3;
-        background: rgba(255, 255, 255, 0.02);
+        background: colors.alpha(colors.$ink, 0.02);
 
         &::-webkit-details-marker {
             display: none;
@@ -195,7 +194,7 @@
     &__season-count {
         color: colors.$newText2;
         font-size: 0.78rem;
-        border: 1px solid rgba(255, 255, 255, 0.12);
+        border: 1px solid colors.alpha(colors.$ink, 0.12);
         border-radius: 999px;
         padding: 2px 8px;
         white-space: nowrap;
@@ -210,7 +209,7 @@
         white-space: nowrap;
 
         svg {
-            color: rgba(colors.$newText2, 0.78);
+            color: colors.alpha(colors.$newText2, 0.78);
             font-size: 0.7rem;
         }
     }
@@ -244,7 +243,7 @@
     }
 
     &__episode {
-        border-top: 1px solid rgba(255, 255, 255, 0.06);
+        border-top: 1px solid colors.alpha(colors.$ink, 0.06);
 
         &:first-child {
             border-top: none;
