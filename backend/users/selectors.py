@@ -4,16 +4,16 @@ from datetime import datetime
 from itertools import chain
 
 from django.contrib.postgres.search import TrigramSimilarity
-from django.db.models import Case, Count, DecimalField, ExpressionWrapper, F, IntegerField, Q, Sum, When
+from django.db.models import Case, Count, DecimalField, Exists, ExpressionWrapper, F, IntegerField, OuterRef, Q, Sum, When
 from django.db.models.functions import Coalesce
 
-from games.models import Game, UserGame
+from games.models import Game, GameGenre, Genre as IgdbGenre, UserGame
 from games.serializers import GameSerializer, TypedGameSerializer
-from movies.models import Movie, MoviePerson, UserMovie
+from movies.models import Genre as TmdbGenre, Movie, MovieGenre, MoviePerson, UserMovie
 from movies.serializers import MovieSerializer, TypedMovieSerializer
 from people.models import UserPerson
 from proxy.functions import get_proxy_url
-from shows.models import Episode, EpisodePerson, SeasonPerson, Show, ShowPerson, UserShow
+from shows.models import Episode, EpisodePerson, SeasonPerson, Show, ShowGenre, ShowPerson, UserShow
 from shows.serializers import EpisodeShowSerializer, TypedShowSerializer
 from users.functions import is_user_available
 from users.models import User, UserFollow
@@ -161,7 +161,32 @@ def get_release_calendar(request, user=None):
     return dict(sorted(calendar.items()))
 
 
-def get_random_entries(request, categories, count_value, ended_only=False, all_from_db=False, other_user=None):
+def get_random_genres():
+    def get_genres(model, relation, name_field):
+        genres = model.objects.filter(Exists(relation.objects.filter(genre_id=OuterRef('pk'))))
+        return [
+            {'id': genre_id, 'label': name}
+            for genre_id, name in genres.order_by(name_field).values_list('pk', name_field)
+        ]
+
+    return {
+        'games': get_genres(IgdbGenre, GameGenre, 'igdb_name'),
+        'movies': get_genres(TmdbGenre, MovieGenre, 'tmdb_name'),
+        'shows': get_genres(TmdbGenre, ShowGenre, 'tmdb_name'),
+    }
+
+
+def _filter_random_genres(entries, genre_ids, relation, item_field, all_from_db):
+    if not genre_ids:
+        return entries
+    entry_field = 'pk' if all_from_db else item_field
+    matching_items = relation.objects.filter(genre_id__in=genre_ids).values(item_field)
+    return entries.filter(**{f'{entry_field}__in': matching_items})
+
+
+def get_random_entries(
+    request, categories, count_value, ended_only=False, all_from_db=False, other_user=None, genre_ids=None,
+):
     try:
         count = int(count_value)
     except (TypeError, ValueError) as error:
@@ -173,42 +198,41 @@ def get_random_entries(request, categories, count_value, ended_only=False, all_f
         all_from_db = False
 
     today = datetime.today().date()
-    games = _get_random_games(request.user, today, all_from_db, other_user) if 'games' in categories else None
-    movies = _get_random_movies(request.user, today, all_from_db, other_user) if 'movies' in categories else None
-    shows = _get_random_shows(request.user, today, ended_only, all_from_db, other_user) \
-        if 'shows' in categories else None
-    games_count_available = len(games) if games is not None else 0
-    movies_count_available = len(movies) if movies is not None else 0
-    shows_count_available = len(shows) if shows is not None else 0
-    total = games_count_available + movies_count_available + shows_count_available
-    if not total:
+    user = request.user
+    genre_ids = genre_ids or {}
+    pools = {}
+    if 'games' in categories:
+        games = _get_random_games(user, today, all_from_db, other_user)
+        pools['game'] = (
+            _filter_random_genres(games, genre_ids.get('games'), GameGenre, 'game_id', all_from_db),
+            TypedGameSerializer,
+        )
+    if 'movies' in categories:
+        movies = _get_random_movies(user, today, all_from_db, other_user)
+        pools['movie'] = (
+            _filter_random_genres(movies, genre_ids.get('movies'), MovieGenre, 'movie_id', all_from_db),
+            TypedMovieSerializer,
+        )
+    if 'shows' in categories:
+        shows = _get_random_shows(user, today, ended_only, all_from_db, other_user)
+        pools['show'] = (
+            _filter_random_genres(shows, genre_ids.get('shows'), ShowGenre, 'show_id', all_from_db),
+            TypedShowSerializer,
+        )
+
+    counts = [entries.count() for entries, _ in pools.values()]
+    sample_size = min(count, sum(counts))
+    if not sample_size:
         return []
-    choices = random.choices(
-        ['game', 'movie', 'show'],
-        weights=(
-            games_count_available / total if total else 0,
-            movies_count_available / total if total else 0,
-            shows_count_available / total if total else 0,
-        ),
-        k=count,
-    )
+    choices = collections.Counter(random.sample(list(pools), counts=counts, k=sample_size))
 
     result = []
-    if games_count_available:
-        selected = games.order_by('?')[:min(choices.count('game'), games_count_available)]
+    for category, size in choices.items():
+        entries, serializer = pools[category]
+        selected = entries.order_by('?')[:size]
         if not all_from_db:
-            selected = [item.game for item in selected.select_related('game')]
-        result += TypedGameSerializer(selected, many=True).data
-    if movies_count_available:
-        selected = movies.order_by('?')[:min(choices.count('movie'), movies_count_available)]
-        if not all_from_db:
-            selected = [item.movie for item in selected.select_related('movie')]
-        result += TypedMovieSerializer(selected, many=True, context={'request': request}).data
-    if shows_count_available:
-        selected = shows.order_by('?')[:min(choices.count('show'), shows_count_available)]
-        if not all_from_db:
-            selected = [item.show for item in selected.select_related('show')]
-        result += TypedShowSerializer(selected, many=True, context={'request': request}).data
+            selected = [getattr(item, category) for item in selected.select_related(category)]
+        result += serializer(selected, many=True, context={'request': request}).data
     random.shuffle(result)
     return result
 
@@ -219,15 +243,18 @@ def search_users(query):
     return UserSerializer(users, many=True).data
 
 
-def get_random_partners(user, query=''):
-    followed_by_user_ids = UserFollow.objects.filter(
-        followed_user=user,
-        is_following=True,
-    ).values('user_id')
-    users = User.objects.filter(is_active=True).filter(
+def get_random_partner_candidates(user):
+    active_follows = UserFollow.objects.filter(is_following=True)
+    followed_user_ids = active_follows.filter(user=user).values('followed_user_id')
+    follower_ids = active_follows.filter(followed_user=user).values('user_id')
+    return User.objects.filter(is_active=True, id__in=followed_user_ids).filter(
         Q(privacy=User.PRIVACY_ALL)
-        | Q(privacy=User.PRIVACY_FOLLOWED, id__in=followed_by_user_ids)
+        | Q(privacy=User.PRIVACY_FOLLOWED, id__in=follower_ids)
     ).exclude(id=user.id)
+
+
+def get_random_partners(user, query=''):
+    users = get_random_partner_candidates(user)
     if query:
         users = users.filter(username__icontains=query[:150])
     return [

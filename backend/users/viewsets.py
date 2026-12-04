@@ -9,6 +9,8 @@ from users.models import User, UserFollow
 from users.selectors import (
     InvalidRandomCountError,
     get_random_entries,
+    get_random_genres,
+    get_random_partner_candidates,
     get_random_partners,
     get_release_calendar,
     get_user_games_list,
@@ -49,6 +51,7 @@ from utils.constants import (
 
 
 DEFAULT_LOG_FILTERS = (TYPE_GAME, TYPE_MOVIE, TYPE_SHOW, TYPE_USER, TYPE_PERSON)
+RANDOM_GENRE_PARAMS = {'games': 'gameGenreIds[]', 'movies': 'movieGenreIds[]', 'shows': 'showGenreIds[]'}
 
 
 class UserViewSet(GenericViewSet, mixins.RetrieveModelMixin):
@@ -191,8 +194,23 @@ class UserViewSet(GenericViewSet, mixins.RetrieveModelMixin):
     def random_partners(self, request):
         return Response(get_random_partners(request.user, request.GET.get('query', '').strip()))
 
+    @action(detail=False, methods=['get'], permission_classes=[AllowAny])
+    def random_genres(self, request):
+        return Response(get_random_genres())
+
     @action(detail=False, methods=['get'], permission_classes=[IsAuthenticated])
     def random(self, request):
+        categories = request.query_params.getlist('categories[]')
+        try:
+            genre_ids = {
+                category: {int(value) for value in request.query_params.getlist(param)}
+                for category, param in RANDOM_GENRE_PARAMS.items() if category in categories
+            }
+        except ValueError:
+            return Response({ERROR: 'Некорректный идентификатор жанра'}, status=status.HTTP_400_BAD_REQUEST)
+        if any(not 1 <= genre_id <= 2147483647 for ids in genre_ids.values() for genre_id in ids):
+            return Response({ERROR: 'Некорректный идентификатор жанра'}, status=status.HTTP_400_BAD_REQUEST)
+
         other_user = None
         other_user_id = request.GET.get('otherUserId')
         if other_user_id:
@@ -202,20 +220,20 @@ class UserViewSet(GenericViewSet, mixins.RetrieveModelMixin):
                 return Response({ERROR: ID_VALUE_ERROR}, status=status.HTTP_400_BAD_REQUEST)
             if other_user_id == request.user.id:
                 return Response({ERROR: 'Выберите другого пользователя'}, status=status.HTTP_400_BAD_REQUEST)
-            try:
-                other_user = User.objects.get(id=other_user_id, is_active=True)
-            except User.DoesNotExist:
+            other_user = get_random_partner_candidates(request.user).filter(pk=other_user_id).first()
+            if other_user is None:
+                if User.objects.filter(pk=other_user_id, is_active=True).exists():
+                    return Response({ERROR: 'Профиль пользователя недоступен'}, status=status.HTTP_403_FORBIDDEN)
                 return Response({ERROR: USER_NOT_FOUND}, status=status.HTTP_404_NOT_FOUND)
-            if not is_user_available(request.user, other_user):
-                return Response({ERROR: 'Профиль пользователя недоступен'}, status=status.HTTP_403_FORBIDDEN)
         try:
             entries = get_random_entries(
                 request,
-                request.query_params.getlist('categories[]'),
+                categories,
                 request.GET.get('count', 10),
                 ended_only=request.GET.get('endedOnly', '') == 'true',
                 all_from_db=request.GET.get('allFromDb', '') == 'true',
                 other_user=other_user,
+                genre_ids=genre_ids,
             )
         except InvalidRandomCountError:
             return Response(status=status.HTTP_400_BAD_REQUEST)

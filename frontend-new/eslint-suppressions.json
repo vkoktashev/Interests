@@ -40,11 +40,6 @@
       "count": 1
     }
   },
-  "src/routes/RandomPage/RandomPage.tsx": {
-    "jsx-a11y/alt-text": {
-      "count": 1
-    }
-  },
   "src/routes/SearchPage/SearchPage.tsx": {
     "@typescript-eslint/no-shadow": {
       "count": 5

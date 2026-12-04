@@ -4,14 +4,10 @@
 
 .RandomPage {
   @include default-page;
-  --rp-bg: #{$newBackground2};
-  --rp-surface: #{$newBackground3};
   --rp-ink: #{$newText3};
   --rp-muted: #{$newText2};
-  --rp-accent: #{$newAccent1};
-  --rp-accent-2: #{$newAccent2};
   --rp-line: rgba(255, 255, 255, 0.08);
-  background: radial-gradient(circle at top left, #0d1254 0%, #191a1b 45%, #040405 100%);
+  background: radial-gradient(circle at top left, $newAccent3 0%, $newBackground2 45%, $newBackground1 100%);
   color: var(--rp-ink);
   padding: 2.5rem;
   position: relative;
@@ -40,19 +36,6 @@
     min-width: 0;
   }
 
-  &__hero {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1.5rem;
-
-    @media(max-width: 600px) {
-      align-items: flex-start;
-      flex-direction: column;
-      gap: 0.75rem;
-    }
-  }
-
   &__header {
     @include headline4;
     margin: 0 0 0.4rem;
@@ -62,15 +45,6 @@
     @include body1;
     margin: 0;
     color: var(--rp-muted);
-  }
-
-  &__pill {
-    @include overline;
-    padding: 0.35rem 0.9rem;
-    border-radius: 999px;
-    background: rgba(101, 31, 255, 0.18);
-    color: var(--rp-accent);
-    white-space: nowrap;
   }
 
   &__panel {
@@ -83,7 +57,6 @@
     box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
     min-width: 0;
 
-    // Neutralize default steroids field margin — vertical rhythm is driven by grid gaps
     .FieldLayoutView {
       margin-bottom: 0;
     }
@@ -97,24 +70,28 @@
 
   &__group {
     display: grid;
+    min-width: 0;
     gap: 0.55rem;
+    border: 0;
   }
 
   &__label {
     @include overline;
+    margin-bottom: 0.55rem;
     color: var(--rp-muted);
     letter-spacing: 0.08em;
   }
 
-  &__divider {
-    height: 1px;
-    background: var(--rp-line);
-  }
-
-  &__partner-field,
-  &__partner-select {
+  &__select-field {
     width: 100%;
     min-width: 0;
+  }
+
+  &__genre-status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
   }
 
   &__checkbox-grid {
@@ -124,12 +101,6 @@
 
     @media(max-width: 600px) {
       grid-template-columns: 1fr;
-    }
-  }
-
-  &__checkbox {
-    .CheckboxFieldView__label-text {
-      color: var(--rp-ink) !important;
     }
   }
 
@@ -176,8 +147,9 @@
     background: rgba(16, 17, 18, 0.9);
     padding: 2rem;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     align-items: center;
-    justify-content: center;
+    justify-items: center;
     overflow: hidden;
     box-shadow: 0 24px 50px rgba(0, 0, 0, 0.5);
     min-width: 0;
@@ -195,25 +167,14 @@
     }
   }
 
-  &__result--empty {
+  &__result_empty {
     border-style: dashed;
-  }
-
-  &__result--reveal {
-    animation: result-reveal 0.9s ease forwards;
   }
 
   &__result-placeholder {
     @include body2;
     color: var(--rp-muted);
     text-align: center;
-  }
-
-  &__preload {
-    position: absolute;
-    width: 0;
-    height: 0;
-    overflow: hidden;
   }
 
   &__reel {
@@ -253,7 +214,7 @@
     }
   }
 
-  &__reel-focus--hold {
+  &__reel-focus_hold {
     box-shadow: 0 0 32px rgba(101, 31, 255, 0.8);
   }
 
@@ -272,14 +233,6 @@
     min-width: 0;
   }
 
-  &__reel-track-inner--spinning {
-    animation: none;
-  }
-
-  &__reel-track-inner--hold {
-    filter: drop-shadow(0 0 14px rgba(101, 31, 255, 0.6));
-  }
-
   &__reel-item {
     @include subtitle1;
     color: var(--rp-ink);
@@ -296,22 +249,6 @@
       font-size: 0.92rem;
       padding: 0 0.35rem;
     }
-  }
-}
-
-@keyframes result-reveal {
-  0% {
-    transform: translateY(60px) scale(0.96);
-    filter: blur(6px);
-    opacity: 0;
-  }
-  40% {
-    opacity: 1;
-  }
-  100% {
-    transform: translateY(0) scale(1);
-    filter: blur(0);
-    opacity: 1;
   }
 }
 
