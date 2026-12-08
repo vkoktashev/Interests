@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useState} from 'react';
 import {FaClock, FaStar} from 'react-icons/fa';
 import StatusBadge from '../../../../../shared/StatusBadge';
 import {getGameReleaseStatusBadge} from '../../../../../shared/mediaStatus';
@@ -51,12 +51,14 @@ function formatSpentTime(value?: number): string {
 }
 
 function ItemRow({data, fields}: IItemRowProps) {
+	const [failedPoster, setFailedPoster] = useState<string>();
 	const hasReview = Boolean(data.review && String(data.review).trim());
 	const hasSpentTime = fields.some(field => field.key === 'spent_time');
 	const hasProgress = fields.some(field => field.key === 'progress');
 	const itemName = data.name || 'Без названия';
 	const itemLink = data.link || '#';
-	const hasPoster = Boolean(data.poster);
+	const poster = data.poster;
+	const hasPoster = Boolean(poster && poster !== failedPoster);
 	const releaseStatusBadge = getGameReleaseStatusBadge(data.game_status);
 
 	return (
@@ -64,9 +66,15 @@ function ItemRow({data, fields}: IItemRowProps) {
 			<div className='item-row__main'>
 				<div className='item-row__media'>
 					{hasPoster ? (
-						<img className='item-row__poster' src={data.poster} alt={itemName} />
+						<img
+							className='item-row__poster'
+							src={poster}
+							alt=''
+							loading='lazy'
+							onError={() => setFailedPoster(poster)}
+						/>
 					) : (
-						<div className='item-row__poster-placeholder'>
+						<div className='item-row__poster-placeholder' aria-hidden='true'>
 							{itemName.charAt(0).toUpperCase()}
 						</div>
 					)}

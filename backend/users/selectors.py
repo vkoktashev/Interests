@@ -18,7 +18,7 @@ from shows.serializers import EpisodeShowSerializer, TypedShowSerializer
 from users.functions import is_user_available
 from users.models import User, UserFollow
 from users.serializers import UserInfoSerializer, UserSerializer
-from utils.constants import MINUTES_IN_HOUR, TYPE_MOVIE, TYPE_SHOW
+from utils.constants import MINUTES_IN_HOUR, TMDB_POSTER_PATH_PREFIX, TMDB_POSTER_PREVIEW_PATH_PREFIX, TYPE_MOVIE, TYPE_SHOW
 from utils.models import Round
 
 
@@ -72,19 +72,25 @@ def get_user_games_list(user):
     ]
 
 
+def _get_profile_poster_url(request, poster_url):
+    if poster_url and poster_url.startswith(f'{TMDB_POSTER_PATH_PREFIX}/'):
+        poster_url = poster_url.replace(TMDB_POSTER_PATH_PREFIX, TMDB_POSTER_PREVIEW_PATH_PREFIX, 1)
+    return get_proxy_url(request, poster_url)
+
+
 def get_user_movies_list(request, user):
     statuses = dict(UserMovie.STATUS_CHOICES)
     return [
         {
             'tmdb_id': row['movie__tmdb_id'],
             'name': row['movie__tmdb_name'],
-            'poster': get_proxy_url(request, row['movie__tmdb_backdrop_path']),
+            'poster': _get_profile_poster_url(request, row['movie__tmdb_poster_path']),
             'status': statuses.get(row['status']),
             'score': row['score'],
             'review': row['review'],
         }
         for row in _get_user_movies(user).values(
-            'status', 'score', 'review', 'movie__tmdb_id', 'movie__tmdb_name', 'movie__tmdb_backdrop_path',
+            'status', 'score', 'review', 'movie__tmdb_id', 'movie__tmdb_name', 'movie__tmdb_poster_path',
         )
     ]
 
@@ -95,7 +101,7 @@ def get_user_shows_list(request, user):
         {
             'tmdb_id': row['show__tmdb_id'],
             'name': row['show__tmdb_name'],
-            'poster': get_proxy_url(request, row['show__tmdb_backdrop_path']),
+            'poster': _get_profile_poster_url(request, row['show__tmdb_poster_path']),
             'status': statuses.get(row['status']),
             'score': row['score'],
             'review': row['review'],
@@ -105,7 +111,7 @@ def get_user_shows_list(request, user):
         }
         for row in _get_user_shows(user).values(
             'status', 'score', 'review', 'spent_time', 'watched_episodes_count',
-            'show__tmdb_id', 'show__tmdb_name', 'show__tmdb_backdrop_path', 'show__tmdb_number_of_episodes',
+            'show__tmdb_id', 'show__tmdb_name', 'show__tmdb_poster_path', 'show__tmdb_number_of_episodes',
         )
     ]
 

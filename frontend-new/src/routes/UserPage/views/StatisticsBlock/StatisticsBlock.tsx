@@ -160,7 +160,7 @@ function StatisticsBlock({ userId }: IStatisticsBlockProps) {
 									<YearsChart chartData={category.stats?.years || []} />
 								</div>
 								{category.key === 'episodes' ? (
-									<div className={bem.element('chart-card')}>
+									<div className={bem.element('chart-card', {seasons: true})}>
 										<h4 className={bem.element('chart-title')}>Динамика сезонов по годам</h4>
 										<YearsChart chartData={category.stats?.season_years || []} />
 									</div>
