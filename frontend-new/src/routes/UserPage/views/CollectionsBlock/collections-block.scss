@@ -1,4 +1,5 @@
 @use "style/breakpoints";
+@use "style/mixins";
 
 .profile-collections {
     width: 100%;
@@ -31,6 +32,10 @@
         align-items: flex-end;
         gap: 0.75rem;
         margin-left: auto;
+    }
+
+    &__create-button {
+        @include mixins.light-theme-accent-button;
     }
 
     &__grid {

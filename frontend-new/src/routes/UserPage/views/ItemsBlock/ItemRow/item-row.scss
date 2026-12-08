@@ -155,6 +155,24 @@
         }
     }
 
+    :root[data-theme='light'] & {
+        &__meta-item_score {
+            background: colors.alpha(colors.$warningText, 0.09);
+        }
+
+        &__meta-item_time {
+            background: colors.alpha(colors.$infoText, 0.09);
+        }
+
+        &__value-icon {
+            color: colors.$newText3;
+
+            &_star {
+                color: color-mix(in srgb, colors.$warningText 80%, colors.$newText3);
+            }
+        }
+    }
+
     &__review {
         border-top: 1px solid colors.alpha(colors.$ink, 0.08);
         padding: 10px 12px;
