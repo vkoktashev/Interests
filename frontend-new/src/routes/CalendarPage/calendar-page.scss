@@ -215,21 +215,13 @@
             min-width: 16px;
             height: 16px;
             font-size: 0.67rem;
-            border: 1px solid colors.alpha(currentColor, 0.3);
-
-            &_game {
-                color: colors.$successText;
-                background: colors.$successSurface;
-            }
 
             &_movie {
-                color: color-mix(in srgb, colors.$calendarMoviesColor 70%, colors.$newText3);
-                background: color-mix(in srgb, colors.$dangerText 11%, colors.$surfacePanel);
+                background: colors.$dangerText;
             }
 
             &_episode {
-                color: color-mix(in srgb, colors.$calendarEpisodesColor 70%, colors.$newText3);
-                background: color-mix(in srgb, colors.$infoText 11%, colors.$surfacePanel);
+                background: colors.$infoText;
             }
         }
 
