@@ -15,6 +15,7 @@
 
     &__all-button {
         @include mixins.default-button;
+        @include mixins.light-theme-accent-button;
         width: fit-content;
         min-height: 32px;
         padding: 0 14px;

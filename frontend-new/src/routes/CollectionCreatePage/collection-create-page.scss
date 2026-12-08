@@ -100,6 +100,10 @@
         min-width: 160px;
     }
 
+    &__submit-button {
+        @include mixins.light-theme-accent-button;
+    }
+
     &__auth-card {
         display: flex;
         align-items: center;

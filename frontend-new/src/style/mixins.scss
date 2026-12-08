@@ -34,6 +34,35 @@
     }
 }
 
+@mixin light-theme-accent-button {
+    :root[data-theme='light'] & {
+        background: colors.$newAccent2;
+        color: #fff;
+        border-color: colors.$newAccent2;
+
+        &:hover,
+        &:active {
+            background: colors.$newAccent1;
+            border-color: colors.$newAccent1;
+        }
+
+        &:focus-visible {
+            outline: 2px solid colors.$newAccent2;
+            outline-offset: 2px;
+        }
+
+        &:disabled,
+        &[aria-disabled='true'] {
+            opacity: 1;
+            color: colors.$newText2;
+            background: colors.$newBackground3;
+            border-color: colors.alpha(colors.$ink, 0.18);
+            box-shadow: none;
+            cursor: default;
+        }
+    }
+}
+
 
 @mixin default-input {
     max-width: 100%;

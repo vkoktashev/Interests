@@ -144,6 +144,8 @@
         &:hover {
             background-color: colors.$newAccent1;
         }
+
+        @include mixins.light-theme-accent-button;
     }
 
     @media (max-width: 640px) {
