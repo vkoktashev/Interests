@@ -168,7 +168,7 @@
             color: colors.$newText3;
 
             &_star {
-                color: color-mix(in srgb, colors.$warningText 80%, colors.$newText3);
+                color: color-mix(in srgb, colors.$warningText 62%, #f59e0b);
             }
         }
     }
