@@ -19,6 +19,8 @@
     "@nivo/core": "^0.99.0",
     "@nivo/line": "^0.99.0",
     "@nivo/pie": "^0.99.0",
+    "@radix-ui/react-dropdown-menu": "2.2.4",
+    "@radix-ui/react-select": "2.4.4",
     "@reduxjs/toolkit": "^2.14.0",
     "axios": "^0.21.1",
     "buffer": "^6.0.3",

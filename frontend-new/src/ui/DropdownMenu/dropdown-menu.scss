@@ -1,0 +1,91 @@
+@use 'style/colors';
+
+.dropdown-menu {
+    &__trigger {
+        display: inline-flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        min-height: 40px;
+        padding: 0 8px;
+        border: 1px solid colors.$newBackground3;
+        border-radius: 8px;
+        background: colors.$surfaceInput;
+        color: colors.$newText3;
+        font: inherit;
+        font-size: 0.875rem;
+        white-space: nowrap;
+        cursor: pointer;
+
+        svg {
+            flex-shrink: 0;
+            color: colors.$newText2;
+        }
+
+        &:hover,
+        &[data-state='open'] {
+            border-color: colors.$newAccent2;
+            background: colors.$surfacePanel;
+        }
+
+        &:focus-visible {
+            outline: 2px solid colors.$accentText;
+            outline-offset: 2px;
+        }
+
+        @media (pointer: coarse) {
+            min-height: 44px;
+        }
+    }
+
+    &__content {
+        z-index: 1150;
+        min-width: max(10rem, var(--radix-dropdown-menu-trigger-width, 0px));
+        max-height: var(--radix-dropdown-menu-content-available-height, 16rem);
+        padding: 4px;
+        overflow: auto;
+        border: 1px solid colors.$newBackground3;
+        border-radius: 8px;
+        background: colors.$surfaceModal;
+        color: colors.$newText3;
+        font-size: 0.875rem;
+    }
+
+    &__item {
+        position: relative;
+        display: flex;
+        align-items: center;
+        min-height: 32px;
+        padding: 4px 8px;
+        border-radius: 4px;
+        cursor: default;
+        user-select: none;
+
+        &_checkbox {
+            padding-left: 27px;
+        }
+
+        &[data-highlighted] {
+            outline: 0;
+            background: colors.$newAccent3;
+            color: colors.$accentText;
+        }
+
+        @media (pointer: coarse) {
+            min-height: 44px;
+        }
+    }
+
+    &__indicator {
+        position: absolute;
+        left: 7px;
+        display: inline-flex;
+        color: colors.$accentText;
+    }
+
+    &__separator {
+        height: 1px;
+        margin: 4px 0;
+        background: colors.$newBackground3;
+    }
+}

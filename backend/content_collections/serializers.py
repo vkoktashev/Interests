@@ -4,6 +4,7 @@ from games.models import UserGame
 from movies.models import UserMovie
 from proxy.functions import get_proxy_url
 from shows.models import UserShow
+from shows.selectors import annotate_watched_episodes_count
 from .models import Collection
 
 
@@ -57,14 +58,14 @@ def get_ordered_content(collection):
     ]
 
 
-def get_user_status_labels(content, user):
+def get_user_media_progress(content, user):
     if user is None:
         return {}
 
-    status_config = {
-        'game': (UserGame, 'game_id', dict(UserGame.STATUS_CHOICES), 'Не играл'),
-        'movie': (UserMovie, 'movie_id', dict(UserMovie.STATUS_CHOICES), 'Не смотрел'),
-        'show': (UserShow, 'show_id', dict(UserShow.STATUS_CHOICES), 'Не смотрел'),
+    progress_config = {
+        'game': (UserGame, 'game_id', 'Не играл', ('spent_time',)),
+        'movie': (UserMovie, 'movie_id', 'Не смотрел', ()),
+        'show': (UserShow, 'show_id', 'Не смотрел', ('watched_episodes_count',)),
     }
     object_ids_by_type = {
         media_type: [
@@ -72,21 +73,25 @@ def get_user_status_labels(content, user):
             for item_media_type, object_id, _ in content
             if item_media_type == media_type
         ]
-        for media_type in status_config
+        for media_type in progress_config
     }
-    labels = {}
-    for media_type, (model, object_id_field, choices, default_label) in status_config.items():
+    progress = {}
+    for media_type, (model, object_id_field, default_label, fields) in progress_config.items():
         object_ids = object_ids_by_type[media_type]
-        labels[media_type] = {object_id: default_label for object_id in object_ids}
-        statuses = model.objects.filter(
+        item_progress = {object_id: {'user_status': default_label} for object_id in object_ids}
+        records = model.objects.filter(
             user=user,
             **{f'{object_id_field}__in': object_ids},
-        ).values_list(object_id_field, 'status')
-        labels[media_type].update({
-            object_id: choices.get(status, status)
-            for object_id, status in statuses
-        })
-    return labels
+        )
+        if media_type == 'show':
+            records = annotate_watched_episodes_count(records, user)
+        choices = dict(model.STATUS_CHOICES)
+        for row in records.values(object_id_field, 'status', 'score', *fields):
+            object_id = row.pop(object_id_field)
+            status = row.pop('status')
+            item_progress[object_id] = {'user_status': choices.get(status, status), **row}
+        progress[media_type] = item_progress
+    return progress
 
 
 class CollectionSerializer(serializers.ModelSerializer):
@@ -193,10 +198,8 @@ class CollectionDetailSerializer(CollectionSerializer):
 
         request = self.context.get('request')
         ordered_content = get_ordered_content(collection)
-        status_labels = get_user_status_labels(
-            ordered_content,
-            self.context.get('progress_user'),
-        )
+        progress_user = self.context.get('progress_user')
+        user_progress = get_user_media_progress(ordered_content, progress_user)
         captions = {
             (item.media_type, item.object_id): item.caption
             for item in collection.item_orders.all()
@@ -212,9 +215,8 @@ class CollectionDetailSerializer(CollectionSerializer):
                     'release_year': item.igdb_year or (
                         item.igdb_release_date.year if item.igdb_release_date else None
                     ),
-                    'cover_url': get_proxy_url(request, item.igdb_cover_url),
+                    'cover_url': item.igdb_cover_url or '',
                     'game_status': item.igdb_game_status,
-                    'user_status': status_labels.get(media_type, {}).get(object_id),
                 }
             elif media_type == 'movie':
                 serialized_item = {
@@ -224,7 +226,6 @@ class CollectionDetailSerializer(CollectionSerializer):
                     'name': item.tmdb_name or item.tmdb_original_name,
                     'release_year': item.tmdb_release_date.year if item.tmdb_release_date else None,
                     'cover_url': get_proxy_url(request, item.tmdb_poster_path),
-                    'user_status': status_labels.get(media_type, {}).get(object_id),
                 }
             else:
                 serialized_item = {
@@ -234,8 +235,11 @@ class CollectionDetailSerializer(CollectionSerializer):
                     'name': item.tmdb_name or item.tmdb_original_name,
                     'release_year': item.tmdb_release_date.year if item.tmdb_release_date else None,
                     'cover_url': get_proxy_url(request, item.tmdb_poster_path),
-                    'user_status': status_labels.get(media_type, {}).get(object_id),
+                    'episodes_count': item.tmdb_number_of_episodes,
+                    'watched_episodes_count': 0 if progress_user is not None else None,
                 }
+            serialized_item['user_status'] = None
+            serialized_item.update(user_progress.get(media_type, {}).get(object_id, {}))
             serialized_item['caption'] = captions.get((media_type, object_id), '')
             serialized_items.append(serialized_item)
 

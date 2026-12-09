@@ -26,6 +26,18 @@ from utils.functions import resolve_display_name
 from utils.rating import get_imdb_weighted_score_annotation
 
 
+def annotate_watched_episodes_count(queryset, user):
+    return queryset.annotate(
+        watched_episodes_count=Count(
+            'show__season__episode__userepisode__id',
+            filter=Q(show__season__episode__userepisode__user=user)
+            & ~Q(show__season__episode__userepisode__score=EPISODE_NOT_WATCHED_SCORE)
+            & ~Q(show__season__tmdb_season_number=0),
+            distinct=True,
+        ),
+    )
+
+
 def get_show_payload(show, request):
     genres = [
         show_genre.genre.tmdb_name

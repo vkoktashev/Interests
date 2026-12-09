@@ -1,0 +1,37 @@
+@use 'style/colors';
+
+.item-tile {
+    &__review-button {
+        position: relative;
+        z-index: 2;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: colors.$accentText;
+        font: inherit;
+        font-size: 0.8125rem;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+        cursor: pointer;
+
+        &:focus-visible {
+            outline: 2px solid colors.$accentText;
+            outline-offset: 2px;
+        }
+
+        @media (pointer: coarse) {
+            min-width: 44px;
+            min-height: 44px;
+        }
+    }
+
+    &__review-dialog {
+        width: min(100%, 520px);
+        overflow-wrap: anywhere;
+    }
+
+    &__review-content {
+        margin: 0;
+        white-space: pre-wrap;
+    }
+}

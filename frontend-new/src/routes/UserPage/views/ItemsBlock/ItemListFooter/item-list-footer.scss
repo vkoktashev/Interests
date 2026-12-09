@@ -1,0 +1,54 @@
+@use 'style/breakpoints';
+@use 'style/colors';
+
+.item-list-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px;
+    color: colors.$newText3;
+    font-size: 0.9375rem;
+    line-height: 1.4;
+
+    &__actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px;
+
+        a {
+            display: inline-flex;
+            align-items: center;
+            min-height: 44px;
+            color: colors.$accentText;
+        }
+    }
+
+    &__page-size {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: colors.$newText2;
+        font-size: 0.875rem;
+    }
+
+    .PaginationButtonView__page-icon svg {
+        rect {
+            fill: none;
+        }
+
+        path {
+            stroke-width: 2;
+        }
+    }
+
+    @media (max-width: breakpoints.$mobile-width) {
+        padding: 8px;
+
+        nav {
+            width: 100%;
+        }
+    }
+}
