@@ -1,11 +1,11 @@
 import {LuArrowDown, LuArrowDownUp, LuArrowUp} from 'react-icons/lu';
 
 import {useBem} from 'application/hooks';
+import {formatScore, formatSpentTime} from 'shared/mediaProgress';
 import {Table, TableBody, TableCell, TableHead, TableHeader, TableRow} from 'ui/Table/Table';
 
 import StatusBadge from '../../../../../shared/StatusBadge';
 import {getGameReleaseStatusBadge} from '../../../../../shared/mediaStatus';
-import {formatScore, formatSpentTime} from '../itemData';
 import './item-table.scss';
 
 import type {IItemData, IItemField, TItemSortField} from '../itemData';

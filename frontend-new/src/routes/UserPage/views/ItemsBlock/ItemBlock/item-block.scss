@@ -1,4 +1,5 @@
 @use "style/colors";
+@use "shared/MediaTile/tile-grid";
 
 .item-block {
     & &__field-layout {
@@ -60,24 +61,6 @@
     }
 
     &__tile-grid {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 10px;
-        margin: 0;
-        padding: 0;
-        list-style: none;
-
-        @container (min-width: 460px) {
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-        }
-
-        @container (min-width: 640px) {
-            grid-template-columns: repeat(4, minmax(0, 1fr));
-            gap: 12px;
-        }
-
-        @container (min-width: 840px) {
-            grid-template-columns: repeat(5, minmax(0, 1fr));
-        }
+        @include tile-grid.grid;
     }
 }

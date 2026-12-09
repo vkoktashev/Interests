@@ -7,14 +7,14 @@ import {useNavigate, useParams, useSearchParams} from 'react-router';
 import {Button} from 'ui/form';
 import Loader from 'ui/Loader/Loader';
 import {Link} from 'ui/Link';
-import {useGoToRoute} from 'routing/navigation';
+import {getRouteHref, useGoToRoute} from 'routing/navigation';
 import {showNotification} from 'reducers/notifications';
 import {getUser} from 'reducers/auth';
 import {useBem, useDispatch, useSelector} from 'application/hooks';
 
 import {getDefaultAvatarUrl} from '../../shared/avatar';
-import StatusBadge from '../../shared/StatusBadge';
-import {getMediaStatusToneByLabel} from '../../shared/mediaStatus';
+import MediaTile from '../../shared/MediaTile/MediaTile';
+import {formatEpisodeProgress, formatTileDetail, formatTileScore} from '../../shared/mediaProgress';
 import {getGameReleaseStatusBadge} from '../../shared/mediaStatus';
 import {
 	ROUTE_COLLECTION,
@@ -89,52 +89,25 @@ function getItemRoute(item: ICollectionItem) {
 	return {route: ROUTE_SHOW, params: {showId: item.id}};
 }
 
-function CollectionItemCard({item}: {item: ICollectionItem}) {
-	const bem = useBem('collection-page');
+function CollectionItemTile({item}: {item: ICollectionItem}) {
 	const itemRoute = getItemRoute(item);
-	const statusTone = getMediaStatusToneByLabel(item.user_status);
-	const releaseStatusBadge = item.type === 'game'
-		? getGameReleaseStatusBadge(item.game_status)
-		: null;
+	const progress = item.watched_episodes_count == null
+		? undefined
+		: formatEpisodeProgress(item.watched_episodes_count, item.episodes_count);
+	const detail = formatTileDetail(progress, item.spent_time)
+		?? (item.episodes_count > 0 ? `Серий ${item.episodes_count}` : undefined);
 
 	return (
-		<article className={bem.element('item', {captioned: !!item.caption})}>
-			<Link
-				className={bem.element('item-link')}
-				toRoute={itemRoute.route}
-				toRouteParams={itemRoute.params}
-				aria-label={item.name || 'Без названия'}
-			>
-				<div className={bem.element('item-cover')}>
-					{item.cover_url ? (
-						<img className={bem.element('item-image')} src={item.cover_url} alt={item.name} />
-					) : (
-						<div className={bem.element('item-placeholder')}>
-							{item.name?.charAt(0).toUpperCase() || '?'}
-						</div>
-					)}
-					{!!item.user_status && (
-						<StatusBadge
-							className={bem.element('item-status')}
-							label={item.user_status}
-							tone={statusTone || undefined}
-						/>
-					)}
-					{releaseStatusBadge && (
-						<StatusBadge
-							className={bem.element('item-release-status')}
-							label={releaseStatusBadge.label}
-							tone={releaseStatusBadge.tone}
-							size='sm'
-						/>
-					)}
-				</div>
-				{!!item.caption && <div className={bem.element('item-caption')}>{item.caption}</div>}
-				<div className={bem.element('item-tooltip')} role='tooltip'>
-					{item.name || 'Без названия'}
-				</div>
-			</Link>
-		</article>
+		<MediaTile
+			title={item.name}
+			poster={item.cover_url}
+			to={getRouteHref(itemRoute.route, itemRoute.params)}
+			score={formatTileScore(item.score)}
+			status={item.user_status}
+			detail={detail}
+			releaseStatus={item.type === 'game' ? getGameReleaseStatusBadge(item.game_status) : null}
+			comment={item.caption}
+		/>
 	);
 }
 
@@ -394,11 +367,11 @@ function CollectionPage() {
 			{allItems.length === 0 ? (
 				<div className={bem.element('state')}>В подборке пока нет контента</div>
 			) : collection.display_mode === 'mixed' ? (
-				<div className={bem.element('items')}>
+				<ul className={bem.element('items')}>
 					{allItems.map(item => (
-						<CollectionItemCard item={item} key={`${item.type}-${item.id}`} />
+						<CollectionItemTile item={item} key={`${item.type}-${item.id}`} />
 					))}
-				</div>
+				</ul>
 			) : (
 				<div className={bem.element('groups')}>
 					{GROUPS.map(group => collection.items[group.key].length > 0 && (
@@ -409,11 +382,11 @@ function CollectionPage() {
 									{collection.items[group.key].length}
 								</span>
 							</div>
-							<div className={bem.element('items')}>
+							<ul className={bem.element('items')}>
 								{collection.items[group.key].map(item => (
-									<CollectionItemCard item={item} key={`${item.type}-${item.id}`} />
+									<CollectionItemTile item={item} key={`${item.type}-${item.id}`} />
 								))}
-							</div>
+							</ul>
 						</section>
 					))}
 				</div>

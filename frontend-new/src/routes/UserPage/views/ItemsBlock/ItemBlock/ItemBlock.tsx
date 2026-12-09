@@ -103,7 +103,6 @@ function ItemBlock({items, statuses, fields, name}: IItemBlockProps) {
 			});
 	}, [items, statuses, statusFilters, query, sort?.field, sort?.isAsc]);
 	const pageItems = filteredItems.slice((page - 1) * pageSize, page * pageSize);
-	const activeStatus = statuses.find(status => status.id === 'in_progress')?.label;
 
 	const changeSort = (value?: string) => {
 		setUrlQuery({sort: value, page: undefined}, 'replaceIn');
@@ -250,7 +249,6 @@ function ItemBlock({items, statuses, fields, name}: IItemBlockProps) {
 							<ItemTile
 								key={item.key}
 								data={item}
-								activeStatus={activeStatus}
 							/>
 						))}
 					</ul>

@@ -12,7 +12,11 @@ export interface ICollectionItem {
     name: string;
     release_year: number | null;
     cover_url: string;
-    user_status?: string;
+    user_status?: string | null;
+    score?: number | null;
+    spent_time?: number | string | null;
+    episodes_count?: number | null;
+    watched_episodes_count?: number | null;
     game_status?: string | null;
     caption?: string;
 }

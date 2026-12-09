@@ -1,4 +1,5 @@
 import React from "react";
+import {formatEpisodeProgress} from 'shared/mediaProgress';
 import ItemBlock from "./ItemBlock";
 
 function ShowBlock({ shows }) {
@@ -17,7 +18,7 @@ function ShowBlock({ shows }) {
 					review: show.review,
 					poster: show.poster,
 					spent_time: show.spent_time,
-					progress: `${watchedEpisodes}/${totalEpisodes > 0 ? totalEpisodes : '?'}`,
+					progress: formatEpisodeProgress(watchedEpisodes, totalEpisodes),
 				};
 			})}
 			statuses={[

@@ -4,7 +4,7 @@ from datetime import datetime
 from itertools import chain
 
 from django.contrib.postgres.search import TrigramSimilarity
-from django.db.models import Case, Count, DecimalField, Exists, ExpressionWrapper, F, IntegerField, OuterRef, Q, Sum, When
+from django.db.models import Case, DecimalField, Exists, ExpressionWrapper, F, IntegerField, OuterRef, Q, Sum, When
 from django.db.models.functions import Coalesce
 
 from games.models import Game, GameGenre, Genre as IgdbGenre, UserGame
@@ -14,6 +14,7 @@ from movies.serializers import MovieSerializer, TypedMovieSerializer
 from people.models import UserPerson
 from proxy.functions import get_proxy_url
 from shows.models import Episode, EpisodePerson, SeasonPerson, Show, ShowGenre, ShowPerson, UserShow
+from shows.selectors import annotate_watched_episodes_count
 from shows.serializers import EpisodeShowSerializer, TypedShowSerializer
 from users.functions import is_user_available
 from users.models import User, UserFollow
@@ -285,17 +286,8 @@ def _get_user_shows_base(user):
 
 
 def _get_user_shows(user):
-    return _get_user_shows_base(user) \
-        .annotate(watched_episodes_count=Coalesce(
-            Count(
-                'show__season__episode__userepisode__id',
-                filter=Q(show__season__episode__userepisode__user=user)
-                & ~Q(show__season__episode__userepisode__score=-1)
-                & ~Q(show__season__tmdb_season_number=0),
-                distinct=True,
-            ),
-            0,
-        )).annotate(watched_episodes_time=Coalesce(
+    return annotate_watched_episodes_count(_get_user_shows_base(user), user) \
+        .annotate(watched_episodes_time=Coalesce(
             Sum(
                 Case(
                     When(show__season__episode__tmdb_runtime=0, then='show__tmdb_episode_runtime'),
