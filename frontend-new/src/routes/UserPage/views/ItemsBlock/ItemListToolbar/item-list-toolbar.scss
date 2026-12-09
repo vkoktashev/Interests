@@ -1,0 +1,67 @@
+@use 'style/breakpoints';
+@use 'style/colors';
+
+.item-list-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 10px 12px;
+    margin-bottom: 1rem;
+
+    &__search {
+        flex: 1 1 168px;
+        min-width: 0;
+        max-width: 320px;
+    }
+
+    &__controls {
+        display: grid;
+        flex: 0 1 298px;
+        min-width: 0;
+        grid-template-columns: minmax(100px, auto) minmax(0, 1fr);
+        gap: 8px;
+    }
+
+    &__status-button,
+    &__sort-button {
+        width: 100%;
+        min-height: 44px;
+    }
+
+    &__status-button_active {
+        color: colors.$accentText;
+    }
+
+    &__sort-value {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    &__sort-menu {
+        min-width: max(13rem, var(--radix-select-trigger-width, 0px));
+    }
+
+    &__view {
+        display: flex;
+        align-items: center;
+        min-height: 44px;
+        margin-left: auto;
+    }
+
+    @media (max-width: breakpoints.$mobile-width) {
+        &__search {
+            flex-basis: 100%;
+            max-width: none;
+        }
+
+        &__controls {
+            flex-basis: 100%;
+        }
+
+        &__view {
+            margin-left: 0;
+        }
+    }
+}

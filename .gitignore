@@ -11,3 +11,5 @@ frontend-new/build/
 frontend-dist/
 .understand-anything/
 backend/image_cache/
+/PRODUCT.md
+/.impeccable/config.json

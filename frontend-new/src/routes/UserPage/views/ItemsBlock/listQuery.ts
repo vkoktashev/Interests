@@ -17,6 +17,7 @@ export const LIST_QUERY_PARAMS = {
 	q: StringParam,
 	page: NumberParam,
 	size: NumberParam,
+	view: StringParam,
 };
 
 export const EMPTY_LIST_QUERY = {

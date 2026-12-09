@@ -1,0 +1,106 @@
+@use 'style/colors';
+
+.select {
+    &__trigger {
+        display: inline-flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        min-width: 64px;
+        min-height: 40px;
+        padding: 0 8px;
+        border: 1px solid colors.$newBackground3;
+        border-radius: 8px;
+        background: colors.$surfaceInput;
+        color: colors.$newText3;
+        font: inherit;
+        font-size: 0.875rem;
+        font-variant-numeric: tabular-nums;
+        cursor: pointer;
+
+        svg {
+            flex-shrink: 0;
+            color: colors.$newText2;
+        }
+
+        &:hover,
+        &[data-state='open'] {
+            background: colors.$surfacePanel;
+            border-color: colors.$newAccent2;
+        }
+
+        &:focus-visible {
+            outline: 2px solid colors.$accentText;
+            outline-offset: 2px;
+        }
+
+        &:disabled {
+            opacity: 0.5;
+            cursor: default;
+        }
+
+        @media (pointer: coarse) {
+            min-height: 44px;
+        }
+    }
+
+    &__content {
+        z-index: 1150;
+        min-width: max(72px, var(--radix-select-trigger-width, 0px));
+        max-height: var(--radix-select-content-available-height, 16rem);
+        overflow: hidden;
+        border: 1px solid colors.$newBackground3;
+        border-radius: 8px;
+        background: colors.$surfaceModal;
+        color: colors.$newText3;
+        font-size: 0.875rem;
+        font-variant-numeric: tabular-nums;
+    }
+
+    &__viewport {
+        padding: 4px;
+    }
+
+    &__item {
+        position: relative;
+        display: flex;
+        align-items: center;
+        min-height: 32px;
+        padding: 4px 26px 4px 8px;
+        border-radius: 4px;
+        cursor: default;
+        user-select: none;
+
+        &[data-state='checked'],
+        &[data-highlighted] {
+            color: colors.$accentText;
+        }
+
+        &[data-highlighted] {
+            outline: 0;
+            background: colors.$newAccent3;
+        }
+
+        &[data-disabled] {
+            opacity: 0.5;
+            pointer-events: none;
+        }
+
+        @media (pointer: coarse) {
+            min-height: 44px;
+        }
+    }
+
+    &__indicator {
+        position: absolute;
+        right: 6px;
+        display: inline-flex;
+    }
+
+    &__scroll-button {
+        display: flex;
+        justify-content: center;
+        padding: 4px;
+        color: colors.$newText2;
+    }
+}
