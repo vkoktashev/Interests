@@ -11,7 +11,9 @@ interface ICategoriesTabProps {
 	className?: string;
 }
 
-function CategoriesTab({ categories, onChangeCategory, activeCategory, hidden, children, className }: ICategoriesTabProps) {
+function CategoriesTab({
+	categories, onChangeCategory, activeCategory, hidden, children, className,
+}: ICategoriesTabProps) {
 	const bem = useBem('categories-tabs');
 	const contentId = React.useId();
 
@@ -24,7 +26,7 @@ function CategoriesTab({ categories, onChangeCategory, activeCategory, hidden, c
 						role='tab'
 						aria-selected={activeCategory === category}
 						aria-controls={contentId}
-						className={bem.element('tab', {active: activeCategory === category})}
+						className={bem.element('tab')}
 						key={`${category}-${counter}`}
 						onClick={() => onChangeCategory(category)}>
 						{category}

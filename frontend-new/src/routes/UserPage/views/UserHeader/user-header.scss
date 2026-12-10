@@ -1,23 +1,24 @@
+@use "style/breakpoints";
 @use "style/colors";
-@use "style/mixins";
-@use "style/project-fonts" as fonts;
 
 .user-header {
-    position: relative;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+    display: grid;
     gap: 16px;
-    flex-wrap: wrap;
-    background:
-        linear-gradient(120deg, colors.alpha(colors.$newAccent2, 0.18), transparent 45%),
-        colors.$newBackground2;
-    border: 1px solid colors.alpha(colors.$ink, 0.08);
+    padding: 18px 20px;
+    border: 1px solid colors.alpha(colors.$ink, 0.1);
     border-radius: 12px;
-    padding: 16px 20px;
+    background: colors.$newBackground2;
 
-    &__main {
+    &__top {
         display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px 20px;
+    }
+
+    &__identity {
+        display: flex;
+        flex: 1 1 250px;
         align-items: center;
         gap: 14px;
         min-width: 0;
@@ -25,146 +26,116 @@
 
     &__avatar {
         flex: 0 0 72px;
-        height: 72px;
         width: 72px;
+        height: 72px;
+        border: 1px solid colors.alpha(colors.$ink, 0.14);
+        border-radius: 50%;
+        background: colors.$surfaceInset;
         object-fit: cover;
-        object-position: center;
-        background-color: colors.alpha(colors.$ink, 0.08);
-        border-radius: 999px;
-        border: 2px solid colors.alpha(colors.$ink, 0.14);
     }
 
-    &__meta {
-        display: flex;
-        flex-direction: column;
-        gap: 7px;
+    &__person {
         min-width: 0;
     }
 
-    &__title-row {
-        display: flex;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 8px;
-    }
-
     &__username {
-        @include fonts.headline5;
         margin: 0;
-    }
-
-    &__status {
-        font-size: 0.78rem;
-        line-height: 1.2;
-        font-weight: 600;
-        padding: 4px 8px;
-        border-radius: 999px;
-        color: colors.$successText;
-        background: rgba(64, 196, 142, 0.14);
-        border: 1px solid rgba(64, 196, 142, 0.35);
-
-        &_private {
-            color: colors.$dangerText;
-            background: rgba(255, 108, 124, 0.12);
-            border: 1px solid rgba(255, 108, 124, 0.34);
-        }
-    }
-
-    &__last-activity {
-        display: inline-flex;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 6px;
-        width: fit-content;
-        border-radius: 999px;
-        padding: 4px 10px;
-        background: colors.alpha(colors.$ink, 0.05);
-        border: 1px solid colors.alpha(colors.$ink, 0.1);
-    }
-
-    &__activity-dot {
-        width: 7px;
-        height: 7px;
-        border-radius: 999px;
-        background: #49d68e;
-        box-shadow: 0 0 0 4px rgba(73, 214, 142, 0.15);
-    }
-
-    &__activity-label {
-        font-size: 0.8rem;
-        color: colors.$newText2;
-    }
-
-    &__activity-value {
-        font-size: 0.85rem;
         color: colors.$newText3;
-        font-weight: 500;
+        font-size: 1.75rem;
+        font-weight: 700;
+        line-height: 1.2;
+        overflow-wrap: anywhere;
+    }
+
+    &__meta,
+    &__privacy {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 12px;
+        margin-top: 6px;
+        color: colors.$newText2;
+        font-size: 0.875rem;
+        line-height: 1.4;
+    }
+
+    &__action {
+        min-height: 44px;
+        margin-left: auto;
     }
 
     &__stats {
-        display: flex;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 8px;
-        flex-wrap: wrap;
+        margin: 0;
+        padding-top: 12px;
+        border-top: 1px solid colors.alpha(colors.$ink, 0.12);
     }
 
     &__stat {
-        display: inline-flex;
-        align-items: baseline;
-        gap: 6px;
-        padding: 4px 8px;
-        border-radius: 8px;
-        background: colors.alpha(colors.$ink, 0.05);
-    }
-
-    &__stat-label {
-        font-size: 0.8rem;
-        color: colors.$newText2;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 2px;
+        min-width: 0;
+        padding: 6px 8px;
     }
 
     &__stat-value {
-        font-size: 0.9rem;
-        font-weight: 600;
+        order: -1;
+        margin: 0;
         color: colors.$newText3;
+        font-size: 1.25rem;
+        font-weight: 700;
+        line-height: 1.2;
+        font-variant-numeric: tabular-nums;
     }
 
-    &__subscribe-button {
-        @include fonts.secondaryFont;
-        font-weight: 600;
-        font-size: 14px;
-        line-height: 19px;
-        letter-spacing: 1.25px;
-        text-transform: uppercase;
-        background-color: colors.$newAccent2;
-        color: colors.$newText3;
-        border: none;
-        border-radius: 8px;
-        padding: 10px 14px;
-        min-width: 164px;
+    &__stat-label {
+        min-width: 0;
+        color: colors.$newText2;
+        font-size: 0.875rem;
+        overflow-wrap: anywhere;
+    }
 
-        &:hover {
-            background-color: colors.$newAccent1;
+    @media (min-width: breakpoints.$tablet-width) {
+        &__stats {
+            grid-template-columns: repeat(6, minmax(0, 1fr));
         }
-
-        @include mixins.light-theme-accent-button;
     }
 
-    @media (max-width: 640px) {
-        padding: 12px 14px;
+    @media (max-width: breakpoints.$mobile-width) {
         gap: 12px;
+        padding: 12px;
 
-        &__main {
-            width: 100%;
+        &__identity {
+            flex-basis: 100%;
             align-items: flex-start;
+            gap: 10px;
         }
 
         &__avatar {
-            flex-basis: 58px;
-            width: 58px;
-            height: 58px;
+            flex-basis: 56px;
+            width: 56px;
+            height: 56px;
         }
 
-        &__subscribe-button {
-            width: 100%;
+        &__username {
+            font-size: 1.375rem;
+        }
+
+        &__action {
+            margin-left: 0;
+        }
+
+        &__stats {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 4px;
+            padding-top: 8px;
+        }
+
+        &__stat-value {
+            font-size: 1.125rem;
         }
     }
 }

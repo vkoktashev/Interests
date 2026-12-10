@@ -1,7 +1,7 @@
-import React from 'react';
 import {useForm, useWatch} from 'react-hook-form';
-import {Button, DropDownField, Form, InputField} from 'ui/form';
+import {Button, Form, InputField} from 'ui/form';
 import RequestState from 'ui/RequestState/RequestState';
+import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from 'ui/Select/Select';
 import {useBem} from 'application/hooks';
 import CollectionCard from '../../../../shared/CollectionCard/CollectionCard';
 
@@ -41,28 +41,30 @@ function CollectionsBlock(props: ICollectionsBlockProps) {
 			>
 				<InputField
 					name='query'
-					label='Поиск по названию'
-					placeholder='Название подборки'
-					className={bem.element('search-field')}
+					inputProps={{'aria-label': 'Поиск'}}
+					placeholder='Поиск'
+					fieldLayoutClassName={bem.element('search-field')}
 				/>
-				<div className={bem.element('toolbar-actions')}>
-					<DropDownField
-						name='ordering'
-						label='Сортировка'
-						items={SORT_OPTIONS}
-						className={bem.element('sort-field')}
-					/>
+				<Select value={ordering} onValueChange={value => form.setValue('ordering', value)}>
+					<SelectTrigger className={bem.element('sort-field')} aria-label='Сортировка'>
+						<SelectValue className={bem.element('sort-value')} />
+					</SelectTrigger>
+					<SelectContent>
+						{SORT_OPTIONS.map(({id, label}) => (
+							<SelectItem key={id} value={id}>{label}</SelectItem>
+						))}
+					</SelectContent>
+				</Select>
 
-					{props.isCurrentUser && (
-						<Button
-							className={bem.element('create-button')}
-							color='primary'
-							toRoute={ROUTE_COLLECTION_CREATE}
-						>
-							Создать подборку
-						</Button>
-					)}
-				</div>
+				{props.isCurrentUser && (
+					<Button
+						className={bem.element('create-button')}
+						color='primary'
+						toRoute={ROUTE_COLLECTION_CREATE}
+					>
+						Создать подборку
+					</Button>
+				)}
 			</Form>
 
 			{isFetching && !data ? (

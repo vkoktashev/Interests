@@ -1,41 +1,16 @@
-import React from 'react';
-import {useBem} from 'application/hooks';
-import CardUser from '../../../shared/CardUser';
-import {IUserSearchItem} from './searchTypes';
-import './user-cards.scss';
+import {useMemo} from 'react';
+
+import SearchResultsList from './SearchResultsList';
+import {mapUserToSearchResult} from './searchMappers';
+import type {IUserSearchItem} from './searchTypes';
 
 interface IUserCardsProps {
 	users: IUserSearchItem[];
 	hidden?: boolean;
 }
 
-function UserCards({users, hidden}: IUserCardsProps) {
-	const bem = useBem('search-users');
+export default function UserCards({users, hidden}: IUserCardsProps) {
+	const results = useMemo(() => users.map(mapUserToSearchResult), [users]);
 
-	return (
-		<div hidden={hidden} className={bem.block()}>
-			{users.length > 0 ? (
-				<div className={bem.element('grid')}>
-					{users.map(user => (
-						<CardUser
-							key={user.id}
-							user={{
-								id: user.id,
-								username: user.username || `Пользователь ${user.id}`,
-								avatar: user.avatar,
-								image: user.image,
-							}}
-							className={bem.element('card')}
-						/>
-					))}
-				</div>
-			) : (
-				<div className={bem.element('empty')}>
-					Пользователи не найдены
-				</div>
-			)}
-		</div>
-	);
+	return <SearchResultsList hidden={hidden} results={results} emptyText='Пользователи не найдены' compact />;
 }
-
-export default UserCards;

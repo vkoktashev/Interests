@@ -14,7 +14,7 @@ interface IItemListFooterProps {
 	compact: boolean,
 	onPageChange: (page: number) => void,
 	onPageSizeChange: (size: number) => void,
-	csvLink: ReactNode,
+	csvLink?: ReactNode,
 }
 
 export default function ItemListFooter({list, compact, onPageChange, onPageSizeChange, csvLink}: IItemListFooterProps) {

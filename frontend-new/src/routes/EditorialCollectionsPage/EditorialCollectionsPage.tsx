@@ -18,16 +18,14 @@ function EditorialCollectionsPage() {
 			<header className={bem.element('header')}>
 				<h1 className={bem.element('title')}>Подборки редакции</h1>
 				<p className={bem.element('subtitle')}>Тематические списки фильмов, сериалов и игр от редакции Interests.</p>
-				<label className={bem.element('search')}>
-					<span>Поиск по названию</span>
-					<input
-						type='search'
-						className={bem.element('input')}
-						placeholder='Название подборки'
-						value={query}
-						onChange={event => setQuery(event.target.value)}
-					/>
-				</label>
+				<input
+					type='search'
+					className={bem.element('input')}
+					aria-label='Поиск по названию'
+					placeholder='Название подборки'
+					value={query}
+					onChange={event => setQuery(event.target.value)}
+				/>
 			</header>
 			{isLoading && !data ? (
 				<div className={bem.element('state')} role='status'>Загрузка подборок...</div>

@@ -1,19 +1,22 @@
 @use "style/colors";
 
 .search-filters {
-    margin-top: 12px;
-    border: 1px solid colors.alpha(colors.$ink, 0.1);
-    border-radius: 12px;
-    background: colors.alpha(colors.$newBackground1, 0.28);
+    min-width: 0;
 
     &__summary {
-        position: relative;
         display: flex;
         align-items: center;
         gap: 8px;
-        min-height: 40px;
+        width: fit-content;
+        max-width: 100%;
+        min-height: 44px;
         padding: 8px 12px;
+        border: 1px solid colors.alpha(colors.$ink, 0.14);
+        border-radius: 8px;
+        background: colors.$newBackground2;
         color: colors.$newText3;
+        font-size: 0.9375rem;
+        font-weight: 600;
         cursor: pointer;
         list-style: none;
         user-select: none;
@@ -22,31 +25,50 @@
             display: none;
         }
 
-        &::after {
-            content: '';
-            width: 7px;
-            height: 7px;
-            margin-left: 2px;
-            border-right: 2px solid colors.$newText2;
-            border-bottom: 2px solid colors.$newText2;
-            transform: rotate(45deg) translateY(-2px);
-            transition: transform 0.16s ease;
+        &:hover {
+            border-color: colors.alpha(colors.$ink, 0.3);
+        }
+
+        &:focus-visible {
+            outline: 2px solid colors.$newAccent2;
+            outline-offset: -2px;
         }
     }
 
-    &[open] &__summary::after {
-        transform: rotate(225deg) translate(-1px, -1px);
+    &__icon,
+    &__chevron {
+        flex: 0 0 16px;
+        width: 16px;
+        height: 16px;
+        color: colors.$newText2;
+    }
+
+    &__chevron {
+        transition: transform 0.16s ease;
+    }
+
+    &[open] &__chevron {
+        transform: rotate(180deg);
+    }
+
+    &[open] &__summary {
+        border-color: colors.alpha(colors.$newAccent2, 0.7);
     }
 
     &__count {
-        margin-left: auto;
         color: colors.$newText2;
-        font-size: 0.84rem;
+        font-size: 0.8125rem;
+        font-weight: 400;
+        padding-inline-start: 8px;
+        border-inline-start: 1px solid colors.alpha(colors.$ink, 0.14);
     }
 
     &__content {
-        padding: 12px;
-        border-top: 1px solid colors.alpha(colors.$ink, 0.07);
+        margin-top: 8px;
+        padding: 16px;
+        border: 1px solid colors.alpha(colors.$ink, 0.12);
+        border-radius: 10px;
+        background: colors.$newBackground2;
     }
 
     &__section + &__section {
@@ -102,20 +124,6 @@
     }
 
     @media (max-width: 520px) {
-        &__summary {
-            flex-wrap: wrap;
-        }
-
-        &__count {
-            width: 100%;
-            margin-left: 0;
-        }
-
-        &__summary::after {
-            position: absolute;
-            right: 16px;
-        }
-
         &__options {
             grid-template-columns: 1fr;
             gap: 8px;

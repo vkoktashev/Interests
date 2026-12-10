@@ -51,9 +51,11 @@
         svg {
             width: 18px;
             height: 18px;
+
+            rect { fill: none; }
+            path { stroke: currentColor; stroke-width: 2; }
         }
 
-        path { stroke: currentColor; }
         &_rotate { transform: rotate(180deg); }
     }
 }

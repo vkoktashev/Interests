@@ -32,6 +32,12 @@ export interface IUserProfile {
     avatar?: string,
     image?: string,
     items_count?: number,
+    joined_year?: number,
+    games_count?: number,
+    movies_count?: number,
+    shows_count?: number,
+    activity_count_30d?: number,
+    collections_count?: number,
     last_activity?: string | null,
     followed_users?: unknown[],
 }
@@ -109,7 +115,8 @@ const profileApi = appApi.injectEndpoints({
                 body: {type: logType, id: logId},
             }),
             invalidatesTags: (_result, error, {userId, logId, logType}) => error ? [] : [
-                {type: 'UserFeed', id: userId}, {type: 'ReactionUsers', id: `${logType}:${logId}`}, 'FriendsFeed',
+                {type: 'UserProfile', id: userId}, {type: 'UserFeed', id: userId},
+                {type: 'ReactionUsers', id: `${logType}:${logId}`}, 'FriendsFeed',
             ],
         }),
         reactionUsers: build.infiniteQuery<IReactionUsersPage, ILogKey & {emoji: string,}, number>({

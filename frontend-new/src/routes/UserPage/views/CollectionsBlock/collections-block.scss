@@ -1,41 +1,35 @@
 @use "style/breakpoints";
 @use "style/mixins";
+@use "../profile-toolbar";
 
 .profile-collections {
     width: 100%;
 
     &__toolbar {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: flex-end;
-        justify-content: space-between;
-        gap: 1rem;
+        @include profile-toolbar.layout;
         margin-bottom: 1rem;
-
-        .FieldLayoutView {
-            margin-bottom: 0;
-        }
     }
 
     &__sort-field {
-        width: 260px;
+        width: min(260px, 100%);
+        min-height: 44px;
     }
 
-    &__search-field {
-        flex: 1 1 240px;
-        max-width: 420px;
+    &__sort-value {
         min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
     }
 
-    &__toolbar-actions {
-        display: flex;
-        align-items: flex-end;
-        gap: 0.75rem;
-        margin-left: auto;
+    & &__search-field {
+        @include profile-toolbar.search;
     }
 
     &__create-button {
         @include mixins.light-theme-accent-button;
+        min-height: 44px;
+        margin-left: auto;
     }
 
     &__grid {
@@ -45,32 +39,17 @@
     }
 
     @media (max-width: breakpoints.$mobile-width) {
-        &__toolbar {
-            align-items: stretch;
-            flex-direction: column;
-        }
-
         &__sort-field,
-        &__search-field,
         &__create-button {
             width: 100%;
         }
 
-        &__search-field {
-            flex: auto;
-            max-width: none;
-        }
-
-        &__toolbar-actions {
-            flex-direction: column;
-            align-items: stretch;
-            width: 100%;
+        &__create-button {
             margin-left: 0;
         }
 
         &__grid {
             grid-template-columns: 1fr;
         }
-
     }
 }

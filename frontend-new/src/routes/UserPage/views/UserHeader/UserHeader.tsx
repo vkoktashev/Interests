@@ -1,76 +1,111 @@
-import React from 'react';
 import {useBem} from 'application/hooks';
+import {ROUTE_SETTINGS} from 'routing/paths';
+import {Button} from 'ui/form';
+
 import {getDefaultAvatarUrl} from '../../../../shared/avatar';
 import type {IUserProfile} from '../../profileApi';
+
 import './user-header.scss';
 
 interface IUserHeaderProps {
 	user: IUserProfile,
-	lastActivity: string,
 	isCurrentUser: boolean,
 	isFollowPending: boolean,
 	onToggleFollow: () => void,
 }
 
-export function UserHeader(props: IUserHeaderProps) {
-	const bem = useBem('user-header');
-	const {user, lastActivity, isCurrentUser, onToggleFollow} = props;
-	const totalItems = user?.items_count || 0;
-	const defaultAvatarUrl = getDefaultAvatarUrl(user?.username || user?.id || 'user', user?.gender);
-	const avatarUrl = user?.avatar || user?.image || defaultAvatarUrl;
+const formatCount = new Intl.NumberFormat('ru-RU');
 
-	return (
-		<div className={bem.block()}>
-			<div className={bem.element('main')}>
-				<img
-					className={bem.element('avatar')}
-					src={avatarUrl}
-					alt={user?.username || 'User avatar'}
-				/>
+function formatLastActivity(value?: string | null) {
+	if (!value) {
+		return null;
+	}
+	const date = new Date(value);
+	if (Number.isNaN(date.getTime())) {
+		return null;
+	}
 
-				<div className={bem.element('meta')}>
-					<div className={bem.element('title-row')}>
-						<h2 className={bem.element('username')}>
-							{user?.username}
-						</h2>
-						<span hidden={user?.is_available} className={bem.element('status', {private: true})}>
-							{__('Приватный профиль')}
-						</span>
-					</div>
+	const today = new Date();
+	const yesterday = new Date(today);
+	yesterday.setDate(yesterday.getDate() - 1);
 
-					<div hidden={!user?.is_available} className={bem.element('last-activity')}>
-						<span className={bem.element('activity-dot')} />
-						<span className={bem.element('activity-label')}>
-							{__('Последняя активность')}
-						</span>
-						<span className={bem.element('activity-value')}>
-							{lastActivity}
-						</span>
-					</div>
-
-					<div className={bem.element('stats')}>
-						<div className={bem.element('stat')}>
-							<span className={bem.element('stat-label')}>{__('Записей')}</span>
-							<span className={bem.element('stat-value')}>{totalItems}</span>
-						</div>
-						<div className={bem.element('stat')}>
-							<span className={bem.element('stat-label')}>{__('Друзей')}</span>
-							<span className={bem.element('stat-value')}>{user?.followed_users?.length || 0}</span>
-						</div>
-					</div>
-				</div>
-			</div>
-
-			<button
-				hidden={isCurrentUser || !user?.is_available}
-				disabled={props.isFollowPending}
-				className={bem.element('subscribe-button')}
-				onClick={onToggleFollow}
-			>
-				{user?.is_followed ? __('Отписаться') : __('Подписаться')}
-			</button>
-		</div>
-	);
+	if (date.toDateString() === today.toDateString()) {
+		return 'сегодня';
+	}
+	if (date.toDateString() === yesterday.toDateString()) {
+		return 'вчера';
+	}
+	return date.toLocaleDateString('ru-RU', {
+		day: 'numeric',
+		month: 'long',
+		year: date.getFullYear() === today.getFullYear() ? undefined : 'numeric',
+	});
 }
 
-export default UserHeader;
+export default function UserHeader({user, isCurrentUser, isFollowPending, onToggleFollow}: IUserHeaderProps) {
+	const bem = useBem('user-header');
+	const avatarUrl = user.avatar || user.image || getDefaultAvatarUrl(user.username, user.gender);
+	const lastActivity = formatLastActivity(user.last_activity);
+	const stats = [
+		{label: 'Игры', count: user.games_count},
+		{label: 'Фильмы', count: user.movies_count},
+		{label: 'Сериалы', count: user.shows_count},
+		{label: 'Действия за 30\u00a0дней', count: user.activity_count_30d},
+		{label: 'Подборки', count: user.collections_count},
+		{label: 'Подписки', count: user.followed_users?.length},
+	];
+
+	return (
+		<header className={bem.block()}>
+			<div className={bem.element('top')}>
+				<div className={bem.element('identity')}>
+					<img className={bem.element('avatar')} src={avatarUrl} alt='' />
+					<div className={bem.element('person')}>
+						<h1 className={bem.element('username')}>{user.username}</h1>
+						{user.is_available ? (
+							(user.joined_year || lastActivity) && (
+								<div className={bem.element('meta')}>
+									{user.joined_year && <span>В Interests с {user.joined_year} года</span>}
+									{lastActivity && (
+										<span>Активность <time dateTime={user.last_activity}>{lastActivity}</time></span>
+									)}
+								</div>
+							)
+						) : (
+							<span className={bem.element('privacy')}>Приватный профиль</span>
+						)}
+					</div>
+				</div>
+
+				{user.is_available && (isCurrentUser ? (
+					<Button className={bem.element('action')} toRoute={ROUTE_SETTINGS} color='secondary'>
+						Настройки профиля
+					</Button>
+				) : (
+					<Button
+						type='button'
+						className={bem.element('action')}
+						color={user.is_followed ? 'secondary' : 'primary'}
+						disabled={isFollowPending}
+						onClick={onToggleFollow}
+					>
+						{user.is_followed ? 'Отписаться' : 'Подписаться'}
+					</Button>
+				))}
+			</div>
+
+			{user.is_available && (
+				<dl className={bem.element('stats')} aria-label='Статистика профиля'>
+					{stats.map(({label, count}) => (
+						<div key={label} className={bem.element('stat')}>
+							<dt className={bem.element('stat-label')}>{label}</dt>
+							<dd className={bem.element('stat-value')}>
+								{count === undefined ? '—' : formatCount.format(count)}
+							</dd>
+						</div>
+					))}
+				</dl>
+			)}
+		</header>
+	);
+}

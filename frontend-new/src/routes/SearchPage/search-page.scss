@@ -1,227 +1,139 @@
+@use "style/breakpoints";
 @use "style/colors";
-@use "style/mixins";
 
 .search-page {
-    @include mixins.default-page;
-    background-color: colors.$newBackground1;
     width: 100%;
-    max-width: 100%;
-    box-sizing: border-box;
-    overflow-x: clip;
+    max-width: 74rem;
+    min-width: 0;
+    padding: 28px 20px 40px;
+    color: colors.$newText3;
 
-    &__body {
-        width: 100%;
-        max-width: 100%;
-        min-width: 0;
-    }
-
-    &__tabs {
-        width: 100%;
-        max-width: 98vw;
-        min-width: 0;
-    }
-
-    &__form {
-        box-sizing: border-box;
-        width: 100%;
-        max-width: 100%;
-        min-width: 0;
-        position: relative;
-        padding: 1rem;
-        margin-bottom: 1.5rem;
-        border-radius: 1rem;
-        border: 1px solid rgba(95, 109, 255, 0.3);
-        background:
-            radial-gradient(circle at right top, colors.alpha(colors.$newAccent2, 0.2), transparent 48%),
-            linear-gradient(160deg, colors.alpha(colors.$ink, 0.04), colors.alpha(colors.$ink, 0.015)),
-            colors.$newBackground2;
-        box-shadow: 0 16px 28px colors.alpha(colors.$shadow, 0.2);
-    }
-
-    &__form-head {
-        display: flex;
-        align-items: flex-start;
-        justify-content: space-between;
-        gap: 10px;
-        margin-bottom: 10px;
+    &__header {
+        display: grid;
+        gap: 12px;
+        max-width: 44rem;
+        margin-bottom: 20px;
     }
 
     &__title {
-        margin: 0;
-        font-size: clamp(1.45rem, 2.6vw, 2rem);
-        line-height: 1.1;
-        color: colors.$newText3;
-        letter-spacing: 0.01em;
+        margin: 0 0 4px;
+        font-size: 1.75rem;
+        font-weight: 700;
+        line-height: 1.2;
     }
 
-    &__subtitle {
-        margin: 0.35rem 0 0;
-        color: colors.$newText2;
-        font-size: 0.96rem;
+    &__query {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 8px;
     }
 
-    &__head-badge {
-        flex-shrink: 0;
-        min-height: 30px;
-        padding: 6px 10px;
-        border-radius: 999px;
-        border: 1px solid colors.alpha(colors.$newAccent2, 0.5);
-        background: colors.alpha(colors.$newAccent2, 0.16);
-        color: colors.$newText3;
-        font-size: 0.82rem;
-        font-weight: 600;
-        display: inline-flex;
+    &__query-field {
+        display: flex;
         align-items: center;
-    }
-
-    &__input-wrap {
-        width: 100%;
-        max-width: 100%;
-        min-width: 0;
-        display: block;
-    }
-
-    &__input-wrap .InputFieldView,
-    &__input-wrap .AppInputFieldView {
-        margin: 0;
-        width: 100%;
-        max-width: 100%;
-        min-width: 0;
-        box-sizing: border-box;
-    }
-
-    &__input-wrap .FieldLayoutView,
-    &__input-wrap .FieldLayoutView__field,
-    &__input-wrap .InputFieldView__input-wrap,
-    &__input-wrap .InputFieldView__main,
-    &__input-wrap .AppInputFieldView__input-wrapper {
-        display: block;
-        width: 100%;
-        max-width: 100%;
-        min-width: 0;
-        box-sizing: border-box;
-    }
-
-    &__input-wrap .FieldLayoutView__label,
-    &__input-wrap .InputFieldView__label {
-        margin-bottom: 6px;
+        gap: 10px;
+        min-height: 48px;
+        padding-inline: 12px;
+        border: 1px solid colors.alpha(colors.$ink, 0.18);
+        border-radius: 10px;
+        background: colors.$newBackground2;
         color: colors.$newText2;
-        font-weight: 500;
+
+        &:focus-within {
+            border-color: colors.$newAccent2;
+            outline: 1px solid colors.$newAccent2;
+        }
+
+        svg {
+            flex: 0 0 18px;
+            width: 18px;
+            height: 18px;
+        }
     }
 
-    &__input-wrap .InputFieldView__input,
-    &__input-wrap .AppInputFieldView__input {
-        box-sizing: border-box;
-        width: 100%;
-        max-width: 100%;
+    &__query-input {
+        flex: 1;
         min-width: 0;
-        height: 46px;
-        border-radius: 12px;
-        border: 1px solid colors.alpha(colors.$ink, 0.14);
-        background:
-            linear-gradient(120deg, colors.alpha(colors.$newAccent2, 0.12), colors.alpha(colors.$newAccent2, 0.02) 42%),
-            colors.alpha(colors.$surfaceInset, 0.66);
+        min-height: 46px;
+        border: 0;
+        outline: none;
+        background: transparent;
         color: colors.$newText3;
-        font-size: 1rem;
-        transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
-
-        &:focus {
-            outline: none;
-            border-color: colors.alpha(colors.$newAccent2, 0.62);
-            box-shadow: 0 0 0 3px colors.alpha(colors.$newAccent2, 0.18);
-            background:
-                linear-gradient(120deg, colors.alpha(colors.$newAccent2, 0.2), colors.alpha(colors.$newAccent2, 0.06) 42%),
-                colors.alpha(colors.$surfaceInset, 0.8);
-        }
+        caret-color: colors.$accentText;
+        font: inherit;
 
         &::placeholder {
-            color: colors.alpha(colors.$newText2, 0.9);
+            color: colors.$newText2;
         }
     }
 
-    // Fallback for any internal steroids wrappers/styles that set fixed width inline/class-based.
-    &__input-wrap input {
-        display: block;
-        width: 100% !important;
-        max-width: 100% !important;
-        min-width: 0 !important;
-        box-sizing: border-box !important;
+    &__submit.AppButtonView {
+        min-height: 48px;
+        padding-inline: 20px;
+        border: 0;
+        border-radius: 10px;
+        background: colors.$newAccent2;
+        color: white;
+        box-shadow: none;
+
+        &:hover:not(:disabled) {
+            transform: none;
+            background: color-mix(in srgb, colors.$newAccent2 88%, black);
+        }
+
+        &:focus-visible {
+            outline-color: colors.$accentText;
+        }
     }
 
-    @media (max-width: 760px) {
-        &__tabs {
-            max-width: 100%;
-        }
+    &__tabs.categories-tabs {
+        margin-top: 0;
+        overflow: visible;
 
-        // Search categories are long on mobile. Wrap them instead of horizontal scrolling
-        // to avoid page overflow from the tab strip.
-        &__tabs .categories-tabs__body {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 6px;
-            overflow-x: hidden;
-            overflow-y: visible;
-        }
-
-        &__tabs .categories-tabs__tab {
-            font-size: 0.9rem;
-            line-height: 1.15;
-            padding: 8px 10px;
-            border-radius: 10px;
-            white-space: normal;
-        }
-
-        &__tabs .categories-tabs__content {
-            border-radius: 10px;
-        }
-
-        &__form {
-            padding: 0.9rem;
-        }
-
-        &__form-head {
-            flex-direction: column;
-            margin-bottom: 12px;
+        .categories-tabs__content {
+            padding: 20px 0 0;
+            overflow: visible;
+            border-radius: 0;
+            background: transparent;
         }
     }
 
     &__results {
-        display: flex;
-        flex-direction: column;
-        gap: 14px;
-        min-height: 260px;
-        width: 100%;
-        max-width: 100%;
+        display: grid;
+        gap: 20px;
         min-width: 0;
-        overflow-x: clip;
-    }
 
-    &__results > * {
-        max-width: 100%;
-        min-width: 0;
-        box-sizing: border-box;
-    }
-
-    &__results .LoadingOverlay {
-        max-width: 100%;
-        min-width: 0;
-        box-sizing: border-box;
+        > * {
+            min-width: 0;
+        }
     }
 
     &__empty-state {
-        width: 100%;
-        padding: 20px;
-        border-radius: 12px;
-        border: 1px dashed colors.alpha(colors.$ink, 0.16);
+        padding: 16px 0;
         color: colors.$newText2;
-        background: colors.alpha(colors.$ink, 0.02);
-        text-align: center;
-        font-size: 1rem;
+    }
 
-        &_error {
-            border-color: rgba(colors.$metacriticRed, 0.4);
-            color: colors.$newText3;
-            background: rgba(colors.$metacriticRed, 0.06);
+    @media (max-width: breakpoints.$mobile-width) {
+        padding: 20px 8px 28px;
+
+        &__title {
+            font-size: 1.5rem;
+        }
+
+        &__submit.AppButtonView {
+            padding-inline: 12px;
+        }
+
+        &__tabs.categories-tabs .categories-tabs__content {
+            padding-top: 16px;
+        }
+    }
+
+    @media (max-width: 380px) {
+        &__tabs.categories-tabs .categories-tabs__body {
+            display: grid;
+            grid-template-columns: repeat(3, max-content);
+            justify-items: start;
         }
     }
 }

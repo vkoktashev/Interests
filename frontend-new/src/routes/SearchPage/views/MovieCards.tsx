@@ -1,6 +1,6 @@
 import React, {useMemo} from 'react';
-import SearchCardsBlock from './SearchCardsBlock';
-import {mapMovieToCard} from './searchMappers';
+import SearchResultsList from './SearchResultsList';
+import {mapMovieToSearchResult} from './searchMappers';
 import {ITmdbMediaItem} from './searchTypes';
 
 interface IMovieCardsProps {
@@ -9,12 +9,12 @@ interface IMovieCardsProps {
 }
 
 function MovieCards({movies, hidden}: IMovieCardsProps) {
-	const objects = useMemo(() => movies.map(mapMovieToCard), [movies]);
+	const results = useMemo(() => movies.map(mapMovieToSearchResult), [movies]);
 
 	return (
-		<SearchCardsBlock
+		<SearchResultsList
 			hidden={hidden}
-			objects={objects}
+			results={results}
 			emptyText='Фильмы не найдены'
 		/>
 	);

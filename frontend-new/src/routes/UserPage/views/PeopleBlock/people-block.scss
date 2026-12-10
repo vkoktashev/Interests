@@ -1,5 +1,6 @@
 @use "style/colors";
 @use "style/breakpoints";
+@use "../profile-toolbar";
 
 .profile-people {
     display: grid;
@@ -7,6 +8,21 @@
     align-items: start;
     gap: 12px;
     width: 100%;
+
+    &__toolbar {
+        @include profile-toolbar.layout;
+        grid-column: 1 / -1;
+        margin-bottom: 4px;
+    }
+
+    & &__search-field {
+        @include profile-toolbar.search;
+    }
+
+    &__sort-field {
+        width: min(260px, 100%);
+        min-height: 44px;
+    }
 
     &__card {
         display: flex;
@@ -187,6 +203,7 @@
     }
 
     &__empty {
+        grid-column: 1 / -1;
         width: 100%;
         padding: 16px;
         border: 1px dashed colors.alpha(colors.$newText3, 0.14);
@@ -201,6 +218,10 @@
     }
 
     @media (max-width: breakpoints.$mobile-width) {
+        &__sort-field {
+            width: 100%;
+        }
+
         &__card {
             min-height: 138px;
         }
@@ -232,6 +253,10 @@
 
         &__projects-count {
             display: none;
+
+            &_visible {
+                display: block;
+            }
         }
     }
 }

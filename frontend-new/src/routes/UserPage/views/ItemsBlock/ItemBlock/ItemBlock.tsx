@@ -154,7 +154,7 @@ function ItemBlock({items, statuses, fields, name}: IItemBlockProps) {
 			value={query}
 			onChange={value => setUrlQuery({q: value || undefined, page: undefined}, 'replaceIn')}
 			placeholder='Поиск'
-			label={__('Поиск')}
+			inputProps={{'aria-label': 'Поиск в списке'}}
 			fieldLayoutClassName={bem.element('field-layout')}
 		/>
 	);

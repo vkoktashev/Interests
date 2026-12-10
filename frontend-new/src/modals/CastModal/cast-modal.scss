@@ -47,20 +47,9 @@
     line-height: 1.1;
   }
 
-  &__search {
-    min-width: 0;
-    display: grid;
-    gap: 6px;
-  }
-
-  &__search-label {
-    color: colors.$newText2;
-    font-size: 0.76rem;
-    line-height: 1;
-  }
-
   &__search-input {
     width: 100%;
+    min-width: 0;
     height: 40px;
     border: 1px solid colors.alpha(colors.$ink, 0.1);
     border-radius: 10px;

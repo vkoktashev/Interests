@@ -1,6 +1,6 @@
 import React, {useMemo} from 'react';
-import SearchCardsBlock from './SearchCardsBlock';
-import {mapGameToCard} from './searchMappers';
+import SearchResultsList from './SearchResultsList';
+import {mapGameToSearchResult} from './searchMappers';
 import {IGameSearchItem} from './searchTypes';
 
 interface IGameCardsProps {
@@ -9,12 +9,12 @@ interface IGameCardsProps {
 }
 
 function GameCards({games, hidden}: IGameCardsProps) {
-	const objects = useMemo(() => games.map(mapGameToCard), [games]);
+	const results = useMemo(() => games.map(mapGameToSearchResult), [games]);
 
 	return (
-		<SearchCardsBlock
+		<SearchResultsList
 			hidden={hidden}
-			objects={objects}
+			results={results}
 			emptyText='Игры не найдены'
 		/>
 	);

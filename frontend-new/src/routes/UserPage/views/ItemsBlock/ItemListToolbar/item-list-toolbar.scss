@@ -1,17 +1,12 @@
 @use 'style/breakpoints';
-@use 'style/colors';
+@use '../../profile-toolbar';
 
 .item-list-toolbar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    gap: 10px 12px;
+    @include profile-toolbar.layout;
     margin-bottom: 1rem;
 
     &__search {
-        flex: 1 1 168px;
-        min-width: 0;
-        max-width: 320px;
+        @include profile-toolbar.search;
     }
 
     &__controls {
@@ -22,14 +17,9 @@
         gap: 8px;
     }
 
-    &__status-button,
     &__sort-button {
         width: 100%;
         min-height: 44px;
-    }
-
-    &__status-button_active {
-        color: colors.$accentText;
     }
 
     &__sort-value {
@@ -51,11 +41,6 @@
     }
 
     @media (max-width: breakpoints.$mobile-width) {
-        &__search {
-            flex-basis: 100%;
-            max-width: none;
-        }
-
         &__controls {
             flex-basis: 100%;
         }
