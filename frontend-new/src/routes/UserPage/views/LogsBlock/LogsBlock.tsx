@@ -1,20 +1,28 @@
 import React, {useEffect, useMemo, useRef, useState} from 'react';
 import {useForm, useWatch} from 'react-hook-form';
-import { FaAngleDown, FaAngleUp } from "react-icons/fa";
 import {getApiErrorStatus, isCancelledApiError} from 'application/api';
 import {useBem, useDispatch} from 'application/hooks';
 import {showNotification} from 'reducers/notifications';
-import {DropDownField, Form, InputField} from 'ui/form';
-import Pagination from 'ui/Pagination/Pagination';
+import {Form, InputField} from 'ui/form';
 import RequestState from 'ui/RequestState/RequestState';
 import LogsByDay from "./LogsByDay/LogsByDay";
 import useWindowDimensions from '../../../../hooks/useWindowDimensions';
 import {savedNotification} from '../../../../shared/saveNotifications';
 import {useDeleteProfileLogMutation, useProfileFeedQuery} from '../../profileApi';
 import type {ILogFilters} from '../../profileApi';
+import ItemListFooter from '../ItemsBlock/ItemListFooter/ItemListFooter';
+import {DEFAULT_PAGE_SIZE} from '../ItemsBlock/listQuery';
+import ListFilterMenu from '../ListFilterMenu';
 import "./LogsBlock.scss";
 
 const EMPTY_FILTERS: string[] = [];
+const LOG_TYPES = [
+	{id: 'game', label: 'Игры'},
+	{id: 'movie', label: 'Фильмы'},
+	{id: 'show', label: 'Сериалы'},
+	{id: 'person', label: 'Люди'},
+	{id: 'user', label: 'Пользователи'},
+];
 const getLogKey = (logType: string, logId: number) => `${logType}_${logId}`;
 
 interface ILogsBlockProps {
@@ -27,12 +35,11 @@ function LogsBlock({userId, showUsername = false, onLoad}: ILogsBlockProps) {
 	const bem = useBem('LogsBlock');
 	const dispatch = useDispatch();
 	const form = useForm<ILogFilters>({
-		defaultValues: {page: 1, page_size: 25, query: '', filters: []},
+		defaultValues: {page: 1, page_size: DEFAULT_PAGE_SIZE, query: '', filters: []},
 	});
 	const {setValue} = form;
-	const {page = 1, page_size: pageSize = 25, query = '', filters = EMPTY_FILTERS} = useWatch({control: form.control});
+	const {page = 1, page_size: pageSize = DEFAULT_PAGE_SIZE, query = '', filters = EMPTY_FILTERS} = useWatch({control: form.control});
 	const logsRef = useRef<HTMLDivElement | null>(null);
-	const [collapse, setCollapse] = useState(true);
 	const [deletedLogKeys, setDeletedLogKeys] = useState<Set<string>>(() => new Set());
 	const deletedLogKeysRef = useRef(deletedLogKeys);
 	const { width } = useWindowDimensions();
@@ -43,8 +50,14 @@ function LogsBlock({userId, showUsername = false, onLoad}: ILogsBlockProps) {
 	}, {refetchOnMountOrArgChange: true});
 	const [deleteProfileLog] = useDeleteProfileLogMutation();
 
-	const toggleCollapse = () => {
-		setCollapse(!collapse);
+	const changeFilters = (nextFilters: string[]) => {
+		setValue('page', 1);
+		setValue('filters', nextFilters);
+	};
+
+	const toggleFilter = (id: string, checked: boolean) => {
+		const currentFilters = form.getValues('filters');
+		changeFilters(checked ? [...currentFilters, id] : currentFilters.filter(filter => filter !== id));
 	};
 
 	const visibleLogs = useMemo(() => {
@@ -111,73 +124,45 @@ function LogsBlock({userId, showUsername = false, onLoad}: ILogsBlockProps) {
 
 	return (
 		<div className={bem.block()}>
-			<Form methods={form}>
-				<div className='LogsBlock__header'>
-					<div className={bem.element('row')}>
-						<div className={bem.element('row', 'stretch')}>
-								<InputField
-									name='query'
-									placeholder='Поиск'
-									label={__('Поиск')}
-									inputProps={{'aria-label': 'Поиск'}}
-									fieldLayoutClassName='LogsBlock__search-input'
-									onChange={() => setValue('page', 1)}
-								/>
-							<button
-								type='button'
-								className='LogsBlock__mobile-expand'
-								onClick={toggleCollapse}
-							>
-								{collapse
-									? <FaAngleDown />
-									: <FaAngleUp />}
-							</button>
-						</div>
-
-						<DropDownField
-							name='filters'
-							label={"Тип логов"}
-							items={[
-								{ id: "game", label: "Игры" },
-								{ id: "movie", label: "Фильмы" },
-								{ id: "show", label: "Сериал" },
-								{ id: "person", label: "Люди" },
-								{ id: "user", label: "Пользователи" },
-							]}
-							multiple
-							showReset
-							fieldLayoutClassName={bem.element('dropdown', {hidden: collapse && width < 540})}
-							onChange={() => setValue('page', 1)}
-						/>
-					</div>
-					<DropDownField
-						name='page_size'
-						label={__('Записей на странице')}
-						items={[5, 10, 25, 50, 100].map(item => ({id: item, label: item}))}
-						fieldLayoutClassName={bem.element('dropdown', {hidden: collapse && width < 540})}
-						onChange={() => setValue('page', 1)}
-					/>
-				</div>
+			<Form methods={form} className={bem.element('header')}>
+				<InputField
+					name='query'
+					placeholder='Поиск'
+					inputProps={{'aria-label': 'Поиск по ленте'}}
+					fieldLayoutClassName={bem.element('search-input')}
+					onChange={() => setValue('page', 1)}
+				/>
+				<ListFilterMenu
+					label='Тип события'
+					resetLabel='Сбросить фильтр'
+					options={LOG_TYPES}
+					selectedIds={filters}
+					onToggle={toggleFilter}
+					onReset={() => changeFilters(EMPTY_FILTERS)}
+				/>
 			</Form>
 			<div ref={logsRef} className={bem.element('logs')}>
 				{renderLogs()}
 			</div>
-			{!error && visibleLogs?.count > pageSize && <Pagination
-				aroundCount={3}
+			<ItemListFooter
+				compact={width <= 540}
 				list={{
-					total: visibleLogs.count,
+					total: error ? 0 : (visibleLogs?.count ?? 0),
 					page,
 					pageSize,
 				}}
-				showSteps
-				onChange={nextPage => {
+				onPageChange={nextPage => {
 					setValue('page', nextPage);
 					logsRef.current?.scrollIntoView({
 						behavior: 'smooth',
 						block: 'start',
 					});
 				}}
-			/>}
+				onPageSizeChange={size => {
+					setValue('page', 1);
+					setValue('page_size', size);
+				}}
+			/>
 		</div>
 	);
 }

@@ -1,16 +1,7 @@
-import {LuChevronDown} from 'react-icons/lu';
-
 import {useBem} from 'application/hooks';
-import {
-	DropdownMenu,
-	DropdownMenuCheckboxItem,
-	DropdownMenuContent,
-	DropdownMenuItem,
-	DropdownMenuSeparator,
-	DropdownMenuTrigger,
-} from 'ui/DropdownMenu/DropdownMenu';
 import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from 'ui/Select/Select';
 
+import ListFilterMenu from '../../ListFilterMenu';
 import './item-list-toolbar.scss';
 
 import type {IItemStatus} from '../itemData';
@@ -44,36 +35,19 @@ export default function ItemListToolbar({
 	onSortChange,
 }: IItemListToolbarProps) {
 	const bem = useBem('item-list-toolbar');
-	const statusLabel = activeStatuses.length ? `Статус · ${activeStatuses.length}` : 'Статус';
 
 	return (
 		<div className={bem.block()}>
 			<div className={bem.element('search')}>{search}</div>
 			<div className={bem.element('controls')}>
-				<DropdownMenu>
-					<DropdownMenuTrigger className={bem.element('status-button', {active: activeStatuses.length > 0})}>
-						{statusLabel}
-						<LuChevronDown aria-hidden='true' />
-					</DropdownMenuTrigger>
-					<DropdownMenuContent align='start'>
-						{statuses.map(status => (
-							<DropdownMenuCheckboxItem
-								key={status.id}
-								checked={activeStatuses.includes(status.id)}
-								onCheckedChange={checked => onToggleStatus(status.id, checked)}
-								onSelect={event => event.preventDefault()}
-							>
-								{status.label}
-							</DropdownMenuCheckboxItem>
-						))}
-						{activeStatuses.length > 0 && (
-							<>
-								<DropdownMenuSeparator />
-								<DropdownMenuItem onSelect={onResetStatuses}>Сбросить статусы</DropdownMenuItem>
-							</>
-						)}
-					</DropdownMenuContent>
-				</DropdownMenu>
+				<ListFilterMenu
+					label='Статус'
+					resetLabel='Сбросить статусы'
+					options={statuses}
+					selectedIds={activeStatuses}
+					onToggle={onToggleStatus}
+					onReset={onResetStatuses}
+				/>
 				{showSort && (
 					<Select
 						value={sort || DEFAULT_SORT}

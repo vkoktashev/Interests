@@ -58,16 +58,14 @@ export default function CastModal(props: ICastModalProps) {
 								: getActorsCountLabel(people.length)}
 						</div>
 					</div>
-					<label className={bem.element('search')}>
-						<span className={bem.element('search-label')}>Поиск</span>
-						<input
-							type='search'
-							className={bem.element('search-input')}
-							placeholder='Имя актёра или персонажа'
-							value={search}
-							onChange={event => setSearch(event.target.value)}
-						/>
-					</label>
+					<input
+						type='search'
+						className={bem.element('search-input')}
+						aria-label='Поиск по имени актёра или персонажа'
+						placeholder='Имя актёра или персонажа'
+						value={search}
+						onChange={event => setSearch(event.target.value)}
+					/>
 				</div>
 				{filteredPeople.length > 0 ? (
 					<div className={bem.element('grid')}>

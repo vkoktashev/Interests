@@ -1,0 +1,9 @@
+@use 'style/colors';
+
+.list-filter-menu.dropdown-menu__trigger {
+    min-height: 44px;
+}
+
+.list-filter-menu_active.dropdown-menu__trigger {
+    color: colors.$accentText;
+}

@@ -1,4 +1,5 @@
 @use "style/colors";
+@use "style/breakpoints";
 @use "style/project-fonts" as fonts;
 @use "style/mixins";
 
@@ -16,4 +17,9 @@
         max-width: 98vw;
     }
 
+    @media (max-width: breakpoints.$mobile-width) {
+        &__tabs .categories-tabs__body {
+            column-gap: 8px;
+        }
+    }
 }

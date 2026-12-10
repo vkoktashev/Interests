@@ -365,6 +365,7 @@ def _get_tracked_people(request, profile_user, viewer_movies, viewer_shows):
             'tmdb_id': person.tmdb_id,
             'name': person.name,
             'profile_path': get_proxy_url(request, person.tmdb_profile_path),
+            'birthday': person.tmdb_birthday.isoformat() if person.tmdb_birthday else None,
             'life_years': _format_person_life_years(person),
             'projects': [
                 {key: value for key, value in project.items() if key != '_updated_at'}
