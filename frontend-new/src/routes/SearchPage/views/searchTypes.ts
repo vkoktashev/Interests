@@ -1,4 +1,4 @@
-import {ROUTE_GAME, ROUTE_MOVIE, ROUTE_PERSON, ROUTE_SHOW} from 'routing/paths';
+import {ROUTE_GAME, ROUTE_MOVIE, ROUTE_PERSON, ROUTE_SHOW, ROUTE_USER} from 'routing/paths';
 import type {TRouteParams} from 'routing/navigation';
 import type {IMediaStatusBadge} from '../../../shared/mediaStatus';
 
@@ -48,20 +48,20 @@ export const GAME_TYPE_LABELS = GAME_TYPE_OPTIONS.reduce<Record<number, string>>
 export type TSearchCategory = (typeof SEARCH_CATEGORIES)[number];
 export type TGameTypeId = (typeof GAME_TYPE_OPTIONS)[number]['id'];
 
-export interface ISearchCardData {
+export interface ISearchResultData {
 	id: string | number;
 	name: string;
 	kindLabel?: string;
 	poster?: string;
+	isAvatar?: boolean;
 	releaseDate?: string;
 	genres?: string;
 	tags?: string;
 	platforms?: string;
 	overview?: string;
-	layoutVariant?: 'default' | 'media';
 	statusBadge?: IMediaStatusBadge;
 	releaseStatusBadge?: IMediaStatusBadge;
-	route: typeof ROUTE_GAME | typeof ROUTE_MOVIE | typeof ROUTE_SHOW | typeof ROUTE_PERSON;
+	route: typeof ROUTE_GAME | typeof ROUTE_MOVIE | typeof ROUTE_SHOW | typeof ROUTE_PERSON | typeof ROUTE_USER;
 	routeParams: TRouteParams;
 }
 

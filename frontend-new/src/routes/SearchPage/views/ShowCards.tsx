@@ -1,6 +1,6 @@
 import React, {useMemo} from 'react';
-import SearchCardsBlock from './SearchCardsBlock';
-import {mapShowToCard} from './searchMappers';
+import SearchResultsList from './SearchResultsList';
+import {mapShowToSearchResult} from './searchMappers';
 import {ITmdbMediaItem} from './searchTypes';
 
 interface IShowCardsProps {
@@ -9,12 +9,12 @@ interface IShowCardsProps {
 }
 
 function ShowCards({shows, hidden}: IShowCardsProps) {
-	const objects = useMemo(() => shows.map(mapShowToCard), [shows]);
+	const results = useMemo(() => shows.map(mapShowToSearchResult), [shows]);
 
 	return (
-		<SearchCardsBlock
+		<SearchResultsList
 			hidden={hidden}
-			objects={objects}
+			results={results}
 			emptyText='Сериалы не найдены'
 		/>
 	);

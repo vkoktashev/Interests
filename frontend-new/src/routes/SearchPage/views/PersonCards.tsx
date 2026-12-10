@@ -1,6 +1,6 @@
 import React, {useMemo} from 'react';
-import SearchCardsBlock from './SearchCardsBlock';
-import {mapPersonToCard} from './searchMappers';
+import SearchResultsList from './SearchResultsList';
+import {mapPersonToSearchResult} from './searchMappers';
 import {IPersonSearchItem} from './searchTypes';
 
 interface IPersonCardsProps {
@@ -9,12 +9,12 @@ interface IPersonCardsProps {
 }
 
 function PersonCards({people, hidden}: IPersonCardsProps) {
-	const objects = useMemo(() => people.map(mapPersonToCard), [people]);
+	const results = useMemo(() => people.map(mapPersonToSearchResult), [people]);
 
 	return (
-		<SearchCardsBlock
+		<SearchResultsList
 			hidden={hidden}
-			objects={objects}
+			results={results}
 			emptyText='Люди не найдены'
 		/>
 	);

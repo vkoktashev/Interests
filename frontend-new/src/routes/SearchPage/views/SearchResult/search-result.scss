@@ -1,0 +1,128 @@
+@use "style/colors";
+
+.search-result {
+    min-width: 0;
+
+    &__link {
+        display: block;
+        border-radius: 8px;
+        color: colors.$newText3;
+
+        &:focus-visible {
+            outline: 2px solid colors.$newAccent2;
+            outline-offset: 3px;
+        }
+    }
+
+    &__cover {
+        position: relative;
+        display: grid;
+        place-items: center;
+        aspect-ratio: 2 / 3;
+        overflow: hidden;
+        border: 1px solid colors.alpha(colors.$ink, 0.1);
+        border-radius: inherit;
+        background: colors.$surfacePanel;
+    }
+
+    &__image {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    &__placeholder {
+        width: 28px;
+        height: 28px;
+        color: colors.$newText2;
+    }
+
+    &__body {
+        display: grid;
+        gap: 4px;
+        min-width: 0;
+        padding-top: 8px;
+    }
+
+    &__name,
+    &__detail {
+        display: -webkit-box;
+        margin: 0;
+        overflow: hidden;
+        overflow-wrap: anywhere;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+    }
+
+    &__name {
+        font-size: 1rem;
+        line-height: 1.3;
+    }
+
+    &__meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 4px 8px;
+        min-width: 0;
+        color: colors.$newText2;
+        font-size: 0.8125rem;
+        overflow-wrap: anywhere;
+    }
+
+    &__date {
+        font-variant-numeric: tabular-nums;
+    }
+
+    &__kind {
+        padding: 2px 6px;
+        border-radius: 5px;
+        background: colors.alpha(colors.$ink, 0.08);
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+
+    &__detail {
+        color: colors.$newText2;
+        font-size: 0.875rem;
+        line-height: 1.4;
+    }
+
+    &__detail-label {
+        color: colors.$newText3;
+        font-weight: 600;
+    }
+
+    @media (hover: hover) {
+        &__link:hover &__cover {
+            border-color: colors.$accentText;
+        }
+
+        &__link:hover &__name {
+            color: colors.$accentText;
+        }
+    }
+
+    &_user + &_user {
+        border-top: 1px solid colors.alpha(colors.$ink, 0.12);
+    }
+
+    &_user &__link {
+        display: grid;
+        grid-template-columns: 2.75rem minmax(0, 1fr);
+        align-items: center;
+        gap: 12px;
+        padding: 8px;
+    }
+
+    &_user &__cover {
+        aspect-ratio: 1;
+        border-radius: 50%;
+    }
+
+    &_user &__body {
+        padding-top: 0;
+    }
+}

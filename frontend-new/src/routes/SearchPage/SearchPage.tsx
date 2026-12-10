@@ -1,14 +1,16 @@
-import React, {useCallback, useEffect, useMemo} from 'react';
+import {useCallback, useEffect, useMemo} from 'react';
 import {skipToken} from '@reduxjs/toolkit/query';
-import {useForm} from 'react-hook-form';
+import {FormProvider, useForm} from 'react-hook-form';
+import {LuSearch} from 'react-icons/lu';
 import LoadingOverlay from 'ui/LoadingOverlay/LoadingOverlay';
-import {Form, InputField} from 'ui/form';
+import {Button} from 'ui/form';
 import Pagination from 'ui/Pagination/Pagination';
 import {getApiErrorStatus} from 'application/api';
-import {useSelector} from 'application/hooks';
+import {useBem, useSelector} from 'application/hooks';
 import {getUser} from 'reducers/auth';
 import RequestState from 'ui/RequestState/RequestState';
 import {useNavigate, useSearchParams} from 'react-router';
+import useWindowDimensions from '../../hooks/useWindowDimensions';
 import CategoriesTab from '../../shared/CategoriesTab';
 import GameCards from './views/GameCards';
 import MovieCards from './views/MovieCards';
@@ -319,6 +321,8 @@ function toSearchRequest({activeCategory: category, query, page, gameTypes, plat
 }
 
 function SearchPage() {
+	const bem = useBem('search-page');
+	const {width} = useWindowDimensions();
 	const navigate = useNavigate();
 	const isAuthenticated = useSelector(state => Boolean(getUser(state)));
 
@@ -378,13 +382,6 @@ function SearchPage() {
 		submitQuery(values.query);
 	}, [submitQuery]);
 
-	const submitSearchOnEnter = useCallback((event: React.KeyboardEvent<HTMLInputElement>) => {
-		if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
-			event.preventDefault();
-			submitQuery(event.currentTarget.value);
-		}
-	}, [submitQuery]);
-
 	const changeGameType = useCallback((gameTypeId: TGameTypeId, isSelected: boolean) => {
 		const nextGameTypes = isSelected
 			? normalizeGameTypes([...selectedGameTypes, gameTypeId])
@@ -422,7 +419,7 @@ function SearchPage() {
 	const renderContent = () => {
 		if (!hasSearch) {
 			return (
-				<div className='search-page__empty-state'>
+				<div className={bem.element('empty-state')}>
 					Введите запрос, чтобы начать поиск
 				</div>
 			);
@@ -430,9 +427,7 @@ function SearchPage() {
 
 		if (error && !isFetching) {
 			return (
-				<div className='search-page__empty-state search-page__empty-state_error'>
-					<RequestState status='error' message={getSearchErrorText(error)} onRetry={() => void refetch()} />
-				</div>
+				<RequestState status='error' message={getSearchErrorText(error)} onRetry={() => void refetch()} />
 			);
 		}
 
@@ -457,24 +452,31 @@ function SearchPage() {
 	const showPagination = !error && total > pageSize;
 
 	return (
-		<div className='search-page'>
-			<div className='search-page__body'>
-				<div className='search-page__form'>
-					<div className='search-page__form-head'>
-						<div>
-							<h1 className='search-page__title'>Поиск</h1>
-							<p className='search-page__subtitle'>Найдите игры, фильмы, сериалы, людей и пользователей</p>
-						</div>
-					</div>
-					<Form methods={form} onSubmit={submitSearch}>
-						<div className='search-page__input-wrap'>
-							<InputField
-								name='query'
-								inputProps={{onKeyDown: submitSearchOnEnter}}
-								label={__('Что ищем')}
+		<div className={bem.block()}>
+			<div className={bem.element('body')}>
+				<header className={bem.element('header')}>
+					<h1 className={bem.element('title')}>Поиск</h1>
+					<form
+						className={bem.element('query')}
+						role='search'
+						aria-label='Поиск по каталогу'
+						onSubmit={form.handleSubmit(submitSearch)}
+					>
+						<div className={bem.element('query-field')}>
+							<LuSearch aria-hidden='true' />
+							<input
+								{...form.register('query')}
+								className={bem.element('query-input')}
+								type='search'
+								aria-label='Поисковый запрос'
+								placeholder='Название или имя'
+								enterKeyHint='search'
 							/>
 						</div>
-						{activeCategory === 'Игры' && (
+						<Button type='submit' className={bem.element('submit')}>Найти</Button>
+					</form>
+					{activeCategory === 'Игры' && (
+						<FormProvider {...form}>
 							<GameFilters
 								platforms={platforms}
 								selectedPlatformIds={selectedPlatformIds}
@@ -482,8 +484,8 @@ function SearchPage() {
 								onPlatformChange={changePlatforms}
 								onTypeChange={changeGameType}
 							/>
-						)}
-					</Form>
+						</FormProvider>
+					)}
 					{isMediaSearchCategory(activeCategory) && (
 						<MediaFilters
 							key={activeCategory}
@@ -498,10 +500,10 @@ function SearchPage() {
 							onBrowse={() => submitQuery('')}
 						/>
 					)}
-				</div>
+				</header>
 
 				<CategoriesTab
-					className='search-page__tabs'
+					className={bem.element('tabs')}
 					categories={[...SEARCH_CATEGORIES]}
 					activeCategory={activeCategory}
 					onChangeCategory={(category: string) => {
@@ -518,7 +520,7 @@ function SearchPage() {
 						}, true);
 					}}
 				>
-					<div className='search-page__results'>
+					<div className={bem.element('results')}>
 						<LoadingOverlay
 							active={isFetching && Boolean(result)}
 							spinner
@@ -530,7 +532,7 @@ function SearchPage() {
 						{showPagination && (
 							<Pagination
 								showSteps
-								aroundCount={2}
+								aroundCount={width <= 540 ? 1 : 3}
 								list={{
 									total,
 									page: currentPage,

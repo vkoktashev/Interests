@@ -1,0 +1,23 @@
+@use "style/colors";
+@use "style/breakpoints";
+
+.search-results-list {
+    margin: 0;
+
+    &_posters:not([hidden]) {
+        --poster-gap: 16px;
+
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(11.5rem, calc((100% - var(--poster-gap)) / 2)), 1fr));
+        gap: 24px var(--poster-gap);
+
+        @media (max-width: breakpoints.$mobile-width) {
+            --poster-gap: 12px;
+        }
+    }
+
+    &__empty {
+        padding: 16px 0;
+        color: colors.$newText2;
+    }
+}

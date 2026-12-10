@@ -34,16 +34,6 @@
         font-size: 0.875rem;
     }
 
-    .PaginationButtonView__page-icon svg {
-        rect {
-            fill: none;
-        }
-
-        path {
-            stroke-width: 2;
-        }
-    }
-
     @media (max-width: breakpoints.$mobile-width) {
         padding: 8px;
 
