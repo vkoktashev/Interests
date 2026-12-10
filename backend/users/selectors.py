@@ -1,12 +1,14 @@
 import collections
 import random
-from datetime import datetime
+from datetime import datetime, timedelta
 from itertools import chain
 
 from django.contrib.postgres.search import TrigramSimilarity
 from django.db.models import Case, DecimalField, Exists, ExpressionWrapper, F, IntegerField, OuterRef, Q, Sum, When
 from django.db.models.functions import Coalesce
+from django.utils import timezone
 
+from content_collections.selectors import get_collection_queryset
 from games.models import Game, GameGenre, Genre as IgdbGenre, UserGame
 from games.serializers import GameSerializer, TypedGameSerializer
 from movies.models import Genre as TmdbGenre, Movie, MovieGenre, MoviePerson, UserMovie
@@ -19,6 +21,7 @@ from shows.serializers import EpisodeShowSerializer, TypedShowSerializer
 from users.functions import is_user_available
 from users.models import User, UserFollow
 from users.serializers import UserInfoSerializer, UserSerializer
+from users.services.logs import count_user_log_entries
 from utils.constants import MINUTES_IN_HOUR, TMDB_POSTER_PATH_PREFIX, TMDB_POSTER_PREVIEW_PATH_PREFIX, TYPE_MOVIE, TYPE_SHOW
 from utils.models import Round
 
@@ -40,14 +43,24 @@ def get_user_profile_payload(request, user):
     except (UserFollow.DoesNotExist, TypeError):
         is_followed = False
 
+    games_count = _get_user_games(user).count()
+    movies_count = _get_user_movies(user).count()
+    shows_count = _get_user_shows_base(user).count()
+    now = timezone.now()
+    collections = get_collection_queryset('list', request.user, author=user)
     payload = {
         'is_available': True,
         'is_followed': is_followed,
+        'joined_year': user.date_joined.year,
+        'games_count': games_count,
+        'movies_count': movies_count,
+        'shows_count': shows_count,
+        'activity_count_30d': count_user_log_entries(user, now - timedelta(days=30), now),
+        'collections_count': collections.order_by().values('pk').count(),
         'followed_users': User.objects.filter(
             id__in=UserFollow.objects.filter(user=user, is_following=True).values('followed_user')
         ).values('id', 'username', 'gender'),
-        'items_count': _get_user_games(user).count() + _get_user_movies(user).count()
-        + _get_user_shows_base(user).count(),
+        'items_count': games_count + movies_count + shows_count,
     }
     payload.update(UserInfoSerializer(user).data)
     return payload

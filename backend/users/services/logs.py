@@ -133,6 +133,14 @@ FEED_LOG_SOURCES = {
 }
 
 
+def count_user_log_entries(user, start, end):
+    log_ids = [
+        model.objects.filter(user=user, created__gte=start, created__lt=end).order_by().values_list('pk', flat=True)
+        for model, _, _ in chain.from_iterable(FEED_LOG_SOURCES.values())
+    ]
+    return log_ids[0].union(*log_ids[1:], all=True).count()
+
+
 def get_logs(user_query, page_size, page_number, search_query, filters, request=None):
     page_size = get_page_size(page_size)
 

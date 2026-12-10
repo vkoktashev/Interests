@@ -74,8 +74,8 @@ function UserProfile({userId, viewerId}: {userId: number, viewerId?: number,}) {
 		}
 	}, [urlQuery.сategory]);
 
-	const setActiveCategory = useCallback((label: string) => {
-		const tabKey = getTabKey(label);
+	const setActiveCategory = useCallback((category: string) => {
+		const tabKey = getTabKey(category);
 		if (tabKey === activeTab) {
 			return;
 		}
@@ -84,7 +84,6 @@ function UserProfile({userId, viewerId}: {userId: number, viewerId?: number,}) {
 			...EMPTY_LIST_QUERY,
 		}, 'pushIn');
 	}, [activeTab, setUrlQuery]);
-	const [lastActivity, setLastActivity] = useState("");
 
 	const {currentData: user, isFetching, error, refetch} = useUserProfileQuery(userId, {refetchOnMountOrArgChange: true});
 	const [followProfile, {isLoading: isUpdatingFollow}] = useFollowProfileMutation();
@@ -143,23 +142,9 @@ function UserProfile({userId, viewerId}: {userId: number, viewerId?: number,}) {
 
 	useEffect(() => {
 		if (user?.username) {
-			document.title = "Профиль " + user.username;
+			document.title = `Профиль ${user.username}`;
 		}
-
-		if (user?.last_activity) {
-			let date = new Date(user?.last_activity);
-			let options = {
-				year: date.getFullYear() === new Date().getFullYear()
-					? undefined
-					: "numeric",
-				month: "long",
-				day: "numeric",
-				hour: "numeric",
-				minute: "numeric",
-			};
-			setLastActivity(date.toLocaleString("ru-RU", options as any));
-		} else setLastActivity("");
-	}, [user]);
+	}, [user?.username]);
 
 	if (isFetching && !user) {
 		return <RequestState status='loading' />;
@@ -180,7 +165,6 @@ function UserProfile({userId, viewerId}: {userId: number, viewerId?: number,}) {
 			<div className={bem.element('body')}>
 				<UserHeader
 					user={user}
-					lastActivity={lastActivity}
 					isCurrentUser={isCurrentUser}
 					isFollowPending={isUpdatingFollow || isFetching}
 					onToggleFollow={toggleFollow}
