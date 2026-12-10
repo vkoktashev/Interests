@@ -1,4 +1,4 @@
-import React, {useEffect, useRef} from 'react';
+import React, {useEffect, useLayoutEffect, useRef} from 'react';
 import {Outlet, useLocation, useMatches, useNavigation, useSearchParams} from 'react-router';
 import {QueryParamProvider} from 'use-query-params';
 
@@ -35,9 +35,10 @@ export default function Layout() {
     const matches = useMatches();
     const route = matches[matches.length - 1];
     const routeId = route?.id;
-    const previousRouteId = useRef(routeId);
     const [searchParams] = useSearchParams();
     const {pathname} = useLocation();
+    const previousPathname = useRef(pathname);
+    const layoutRef = useRef<HTMLDivElement>(null);
     const navigation = useNavigation();
     const handle = route?.handle as {title?: string, waitForSession?: boolean,};
     const documentTitle = getDocumentTitle(routeId, handle?.title, searchParams.get('query'), pathname);
@@ -49,12 +50,15 @@ export default function Layout() {
         document.title = documentTitle;
     }, [documentTitle]);
 
-    useEffect(() => {
-        if (previousRouteId.current !== routeId) {
-            previousRouteId.current = routeId;
-            window.scrollTo(0, 0);
+    useLayoutEffect(() => {
+        if (previousPathname.current !== pathname) {
+            previousPathname.current = pathname;
+            layoutRef.current?.scrollTo({
+                top: 0,
+                behavior: 'instant',
+            });
         }
-    }, [routeId]);
+    }, [pathname]);
 
     const sessionError = 'Не удалось проверить сессию.';
     const waitsForSession = handle?.waitForSession && initialization !== 'ready';
@@ -72,7 +76,10 @@ export default function Layout() {
     );
 
     return (
-        <div className={bem.block()}>
+        <div
+            ref={layoutRef}
+            className={bem.block()}
+        >
             <Navbar className={bem.element('header')} />
             <Sidebar className={bem.element('sidebar')} />
             <QueryParamProvider adapter={QueryAdapter}>
