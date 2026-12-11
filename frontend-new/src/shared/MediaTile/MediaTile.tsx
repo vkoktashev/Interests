@@ -20,7 +20,7 @@ interface IMediaTileProps {
 	detail?: string,
 	releaseStatus?: IMediaStatusBadge | null,
 	comment?: string,
-	children?: ReactNode,
+	coverAction?: ReactNode,
 }
 
 export default function MediaTile({
@@ -33,7 +33,7 @@ export default function MediaTile({
 	detail,
 	releaseStatus,
 	comment,
-	children,
+	coverAction,
 }: IMediaTileProps) {
 	const bem = useBem('media-tile');
 	const [failedPoster, setFailedPoster] = useState<string>();
@@ -66,9 +66,9 @@ export default function MediaTile({
 							aria-hidden='true'
 						/>
 					)}
-				{score && <span className={bem.element('score')}>{score}</span>}
-				{(status || detail || releaseStatus) && (
+				{(score || status || detail || releaseStatus) && (
 					<div className={bem.element('cover-details')}>
+						{score && <span className={bem.element('score')}>{score}</span>}
 						{status && <span className={bem.element('chip', {active: statusActive})}>{status}</span>}
 						{detail && <span className={bem.element('chip')}>{detail}</span>}
 						{releaseStatus && (
@@ -81,6 +81,7 @@ export default function MediaTile({
 						)}
 					</div>
 				)}
+				{coverAction && <div className={bem.element('cover-action')}>{coverAction}</div>}
 			</div>
 			<div className={bem.element('caption')}>
 				{to
@@ -100,7 +101,6 @@ export default function MediaTile({
 							{titleLabel}
 						</a>
 					)}
-				{children}
 			</div>
 			{comment?.trim() && <p className={bem.element('comment')}>{comment}</p>}
 		</li>

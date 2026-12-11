@@ -1,3 +1,5 @@
+import {LuMessageSquareText} from 'react-icons/lu';
+
 import {useBem, useDispatch} from 'application/hooks';
 import {openModal} from 'reducers/dialogs';
 import MediaTile from 'shared/MediaTile/MediaTile';
@@ -41,21 +43,21 @@ export default function ItemTile({data}: IItemTileProps) {
 			status={data.status}
 			detail={formatTileDetail(data.progress, data.spent_time)}
 			releaseStatus={getGameReleaseStatusBadge(data.game_status)}
-		>
-			{review && (
+			coverAction={review && (
 				<button
 					type='button'
 					className={bem.element('review-button')}
 					aria-haspopup='dialog'
 					aria-label={`Отзыв о «${title}»`}
+					title='Отзыв'
 					onClick={() => dispatch(openModal(ItemReviewModal, {
 						title: `Отзыв о «${title}»`,
 						review,
 					}))}
 				>
-					Отзыв
+					<LuMessageSquareText aria-hidden='true' />
 				</button>
 			)}
-		</MediaTile>
+		/>
 	);
 }
