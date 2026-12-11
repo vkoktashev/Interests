@@ -74,6 +74,8 @@ def get_user_games_list(user):
             'name': row['game__igdb_name'],
             'poster': row['game__igdb_cover_url'],
             'game_status': row['game__igdb_game_status'],
+            'release_date': row['game__igdb_release_date'],
+            'release_date_display': row['game__igdb_release_date_display'],
             'status': statuses.get(row['status']),
             'score': row['score'],
             'review': row['review'],
@@ -82,6 +84,7 @@ def get_user_games_list(user):
         for row in _get_user_games(user).values(
             'status', 'score', 'review', 'spent_time',
             'game__igdb_slug', 'game__igdb_name', 'game__igdb_cover_url', 'game__igdb_game_status',
+            'game__igdb_release_date', 'game__igdb_release_date_display',
         )
     ]
 
@@ -99,12 +102,14 @@ def get_user_movies_list(request, user):
             'tmdb_id': row['movie__tmdb_id'],
             'name': row['movie__tmdb_name'],
             'poster': _get_profile_poster_url(request, row['movie__tmdb_poster_path']),
+            'release_date': row['movie__tmdb_release_date'],
             'status': statuses.get(row['status']),
             'score': row['score'],
             'review': row['review'],
         }
         for row in _get_user_movies(user).values(
             'status', 'score', 'review', 'movie__tmdb_id', 'movie__tmdb_name', 'movie__tmdb_poster_path',
+            'movie__tmdb_release_date',
         )
     ]
 
@@ -116,6 +121,7 @@ def get_user_shows_list(request, user):
             'tmdb_id': row['show__tmdb_id'],
             'name': row['show__tmdb_name'],
             'poster': _get_profile_poster_url(request, row['show__tmdb_poster_path']),
+            'release_date': row['show__tmdb_release_date'],
             'status': statuses.get(row['status']),
             'score': row['score'],
             'review': row['review'],
@@ -126,6 +132,7 @@ def get_user_shows_list(request, user):
         for row in _get_user_shows(user).values(
             'status', 'score', 'review', 'spent_time', 'watched_episodes_count',
             'show__tmdb_id', 'show__tmdb_name', 'show__tmdb_poster_path', 'show__tmdb_number_of_episodes',
+            'show__tmdb_release_date',
         )
     ]
 

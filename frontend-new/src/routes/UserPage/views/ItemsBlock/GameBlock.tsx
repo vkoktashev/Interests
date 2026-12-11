@@ -14,6 +14,8 @@ function GameBlock({ games }) {
 					review: game.review,
 					spent_time: parseFloat(game.spent_time),
 					poster: game.poster,
+					release_date: game.release_date,
+					release_date_display: game.release_date_display,
 					game_status: game.game_status,
 				};
 			})}
