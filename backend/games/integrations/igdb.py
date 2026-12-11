@@ -33,6 +33,7 @@ from videos.models import Video
 TWITCH_TOKEN_URL = 'https://id.twitch.tv/oauth2/token'
 IGDB_API_URL = 'https://api.igdb.com/v4/'
 IGDB_API_TIMEOUT = 8
+IGDB_VISITS_POPULARITY_TYPE = 1
 IGDB_GAME_TYPE_IDS = frozenset(range(15))
 IGDB_LEGACY_GAME_STATUSES = {
     0: 'Released',
@@ -517,6 +518,46 @@ def _get_igdb_release_info(igdb_game: dict[str, Any]) -> dict[str, Any]:
         'date_format': date_format,
         'date_display': release_date_display,
     }
+
+
+def query_igdb_trending_games(limit: int) -> list[dict[str, Any]]:
+    visits = _request_igdb('popularity_primitives', (
+        f'fields game_id,value; where popularity_type = {IGDB_VISITS_POPULARITY_TYPE}; '
+        f'sort value desc; limit {limit * 2};'
+    ))
+    game_ids = list(dict.fromkeys(row['game_id'] for row in visits if isinstance(row.get('game_id'), int)))
+    if not game_ids:
+        return []
+
+    ids = ','.join(map(str, game_ids))
+    games = _request_igdb('games', (
+        f'fields id,slug,name,cover.url,game_status.status,status,first_release_date,'
+        f'{IGDB_RELEASE_DATE_FIELDS},total_rating,total_rating_count; '
+        f'where id = ({ids}); limit {len(game_ids)};'
+    ))
+    games_by_id = {game['id']: game for game in games if game.get('slug')}
+    results = []
+    for game_id in game_ids:
+        game = games_by_id.get(game_id)
+        if game is None:
+            continue
+
+        release_info = _get_igdb_release_info(game)
+        rating = game.get('total_rating')
+        results.append({
+            'id': game['slug'],
+            'name': game.get('name') or '',
+            'poster_path': format_igdb_image_url((game.get('cover') or {}).get('url'), 'cover_small'),
+            'release_date': release_info['date'].isoformat() if release_info['date'] else None,
+            'release_date_display': release_info['date_display'],
+            'game_status': _get_igdb_game_status(game),
+            'vote_average': rating / 10 if rating is not None else None,
+            'vote_count': game.get('total_rating_count'),
+        })
+        if len(results) == limit:
+            break
+
+    return results
 
 
 def _resolve_store_info(url: str, category: int | None) -> dict[str, Any] | None:

@@ -71,7 +71,7 @@ function CommunityPicksBlock() {
 					Полные топы <LuArrowRight aria-hidden='true' />
 				</Link>
 			</header>
-			<div className={bem.element('media-columns', {community: true})}>
+			<div className={bem.element('media-columns')}>
 				{renderGroup('Игры', 'game', games)}
 				{renderGroup('Фильмы', 'movie', movies)}
 				{renderGroup('Сериалы', 'show', shows)}

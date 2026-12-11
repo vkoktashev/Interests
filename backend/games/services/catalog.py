@@ -10,6 +10,7 @@ from games.integrations.igdb import (
     get_igdb_game_new_fields,
     query_igdb_game_by_slug,
     query_igdb_platforms,
+    query_igdb_trending_games,
     resolve_igdb_game_details,
     update_game_beat_times_from_igdb,
     update_game_developers_from_igdb,
@@ -27,6 +28,7 @@ from utils.functions import update_fields_if_needed
 
 IGDB_PLATFORMS_CACHE_KEY = 'igdb:platforms'
 IGDB_PLATFORMS_CACHE_TIMEOUT = 24 * 60 * 60
+IGDB_TRENDING_CACHE_TIMEOUT = 12 * 60 * 60
 IGDB_SYNC_STATUS_AVAILABLE = 'available'
 IGDB_SYNC_STATUS_SOURCE_NOT_FOUND = 'source_not_found'
 IGDB_SYNC_STATUS_TEMPORARILY_UNAVAILABLE = 'temporarily_unavailable'
@@ -72,6 +74,17 @@ def get_igdb_platforms():
             IGDB_PLATFORMS_CACHE_TIMEOUT,
         )
     except Exception as error:
+        raise IgdbUnavailableError from error
+
+
+def get_trending_games():
+    try:
+        return cached_external_call(
+            'igdb:trending:visits',
+            lambda: query_igdb_trending_games(limit=6),
+            IGDB_TRENDING_CACHE_TIMEOUT,
+        )
+    except ExternalIntegrationError as error:
         raise IgdbUnavailableError from error
 
 
