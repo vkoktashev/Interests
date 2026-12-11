@@ -17,6 +17,7 @@ function ShowBlock({ shows }) {
 					score: show.score,
 					review: show.review,
 					poster: show.poster,
+					release_date: show.release_date,
 					spent_time: show.spent_time,
 					progress: formatEpisodeProgress(watchedEpisodes, totalEpisodes),
 				};

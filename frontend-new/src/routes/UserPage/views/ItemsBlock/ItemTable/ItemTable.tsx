@@ -30,6 +30,12 @@ const TIME_SORT_LABELS = {
 	none: 'Сортировать по времени',
 };
 
+const RELEASE_DATE_SORT_LABELS = {
+	ascending: 'Дата выпуска от старых к новым',
+	descending: 'Дата выпуска от новых к старым',
+	none: 'Сортировать по дате выпуска',
+};
+
 export default function ItemTable({
 	items,
 	fields,
@@ -49,7 +55,7 @@ export default function ItemTable({
 		return undefined;
 	};
 
-	const renderSortButton = (field: TItemSortField, label: string, mobileTime = false) => {
+	const renderSortButton = (field: TItemSortField, label: string, mobileLabels?: typeof TIME_SORT_LABELS) => {
 		const direction = sortDirection(field);
 		const order = direction ?? 'none';
 		const Icon = SORT_INDICATORS[order];
@@ -59,9 +65,9 @@ export default function ItemTable({
 				type='button'
 				className={bem.element('sort-button', {
 					active: !!direction,
-					mobile: mobileTime,
+					mobile: !!mobileLabels,
 				})}
-				aria-label={mobileTime ? TIME_SORT_LABELS[order] : undefined}
+				aria-label={mobileLabels?.[order]}
 				onClick={() => onSort(field)}
 			>
 				{label}
@@ -84,8 +90,16 @@ export default function ItemTable({
 					>
 						<div className={bem.element('title-sort')}>
 							{renderSortButton('name', 'Название')}
-							{hasSpentTime && renderSortButton('spent_time', 'Время', true)}
+							{renderSortButton('release_date', 'Дата', RELEASE_DATE_SORT_LABELS)}
+							{hasSpentTime && renderSortButton('spent_time', 'Время', TIME_SORT_LABELS)}
 						</div>
+					</TableHead>
+					<TableHead
+						scope='col'
+						className={extraColumn}
+						aria-sort={sortDirection('release_date')}
+					>
+						{renderSortButton('release_date', 'Дата выпуска')}
 					</TableHead>
 					<TableHead
 						scope='col'
@@ -122,6 +136,7 @@ export default function ItemTable({
 			<TableBody>
 				{items.map(item => {
 					const releaseStatus = getGameReleaseStatusBadge(item.game_status);
+					const releaseDate = item.release_date_display || item.release_date?.split('-').reverse().join('.');
 					const time = formatSpentTime(item.spent_time);
 					return (
 						<TableRow key={item.key}>
@@ -154,6 +169,9 @@ export default function ItemTable({
 									</details>
 								)}
 							</TableHead>
+							<TableCell className={extraColumn}>
+								{releaseDate || '-'}
+							</TableCell>
 							<TableCell className={bem.element('status')}>{item.status || '-'}</TableCell>
 							<TableCell className={bem.element('number')}>{formatScore(item.score)}</TableCell>
 							{hasProgress && <TableCell className={extraColumn}>{item.progress || '-'}</TableCell>}

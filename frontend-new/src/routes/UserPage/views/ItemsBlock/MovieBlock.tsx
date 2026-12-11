@@ -13,6 +13,7 @@ function MovieBlock({ movies }) {
 					score: movie.score,
 					review: movie.review,
 					poster: movie.poster,
+					release_date: movie.release_date,
 				};
 			})}
 			statuses={[

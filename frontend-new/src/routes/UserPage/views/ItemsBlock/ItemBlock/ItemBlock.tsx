@@ -33,6 +33,12 @@ const SORT_OPTIONS = [
 		descLabel: 'Название Я–А',
 	},
 	{
+		field: 'release_date',
+		isDescFirst: true,
+		ascLabel: 'Дата выпуска · старые',
+		descLabel: 'Дата выпуска · новые',
+	},
+	{
 		field: 'score',
 		isDescFirst: true,
 		ascLabel: 'Оценка по возрастанию',
@@ -65,7 +71,8 @@ function ItemBlock({items, statuses, fields, name}: IItemBlockProps) {
 	const isTableView = urlQuery.view === 'table';
 	const pageSize = PAGE_SIZES.includes(urlQuery.size) ? urlQuery.size : DEFAULT_PAGE_SIZE;
 	const page = urlQuery.page > 0 ? urlQuery.page : 1;
-	const sortOptions = SORT_OPTIONS.filter(option => fields.some(field => field.key === option.field));
+	const sortOptions = SORT_OPTIONS.filter(option =>
+		option.field === 'release_date' || fields.some(field => field.key === option.field));
 	const sortField = urlQuery.sort?.replace(/^-/, '');
 	const sortOption = sortOptions.find(option => option.field === sortField);
 	const sort = sortOption
@@ -93,6 +100,12 @@ function ItemBlock({items, statuses, fields, name}: IItemBlockProps) {
 				const direction = sort.isAsc ? 1 : -1;
 				if (sort.field === 'name') {
 					return titleCollator.compare(a.name, b.name) * direction;
+				}
+				if (sort.field === 'release_date') {
+					if (!a.release_date || !b.release_date) {
+						return Number(!a.release_date) - Number(!b.release_date);
+					}
+					return a.release_date.localeCompare(b.release_date) * direction;
 				}
 
 				const field1 = parseFloat(String(a[sort.field]));
