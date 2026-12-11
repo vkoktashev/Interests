@@ -34,18 +34,20 @@ function formatLastActivity(value?: string | null) {
 	const today = new Date();
 	const yesterday = new Date(today);
 	yesterday.setDate(yesterday.getDate() - 1);
+	const time = date.toLocaleTimeString('ru-RU', {hour: '2-digit', minute: '2-digit'});
 
 	if (date.toDateString() === today.toDateString()) {
-		return 'сегодня';
+		return `сегодня в\u00a0${time}`;
 	}
 	if (date.toDateString() === yesterday.toDateString()) {
-		return 'вчера';
+		return `вчера в\u00a0${time}`;
 	}
-	return date.toLocaleDateString('ru-RU', {
+	const day = date.toLocaleDateString('ru-RU', {
 		day: 'numeric',
 		month: 'long',
 		year: date.getFullYear() === today.getFullYear() ? undefined : 'numeric',
 	});
+	return `${day} в\u00a0${time}`;
 }
 
 export default function UserHeader({user, isCurrentUser, isFollowPending, onToggleFollow}: IUserHeaderProps) {
@@ -53,15 +55,15 @@ export default function UserHeader({user, isCurrentUser, isFollowPending, onTogg
 	const avatarUrl = user.avatar || user.image || getDefaultAvatarUrl(user.username, user.gender);
 	const lastActivity = formatLastActivity(user.last_activity);
 	const stats = [
-		{label: 'Игры', count: user.games_count, forms: {one: 'игра', few: 'игры', many: 'игр'}},
-		{label: 'Фильмы', count: user.movies_count, forms: {one: 'фильм', few: 'фильма', many: 'фильмов'}},
-		{label: 'Сериалы', count: user.shows_count, forms: {one: 'сериал', few: 'сериала', many: 'сериалов'}},
 		{
 			label: 'Действия',
 			count: user.activity_count_30d,
 			forms: {one: 'действие', few: 'действия', many: 'действий'},
 			suffix: ' за 30\u00a0дней',
 		},
+		{label: 'Игры', count: user.games_count, forms: {one: 'игра', few: 'игры', many: 'игр'}},
+		{label: 'Фильмы', count: user.movies_count, forms: {one: 'фильм', few: 'фильма', many: 'фильмов'}},
+		{label: 'Сериалы', count: user.shows_count, forms: {one: 'сериал', few: 'сериала', many: 'сериалов'}},
 		{label: 'Подборки', count: user.collections_count, forms: {one: 'подборка', few: 'подборки', many: 'подборок'}},
 		{label: 'Подписки', count: user.followed_users?.length, forms: {one: 'подписка', few: 'подписки', many: 'подписок'}},
 	];

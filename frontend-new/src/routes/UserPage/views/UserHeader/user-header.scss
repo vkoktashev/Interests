@@ -49,13 +49,19 @@
 
     &__meta,
     &__privacy {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 4px 12px;
         margin-top: 6px;
         color: colors.$newText2;
         font-size: 0.875rem;
         line-height: 1.4;
+    }
+
+    &__meta {
+        display: grid;
+        gap: 4px;
+    }
+
+    &__privacy {
+        display: block;
     }
 
     &__action {
