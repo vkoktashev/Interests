@@ -25,7 +25,7 @@ export type TSearchRequest = {query: string, page: number,} & (
     | {category: 'Люди' | 'Пользователи',}
 );
 
-type TSearchResult = {total: number,} & (
+export type TSearchResult = {total: number,} & (
     | {category: 'Игры', items: IGameSearchItem[],}
     | {category: TMediaSearchCategory, items: ITmdbMediaItem[],}
     | {category: 'Люди', items: IPersonSearchItem[],}

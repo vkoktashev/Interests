@@ -18,6 +18,12 @@ interface IMediaHint {
     user_status?: string | null,
 }
 
+interface IPersonHint {
+    id: number,
+    name: string,
+    profile_path?: string,
+}
+
 export interface IQuickSearchHints {
     games: IGameHint[],
     movies: IMediaHint[],
@@ -48,7 +54,10 @@ const quickSearchApi = appApi.injectEndpoints({
                 };
             },
         }),
+        quickPeopleSearch: build.query<IPersonHint[], string>({
+            query: query => ({url: '/people/search/', params: {query}}),
+        }),
     }),
 });
 
-export const {useQuickSearchQuery} = quickSearchApi;
+export const {useQuickPeopleSearchQuery, useQuickSearchQuery} = quickSearchApi;

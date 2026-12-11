@@ -2,7 +2,8 @@ import {ROUTE_GAME, ROUTE_MOVIE, ROUTE_PERSON, ROUTE_SHOW, ROUTE_USER} from 'rou
 import type {TRouteParams} from 'routing/navigation';
 import type {IMediaStatusBadge} from '../../../shared/mediaStatus';
 
-export const SEARCH_CATEGORIES = ['Игры', 'Фильмы', 'Сериалы', 'Люди', 'Пользователи'] as const;
+export const CATALOG_SEARCH_CATEGORIES = ['Игры', 'Фильмы', 'Сериалы', 'Люди', 'Пользователи'] as const;
+export const SEARCH_CATEGORIES = ['Все', ...CATALOG_SEARCH_CATEGORIES] as const;
 
 export const GAME_TYPE_OPTIONS = [
 	{id: 0, label: 'Основная игра', selectedByDefault: true},
@@ -46,7 +47,17 @@ export const GAME_TYPE_LABELS = GAME_TYPE_OPTIONS.reduce<Record<number, string>>
 }, {});
 
 export type TSearchCategory = (typeof SEARCH_CATEGORIES)[number];
+export type TCatalogSearchCategory = (typeof CATALOG_SEARCH_CATEGORIES)[number];
 export type TGameTypeId = (typeof GAME_TYPE_OPTIONS)[number]['id'];
+
+export const SEARCH_CATEGORY_SLUGS: Record<TSearchCategory, string> = {
+	Все: 'all',
+	Игры: 'games',
+	Фильмы: 'movies',
+	Сериалы: 'shows',
+	Люди: 'people',
+	Пользователи: 'users',
+};
 
 export interface ISearchResultData {
 	id: string | number;
