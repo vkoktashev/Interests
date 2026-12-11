@@ -91,11 +91,6 @@
       "count": 1
     }
   },
-  "src/shared/app/Navbar/Navbar.tsx": {
-    "jsx-a11y/no-autofocus": {
-      "count": 1
-    }
-  },
   "src/ui/form/CheckboxField/CheckboxFieldView.tsx": {
     "jsx-a11y/click-events-have-key-events": {
       "count": 1

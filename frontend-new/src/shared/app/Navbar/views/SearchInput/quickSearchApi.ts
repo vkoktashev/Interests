@@ -5,6 +5,7 @@ interface IGameHint {
     name: string,
     release_date?: string,
     release_date_display?: string,
+    poster_path?: string,
     user_status?: string | null,
     game_status?: string | null,
 }
@@ -13,6 +14,7 @@ interface IMediaHint {
     tmdb_id: number,
     tmdb_name: string,
     tmdb_release_date?: string,
+    tmdb_poster_path?: string,
     user_status?: string | null,
 }
 

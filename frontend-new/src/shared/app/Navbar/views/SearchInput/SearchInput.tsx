@@ -1,342 +1,339 @@
-import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
+import React, {useEffect, useId, useRef, useState} from 'react';
 import {skipToken} from '@reduxjs/toolkit/query';
-import {FaSearch, FaTimes} from 'react-icons/fa';
-import { MdVideogameAsset, MdLocalMovies, MdLiveTv } from 'react-icons/md';
+import {LuArrowLeft, LuArrowRight, LuDatabase, LuSearch, LuX} from 'react-icons/lu';
+import {MdLiveTv, MdLocalMovies, MdVideogameAsset} from 'react-icons/md';
+import {Link} from 'react-router';
+
 import {useBem, useSelector} from 'application/hooks';
-import {getUser} from 'reducers/auth';
 import useDebouncedValue from 'hooks/useDebouncedValue';
+import {getUser} from 'reducers/auth';
 import {useGoToRoute} from 'routing/navigation';
-import {ROUTE_GAME, ROUTE_MOVIE, ROUTE_SHOW} from 'routing/paths';
-import useWindowDimensions from '../../../../../hooks/useWindowDimensions';
+import {ROUTE_SEARCH} from 'routing/paths';
+
 import StatusBadge from '../../../../StatusBadge';
 import {getGameReleaseStatusBadge, getUserStatusBadge} from '../../../../mediaStatus';
-import type {IMediaStatusBadge} from '../../../../mediaStatus';
 import {useQuickSearchQuery} from './quickSearchApi';
 import type {IQuickSearchHints} from './quickSearchApi';
 import './search-input.scss';
 
-interface IHintItem {
-	id: string;
-	title: string;
-	year: string;
-	href: string;
-	onClick: () => void;
-	statusBadge?: IMediaStatusBadge;
-	releaseStatusBadge?: IMediaStatusBadge;
-}
-
-interface IHintItemWithIndex extends IHintItem {
-	flatIndex: number;
-}
-
-interface IHintSection {
-	id: string;
-	title: string;
-	icon: React.ReactNode;
-	emptyText: string;
-	items: IHintItemWithIndex[];
-}
-
 interface ISearchInputProps {
-	onSubmit: (event: React.FormEvent, value: string) => void;
-	className?: string;
-	autoFocus?: boolean;
+	isMobile: boolean;
 }
 
 const DEBOUNCE_MS = 260;
-const MOBILE_BREAKPOINT = 600;
 const EMPTY_HINTS: IQuickSearchHints = {games: [], movies: [], shows: []};
 
 function getReleaseYear(date?: string, displayDate?: string) {
-	const match = (displayDate || date || '').match(/\d{4}/);
-	return match?.[0] || '';
+	return (displayDate || date || '').match(/\d{4}/)?.[0] || '';
 }
 
-export function SearchInput({ onSubmit, className, autoFocus = false }: ISearchInputProps) {
+export function SearchInput({isMobile}: ISearchInputProps) {
 	const bem = useBem('search-input');
+	const searchId = useId();
+	const formRef = useRef<HTMLFormElement>(null);
+	const inputRef = useRef<HTMLInputElement>(null);
+	const dialogRef = useRef<HTMLDialogElement>(null);
+	const resultsRef = useRef<HTMLDivElement>(null);
 
 	const goToRoute = useGoToRoute();
 	const isAuthenticated = useSelector(state => Boolean(getUser(state)));
-	const {width} = useWindowDimensions();
 	const [query, setQuery] = useState('');
-	const [isFocused, setIsFocused] = useState(false);
-	const [activeHintIndex, setActiveHintIndex] = useState(-1);
-	const blurTimeoutRef = useRef<number | null>(null);
-	const inputRef = useRef<HTMLInputElement | null>(null);
+	const [isOpen, setIsOpen] = useState(false);
 	const normalizedQuery = query.trim();
 	const debouncedQuery = useDebouncedValue(normalizedQuery, DEBOUNCE_MS);
-	const isMobile = width <= MOBILE_BREAKPOINT;
-	const maxItemsPerSection = isMobile ? 3 : 5;
-	const shouldShowHints = normalizedQuery.length > 0 && isFocused;
 	const isDebouncing = normalizedQuery !== debouncedQuery;
+	const queryArg = isOpen && normalizedQuery && !isDebouncing ? debouncedQuery : skipToken;
 	const {currentData: hints = EMPTY_HINTS, isFetching, isError} = useQuickSearchQuery(
-		shouldShowHints && !isDebouncing ? debouncedQuery : skipToken,
+		queryArg,
 		{refetchOnMountOrArgChange: isAuthenticated},
 	);
-	const isLoading = shouldShowHints && (isDebouncing || isFetching);
-
+	const isLoading = Boolean(normalizedQuery && (isDebouncing || isFetching));
+	const visibleLimit = isMobile ? 3 : 5;
 
 	useEffect(() => {
-		return () => {
-			if (blurTimeoutRef.current) {
-				window.clearTimeout(blurTimeoutRef.current);
+		if (!isOpen || isMobile) {
+			return;
+		}
+		const closeOnOutsideClick = (event: PointerEvent) => {
+			if (!formRef.current?.contains(event.target as Node)) {
+				setIsOpen(false);
 			}
 		};
-	}, []);
+		document.addEventListener('pointerdown', closeOnOutsideClick);
+		return () => document.removeEventListener('pointerdown', closeOnOutsideClick);
+	}, [isOpen, isMobile]);
 
 	useEffect(() => {
-		if (!autoFocus) {
+		const viewport = window.visualViewport;
+		const dialog = dialogRef.current;
+		if (!isOpen || !dialog || !viewport) {
 			return;
 		}
-		const timeoutId = window.setTimeout(() => {
-			inputRef.current?.focus();
-		}, 0);
-		return () => window.clearTimeout(timeoutId);
-	}, [autoFocus]);
+		const fitDialog = () => {
+			dialog.style.setProperty('--search-viewport-height', `${viewport.height}px`);
+			dialog.style.setProperty('--search-viewport-top', `${viewport.offsetTop}px`);
+		};
+		fitDialog();
+		viewport.addEventListener('resize', fitDialog);
+		viewport.addEventListener('scroll', fitDialog);
+		return () => {
+			viewport.removeEventListener('resize', fitDialog);
+			viewport.removeEventListener('scroll', fitDialog);
+		};
+	}, [isOpen]);
 
-	useEffect(() => {
-		setActiveHintIndex(-1);
-	}, [normalizedQuery, hints.games, hints.movies, hints.shows]);
-
-	const hasHints = hints.games.length > 0 || hints.movies.length > 0 || hints.shows.length > 0;
-	const showError = shouldShowHints && !isLoading && isError && !hasHints;
-	const showNoResults = shouldShowHints && !isLoading && !isError && !hasHints;
-
-	const sections = useMemo<IHintSection[]>(() => {
-		let currentIndex = 0;
-		const withIndexes = (items: IHintItem[]): IHintItemWithIndex[] => items.map(item => ({
-			...item,
-			flatIndex: currentIndex++,
-		}));
-		const limitItems = <T,>(items: T[]) => items.slice(0, maxItemsPerSection);
-
-		return [
+	const sections = [
 		{
-			id: 'games',
 			title: 'Игры',
-			icon: <MdVideogameAsset />,
-			emptyText: '🎮 В играх ничего не найдено',
-			items: withIndexes(limitItems(hints.games).map(hint => ({
-				id: String(hint.slug),
-				title: hint.name,
-				year: getReleaseYear(hint.release_date, hint.release_date_display),
-				statusBadge: getUserStatusBadge('game', hint.user_status) || undefined,
-				releaseStatusBadge: getGameReleaseStatusBadge(hint.game_status) || undefined,
+			Icon: MdVideogameAsset,
+			items: hints.games.slice(0, visibleLimit).map(hint => ({
 				href: `/game/${hint.slug}`,
-				onClick: () => goToRoute(ROUTE_GAME, {gameId: hint.slug}),
-			}))),
+				title: hint.name,
+				poster: hint.poster_path?.replace('/t_cover_big/', '/t_cover_small/'),
+				year: getReleaseYear(hint.release_date, hint.release_date_display),
+				status: getUserStatusBadge('game', hint.user_status),
+				releaseStatus: getGameReleaseStatusBadge(hint.game_status),
+			})),
 		},
-		{
-			id: 'movies',
-			title: 'Фильмы',
-			icon: <MdLocalMovies />,
-			emptyText: '🎬 В фильмах ничего не найдено',
-			items: withIndexes(limitItems(hints.movies).map(hint => ({
-				id: String(hint.tmdb_id),
+		...([
+			{title: 'Фильмы', Icon: MdLocalMovies, type: 'movie', hints: hints.movies},
+			{title: 'Сериалы', Icon: MdLiveTv, type: 'show', hints: hints.shows},
+		] as const).map(section => ({
+			title: section.title,
+			Icon: section.Icon,
+			items: section.hints.slice(0, visibleLimit).map(hint => ({
+				href: `/${section.type}/${hint.tmdb_id}`,
 				title: hint.tmdb_name,
+				poster: hint.tmdb_poster_path?.replace('/w600_and_h900_bestv2/', '/w220_and_h330_face/'),
 				year: getReleaseYear(hint.tmdb_release_date),
-				statusBadge: getUserStatusBadge('movie', hint.user_status) || undefined,
-				href: `/movie/${hint.tmdb_id}`,
-				onClick: () => goToRoute(ROUTE_MOVIE, {movieId: hint.tmdb_id}),
-			}))),
-		},
-		{
-			id: 'shows',
-			title: 'Сериалы',
-			icon: <MdLiveTv />,
-			emptyText: '📺 В сериалах ничего не найдено',
-			items: withIndexes(limitItems(hints.shows).map(hint => ({
-				id: String(hint.tmdb_id),
-				title: hint.tmdb_name,
-				year: getReleaseYear(hint.tmdb_release_date),
-				statusBadge: getUserStatusBadge('show', hint.user_status) || undefined,
-				href: `/show/${hint.tmdb_id}`,
-				onClick: () => goToRoute(ROUTE_SHOW, {showId: hint.tmdb_id}),
-			}))),
-		},
-	];
-	}, [goToRoute, hints.games, hints.movies, hints.shows, maxItemsPerSection]);
-	const selectableHints = useMemo(() => sections.flatMap(section => section.items), [sections]);
+				status: getUserStatusBadge(section.type, hint.user_status),
+				releaseStatus: null,
+			})),
+		})),
+	].filter(section => section.items.length > 0);
 
-	const handleInputKeyDown = useCallback((event: React.KeyboardEvent<HTMLInputElement>) => {
-		if (!normalizedQuery) {
+	const openMobileSearch = () => {
+		dialogRef.current?.showModal();
+		inputRef.current?.focus();
+		setIsOpen(true);
+	};
+
+	const closeSearch = () => {
+		dialogRef.current?.close();
+		setIsOpen(false);
+	};
+
+	const finishSearch = () => {
+		setQuery('');
+		if (!isMobile) {
+			inputRef.current?.blur();
+		}
+		closeSearch();
+	};
+
+	const handleKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
+		if (event.nativeEvent.isComposing) {
 			return;
 		}
-
-		if (event.key === 'ArrowDown') {
+		if (event.key === 'Escape' && !isMobile && isOpen) {
 			event.preventDefault();
-			if (!isFocused) {
-				setIsFocused(true);
-			}
-			if (!selectableHints.length) {
-				return;
-			}
-			setActiveHintIndex(prev => (prev < 0 ? 0 : (prev + 1) % selectableHints.length));
+			inputRef.current?.focus();
+			closeSearch();
 			return;
 		}
-
-		if (event.key === 'ArrowUp') {
+		if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') {
+			return;
+		}
+		const links = Array.from(resultsRef.current?.querySelectorAll('a') ?? []);
+		const focusedLink = links.findIndex(link => link === event.target);
+		if (event.target !== inputRef.current && focusedLink === -1) {
+			return;
+		}
+		if (!isOpen && event.target === inputRef.current) {
 			event.preventDefault();
-			if (!isFocused) {
-				setIsFocused(true);
-			}
-			if (!selectableHints.length) {
-				return;
-			}
-			setActiveHintIndex(prev => (prev < 0 ? selectableHints.length - 1 : (prev - 1 + selectableHints.length) % selectableHints.length));
+			setIsOpen(true);
 			return;
 		}
-
-		if (event.key === 'Enter' && activeHintIndex >= 0 && selectableHints[activeHintIndex]) {
-			event.preventDefault();
-			selectableHints[activeHintIndex].onClick();
-			setQuery('');
-			setActiveHintIndex(-1);
+		if (!links.length) {
 			return;
 		}
+		event.preventDefault();
+		const down = event.key === 'ArrowDown';
+		const nextIndex = focusedLink === -1 ? (down ? 0 : links.length - 1) : focusedLink + (down ? 1 : -1);
+		(links[nextIndex] ?? inputRef.current)?.focus();
+	};
 
-		if (event.key === 'Escape') {
-			setIsFocused(false);
-			setActiveHintIndex(-1);
-		}
-	}, [activeHintIndex, isFocused, normalizedQuery, selectableHints]);
-
-	return (
+	const form = (
 		<form
-			autoComplete='off'
-			onSubmit={(event) => {
-				onSubmit(event, normalizedQuery);
-				setQuery('');
-				inputRef.current?.blur();
+			ref={formRef}
+			role='search'
+			aria-label='Быстрый поиск'
+			className={bem.element('form', {mobile: isMobile})}
+			onBlur={event => {
+				if (!isMobile && event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) {
+					closeSearch();
+				}
 			}}
-			className={bem(bem.block(), className)}>
-			<span className={bem.element('icon')}>
-				<FaSearch />
-			</span>
-			<input
-				type='text'
-				autoComplete='off'
-				autoCorrect='off'
-				autoCapitalize='none'
-				spellCheck={false}
-				placeholder='Поиск'
-				aria-label='Поиск'
-				className={bem.element('input')}
-				id='searchInput'
-				ref={inputRef}
-				value={query}
-				onFocus={() => {
-					if (blurTimeoutRef.current) {
-						window.clearTimeout(blurTimeoutRef.current);
-					}
-					setIsFocused(true);
-				}}
-				onBlur={() => {
-					blurTimeoutRef.current = window.setTimeout(() => {
-						setIsFocused(false);
-						setActiveHintIndex(-1);
-					}, 120);
-				}}
-				onChange={(event) => setQuery(event.target.value)}
-				onKeyDown={handleInputKeyDown}
-			/>
-
-			{normalizedQuery && (
-				<button
-					type='button'
-					className={bem.element('clear')}
-					aria-label='Очистить поиск'
-					onMouseDown={(event) => event.preventDefault()}
-					onClick={() => {
-						setQuery('');
-						setIsFocused(false);
-						setActiveHintIndex(-1);
+			onSubmit={event => {
+				event.preventDefault();
+				finishSearch();
+				goToRoute(ROUTE_SEARCH, {query: normalizedQuery || undefined}, false, true);
+			}}
+		>
+			<div className={bem.element('field')}>
+				<LuSearch className={bem.element('field-icon')} aria-hidden='true' />
+				<input
+					ref={inputRef}
+					type='search'
+					enterKeyHint='search'
+					autoComplete='off'
+					autoCorrect='off'
+					autoCapitalize='none'
+					spellCheck={false}
+					aria-label='Название игры, фильма или сериала'
+					aria-describedby={isOpen ? `${searchId}-scope` : undefined}
+					placeholder='Игра, фильм или сериал'
+					className={bem.element('input')}
+					value={query}
+					onFocus={() => setIsOpen(true)}
+					onClick={() => setIsOpen(true)}
+					onKeyDown={handleKeyDown}
+					onChange={event => {
+						setQuery(event.target.value);
+						setIsOpen(true);
 					}}
-				>
-					<FaTimes />
-				</button>
-			)}
-
-			<div
-				className={bem.element('hints', {visible: shouldShowHints})}
-				onMouseLeave={() => setActiveHintIndex(-1)}
-			>
-				<div hidden={!isLoading} className={bem.element('loading')}>
-					Ищем результаты...
-				</div>
-				<div hidden={!showNoResults} className={bem.element('empty')}>
-					Ничего не найдено
-				</div>
-				{showError && <div role='status' className={bem.element('empty')}>Не удалось загрузить подсказки</div>}
-
-				{(!isLoading || hasHints) && !showError && sections.map(section => (
-					<div key={section.id} className={bem.element('section')}>
-						<div className={bem.element('section-title')}>
-							<span className={bem.element('section-icon')}>{section.icon}</span>
-							{section.title}
-						</div>
-						{section.items.length > 0 ? (
-							section.items.map(item => (
-								<a
-								key={item.id}
-								href={item.href}
-								title={item.title}
-								className={bem.element('hint', {active: activeHintIndex === item.flatIndex})}
-								onMouseDown={(event) => event.preventDefault()}
-								onMouseEnter={() => setActiveHintIndex(item.flatIndex)}
-								onClick={(event) => {
-									event.preventDefault();
-									item.onClick();
-									setQuery('');
-									setActiveHintIndex(-1);
-								}}
-							>
-									<span className={bem.element('hint-main')}>
-										<span className={bem.element('hint-title')}>
-											{item.title}
-										</span>
-										{item.statusBadge && (
-											<StatusBadge
-												className={bem.element('hint-status')}
-												label={item.statusBadge.label}
-												tone={item.statusBadge.tone}
-												size='sm'
-											/>
-										)}
-									</span>
-									<span className={bem.element('hint-meta')}>
-										{item.releaseStatusBadge && (
-											<StatusBadge
-												label={item.releaseStatusBadge.label}
-												tone={item.releaseStatusBadge.tone}
-												size='sm'
-											/>
-										)}
-										<span className={bem.element('hint-year')}>
-											{item.year}
-										</span>
-									</span>
-								</a>
-							))
-						) : (
-							<div className={bem.element('section-empty')}>
-								{section.emptyText}
-							</div>
-						)}
-					</div>
-				))}
-
-				{isMobile && normalizedQuery && (
+				/>
+				{query && (
 					<button
-						type='submit'
-						className={bem.element('show-all')}
-						onMouseDown={(event) => event.preventDefault()}
+						type='button'
+						className={bem.element('clear')}
+						aria-label='Очистить запрос'
+						onKeyDown={handleKeyDown}
+						onClick={() => {
+							setQuery('');
+							inputRef.current?.focus();
+						}}
 					>
-						Открыть подробный поиск по запросу «{normalizedQuery}»
+						<LuX aria-hidden='true' />
 					</button>
 				)}
 			</div>
+			{isOpen && (
+				<div className={bem.element('panel')}>
+					<div className={bem.element('scope')}>
+						<span className={bem.element('scope-label')} id={`${searchId}-scope`}>
+							<LuDatabase aria-hidden='true' />
+							Локальная база
+						</span>
+						<button type='submit' className={bem.element('full-search')} onKeyDown={handleKeyDown}>
+							Полный поиск
+							<LuArrowRight aria-hidden='true' />
+						</button>
+					</div>
+					{normalizedQuery && (
+						<div ref={resultsRef} className={bem.element('results')}>
+							{(isLoading || isError || sections.length === 0) && (
+								<p role='status' className={bem.element('message')}>
+									{isLoading ? 'Ищем в локальной базе…' : isError
+										? 'Не удалось загрузить подсказки.'
+										: 'В локальной базе ничего не найдено.'}
+								</p>
+							)}
+							{sections.map(({title, Icon, items}) => (
+								<section key={title} className={bem.element('section')} aria-label={title}>
+									<h3 className={bem.element('section-title')}>
+										<Icon aria-hidden='true' />
+										{title}
+									</h3>
+									<ul>
+										{items.map(item => (
+											<li key={item.href}>
+												<Link
+													to={item.href}
+													className={bem.element('hint')}
+													onKeyDown={handleKeyDown}
+													onClick={event => {
+														if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+															finishSearch();
+														}
+													}}
+												>
+													<span className={bem.element('cover')} aria-hidden='true'>
+														<Icon />
+														{item.poster && (
+															<img
+																src={item.poster}
+																alt=''
+																loading='lazy'
+																onError={event => {event.currentTarget.hidden = true;}}
+															/>
+														)}
+													</span>
+													<span className={bem.element('hint-copy')}>
+														<span className={bem.element('hint-title')}>{item.title}</span>
+														{(item.year || item.status || item.releaseStatus) && (
+															<span className={bem.element('hint-meta')}>
+																{item.year && <span>{item.year}</span>}
+																{[item.status, item.releaseStatus].map((badge, index) => badge && (
+																	<StatusBadge key={index} label={badge.label} tone={badge.tone} size='sm' />
+																))}
+															</span>
+														)}
+													</span>
+													<LuArrowRight className={bem.element('hint-arrow')} aria-hidden='true' />
+												</Link>
+											</li>
+										))}
+									</ul>
+								</section>
+							))}
+						</div>
+					)}
+				</div>
+			)}
 		</form>
+	);
+
+	if (!isMobile) {
+		return form;
+	}
+
+	return (
+		<>
+			<button
+				type='button'
+				className={bem.element('trigger')}
+				aria-label='Открыть быстрый поиск'
+				aria-haspopup='dialog'
+				aria-controls={searchId}
+				onClick={openMobileSearch}
+			>
+				<LuSearch aria-hidden='true' />
+			</button>
+			<dialog
+				ref={dialogRef}
+				className={bem.element('dialog')}
+				id={searchId}
+				aria-labelledby={`${searchId}-title`}
+				onCancel={event => {
+					event.preventDefault();
+					closeSearch();
+				}}
+			>
+				<header className={bem.element('dialog-header')}>
+					<button
+						type='button'
+						className={bem.element('back')}
+						aria-label='Закрыть быстрый поиск'
+						onClick={closeSearch}
+					>
+						<LuArrowLeft aria-hidden='true' />
+					</button>
+					<h2 id={`${searchId}-title`}>Быстрый поиск</h2>
+				</header>
+				{form}
+			</dialog>
+		</>
 	);
 }
 
