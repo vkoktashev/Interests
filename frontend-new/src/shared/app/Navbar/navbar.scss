@@ -27,7 +27,6 @@
     }
 
     &__sidebar-button,
-    &__search-toggle,
     &__theme-toggle,
     &__title,
     &__user-button {
@@ -53,7 +52,6 @@
         }
     }
 
-    &__search-toggle,
     &__theme-toggle {
         width: 36px;
         height: 36px;
@@ -93,24 +91,13 @@
             color: colors.$ink;
             background: colors.alpha(colors.$ink, 0.06);
         }
-
-        &_mobileHidden {
-            display: none;
-        }
     }
 
     &__center {
         display: flex;
         align-items: center;
         justify-content: center;
-
-        &_mobileHidden {
-            display: none;
-        }
-    }
-
-    &__search-input {
-        width: 100%;
+        min-width: 0;
     }
 
     &__right {
@@ -119,11 +106,6 @@
         justify-content: flex-end;
         gap: 10px;
         min-width: 128px;
-
-        @media (max-width: 600px) {
-            justify-content: center;
-            min-width: 0;
-        }
     }
 
     &__user-button {
@@ -167,67 +149,19 @@
         }
     }
 
-    &__mobile-search,
-    &__mobile-search-inline {
-        display: none;
-    }
-
-    @media (max-width: 600px) {
-        grid-template-columns: auto minmax(0, 1fr) auto;
-        align-items: center;
+    &_mobile {
+        grid-template-columns: minmax(0, 1fr) auto;
         gap: 10px;
         padding: 10px 12px;
-        min-height: 64px;
 
-        &__left {
+        .navbar__left {
             gap: 8px;
             min-width: 0;
-            flex-shrink: 0;
         }
 
-        &__center {
-            min-width: 0;
-            width: 100%;
-        }
-
-        &__right {
-            justify-content: flex-end;
+        .navbar__right {
             gap: 6px;
-            min-width: auto;
-            flex-shrink: 0;
-        }
-
-        &__user-button,
-        &__login-button {
-            width: 36px;
-            min-width: 36px;
-            height: 36px;
-            padding: 0;
-            border-radius: 10px;
-
-            .AppButtonView__label,
-            .AppButtonView__text {
-                justify-content: center;
-                width: 100%;
-            }
-        }
-
-        &__user-button {
-            justify-content: center;
-            gap: 0;
-            padding: 0;
-            font-size: 1.15rem;
-        }
-
-        &__center_mobileHidden {
-            display: none;
-        }
-
-        &__center .search-input,
-        &__center &__search-input {
-            width: 100%;
             min-width: 0;
-            max-width: 100%;
         }
     }
 }
