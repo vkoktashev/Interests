@@ -1,13 +1,11 @@
-import {skipToken} from '@reduxjs/toolkit/query';
-import {useUnwatchedQuery} from 'api/discoveryApi';
-import React, {useMemo} from "react";
-import {useBem} from 'application/hooks';
-import {Link} from 'ui/Link';
-import {ROUTE_SHOW, ROUTE_UNWATCHED} from 'routing/paths';
+import {useMemo} from 'react';
+import {LuArrowRight} from 'react-icons/lu';
+import {Link} from 'react-router';
 
-interface IUnwatchedCardProps {
-	loggedIn: boolean;
-}
+import {useUnwatchedQuery} from 'api/discoveryApi';
+import {useBem} from 'application/hooks';
+import {getRouteHref} from 'routing/navigation';
+import {ROUTE_SHOW, ROUTE_UNWATCHED} from 'routing/paths';
 
 function getEpisodesCount(show) {
 	return show?.seasons?.reduce((sum, season) => (
@@ -23,10 +21,10 @@ function formatEpisodes(count: number) {
 	return `${count} серий`;
 }
 
-function UnwatchedCard({loggedIn}: IUnwatchedCardProps) {
+function UnwatchedCard() {
 	const bem = useBem('home-page');
 
-	const {currentData: unwatched, isLoading, isError} = useUnwatchedQuery(loggedIn ? undefined : skipToken);
+	const {currentData: unwatched, isLoading, isError} = useUnwatchedQuery();
 
 	const items = useMemo(() => {
 		if (!unwatched?.length) return [];
@@ -42,39 +40,27 @@ function UnwatchedCard({loggedIn}: IUnwatchedCardProps) {
 	}, [unwatched]);
 
 	return (
-		<div className={bem.element('card')}>
-			<p className={bem.element('card-title')}>Непросмотренные серии</p>
-			<p className={bem.element('card-value')}>
-				{loggedIn ? (
-					<Link className={bem.element('link')} toRoute={ROUTE_UNWATCHED}>
-						Перейти в непросмотренное
-					</Link>
-				) : (
-					"Войдите, чтобы увидеть список"
-				)}
-			</p>
-			<div className={bem.element('card-list')}>
-				{isLoading && loggedIn && (
-					<div className={bem.element('card-list-item')}>Загрузка...</div>
-				)}
-				{!isLoading && loggedIn && items.length === 0 && (
-					<div className={bem.element('card-list-item')}>{isError ? 'Не удалось загрузить серии' : 'Все серии просмотрены'}</div>
-				)}
-				{items.map((item) => (
-					<div className={bem.element('card-list-item')} key={item.id}>
-						<Link
-							className={bem.element('link')}
-							toRoute={ROUTE_SHOW}
-							toRouteParams={{showId: item.id}}>
-							{item.name}
-						</Link>
-						<span className={bem.element('card-list-count')}>
-							{formatEpisodes(item.episodes)}
-						</span>
-					</div>
-				))}
-			</div>
-		</div>
+		<section className={bem.element('unwatched')} aria-label='Непросмотренные серии'>
+			<h2 className={bem.element('unwatched-title')}>
+				<Link to={getRouteHref(ROUTE_UNWATCHED)}>
+					Непросмотренные серии <LuArrowRight aria-hidden='true' />
+				</Link>
+			</h2>
+			{items.length > 0 ? (
+				<ul className={bem.element('unwatched-list')}>
+					{items.map(item => (
+						<li key={item.id}>
+							<Link to={getRouteHref(ROUTE_SHOW, {showId: item.id})}>{item.name}</Link>
+							<span>{formatEpisodes(item.episodes)}</span>
+						</li>
+					))}
+				</ul>
+			) : (
+				<p className={bem.element('unwatched-message')} role='status'>
+					{isLoading ? 'Загружаем серии…' : isError ? 'Не удалось загрузить серии' : 'Все серии просмотрены'}
+				</p>
+			)}
+		</section>
 	);
 }
 

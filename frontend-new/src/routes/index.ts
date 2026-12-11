@@ -77,7 +77,7 @@ const routes: RouteObject[] = [
     {id: ROUTE_FAQ,
         path: routePaths[ROUTE_FAQ],
         Component: FAQPage,
-        handle: {title: __('FAQ')}},
+        handle: {title: __('Справка')}},
     {id: ROUTE_COMMUNITY_PICKS,
         path: routePaths[ROUTE_COMMUNITY_PICKS],
         ...lazyPage(() => import('./CommunityPicksPage')),

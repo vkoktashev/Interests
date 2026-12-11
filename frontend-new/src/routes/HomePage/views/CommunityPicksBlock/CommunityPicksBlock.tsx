@@ -1,7 +1,11 @@
 import {useCommunityPicksQuery} from 'api/discoveryApi';
 import type {ICommunityPick} from 'api/discoveryApi';
 import React from "react";
+import {LuArrowRight} from 'react-icons/lu';
+import {Link} from 'react-router';
 import {useBem} from 'application/hooks';
+import {getRouteHref} from 'routing/navigation';
+import {ROUTE_COMMUNITY_PICKS} from 'routing/paths';
 import TmdbMediaCard, {ITmdbMediaCardItem} from "../../../../shared/TmdbMediaCard/TmdbMediaCard";
 import {getUserStatusBadge} from '../../../../shared/mediaStatus';
 
@@ -49,7 +53,7 @@ function CommunityPicksBlock() {
 					<h3 className={bem.element('trending-group-title')}>{title}</h3>
 					{query.isLoading && !items.length && <span className={bem.element('trending-loading')}>Загрузка...</span>}
 				</div>
-				<div className={bem.element('trending-grid')}>
+				<div className={bem.element('trending-list')}>
 					{items.map(item => renderCard(item, type))}
 					{!query.isLoading && !items.length && (
 						<div className={bem.element('trending-empty')}>{query.isError ? 'Не удалось загрузить рейтинг' : 'Пока недостаточно оценок'}</div>
@@ -60,14 +64,18 @@ function CommunityPicksBlock() {
 	};
 
 	return (
-		<section className={bem.element('section', {compact: true})}>
-			<div className={bem.element('trending-head')}>
+		<section className={bem.element('section', {media: true})}>
+			<header className={bem.element('section-head')}>
 				<h2 className={bem.element('section-title')}>Выбор пользователей Interests</h2>
-				<a className={bem.element('trending-note', {cta: true})} href='/community-picks'>Полные топы</a>
+				<Link className={bem.element('section-link')} to={getRouteHref(ROUTE_COMMUNITY_PICKS)}>
+					Полные топы <LuArrowRight aria-hidden='true' />
+				</Link>
+			</header>
+			<div className={bem.element('media-columns', {community: true})}>
+				{renderGroup('Игры', 'game', games)}
+				{renderGroup('Фильмы', 'movie', movies)}
+				{renderGroup('Сериалы', 'show', shows)}
 			</div>
-			{renderGroup('Игры', 'game', games)}
-			{renderGroup('Фильмы', 'movie', movies)}
-			{renderGroup('Сериалы', 'show', shows)}
 		</section>
 	);
 }
