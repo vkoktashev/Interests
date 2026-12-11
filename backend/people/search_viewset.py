@@ -3,13 +3,21 @@ from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework.viewsets import GenericViewSet
 
-from people.selectors import get_people_search_payload
+from people.selectors import get_local_people_search_results, get_people_search_payload
 from people.services.search import TmdbUnavailableError, search_people
 from utils.constants import DEFAULT_PAGE_NUMBER, TMDB_UNAVAILABLE
 from utils.swagger import openapi, swagger_auto_schema
 
 
 class SearchPeopleViewSet(GenericViewSet):
+    @swagger_auto_schema(
+        operation_description='Search for people in the local catalog.',
+        manual_parameters=[openapi.Parameter('query', openapi.IN_QUERY, type=openapi.TYPE_STRING)],
+        responses={200: openapi.Response('OK')},
+    )
+    def list(self, request, *args, **kwargs):
+        return Response(get_local_people_search_results(request, request.query_params.get('query', '').strip()))
+
     @swagger_auto_schema(
         operation_description='Search for people using the TMDB API.',
         manual_parameters=[

@@ -1,7 +1,7 @@
 import {useCallback, useEffect, useMemo} from 'react';
 import {skipToken} from '@reduxjs/toolkit/query';
 import {FormProvider, useForm} from 'react-hook-form';
-import {LuSearch} from 'react-icons/lu';
+import {LuArrowRight, LuSearch} from 'react-icons/lu';
 import LoadingOverlay from 'ui/LoadingOverlay/LoadingOverlay';
 import {Button} from 'ui/form';
 import Pagination from 'ui/Pagination/Pagination';
@@ -9,7 +9,7 @@ import {getApiErrorStatus} from 'application/api';
 import {useBem, useSelector} from 'application/hooks';
 import {getUser} from 'reducers/auth';
 import RequestState from 'ui/RequestState/RequestState';
-import {useNavigate, useSearchParams} from 'react-router';
+import {Link, useNavigate, useSearchParams} from 'react-router';
 import useWindowDimensions from '../../hooks/useWindowDimensions';
 import CategoriesTab from '../../shared/CategoriesTab';
 import GameCards from './views/GameCards';
@@ -27,7 +27,7 @@ import {
 	useSearchCatalogQuery,
 	useSearchPlatformsQuery,
 } from './searchApi';
-import type {TSearchRequest} from './searchApi';
+import type {TSearchRequest, TSearchResult} from './searchApi';
 import {
 	EMPTY_MEDIA_FILTERS,
 	getMediaFilterEntries,
@@ -36,10 +36,13 @@ import {
 	readMediaFilters,
 } from './views/mediaSearchFilters';
 import {
+	CATALOG_SEARCH_CATEGORIES,
 	DEFAULT_GAME_TYPE_IDS,
 	DEFAULT_PLATFORM_IDS,
 	GAME_TYPE_OPTIONS,
 	SEARCH_CATEGORIES,
+	SEARCH_CATEGORY_SLUGS,
+	TCatalogSearchCategory,
 	TGameTypeId,
 	TSearchCategory,
 } from './views/searchTypes';
@@ -47,6 +50,7 @@ import './search-page.scss';
 
 const GAME_TYPES_STORAGE_KEY = 'search.gameTypes';
 const PLATFORMS_STORAGE_KEY = 'search.platforms';
+const PREVIEW_SIZE = 8;
 
 interface ISearchFormValues {
 	query: string;
@@ -57,20 +61,8 @@ interface ISearchFormValues {
 	mediaFilters: IMediaSearchFilters;
 }
 
-const CATEGORY_SLUGS: Record<TSearchCategory, string> = {
-	Игры: 'games',
-	Фильмы: 'movies',
-	Сериалы: 'shows',
-	Люди: 'people',
-	Пользователи: 'users',
-};
-
-const CATEGORY_BY_SLUG = SEARCH_CATEGORIES.reduce((acc, category) => {
-	acc[CATEGORY_SLUGS[category]] = category;
-	return acc;
-}, {} as Record<string, TSearchCategory>);
-
 const CATEGORY_LOADING_TEXT: Record<TSearchCategory, string> = {
+	Все: 'Ищем по всем категориям...',
 	Игры: 'Ищем игры...',
 	Фильмы: 'Ищем фильмы...',
 	Сериалы: 'Ищем сериалы...',
@@ -101,7 +93,7 @@ function getCategory(value: unknown): TSearchCategory {
 
 function getCategoryBySlug(value: unknown): TSearchCategory {
 	const normalizedValue = normalizeQuery(value).toLowerCase();
-	return CATEGORY_BY_SLUG[normalizedValue] || getCategory(value);
+	return SEARCH_CATEGORIES.find(category => SEARCH_CATEGORY_SLUGS[category] === normalizedValue) || getCategory(value);
 }
 
 function getPage(value: unknown): number {
@@ -288,10 +280,10 @@ function buildSearchUrl(values: ISearchFormValues): string {
 	if (query) {
 		params.set('query', query);
 	}
-	if (query || activeCategory !== SEARCH_CATEGORIES[0]) {
-		params.set('category', CATEGORY_SLUGS[activeCategory]);
+	if (activeCategory !== 'Все') {
+		params.set('category', SEARCH_CATEGORY_SLUGS[activeCategory]);
 	}
-	if ((query || isMediaSearchCategory(activeCategory)) && page > 1) {
+	if (activeCategory !== 'Все' && (query || isMediaSearchCategory(activeCategory)) && page > 1) {
 		params.set('page', String(isMediaSearchCategory(activeCategory) ? Math.min(page, TMDB_MAX_PAGES) : page));
 	}
 	if (isMediaSearchCategory(activeCategory)) {
@@ -310,7 +302,10 @@ function buildSearchUrl(values: ISearchFormValues): string {
 	return queryString ? `/search?${queryString}` : '/search';
 }
 
-function toSearchRequest({activeCategory: category, query, page, gameTypes, platformIds, mediaFilters}: ISearchFormValues): TSearchRequest {
+function toSearchRequest(
+	category: TCatalogSearchCategory,
+	{query, page, gameTypes, platformIds, mediaFilters}: ISearchFormValues,
+): TSearchRequest {
 	if (category === 'Игры') {
 		return {category, query, page, gameTypes, platformIds};
 	}
@@ -318,6 +313,59 @@ function toSearchRequest({activeCategory: category, query, page, gameTypes, plat
 		return {category, query, page, filters: Object.fromEntries(getMediaFilterEntries(mediaFilters, Boolean(query)))};
 	}
 	return {category, query, page};
+}
+
+function renderCategoryCards(result: TSearchResult, limit?: number) {
+	switch (result.category) {
+		case 'Игры':
+			return <GameCards games={result.items.slice(0, limit)} />;
+		case 'Фильмы':
+			return <MovieCards movies={result.items.slice(0, limit)} />;
+		case 'Сериалы':
+			return <ShowCards shows={result.items.slice(0, limit)} />;
+		case 'Люди':
+			return <PersonCards people={result.items.slice(0, limit)} />;
+		case 'Пользователи':
+			return <UserCards users={result.items.slice(0, limit)} />;
+	}
+}
+
+function SearchPreview({values, category, isAuthenticated}: {
+	values: ISearchFormValues;
+	category: TCatalogSearchCategory;
+	isAuthenticated: boolean;
+}) {
+	const bem = useBem('search-page');
+	const categoryValues = {...values, activeCategory: category, page: 1, mediaFilters: EMPTY_MEDIA_FILTERS};
+	const {currentData: result, error, isFetching, refetch} = useSearchCatalogQuery(
+		toSearchRequest(category, categoryValues),
+		{refetchOnMountOrArgChange: isAuthenticated},
+	);
+
+	if (result?.items.length === 0 && !error) {
+		return null;
+	}
+
+	return (
+		<section className={bem.element('preview')} aria-label={category}>
+			<h2 className={bem.element('preview-title')}>
+				<Link
+					className={bem.element('preview-link')}
+					to={buildSearchUrl(categoryValues)}
+					aria-label={`${category} — полный поиск`}
+				>
+					{category} <LuArrowRight aria-hidden='true' />
+				</Link>
+			</h2>
+			{error && !isFetching ? (
+				<RequestState status='error' message={getSearchErrorText(error)} onRetry={() => void refetch()} />
+			) : result ? (
+				renderCategoryCards(result, PREVIEW_SIZE)
+			) : (
+				<RequestState status='loading' message={CATEGORY_LOADING_TEXT[category]} />
+			)}
+		</section>
+	);
 }
 
 function SearchPage() {
@@ -363,7 +411,7 @@ function SearchPage() {
 	}), [activeCategory, currentPage, queryFromRoute, selectedGameTypes, selectedPlatformIds, mediaFilters]);
 
 	const {currentData: result, error, isFetching, refetch} = useSearchCatalogQuery(
-		hasSearch ? toSearchRequest(searchValues) : skipToken,
+		hasSearch && activeCategory !== 'Все' ? toSearchRequest(activeCategory, searchValues) : skipToken,
 		{refetchOnMountOrArgChange: isAuthenticated},
 	);
 	const {currentData: platforms = DEFAULT_SEARCH_PLATFORMS} = useSearchPlatformsQuery(
@@ -425,26 +473,30 @@ function SearchPage() {
 			);
 		}
 
+		if (activeCategory === 'Все') {
+			return (
+				<>
+					<div className={bem.element('overview')}>
+						{CATALOG_SEARCH_CATEGORIES.map(category => (
+							<SearchPreview key={category} values={searchValues} category={category} isAuthenticated={isAuthenticated} />
+						))}
+					</div>
+					<p className={bem(bem.element('empty-state'), bem.element('overview-empty'))} role='status'>
+						Ничего не найдено
+					</p>
+				</>
+			);
+		}
+
 		if (error && !isFetching) {
 			return (
 				<RequestState status='error' message={getSearchErrorText(error)} onRetry={() => void refetch()} />
 			);
 		}
 
-		switch (result?.category) {
-			case 'Игры':
-				return <GameCards games={result.items} />;
-			case 'Фильмы':
-				return <MovieCards movies={result.items} />;
-			case 'Сериалы':
-				return <ShowCards shows={result.items} />;
-			case 'Люди':
-				return <PersonCards people={result.items} />;
-			case 'Пользователи':
-				return <UserCards users={result.items} />;
-			default:
-				return <RequestState status='loading' message={CATEGORY_LOADING_TEXT[activeCategory]} />;
-		}
+		return result
+			? renderCategoryCards(result)
+			: <RequestState status='loading' message={CATEGORY_LOADING_TEXT[activeCategory]} />;
 	};
 
 	const total = result?.total || 0;
@@ -475,31 +527,6 @@ function SearchPage() {
 						</div>
 						<Button type='submit' className={bem.element('submit')}>Найти</Button>
 					</form>
-					{activeCategory === 'Игры' && (
-						<FormProvider {...form}>
-							<GameFilters
-								platforms={platforms}
-								selectedPlatformIds={selectedPlatformIds}
-								selectedTypeIds={selectedGameTypes}
-								onPlatformChange={changePlatforms}
-								onTypeChange={changeGameType}
-							/>
-						</FormProvider>
-					)}
-					{isMediaSearchCategory(activeCategory) && (
-						<MediaFilters
-							key={activeCategory}
-							category={activeCategory}
-							hasTitleQuery={Boolean(queryFromRoute)}
-							filters={mediaFilters}
-							onChange={filters => navigateToSearch({
-								...searchValues,
-								page: 1,
-								mediaFilters: readMediaFilters(filters),
-							})}
-							onBrowse={() => submitQuery('')}
-						/>
-					)}
 				</header>
 
 				<CategoriesTab
@@ -521,6 +548,31 @@ function SearchPage() {
 					}}
 				>
 					<div className={bem.element('results')}>
+						{activeCategory === 'Игры' && (
+							<FormProvider {...form}>
+								<GameFilters
+									platforms={platforms}
+									selectedPlatformIds={selectedPlatformIds}
+									selectedTypeIds={selectedGameTypes}
+									onPlatformChange={changePlatforms}
+									onTypeChange={changeGameType}
+								/>
+							</FormProvider>
+						)}
+						{isMediaCategory && (
+							<MediaFilters
+								key={activeCategory}
+								category={activeCategory}
+								hasTitleQuery={Boolean(queryFromRoute)}
+								filters={mediaFilters}
+								onChange={filters => navigateToSearch({
+									...searchValues,
+									page: 1,
+									mediaFilters: readMediaFilters(filters),
+								})}
+								onBrowse={() => submitQuery('')}
+							/>
+						)}
 						<LoadingOverlay
 							active={isFetching && Boolean(result)}
 							spinner

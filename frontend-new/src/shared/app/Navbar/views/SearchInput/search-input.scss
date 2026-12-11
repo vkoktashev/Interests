@@ -175,19 +175,39 @@
     }
 
     &__section-title {
+        margin: 0;
+        font-size: 0.8125rem;
+        font-weight: 600;
+    }
+
+    &__section-link:any-link {
         display: flex;
         align-items: center;
         gap: 7px;
-        margin: 0;
-        padding: 10px 8px 4px;
-        color: colors.$newText2;
-        font-size: 0.8125rem;
-        font-weight: 600;
+        min-height: 34px;
+        padding: 4px 8px;
+        border-radius: 8px;
+        color: colors.$accentText;
 
         svg {
+            flex-shrink: 0;
             width: 15px;
             height: 15px;
         }
+
+        &:hover,
+        &:focus-visible {
+            background: colors.alpha(colors.$newAccent2, 0.14);
+        }
+
+        &:focus-visible {
+            outline: 2px solid colors.$newAccent2;
+            outline-offset: -2px;
+        }
+    }
+
+    &__section-arrow {
+        margin-left: auto;
     }
 
     &__hint {
@@ -335,6 +355,10 @@
 
     &__form_mobile &__hint {
         min-height: 58px;
+    }
+
+    &__form_mobile &__section-link {
+        min-height: 44px;
     }
 
     &__form_mobile &__hint-title {

@@ -1,9 +1,11 @@
+from django.db.models import Case, F, Q, When
+
 from movies.models import Movie, UserMovie
 from people.functions import get_tmdb_person_movie_credits, get_tmdb_person_tv_credits
-from people.models import UserPerson
+from people.models import Person, UserPerson
 from proxy.functions import get_proxy_url
 from shows.models import Show, UserShow
-from utils.constants import TMDB_POSTER_PREVIEW_PATH_PREFIX
+from utils.constants import DEFAULT_PAGE_SIZE, TMDB_POSTER_PATH_PREFIX, TMDB_POSTER_PREVIEW_PATH_PREFIX
 
 
 MOVIE_CREW_ROLES_BY_JOB = {
@@ -61,6 +63,32 @@ def get_person_payload(person, request):
         'movies': movies,
         'shows': shows,
     }
+
+
+def get_local_people_search_results(request, query):
+    if not query:
+        return []
+
+    people = Person.objects.filter(
+        Q(name__icontains=query) | Q(tmdb_also_known_as__icontains=query),
+    ).order_by(
+        Case(When(name__iexact=query, then=0), default=1),
+        F('tmdb_popularity').desc(nulls_last=True),
+        'id',
+    ).values(
+        'id', 'name', 'tmdb_profile_path',
+    )[:DEFAULT_PAGE_SIZE]
+
+    return [
+        {
+            'id': person['id'],
+            'name': person['name'],
+            'profile_path': get_proxy_url(request, person['tmdb_profile_path'].replace(
+                TMDB_POSTER_PATH_PREFIX, TMDB_POSTER_PREVIEW_PATH_PREFIX, 1,
+            )),
+        }
+        for person in people
+    ]
 
 
 def get_people_search_payload(people, total_results, request):

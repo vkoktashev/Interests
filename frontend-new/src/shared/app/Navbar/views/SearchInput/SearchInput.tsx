@@ -1,23 +1,40 @@
 import React, {useEffect, useId, useRef, useState} from 'react';
 import {skipToken} from '@reduxjs/toolkit/query';
 import {LuArrowLeft, LuArrowRight, LuDatabase, LuSearch, LuX} from 'react-icons/lu';
-import {MdLiveTv, MdLocalMovies, MdVideogameAsset} from 'react-icons/md';
+import {MdLiveTv, MdLocalMovies, MdPerson, MdVideogameAsset} from 'react-icons/md';
+import type {IconType} from 'react-icons';
 import {Link} from 'react-router';
 
 import {useBem, useSelector} from 'application/hooks';
 import useDebouncedValue from 'hooks/useDebouncedValue';
 import {getUser} from 'reducers/auth';
-import {useGoToRoute} from 'routing/navigation';
-import {ROUTE_SEARCH} from 'routing/paths';
+import {getRouteHref, useGoToRoute} from 'routing/navigation';
+import {ROUTE_PERSON, ROUTE_SEARCH} from 'routing/paths';
+import {SEARCH_CATEGORY_SLUGS} from 'routes/SearchPage/views/searchTypes';
+import type {TCatalogSearchCategory} from 'routes/SearchPage/views/searchTypes';
 
 import StatusBadge from '../../../../StatusBadge';
 import {getGameReleaseStatusBadge, getUserStatusBadge} from '../../../../mediaStatus';
-import {useQuickSearchQuery} from './quickSearchApi';
+import type {IMediaStatusBadge} from '../../../../mediaStatus';
+import {useQuickPeopleSearchQuery, useQuickSearchQuery} from './quickSearchApi';
 import type {IQuickSearchHints} from './quickSearchApi';
 import './search-input.scss';
 
 interface ISearchInputProps {
 	isMobile: boolean;
+}
+
+interface IQuickSearchSection {
+	title: TCatalogSearchCategory;
+	Icon: IconType;
+	items: {
+		href: string;
+		title: string;
+		poster?: string;
+		year?: string;
+		status?: IMediaStatusBadge;
+		releaseStatus?: IMediaStatusBadge;
+	}[];
 }
 
 const DEBOUNCE_MS = 260;
@@ -47,7 +64,8 @@ export function SearchInput({isMobile}: ISearchInputProps) {
 		queryArg,
 		{refetchOnMountOrArgChange: isAuthenticated},
 	);
-	const isLoading = Boolean(normalizedQuery && (isDebouncing || isFetching));
+	const {currentData: people = [], isFetching: isFetchingPeople, isError: isPeopleError} = useQuickPeopleSearchQuery(queryArg);
+	const isLoading = isDebouncing || isFetching || isFetchingPeople;
 	const visibleLimit = isMobile ? 3 : 5;
 
 	useEffect(() => {
@@ -82,9 +100,9 @@ export function SearchInput({isMobile}: ISearchInputProps) {
 		};
 	}, [isOpen]);
 
-	const sections = [
+	const sections: IQuickSearchSection[] = [
 		{
-			title: 'Игры',
+			title: 'Игры' as const,
 			Icon: MdVideogameAsset,
 			items: hints.games.slice(0, visibleLimit).map(hint => ({
 				href: `/game/${hint.slug}`,
@@ -110,6 +128,15 @@ export function SearchInput({isMobile}: ISearchInputProps) {
 				releaseStatus: null,
 			})),
 		})),
+		{
+			title: 'Люди' as const,
+			Icon: MdPerson,
+			items: people.slice(0, visibleLimit).map(person => ({
+				href: getRouteHref(ROUTE_PERSON, {personId: person.id}),
+				title: person.name,
+				poster: person.profile_path,
+			})),
+		},
 	].filter(section => section.items.length > 0);
 
 	const openMobileSearch = () => {
@@ -131,6 +158,12 @@ export function SearchInput({isMobile}: ISearchInputProps) {
 		closeSearch();
 	};
 
+	const handleResultLinkClick = (event: React.MouseEvent<HTMLAnchorElement>) => {
+		if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+			finishSearch();
+		}
+	};
+
 	const handleKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
 		if (event.nativeEvent.isComposing) {
 			return;
@@ -144,7 +177,7 @@ export function SearchInput({isMobile}: ISearchInputProps) {
 		if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') {
 			return;
 		}
-		const links = Array.from(resultsRef.current?.querySelectorAll('a') ?? []);
+		const links = Array.from(resultsRef.current?.querySelectorAll<HTMLAnchorElement>('li > a') ?? []);
 		const focusedLink = links.findIndex(link => link === event.target);
 		if (event.target !== inputRef.current && focusedLink === -1) {
 			return;
@@ -190,9 +223,9 @@ export function SearchInput({isMobile}: ISearchInputProps) {
 					autoCorrect='off'
 					autoCapitalize='none'
 					spellCheck={false}
-					aria-label='Название игры, фильма или сериала'
+					aria-label='Название или имя'
 					aria-describedby={isOpen ? `${searchId}-scope` : undefined}
-					placeholder='Игра, фильм или сериал'
+					placeholder='Название или имя'
 					className={bem.element('input')}
 					value={query}
 					onFocus={() => setIsOpen(true)}
@@ -232,9 +265,9 @@ export function SearchInput({isMobile}: ISearchInputProps) {
 					</div>
 					{normalizedQuery && (
 						<div ref={resultsRef} className={bem.element('results')}>
-							{(isLoading || isError || sections.length === 0) && (
+							{sections.length === 0 && (
 								<p role='status' className={bem.element('message')}>
-									{isLoading ? 'Ищем в локальной базе…' : isError
+									{isLoading ? 'Ищем в локальной базе…' : isError || isPeopleError
 										? 'Не удалось загрузить подсказки.'
 										: 'В локальной базе ничего не найдено.'}
 								</p>
@@ -242,8 +275,17 @@ export function SearchInput({isMobile}: ISearchInputProps) {
 							{sections.map(({title, Icon, items}) => (
 								<section key={title} className={bem.element('section')} aria-label={title}>
 									<h3 className={bem.element('section-title')}>
-										<Icon aria-hidden='true' />
-										{title}
+										<Link
+											to={getRouteHref(ROUTE_SEARCH, {query: normalizedQuery, category: SEARCH_CATEGORY_SLUGS[title]}, true)}
+											className={bem.element('section-link')}
+											aria-label={`${title} — полный поиск`}
+											onKeyDown={handleKeyDown}
+											onClick={handleResultLinkClick}
+										>
+											<Icon aria-hidden='true' />
+											{title}
+											<LuArrowRight className={bem.element('section-arrow')} aria-hidden='true' />
+										</Link>
 									</h3>
 									<ul>
 										{items.map(item => (
@@ -252,11 +294,7 @@ export function SearchInput({isMobile}: ISearchInputProps) {
 													to={item.href}
 													className={bem.element('hint')}
 													onKeyDown={handleKeyDown}
-													onClick={event => {
-														if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
-															finishSearch();
-														}
-													}}
+													onClick={handleResultLinkClick}
 												>
 													<span className={bem.element('cover')} aria-hidden='true'>
 														<Icon />
