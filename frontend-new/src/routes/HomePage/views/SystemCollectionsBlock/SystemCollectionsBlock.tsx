@@ -1,6 +1,9 @@
 import {useEditorialCollectionsQuery} from 'api/collectionsApi';
-import React from 'react';
+import {LuArrowRight} from 'react-icons/lu';
+import {Link} from 'react-router';
 import {useBem} from 'application/hooks';
+import {getRouteHref} from 'routing/navigation';
+import {ROUTE_EDITORIAL_COLLECTIONS} from 'routing/paths';
 import CollectionCard from '../../../../shared/CollectionCard/CollectionCard';
 import './system-collections-block.scss';
 
@@ -10,13 +13,13 @@ function SystemCollectionsBlock() {
 	const collections = data || [];
 
 	return (
-		<section className={bem.element('section', {collections: true})}>
-			<div className={bem.element('collections-head')}>
+		<section className={bem.element('section')}>
+			<header className={bem.element('section-head')}>
 				<h2 className={bem.element('section-title')}>Подборки редакции</h2>
-				<a className={bem.element('trending-note', {cta: true})} href='/editorial-collections'>
-					Все подборки
-				</a>
-			</div>
+				<Link className={bem.element('section-link')} to={getRouteHref(ROUTE_EDITORIAL_COLLECTIONS)}>
+					Все подборки <LuArrowRight aria-hidden='true' />
+				</Link>
+			</header>
 			{isLoading && !data ? (
 				<div className={bem.element('trending-empty')} role='status'>Загрузка подборок...</div>
 			) : isError ? (

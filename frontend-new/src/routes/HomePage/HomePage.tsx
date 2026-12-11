@@ -1,22 +1,43 @@
-import React from "react";
-import "./home-page.scss";
-import {useBem, useSelector} from 'application/hooks';
+import {LuArrowRight, LuCompass, LuLibrary, LuListChecks} from 'react-icons/lu';
+import {Link} from 'react-router';
+
+import {useBem, useDispatch, useSelector} from 'application/hooks';
 import {openModal} from 'reducers/dialogs';
 import LoginForm from '../../modals/LoginForm';
 import {getUser} from 'reducers/auth';
+import {getRouteHref} from 'routing/navigation';
 import {ROUTE_FAQ, ROUTE_SEARCH, ROUTE_USER} from 'routing/paths';
-import {Button} from 'ui/form';
-import NextReleaseCard from './views/NextReleaseCard/NextReleaseCard';
+import UpcomingReleasesCard from './views/UpcomingReleasesCard/UpcomingReleasesCard';
 import UnwatchedCard from './views/UnwatchedCard/UnwatchedCard';
 import TrendingBlock from './views/TrendingBlock/TrendingBlock';
 import CommunityPicksBlock from './views/CommunityPicksBlock/CommunityPicksBlock';
 import SystemCollectionsBlock from './views/SystemCollectionsBlock/SystemCollectionsBlock';
+import './home-page.scss';
+
+const GUIDE_ITEMS = [
+	{
+		Icon: LuLibrary,
+		title: 'Собирайте списки',
+		text: 'Добавляйте фильмы, сериалы и игры в планы или сразу отмечайте, что уже посмотрели и прошли.',
+	},
+	{
+		Icon: LuListChecks,
+		title: 'Отмечайте прогресс',
+		text: 'Учитывайте время в играх и отмечайте просмотренные серии. Ставьте оценки и оставляйте отзывы.',
+	},
+	{
+		Icon: LuCompass,
+		title: 'Выбирайте, что дальше',
+		text: 'Сверяйтесь с календарём релизов и смотрите, что понравилось друзьям.',
+	},
+];
 
 /**
  * Основная страница приложения
  */
 export function HomePage() {
 	const bem = useBem('home-page');
+	const dispatch = useDispatch();
 
 	const user = useSelector(getUser);
 	const loggedIn = !!user?.id;
@@ -24,59 +45,52 @@ export function HomePage() {
 	return (
 		<div className={bem.block()}>
 			<section className={bem.element('hero')}>
-				<div className={bem.element('hero-content')}>
-					<h1 className={bem.element('title')}>Соберите всё, что вам интересно, в одном месте.</h1>
+				<div>
+					<h1 className={bem.element('title')}>Персональная медиатека</h1>
 					<p className={bem.element('subtitle')}>
-						Фильмы, сериалы и игры — без разрозненных заметок. Interests
-						объединяет списки, оценки, отзывы и друзей, чтобы вы видели свою
-						медиажизнь как на ладони.
+						Сохраняйте фильмы, сериалы и игры на потом, отмечайте прогресс и следите за релизами.
 					</p>
-					<div className={bem.element('quick')}>
-						<div className={bem.element('quick-item')}>Персональные списки</div>
-						<div className={bem.element('quick-item')}>Умная статистика</div>
-						<div className={bem.element('quick-item')}>Активность друзей</div>
+					<div className={bem.element('hero-actions')}>
+						<Link to={getRouteHref(ROUTE_SEARCH)} className={bem.element('hero-action', {primary: true})}>
+							Открыть поиск <LuArrowRight aria-hidden='true' />
+						</Link>
+						{loggedIn ? (
+							<Link to={getRouteHref(ROUTE_USER, {userId: user.id})} className={bem.element('hero-action')}>
+								Мои списки
+							</Link>
+						) : (
+							<button type='button' className={bem.element('hero-action')} onClick={() => dispatch(openModal(LoginForm, {}))}>
+								Войти
+							</button>
+						)}
 					</div>
+					{loggedIn && <UnwatchedCard />}
 				</div>
-				<div className={bem.element('hero-art')}>
-					<NextReleaseCard loggedIn={loggedIn} />
-					<UnwatchedCard loggedIn={loggedIn} />
-				</div>
+				<UpcomingReleasesCard loggedIn={loggedIn} />
 			</section>
 
 			<SystemCollectionsBlock />
 			<TrendingBlock />
 			<CommunityPicksBlock />
 
-			<section className={bem.element('section')}>
-				<h2 className={bem.element('section-title')}>Как устроен Interests</h2>
-				<div className={bem.element('feature-grid')}>
-					<div className={bem.element('feature', {wide: true})}>
-						<h3 className={bem.element('feature-title')}>FAQ и описание</h3>
-						<p className={bem.element('feature-text')}>
-							Вынесли подробное описание возможностей, статусов, прогресса и логики работы
-							в отдельную страницу, чтобы главная оставалась компактной.
-						</p>
-						<div className={bem.element('feature-actions')}>
-							<Button toRoute={ROUTE_FAQ} className={bem.element('button', {ghost: true})}>
-								Открыть FAQ
-							</Button>
-						</div>
-					</div>
-					<div className={bem.element('feature')}>
-						<h3 className={bem.element('feature-title')}>Что внутри FAQ</h3>
-						<p className={bem.element('feature-text')}>
-							Зачем нужен сервис, как работают статусы, как считать прогресс, зачем
-							подписываться на друзей и как пользоваться календарём релизов.
-						</p>
-					</div>
-					<div className={bem.element('feature')}>
-						<h3 className={bem.element('feature-title')}>Быстрый старт</h3>
-						<p className={bem.element('feature-text')}>
-							Если хотите без чтения, просто начните с поиска и добавьте первый фильм,
-							сериал или игру в свой список.
-						</p>
-					</div>
-				</div>
+			<section className={bem.element('section', {guide: true})} aria-labelledby='home-guide-title'>
+				<header className={bem.element('section-head')}>
+					<h2 className={bem.element('section-title')} id='home-guide-title'>Как устроен Interests</h2>
+					<Link className={bem.element('section-link')} to={getRouteHref(ROUTE_FAQ)}>
+						Открыть справку <LuArrowRight aria-hidden='true' />
+					</Link>
+				</header>
+				<ul className={bem.element('guide-list')}>
+					{GUIDE_ITEMS.map(({Icon, title, text}) => (
+						<li key={title} className={bem.element('guide-item')}>
+							<span className={bem.element('guide-icon')} aria-hidden='true'><Icon /></span>
+							<div>
+								<h3>{title}</h3>
+								<p>{text}</p>
+							</div>
+						</li>
+					))}
+				</ul>
 			</section>
 		</div>
 	);

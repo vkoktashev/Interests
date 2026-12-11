@@ -1,7 +1,178 @@
-@use "../HomePage/home-page";
+@use "style/breakpoints";
+@use "style/colors";
+@use "style/mixins";
+@use "style/project-fonts" as fonts;
 
 .faq-page {
-    .home-page__section:first-child {
-        margin-top: 0;
+    @include mixins.default-page;
+    --faq-divider: #{colors.alpha(colors.$ink, 0.13)};
+
+    max-width: 66rem;
+    min-width: 0;
+    padding: clamp(1.25rem, 3vw, 2.5rem);
+
+    &__header {
+        padding-bottom: 1.1rem;
+        border-bottom: 1px solid var(--faq-divider);
+    }
+
+    &__title {
+        @include fonts.headline3;
+        font-size: clamp(2rem, 3.4vw, 3.25rem);
+        font-weight: 700;
+        line-height: 1.12;
+        letter-spacing: -0.02em;
+    }
+
+    &__layout {
+        display: grid;
+        grid-template-columns: minmax(9rem, 0.29fr) minmax(0, 1fr);
+        align-items: start;
+        gap: clamp(1.25rem, 3vw, 2.75rem);
+        margin-top: 1.55rem;
+    }
+
+    &__nav {
+        position: sticky;
+        top: 5.25rem;
+        min-width: 0;
+
+        ul {
+            display: grid;
+            margin-top: 0.4rem;
+        }
+
+        a:any-link {
+            display: flex;
+            align-items: center;
+            min-height: 40px;
+            padding: 0.25rem 0;
+            color: colors.$accentText;
+            font-size: 0.9rem;
+            line-height: 1.35;
+            overflow-wrap: anywhere;
+
+            &:hover {
+                text-decoration: underline;
+            }
+        }
+    }
+
+    &__nav-title {
+        color: colors.$newText2;
+        font-size: 0.875rem;
+        font-weight: 600;
+    }
+
+    &__topics {
+        display: grid;
+        gap: 1.8rem;
+        min-width: 0;
+    }
+
+    &__topic {
+        margin: 0;
+        scroll-margin-top: 5.25rem;
+    }
+
+    &__topic-title {
+        @include fonts.headline6;
+        margin-bottom: 0.6rem;
+        font-size: clamp(1.25rem, 2vw, 1.5rem);
+        line-height: 1.25;
+    }
+
+    &__topic:target &__topic-title {
+        color: colors.$accentText;
+    }
+
+    &__item {
+        border-top: 1px solid var(--faq-divider);
+
+        &:last-child {
+            border-bottom: 1px solid var(--faq-divider);
+        }
+    }
+
+    &__question {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.9rem;
+        min-height: 52px;
+        padding: 0.55rem 0.15rem;
+        color: colors.$newText3;
+        font-size: 0.975rem;
+        font-weight: 600;
+        line-height: 1.4;
+        list-style: none;
+        cursor: pointer;
+
+        &:hover {
+            color: colors.$accentText;
+        }
+
+        &::-webkit-details-marker {
+            display: none;
+        }
+    }
+
+    &__chevron {
+        flex: 0 0 16px;
+        height: 16px;
+        color: colors.$newText2;
+    }
+
+    &__item[open] &__chevron {
+        transform: rotate(180deg);
+    }
+
+    &__answer {
+        max-width: 66ch;
+        padding: 0 1.5rem 1rem 0.15rem;
+        color: colors.$newText2;
+        font-size: 0.9375rem;
+        line-height: 1.6;
+
+        a:any-link {
+            color: colors.$accentText;
+            text-decoration: underline;
+            text-underline-offset: 0.18em;
+        }
+
+        a:hover {
+            color: colors.$newText3;
+        }
+    }
+
+    a:focus-visible,
+    summary:focus-visible {
+        outline: 2px solid colors.$newAccent2;
+        outline-offset: -2px;
+    }
+
+    @media (max-width: breakpoints.$tablet-width) {
+        padding: clamp(1rem, 3vw, 1.75rem);
+
+        &__layout {
+            grid-template-columns: minmax(0, 1fr);
+            gap: 1.4rem;
+            margin-top: 1rem;
+        }
+
+        &__nav {
+            position: static;
+
+            ul {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                column-gap: 0.9rem;
+            }
+        }
+    }
+
+    @media (max-width: breakpoints.$mobile-width) {
+        &__question {
+            min-height: 48px;
+        }
     }
 }

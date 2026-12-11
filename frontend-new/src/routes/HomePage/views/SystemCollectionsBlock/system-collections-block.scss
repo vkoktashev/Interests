@@ -1,32 +1,49 @@
 @use "style/breakpoints";
-
-.home-page .home-page__section_collections {
-    padding: 1.5rem;
-    margin-bottom: 2rem;
-
-    .home-page__collections-head {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        flex-wrap: wrap;
-        gap: 0.75rem;
-        margin-bottom: 1rem;
-    }
-
-    .home-page__section-title {
-        margin-bottom: 0;
-    }
-
-    @media (max-width: breakpoints.$mobile-width) {
-        padding: 1rem;
-        margin-bottom: 1.5rem;
-    }
-}
+@use "style/colors";
 
 .home-page__collections-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
     gap: 1rem;
+
+    .profile-collections__card {
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        transition: none;
+
+        &:hover {
+            background: transparent;
+            box-shadow: none;
+            transform: none;
+
+            .profile-collections__title {
+                color: colors.$accentText;
+            }
+        }
+    }
+
+    .profile-collections__covers {
+        gap: 3px;
+        padding: 0;
+        border-radius: 6px;
+        background: colors.$surfacePanel;
+    }
+
+    .profile-collections__cover {
+        border-radius: 0;
+        box-shadow: none;
+    }
+
+    .profile-collections__card-body {
+        padding: 0.55rem 0 0;
+    }
+
+    .profile-collections__title {
+        font-size: 1.05rem;
+        font-weight: 650;
+        line-height: 1.3;
+    }
 
     @media (max-width: breakpoints.$mobile-width) {
         grid-template-columns: minmax(0, 1fr);

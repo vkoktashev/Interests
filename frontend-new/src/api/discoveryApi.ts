@@ -44,7 +44,7 @@ const discoveryApi = appApi.injectEndpoints({
             query: () => ({url: '/shows/show/unwatched_episodes/'}),
             providesTags: ['Unwatched'],
         }),
-        trending: build.query<ITmdbMediaCardItem[], 'movie' | 'show'>({
+        trending: build.query<ITmdbMediaCardItem[], TMedia>({
             query: type => ({url: `/${MEDIA_COLLECTIONS[type]}/trending/`}),
             transformResponse: (response: {results?: ITmdbMediaCardItem[],} | null) =>
                 Array.isArray(response?.results) ? response.results : [],
