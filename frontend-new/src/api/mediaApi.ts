@@ -21,6 +21,7 @@ export interface IMediaTarget {
 interface IMediaUpdate {
     target: IMediaTarget,
     update: Record<string, unknown>,
+    updatesUnwatchedCache?: boolean,
     action?: 'episodes' | 'complete' | 'track',
 }
 
@@ -77,7 +78,7 @@ export const mediaApi = appApi.injectEndpoints({
                 method: 'PUT',
                 body: update,
             }),
-            invalidatesTags: (_result, error, {target: {type, id}}) => error ? [] : [
+            invalidatesTags: (_result, error, {target: {type, id}, updatesUnwatchedCache}) => error ? [] : [
                 {type: 'MediaTracking', id: `${type}:${id}`},
                 ...(type === 'person' ? [{type: 'Media' as const, id: `${type}:${id}`}] : []),
                 ...(type === 'movie' || type === 'show' ? [{type: 'Media' as const, id: 'people'}] : []),
@@ -85,7 +86,7 @@ export const mediaApi = appApi.injectEndpoints({
                 {type: 'ProfileList', id: 'people'},
                 'UserProfile', 'UserFeed', 'FriendsFeed', 'ProfileStatistics',
                 'SearchCatalog', 'QuickSearch', 'Collection', 'CollectionLists',
-                'Calendar', ...(type === 'show' ? ['Unwatched' as const] : []),
+                'Calendar', ...(type === 'show' && !updatesUnwatchedCache ? ['Unwatched' as const] : []),
             ],
         }),
     }),

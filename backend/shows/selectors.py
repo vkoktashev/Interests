@@ -297,19 +297,25 @@ def get_unwatched_episodes_payload(user, request):
         tmdb_release_date__lte=datetime.today().date(),
     ).exclude(tmdb_season__tmdb_season_number=0)
 
-    progress_by_show_id = {
-        row['tmdb_season__tmdb_show_id']: row
-        for row in available_episodes
-        .values('tmdb_season__tmdb_show_id')
-        .annotate(
-            total_episodes_count=Count('id', distinct=True),
-            watched_episodes_count=Count(
-                'id',
-                filter=Q(userepisode__user=user, userepisode__score__gt=-1),
-                distinct=True,
-            ),
-        )
-    }
+    # Aggregate aired episodes once, including fully watched seasons in the show totals.
+    progress_by_show_id = {}
+    totals_by_season_id = {}
+    for row in available_episodes.values('tmdb_season__tmdb_show_id', 'tmdb_season_id').annotate(
+        total=Count('id', distinct=True),
+        watched=Count(
+            'id',
+            filter=Q(userepisode__user=user, userepisode__score__gt=-1),
+            distinct=True,
+        ),
+    ):
+        totals_by_season_id[row['tmdb_season_id']] = row['total']
+        progress = progress_by_show_id.setdefault(row['tmdb_season__tmdb_show_id'], {
+            'total_episodes_count': 0,
+            'watched_episodes_count': 0,
+        })
+        progress['total_episodes_count'] += row['total']
+        progress['watched_episodes_count'] += row['watched']
+
     episodes = available_episodes.select_related(
         'tmdb_season',
         'tmdb_season__tmdb_show',
@@ -338,6 +344,7 @@ def get_unwatched_episodes_payload(user, request):
         season_info = seasons_info_by_id.get(season.id)
         if season_info is None:
             season_info = dict(SeasonSerializer(season).data)
+            season_info['total_episodes_count'] = totals_by_season_id.get(season.id, 0)
             season_info['episodes'] = []
             seasons_info_by_id[season.id] = season_info
             show_info['seasons'].append(season_info)

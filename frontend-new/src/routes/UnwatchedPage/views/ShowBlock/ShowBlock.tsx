@@ -1,8 +1,8 @@
-import React, {useCallback, useEffect, useMemo, useState} from 'react';
-import classnames from 'classnames';
+import React, {useCallback, useMemo, useState} from 'react';
+import {useWatch, type Control, type UseFormSetValue} from 'react-hook-form';
 import {Link} from 'ui/Link';
 import {useBem} from 'application/hooks';
-import {FaChevronDown, FaRegClock} from 'react-icons/fa';
+import {LuChevronDown, LuClock} from 'react-icons/lu';
 import EpisodeRow from '../EpisodeRow';
 import {ROUTE_SHOW} from 'routing/paths';
 import {ISetEpisodesPayload, IUnwatchedEpisode, IUnwatchedShow} from '../types';
@@ -10,29 +10,25 @@ import pluralizeRu from '../pluralizeRu';
 import formatDuration from '../../../../shared/formatDuration';
 import './show-block.scss';
 
-interface IShowState {
-	label: string;
-	tone: 'active' | 'ended' | 'planned' | 'canceled';
-}
-
 interface IRuntimeInfo {
 	minutes: number;
+	estimated: boolean;
 }
 
-const SHOW_STATES: Record<string, IShowState> = {
-	'Ended': {label: 'Завершился', tone: 'ended'},
-	'Завершился': {label: 'Завершился', tone: 'ended'},
-	'Returning Series': {label: 'Продолжается', tone: 'active'},
-	'Продолжается': {label: 'Продолжается', tone: 'active'},
-	'In Production': {label: 'В производстве', tone: 'active'},
-	'В производстве': {label: 'В производстве', tone: 'active'},
-	'Planned': {label: 'Планируется', tone: 'planned'},
-	'Планируется': {label: 'Планируется', tone: 'planned'},
-	'Pilot': {label: 'Пилот', tone: 'planned'},
-	'Пилот': {label: 'Пилот', tone: 'planned'},
-	'Canceled': {label: 'Отменён', tone: 'canceled'},
-	'Отменен': {label: 'Отменён', tone: 'canceled'},
-	'Отменён': {label: 'Отменён', tone: 'canceled'},
+const SHOW_STATES: Record<string, string> = {
+	'Ended': 'Завершился',
+	'Завершился': 'Завершился',
+	'Returning Series': 'Продолжается',
+	'Продолжается': 'Продолжается',
+	'In Production': 'В производстве',
+	'В производстве': 'В производстве',
+	'Planned': 'Планируется',
+	'Планируется': 'Планируется',
+	'Pilot': 'Пилот',
+	'Пилот': 'Пилот',
+	'Canceled': 'Отменён',
+	'Отменен': 'Отменён',
+	'Отменён': 'Отменён',
 };
 
 function getSeasonStorageKey(showId: number, seasonNumber: number): string {
@@ -76,30 +72,50 @@ function getRuntimeInfo(episodes: IUnwatchedEpisode[], fallbackRuntime: number):
 	}
 
 	return {
+		estimated: episodes.some(episode => !(Number(episode.tmdb_runtime) > 0)),
 		minutes: runtimes.reduce((sum, minutes) => sum + minutes, 0),
 	};
 }
 
+function ProgressTrack({watched, total, selected}: {watched: number; total: number; selected: number}) {
+	const bem = useBem('UnwatchedShow');
+	return (
+		<span className={bem.element('track')} aria-hidden='true'>
+			<span style={{transform: `scaleX(${Math.min(1, (watched + selected) / total)})`}} />
+			<span style={{transform: `scaleX(${watched / total})`}} />
+		</span>
+	);
+}
+
 interface IShowBlockProps {
-	loggedIn: boolean;
+	control: Control<Record<string, boolean>>;
+	setValue: UseFormSetValue<Record<string, boolean>>;
 	show: IUnwatchedShow;
 	setShowEpisodeUserStatus: (showId: string, payload: ISetEpisodesPayload) => Promise<void>;
-	className?: string;
 }
 
 function ShowBlock({
-	loggedIn,
+	control,
+	setValue,
 	show,
 	setShowEpisodeUserStatus,
-	className,
 }: IShowBlockProps) {
-	const bem = useBem('show-block');
+	const bem = useBem('UnwatchedShow');
+	const episodeKeys = useMemo(() => show.seasons.flatMap(season =>
+		season.episodes.map(episode => [show.tmdb_id, episode.tmdb_id].join('_'))
+	), [show]);
+	const selections = useWatch({
+		control,
+		name: episodeKeys,
+		exact: true,
+		compute: values => episodeKeys.filter((_, index) => values[index]),
+	});
+	const selectedKeys = useMemo(() => new Set(selections), [selections]);
 	const [posterLoadError, setPosterLoadError] = useState(false);
 	const [openSeasons, setOpenSeasons] = useState<Record<number, boolean>>(() =>
-		(show?.seasons || []).reduce((acc, season) => {
-			acc[season.tmdb_season_number] = getUserSeasonOpen(show.tmdb_id, season.tmdb_season_number);
-			return acc;
-		}, {} as Record<number, boolean>)
+		Object.fromEntries(show.seasons.map(({tmdb_season_number: number}) =>
+			[number, getUserSeasonOpen(show.tmdb_id, number)]
+		))
 	);
 	const posterSrc = useMemo(() => getPosterSrc(show.tmdb_poster_path), [show.tmdb_poster_path]);
 	const showState = SHOW_STATES[show.tmdb_status || ''];
@@ -133,19 +149,6 @@ function ShowBlock({
 	}, [show]);
 	const totalAvailableEpisodes = Number(show.total_episodes_count || 0);
 	const watchedEpisodes = Math.min(Number(show.watched_episodes_count || 0), totalAvailableEpisodes);
-	const progressPercent = totalAvailableEpisodes > 0
-		? Math.round(watchedEpisodes * 100 / totalAvailableEpisodes)
-		: 0;
-
-	useEffect(() => {
-		setOpenSeasons(
-			(show?.seasons || []).reduce((acc, season) => {
-				acc[season.tmdb_season_number] = getUserSeasonOpen(show.tmdb_id, season.tmdb_season_number);
-				return acc;
-			}, {} as Record<number, boolean>)
-		);
-	}, [show.tmdb_id, show.seasons]);
-
 	const handleSeasonToggle = useCallback((seasonNumber: number, isOpen: boolean) => {
 		setOpenSeasons(prev => ({
 			...prev,
@@ -155,107 +158,91 @@ function ShowBlock({
 	}, [show.tmdb_id]);
 
 	return (
-		<article className={classnames(bem.block(), className)}>
-			<div
-				className={bem.element('head')}
-				style={{'--watch-progress': `${progressPercent}%`} as React.CSSProperties}
-				title={`Просмотрено ${watchedEpisodes} из ${totalAvailableEpisodes} серий`}
-			>
+		<article className={bem.block()}>
+			<header className={bem.element('head')}>
 				<div className={bem.element('poster')}>
 					{!posterLoadError && posterSrc ? (
-						<img
-							src={posterSrc}
-							alt={show.tmdb_name}
-							loading='lazy'
-							onError={() => setPosterLoadError(true)}
-						/>
-					) : (
-						<div className={bem.element('poster-fallback')}>
-							{(show.tmdb_name || '?').charAt(0).toUpperCase()}
+						<img src={posterSrc} alt='' loading='lazy' onError={() => setPosterLoadError(true)} />
+					) : (show.tmdb_name || '?').charAt(0).toUpperCase()}
+				</div>
+				<div className={bem.element('info')}>
+					<h2 className={bem.element('name')}>
+						<Link toRoute={ROUTE_SHOW} toRouteParams={{showId: show.tmdb_id}}>
+							{show.tmdb_name}
+						</Link>
+					</h2>
+					{showState && <span>{showState}</span>}
+					<div className={bem.element('remaining')}>
+						{totalEpisodes} {pluralizeRu(totalEpisodes, 'серия', 'серии', 'серий')}
+						{runtime.show && (
+							<span className={bem.element('runtime')}>
+								<LuClock aria-hidden />
+								{runtime.show.estimated && '≈ '}{formatDuration(runtime.show.minutes)}
+							</span>
+						)}
+					</div>
+					{totalAvailableEpisodes > 0 && (
+						<div className={bem.element('progress')}>
+							Просмотрено {watchedEpisodes} из {totalAvailableEpisodes}
+							<ProgressTrack watched={watchedEpisodes} total={totalAvailableEpisodes} selected={selections.length} />
 						</div>
 					)}
 				</div>
-
-				<Link
-					toRoute={ROUTE_SHOW}
-					toRouteParams={{showId: show.tmdb_id}}
-					className={bem.element('name-link')}
-				>
-					<h3 className={bem.element('name')}>{show.tmdb_name}</h3>
-				</Link>
-				<div className={bem.element('meta')}>
-					{showState && (
-						<span className={bem.element('status', {[showState.tone]: true})}>
-							{showState.label}
-						</span>
-					)}
-					<span>
-						{show.seasons?.length || 0} {pluralizeRu(show.seasons?.length || 0, 'сезон', 'сезона', 'сезонов')}
-					</span>
-					<span>
-						{totalEpisodes} {pluralizeRu(totalEpisodes, 'серия', 'серии', 'серий')}
-					</span>
-					{runtime.show && (
-						<span className={bem.element('runtime')}>
-							<FaRegClock />
-							{formatDuration(runtime.show.minutes)}
-						</span>
-					)}
-				</div>
-			</div>
-
+			</header>
 			<div className={bem.element('seasons')}>
-				{show?.seasons?.map(season => {
-					const isSeasonOpen = openSeasons[season.tmdb_season_number] ?? true;
-					const seasonRuntime = runtime.seasons.get(season.tmdb_season_number);
+				{show.seasons.map(season => {
+					const number = season.tmdb_season_number;
+					const seasonRuntime = runtime.seasons.get(number);
+					const keys = season.episodes.map(episode => [show.tmdb_id, episode.tmdb_id].join('_'));
+					const selected = keys.filter(key => selectedKeys.has(key)).length;
+					const total = season.total_episodes_count || 0;
+					const watched = Math.max(0, total - keys.length);
+					const open = openSeasons[number] ?? true;
+					const name = season.tmdb_name || `Сезон ${number}`;
 					return (
-						<details
-							open={isSeasonOpen}
-							className={bem.element('season')}
-							key={season.tmdb_id || season.tmdb_season_number}
-							onToggle={(event: React.SyntheticEvent<HTMLDetailsElement>) =>
-								handleSeasonToggle(season.tmdb_season_number, event.currentTarget.open)
-							}
-						>
-							<summary className={bem.element('season-summary')}>
-								<div className={bem.element('season-summary-left')}>
-									<span className={bem.element('season-name')}>{season.tmdb_name}</span>
-									<span className={bem.element('season-count')}>
-										{season.episodes?.length || 0} {pluralizeRu(season.episodes?.length || 0, 'серия', 'серии', 'серий')}
+						<section key={season.tmdb_id || number}>
+							<div className={bem.element('summary')}>
+								<label className={bem.element('select')}>
+									<input
+										type='checkbox'
+										aria-label={`Выбрать все серии — ${show.tmdb_name}, ${name}`}
+										checked={selected === keys.length}
+										ref={input => { if (input) input.indeterminate = selected > 0 && selected < keys.length; }}
+										onChange={event => keys.forEach(key => setValue(key, event.target.checked))}
+									/>
+								</label>
+								<button type='button' aria-expanded={open} onClick={() => handleSeasonToggle(number, !open)}>
+									<span className={bem.element('season-info')}>
+										<strong>{name}</strong>
+										<span>{keys.length} {pluralizeRu(keys.length, 'серия', 'серии', 'серий')}</span>
+										{seasonRuntime && show.seasons.length > 1 && (
+											<span>{seasonRuntime.estimated && '≈ '}{formatDuration(seasonRuntime.minutes)}</span>
+										)}
 									</span>
-									{seasonRuntime && (
-										<span
-											className={bem.element('season-runtime')}
-											title={`Осталось ${formatDuration(seasonRuntime.minutes)}`}
-										>
-											<FaRegClock />
-											{formatDuration(seasonRuntime.minutes)}
+									{total > 0 && (
+										<span className={bem.element('season-progress')} title={`Просмотрено ${watched} из ${total}`}>
+											{watched} / {total}
+											<ProgressTrack watched={watched} total={total} selected={selected} />
 										</span>
 									)}
-								</div>
-								<div className={bem.element('season-toggle')}>
-									<span className={bem.element('season-toggle-text')}>
-										{isSeasonOpen ? 'Свернуть сезон' : 'Развернуть сезон'}
-									</span>
-									<FaChevronDown className={bem.element('season-toggle-icon')} />
-								</div>
-							</summary>
-
-							<ul className={bem.element('season-list')}>
-								{season.episodes?.map(episode => (
-									<li className={bem.element('episode')} key={episode.tmdb_id}>
+									<LuChevronDown aria-hidden />
+								</button>
+							</div>
+							<ul hidden={!open}>
+								{season.episodes.map(episode => (
+									<li key={episode.tmdb_id}>
 										<EpisodeRow
 											episode={episode}
 											durationMinutes={getEpisodeRuntime(episode, runtime.fallbackRuntime)}
 											showID={show.tmdb_id}
-											seasonNumber={season.tmdb_season_number}
+											seasonNumber={number}
 											setShowEpisodeUserStatus={setShowEpisodeUserStatus}
-											loggedIn={loggedIn}
+											control={control}
 										/>
 									</li>
 								))}
 							</ul>
-						</details>
+						</section>
 					);
 				})}
 			</div>
@@ -263,4 +250,4 @@ function ShowBlock({
 	);
 }
 
-export default ShowBlock;
+export default React.memo(ShowBlock);

@@ -10,6 +10,7 @@ export interface IUnwatchedSeason {
 	tmdb_id: number;
 	tmdb_name: string;
 	tmdb_season_number: number;
+	total_episodes_count?: number;
 	episodes: IUnwatchedEpisode[];
 }
 
