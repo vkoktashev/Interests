@@ -4,7 +4,7 @@ import {useMediaDetailQuery, useMediaUserInfoQuery} from 'api/mediaApi';
 import useSavedValues from 'hooks/useSavedValues';
 import useUnsavedChanges from 'hooks/useUnsavedChanges';
 import useSerialUpdates, {mergeEpisodesPayload} from 'hooks/useSerialUpdates';
-import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
+import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import LoadingOverlay from 'ui/LoadingOverlay/LoadingOverlay';
 import Loader from 'ui/Loader/Loader';
 import {useBem, useDispatch, useSelector} from 'application/hooks';
@@ -15,15 +15,14 @@ import {openModal} from 'reducers/dialogs';
 
 import Rating from '../../shared/Rating';
 import FriendsActivity from '../../shared/FriendsActivity';
-import ScoreBlock from '../../shared/ScoreBlock';
+import CategoriesTab from '../../shared/CategoriesTab';
+import {LuCalendarDays, LuChevronRight, LuClock, LuStar} from 'react-icons/lu';
 import LazyTrailersBlock from '../../shared/LazyTrailersBlock';
 import {ROUTE_SHOW, ROUTE_SHOW_SEASON} from 'routing/paths';
 import LoginForm from '../../modals/LoginForm';
-import "./episode-page.scss";
-import {TextField} from 'ui/form';
+import {Button, TextField} from 'ui/form';
 import SaveDock from '../../shared/SaveDock';
-
-
+import './episode-page.scss';
 
 const episodeFields = ({episodes: [episode]}) => {
 	const fields = {...episode};
@@ -36,9 +35,11 @@ function EpisodePage() {
 	const dispatch = useDispatch();
 	const user = useSelector(getUser);
 
-	const { showId, showSeasonId, showEpisodeId } = useParams();
+	const {showId, showSeasonId, showEpisodeId} = useParams();
 	const [review, setReview] = useState("");
 	const [userRate, setUserRate] = useState(-1);
+	const [activityTab, setActivityTab] = useState<string | null>(null);
+	const [failedImages, setFailedImages] = useState<string[]>([]);
 	const [isOverviewExpanded, setOverviewExpanded] = useState(false);
 
 	const mediaTarget = showId && showSeasonId && showEpisodeId ? {type: 'show', id: showId, season: showSeasonId, episode: showEpisodeId} as const : skipToken;
@@ -51,7 +52,7 @@ function EpisodePage() {
 	const sentRate = useRef<number | undefined>(undefined);
 	const {sendUpdate, pickFromSnapshot} = useSerialUpdates({type: 'show', id: showId}, {
 		action: 'episodes',
-		key: `/shows/show/${showId}/episodes/${showEpisodeId}`,
+		key: `/shows/show/${showId}/season/${showSeasonId}/episode/${showEpisodeId}`,
 		merge: mergeEpisodesPayload,
 		toFields: episodeFields,
 		// The episodes endpoint returns no body, so a successful burst confirms what was sent
@@ -106,207 +107,171 @@ function EpisodePage() {
 
 	useEffect(() => {
 		setOverviewExpanded(false);
+		setActivityTab(null);
+		setFailedImages([]);
 	}, [showId, showSeasonId, showEpisodeId]);
 
 	useEffect(() => {
 		confirmedRate.current = userInfo?.score > -1 ? userInfo.score : -1;
-		const values = pickFromSnapshot({score: confirmedRate.current, review: userInfo?.review || ''});
+		const values = pickFromSnapshot({score: confirmedRate.current});
 		if ('score' in values) setUserRate(values.score);
-		if ('review' in values) setReview(values.review);
-	}, [userInfo, pickFromSnapshot]);
+	}, [userInfo?.score, pickFromSnapshot]);
 
-	const infoRows = useMemo(() => ([
-		{label: 'Дата выхода', value: showEpisode?.air_date},
-		{label: 'Продолжительность', value: showEpisode?.runtime ? `${showEpisode.runtime} мин` : ''},
-		{
-			label: 'Сезон',
-			value: (
-				<Link
-					toRoute={ROUTE_SHOW_SEASON}
-					toRouteParams={{showId, showSeasonId}}
-				>
-					{showEpisode?.season_number}
-				</Link>
-			),
-		},
-		{label: 'Номер серии', value: showEpisode?.episode_number},
-	]).filter(item => item.value !== undefined && item.value !== null && item.value !== ''), [
-		showEpisode?.air_date,
-		showEpisode?.runtime,
-		showEpisode?.season_number,
-		showEpisode?.episode_number,
-		showId,
-		showSeasonId,
-	]);
+	useEffect(() => {
+		const values = pickFromSnapshot({review: userInfo?.review || ''});
+		if ('review' in values) setReview(values.review);
+	}, [userInfo?.review, pickFromSnapshot]);
 
 	const overviewPlainText = useMemo(
 		() => String(showEpisode?.overview || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim(),
 		[showEpisode?.overview]
 	);
-	const canCollapseOverview = overviewPlainText.length > 420;
+	const canCollapseOverview = overviewPlainText.length > 520;
 
 	if (!showEpisode) {
 		return isLoading ? <Loader /> : <RequestState status='error' message='Не удалось загрузить эпизод' onRetry={refetch} />;
 	}
 
+	const {show, name, air_date, runtime, score, directors, cast, still_path} = showEpisode;
+	const seasonNumber = showEpisode.season_number ?? showSeasonId;
+	const episodeNumber = showEpisode.episode_number ?? showEpisodeId;
+	const image = [still_path, show?.tmdb_backdrop_path].find(src => src && !failedImages.includes(src));
+	const activeTab = activityTab ?? (friendsInfo?.length || !usersInfo?.length ? 'Друзья' : 'Пользователи');
+	const activity = activeTab === 'Друзья' ? friendsInfo : usersInfo;
+
 	return (
 		<div className={bem.block()}>
-			<div
-				className={bem.element('background')}
-				style={{ backgroundImage: `url(${showEpisode?.show?.tmdb_backdrop_path})` }}
-			/>
-			<LoadingOverlay
-				active={isLoading}
-				spinner
-				text='Загрузка...'
-			>
-				<div className={bem.element('body')}>
-					<div className={bem.element('header')}>
-						<div className={bem.element('poster')}>
-							<img
-								src={showEpisode?.still_path}
-								className={bem.element('poster-img')}
-								alt=''
-							/>
+			<nav className={bem.element('path')} aria-label='Навигация по сериалу'>
+				<Link toRoute={ROUTE_SHOW} toRouteParams={{showId}}>
+					{show?.tmdb_name || show?.tmdb_original_name || 'Сериал'}
+					{show?.tmdb_name && show.tmdb_original_name && show.tmdb_original_name !== show.tmdb_name && (
+						<span className={bem.element('original')}>{show.tmdb_original_name}</span>
+					)}
+				</Link>
+				<span className={bem.element('position')}>
+					<LuChevronRight aria-hidden />
+					<Link toRoute={ROUTE_SHOW_SEASON} toRouteParams={{showId, showSeasonId}}>
+						{Number(seasonNumber) === 0 ? 'Спецвыпуски' : `Сезон ${seasonNumber}`}
+					</Link>
+					<LuChevronRight aria-hidden />
+					<span aria-current='page'>Серия {episodeNumber}</span>
+				</span>
+			</nav>
+
+			<header className={bem.element('intro', {plain: !image})}>
+				{image && (
+					<img
+						className={bem.element('still')}
+						src={image}
+						alt=''
+						onError={() => setFailedImages(prev => [...prev, image])}
+					/>
+				)}
+				<div className={bem.element('details')}>
+					<h1>{name || `Серия ${episodeNumber}`}</h1>
+					{(score > 0 || air_date || runtime > 0) && (
+						<div className={bem.element('facts')}>
+							{score > 0 && (
+								<span className={bem.element('score')}>
+									<LuStar aria-hidden />
+									<strong>{(score / 10).toFixed(1).replace('.', ',')}</strong> TMDB
+								</span>
+							)}
+							{air_date && <span><LuCalendarDays aria-hidden />{air_date}</span>}
+							{runtime > 0 && <span><LuClock aria-hidden />{runtime} мин</span>}
 						</div>
-						<div className={bem.element('info')}>
-							<div className={bem.element('title-row')}>
-								<div className={bem.element('title-block')}>
-									<h1 className={bem.element('info-header')}>
-										<Link
-											toRoute={ROUTE_SHOW}
-											toRouteParams={{
-												showId,
-											}}>
-											{showEpisode?.show?.tmdb_name}
-										</Link>
-										{" - " + showEpisode?.name}
-									</h1>
-									<div className={bem.element('info-subheader')}>
-										{showEpisode?.show?.tmdb_original_name + " - Season " + showEpisode?.season_number + " - Episode " + showEpisode?.episode_number}
-									</div>
-								</div>
-								<ScoreBlock
-									score={showEpisode?.score}
-									text='TMDB score'
-									className={bem.element('info-score')}
-								/>
-							</div>
+					)}
+					{overviewPlainText && (
+						<div className={bem.element('overview')}>
+							<p>{canCollapseOverview && !isOverviewExpanded
+								? overviewPlainText.slice(0, 480).replace(/\s+\S*$/, '') + '…'
+								: overviewPlainText}</p>
+							{canCollapseOverview && (
+								<button type='button' aria-expanded={isOverviewExpanded} onClick={() => setOverviewExpanded(prev => !prev)}>
+									{isOverviewExpanded ? 'Свернуть' : 'Показать полностью'}
+								</button>
+							)}
+						</div>
+					)}
+					{(directors || cast) && (
+						<dl className={bem.element('credits')}>
+							{directors && <><dt>{directors.includes(',') ? 'Режиссёры' : 'Режиссёр'}</dt><dd>{directors}</dd></>}
+							{cast && <><dt>В ролях</dt><dd>{cast}</dd></>}
+						</dl>
+					)}
+				</div>
+			</header>
 
-							<div className={bem.element('info-panel')}>
-								<div className={bem.element('info-list')}>
-									{infoRows.map(item => (
-										<div key={item.label} className={bem.element('info-row')}>
-											<span className={bem.element('info-row-label')}>{item.label}</span>
-											<span className={bem.element('info-row-value')}>{item.value}</span>
-										</div>
-									))}
-								</div>
-							</div>
-
-							<div className={bem.element('actions')} hidden={!user}>
-								<LoadingOverlay
-									active={userInfoIsLoading && !isLoading}
-									spinner
-									text='Загрузка...'
-								>
-									<div className={bem.element('actions-group')}>
-										<div className={bem.element('actions-rating')}>
+			{user ? (
+				<LoadingOverlay active={userInfoIsLoading} spinner text='Загрузка…'>
+					<div className={bem.element('reviews')}>
+						<section>
+							<h2>Моя оценка и отзыв</h2>
+							{userWatchedShow ? (
+								<>
+									<div className={bem.element('rating-row')}>
 										<Rating
-											withEye={true}
+											withEye
 											initialRating={userRate}
-											disabled={!userWatchedShow}
-											onChange={(score) => {
-												if (!user) {
-													dispatch(openModal(LoginForm));
-												} else {
-													setUserRate(score);
-													setEpisodeScore(score);
-												}
+											onChange={value => {
+												setUserRate(value);
+												setEpisodeScore(value);
 											}}
 											className={bem.element('rating')}
 										/>
-										</div>
+										<span aria-live='polite'>
+											{userRate > 0 ? `${userRate} / 10` : userRate === 0 ? 'Просмотрено' : 'Не просмотрено'}
+										</span>
 									</div>
-								</LoadingOverlay>
-							</div>
-						</div>
-					</div>
-
-					<LazyTrailersBlock
-						endpoint={`/shows/show/${showId}/season/${showSeasonId}/episode/${showEpisodeId}/trailers/`}
-					/>
-
-					<div className={bem.element('overview')}>
-						<div className={bem.element('content-grid')}>
-							<div className={bem.element('main-column')}>
-								<section className={bem.element('content-card', {description: true})}>
-									<h3 className={bem.element('overview-header')}>Описание</h3>
-									<div
-										className={bem.element('overview-content', {
-											collapsed: canCollapseOverview && !isOverviewExpanded,
-										})}
-										dangerouslySetInnerHTML={{ __html: showEpisode?.overview }}
+									<TextField
+										value={review}
+										inputProps={{'aria-label': 'Мой отзыв о серии'}}
+										placeholder='Что вам запомнилось в этой серии?'
+										disabled={isSaving}
+										onChange={setReview}
 									/>
-									<div className={bem.element('overview-actions')} hidden={!canCollapseOverview}>
-										<button
-											type='button'
-											className={bem.element('overview-toggle')}
-											onClick={() => setOverviewExpanded(prev => !prev)}
-										>
-											{isOverviewExpanded ? 'Свернуть' : 'Показать полностью'}
-										</button>
-									</div>
-								</section>
-
-								<section className={bem.element('content-card', {review: true})} hidden={!user}>
-									<h3 className={bem.element('review-header')}>Отзыв</h3>
-									<LoadingOverlay active={userInfoIsLoading && !isLoading} spinner text='Загрузка...'>
-										<div className={bem.element('review-body')}>
-											<TextField
-												value={review}
-												placeholder={userWatchedShow ? 'Напишите отзыв…' : 'Выберите статус сериала, чтобы написать отзыв'}
-												disabled={isSaving || !userWatchedShow}
-												onChange={(value) => setReview(value)}
-											/>
-										</div>
-									</LoadingOverlay>
-								</section>
-							</div>
-
-							<div className={bem.element('side-column')}>
-								<section className={bem.element('content-card', {friends: true})} hidden={!user}>
-									<h4 className={bem.element('friends-header')}>Отзывы друзей</h4>
-									{friendsInfo?.length > 0 ? (
-										<FriendsActivity info={friendsInfo} isEpisode />
-									) : (
-										<div className={bem.element('friends-empty')}>
-										Никто из друзей ещё не смотрел эту серию
-									</div>
+								</>
+							) : !userInfoIsLoading && (
+								<p className={bem.element('hint')}>
+									Чтобы оценить серию и оставить отзыв, выберите статус на{' '}
+									<Link toRoute={ROUTE_SHOW} toRouteParams={{showId}}>странице сериала</Link>.
+								</p>
+							)}
+						</section>
+						<section>
+							<h2>Оценки и отзывы</h2>
+							<CategoriesTab
+								className={bem.element('tabs')}
+								categories={['Друзья', 'Пользователи']}
+								activeCategory={activeTab}
+								onChangeCategory={setActivityTab}
+							>
+								{activity?.length ? <FriendsActivity info={activity} isEpisode /> : (
+									<p className={bem.element('hint')}>
+										{activeTab === 'Друзья' ? 'Друзья пока не отметили эту серию.' : 'Пока нет отметок о просмотре.'}
+									</p>
 								)}
-							</section>
-
-							<section className={bem.element('content-card', {friends: true})} hidden={!user}>
-								<h4 className={bem.element('friends-header')}>Отзывы пользователей</h4>
-								{usersInfo?.length > 0 ? (
-									<FriendsActivity info={usersInfo} isEpisode />
-								) : (
-									<div className={bem.element('friends-empty')}>
-										Другие пользователи ещё не смотрели эту серию
-									</div>
-								)}
-							</section>
-						</div>
-						</div>
-						<SaveDock
-							visible={!!user && !!userWatchedShow && (hasChanges || isSaving)}
-							isSaving={isSaving}
-							error={saveError}
-							onSave={saveChanges}
-						/>
+							</CategoriesTab>
+						</section>
 					</div>
+				</LoadingOverlay>
+			) : (
+				<div className={bem.element('login')}>
+					<p>Войдите, чтобы отметить просмотр, оценить серию и оставить отзыв.</p>
+					<Button onClick={() => dispatch(openModal(LoginForm))}>Войти</Button>
 				</div>
-			</LoadingOverlay>
+			)}
+
+			<LazyTrailersBlock
+				className={bem.element('trailers')}
+				endpoint={`/shows/show/${showId}/season/${showSeasonId}/episode/${showEpisodeId}/trailers/`}
+			/>
+			<SaveDock
+				visible={!!user && !!userWatchedShow && (hasChanges || isSaving)}
+				isSaving={isSaving}
+				error={saveError}
+				onSave={saveChanges}
+			/>
 		</div>
 	);
 }
