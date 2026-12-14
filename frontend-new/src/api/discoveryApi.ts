@@ -67,3 +67,20 @@ const discoveryApi = appApi.injectEndpoints({
 });
 
 export const {useReleaseCalendarQuery, useUnwatchedQuery, useTrendingQuery, useCommunityPicksQuery} = discoveryApi;
+
+export function removeWatchedEpisodes(showId: number, ids: Set<number>) {
+    return discoveryApi.util.updateQueryData('unwatched', undefined, shows => {
+        const index = shows.findIndex(show => show.tmdb_id === showId);
+        if (index < 0) return;
+
+        const show = shows[index];
+        for (const season of show.seasons) {
+            const remaining = season.episodes.filter(episode => !ids.has(episode.tmdb_id));
+            if (remaining.length === season.episodes.length) continue;
+            show.watched_episodes_count += season.episodes.length - remaining.length;
+            season.episodes = remaining;
+        }
+        show.seasons = show.seasons.filter(season => season.episodes.length);
+        if (!show.seasons.length) shows.splice(index, 1);
+    });
+}

@@ -43,9 +43,9 @@ def get_show_payload(show, request):
         show_genre.genre.tmdb_name
         for show_genre in show.showgenre_set.select_related('genre').all()
     ]
-    cast_people = _get_show_people(show, ShowPerson.ROLE_ACTOR, request)
-    directors_people = _get_show_people(show, ShowPerson.ROLE_DIRECTOR, request)
-    creators_people = _get_show_people(show, ShowPerson.ROLE_CREATOR, request)
+    cast_people = get_credit_people(show.showperson_set, ShowPerson.ROLE_ACTOR, request)
+    directors_people = get_credit_people(show.showperson_set, ShowPerson.ROLE_DIRECTOR, request)
+    creators_people = get_credit_people(show.showperson_set, ShowPerson.ROLE_CREATOR, request)
     seasons = [{
         'id': season.tmdb_id,
         'name': season.tmdb_name,
@@ -297,19 +297,25 @@ def get_unwatched_episodes_payload(user, request):
         tmdb_release_date__lte=datetime.today().date(),
     ).exclude(tmdb_season__tmdb_season_number=0)
 
-    progress_by_show_id = {
-        row['tmdb_season__tmdb_show_id']: row
-        for row in available_episodes
-        .values('tmdb_season__tmdb_show_id')
-        .annotate(
-            total_episodes_count=Count('id', distinct=True),
-            watched_episodes_count=Count(
-                'id',
-                filter=Q(userepisode__user=user, userepisode__score__gt=-1),
-                distinct=True,
-            ),
-        )
-    }
+    # Aggregate aired episodes once, including fully watched seasons in the show totals.
+    progress_by_show_id = {}
+    totals_by_season_id = {}
+    for row in available_episodes.values('tmdb_season__tmdb_show_id', 'tmdb_season_id').annotate(
+        total=Count('id', distinct=True),
+        watched=Count(
+            'id',
+            filter=Q(userepisode__user=user, userepisode__score__gt=-1),
+            distinct=True,
+        ),
+    ):
+        totals_by_season_id[row['tmdb_season_id']] = row['total']
+        progress = progress_by_show_id.setdefault(row['tmdb_season__tmdb_show_id'], {
+            'total_episodes_count': 0,
+            'watched_episodes_count': 0,
+        })
+        progress['total_episodes_count'] += row['total']
+        progress['watched_episodes_count'] += row['watched']
+
     episodes = available_episodes.select_related(
         'tmdb_season',
         'tmdb_season__tmdb_show',
@@ -338,6 +344,7 @@ def get_unwatched_episodes_payload(user, request):
         season_info = seasons_info_by_id.get(season.id)
         if season_info is None:
             season_info = dict(SeasonSerializer(season).data)
+            season_info['total_episodes_count'] = totals_by_season_id.get(season.id, 0)
             season_info['episodes'] = []
             seasons_info_by_id[season.id] = season_info
             show_info['seasons'].append(season_info)
@@ -359,21 +366,19 @@ def user_watched_show(show, user):
         .exclude(status=UserShow.STATUS_NOT_WATCHED).exists()
 
 
-def _get_show_people(show, role, request):
+def get_credit_people(credits, role, request):
     result = []
-    for show_person in show.showperson_set.select_related('person') \
-            .filter(role=role).order_by('sort_order'):
+    for credit in credits.select_related('person').filter(role=role).order_by('sort_order', 'id'):
         person_data = {
-            'id': show_person.person.id,
-            'tmdb_id': show_person.person.tmdb_id,
-            'name': show_person.person.name,
-            'profile_path': get_proxy_url(request, show_person.person.tmdb_profile_path),
+            'id': credit.person_id,
+            'tmdb_id': credit.person.tmdb_id,
+            'name': credit.person.name,
+            'profile_path': get_proxy_url(request, credit.person.tmdb_profile_path),
         }
         if role == ShowPerson.ROLE_ACTOR:
-            person_data.update({
-                'character': show_person.character,
-                'episode_count': show_person.episode_count,
-            })
+            person_data['character'] = credit.character
+            if hasattr(credit, 'episode_count'):
+                person_data['episode_count'] = credit.episode_count
         result.append(person_data)
     return result
 

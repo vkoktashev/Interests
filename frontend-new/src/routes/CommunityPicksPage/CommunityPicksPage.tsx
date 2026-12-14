@@ -8,7 +8,7 @@ import CategoriesTab from '../../shared/CategoriesTab';
 import StatusBadge from '../../shared/StatusBadge';
 import TmdbMediaCard, {ITmdbMediaCardItem} from '../../shared/TmdbMediaCard/TmdbMediaCard';
 import {getUserStatusBadge} from '../../shared/mediaStatus';
-import pluralizeRu from '../UnwatchedPage/views/pluralizeRu';
+import pluralizeRu from '../../shared/pluralizeRu';
 import './community-picks-page.scss';
 
 type TCategory = 'Игры' | 'Фильмы' | 'Сериалы';

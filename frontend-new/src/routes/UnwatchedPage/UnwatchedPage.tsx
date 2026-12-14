@@ -1,26 +1,63 @@
 import {skipToken} from '@reduxjs/toolkit/query';
-import {useUnwatchedQuery} from 'api/discoveryApi';
+import {removeWatchedEpisodes, useUnwatchedQuery} from 'api/discoveryApi';
 import {useUpdateMediaTrackingMutation} from 'api/mediaApi';
 import RequestState from 'ui/RequestState/RequestState';
 import useUnsavedChanges from 'hooks/useUnsavedChanges';
-import React, {useCallback, useEffect, useMemo, useState} from 'react';
-import {useForm, useWatch} from 'react-hook-form';
+import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
+import {useForm, useWatch, type Control} from 'react-hook-form';
 import LoadingOverlay from 'ui/LoadingOverlay/LoadingOverlay';
 import {useBem, useDispatch, useSelector} from 'application/hooks';
 import {getUser} from 'reducers/auth';
-import {Button, Form} from 'ui/form';
+import {Button} from 'ui/form';
 import {showNotification} from 'reducers/notifications';
 import {openModal} from 'reducers/dialogs';
 
 import ShowBlock from './views/ShowBlock';
 import {ISetEpisodesPayload, IUnwatchedShow} from './views/types';
-import pluralizeRu from './views/pluralizeRu';
+import pluralizeRu from '../../shared/pluralizeRu';
 import LoginForm from '../../modals/LoginForm';
 import {isCancelledApiError} from 'application/api';
 import {saveFailedNotification, savedNotification} from '../../shared/saveNotifications';
 import './unwatched-page.scss';
 
 type TEpisodeSelections = Record<string, boolean>;
+
+const EMPTY_SHOWS: IUnwatchedShow[] = [];
+
+function SaveBar({control, buttonIsLoading, onClear}: {
+	control: Control<TEpisodeSelections>;
+	buttonIsLoading: boolean;
+	onClear: () => void;
+}) {
+	const bem = useBem('UnwatchedPage');
+	const values = useWatch({control});
+	const checkedCount = Object.values(values).filter(Boolean).length;
+	const hasCheckedEpisodes = checkedCount > 0;
+	useUnsavedChanges(hasCheckedEpisodes);
+
+	return (
+		<div className={bem.element('save-episodes-block', {hidden: !hasCheckedEpisodes})}>
+			<div className={bem.element('save-info')}>
+				Выбрано {checkedCount} {pluralizeRu(checkedCount, 'серия', 'серии', 'серий')}
+			</div>
+			<button
+				type='button'
+				className={bem.element('clear')}
+				disabled={buttonIsLoading}
+				onClick={onClear}
+			>
+				Сбросить
+			</button>
+			<Button
+				className={bem.element('save-episodes-button')}
+				type='submit'
+				isLoading={buttonIsLoading}
+			>
+				Сохранить
+			</Button>
+		</div>
+	);
+}
 
 function UnwatchedPage() {
 	const bem = useBem('UnwatchedPage');
@@ -32,39 +69,38 @@ function UnwatchedPage() {
 	const isAuthorized = Boolean(user?.id);
 	const form = useForm<TEpisodeSelections>({defaultValues: {}});
 	const {reset, setValue} = form;
-	const formValues = useWatch({control: form.control});
-	const checkedKeys = useMemo(() => Object.entries(formValues).filter(([, value]) => Boolean(value)), [formValues]);
-	const checkedCount = checkedKeys.length;
-	const hasCheckedEpisodes = checkedCount > 0;
+	const selectionAnchor = useRef<HTMLInputElement | null>(null);
 
-	useUnsavedChanges(isAuthorized && hasCheckedEpisodes);
+	const handleSelection = (event: React.FormEvent<HTMLDivElement>) => {
+		const input = event.target;
+		if (!(input instanceof HTMLInputElement) || input.type !== 'checkbox') return;
+
+		const anchor = selectionAnchor.current;
+		selectionAnchor.current = input.hasAttribute('data-episode') ? input : null;
+		if (!anchor || !selectionAnchor.current || !(event.nativeEvent instanceof MouseEvent && event.nativeEvent.shiftKey)) return;
+
+		// Follow the displayed order across shows, skipping collapsed seasons.
+		const rows = Array.from(event.currentTarget.querySelectorAll<HTMLInputElement>(
+			'ul:not([hidden]) input[data-episode]:enabled'
+		));
+		const start = rows.indexOf(anchor);
+		const end = rows.indexOf(input);
+		if (start < 0 || end < 0) return;
+
+		for (const row of rows.slice(Math.min(start, end), Math.max(start, end) + 1)) {
+			if (row.checked !== input.checked) setValue(row.name, input.checked);
+		}
+	};
 
 	useEffect(() => {
+		selectionAnchor.current = null;
 		reset(draft && draft.userId === user?.id ? draft.values : {});
 	}, [draft, reset, user?.id]);
 
-	const {currentData: data, isFetching: isLoading, isError, refetch} = useUnwatchedQuery(isAuthorized ? undefined : skipToken);
-	const unwatchedShows = (Array.isArray(data) ? data : []) as IUnwatchedShow[];
-	const [markedEpisodeIds, setMarkedEpisodeIds] = useState<Set<number>>(() => new Set());
-
-	useEffect(() => {
-		setMarkedEpisodeIds(new Set());
-	}, [data]);
-
-	const visibleShows = useMemo(() => unwatchedShows.flatMap(show => {
-		let markedCount = 0;
-		const seasons = (show.seasons || []).flatMap(season => {
-			const episodes = (season.episodes || []).filter(episode => !markedEpisodeIds.has(episode.tmdb_id));
-			markedCount += (season.episodes?.length || 0) - episodes.length;
-			return episodes.length > 0 ? [{...season, episodes}] : [];
-		});
-		if (seasons.length === 0) {
-			return [];
-		}
-		return markedCount > 0
-			? [{...show, seasons, watched_episodes_count: Number(show.watched_episodes_count || 0) + markedCount}]
-			: [show];
-	}), [unwatchedShows, markedEpisodeIds]);
+	const {currentData: visibleShows = EMPTY_SHOWS, isLoading, isError, refetch} = useUnwatchedQuery(
+		isAuthorized ? undefined : skipToken,
+		{refetchOnMountOrArgChange: true},
+	);
 
 	const stats = useMemo(() => {
 		return visibleShows.reduce((acc, show) => {
@@ -76,32 +112,31 @@ function UnwatchedPage() {
 	}, [visibleShows]);
 
 	const setEpisodesStatus = useCallback(async (showId: string, payload: ISetEpisodesPayload) => {
-		await updateMediaTracking({target: {type: 'show', id: showId}, action: 'episodes', update: {...payload}}).unwrap();
-	}, [updateMediaTracking]);
+		await updateMediaTracking({
+			target: {type: 'show', id: showId},
+			action: 'episodes',
+			update: {...payload},
+			updatesUnwatchedCache: true,
+		}).unwrap();
 
-	const hideWatchedEpisodes = useCallback((showId: string, payload: ISetEpisodesPayload) => {
-		const watchedEpisodes = payload.episodes.filter(episode => episode.score > -1);
-		watchedEpisodes.forEach(episode => setValue([showId, episode.tmdb_id].join('_'), false));
-		setMarkedEpisodeIds(prev => {
-			const next = new Set(prev);
-			watchedEpisodes.forEach(episode => next.add(episode.tmdb_id));
-			return next;
-		});
-	}, [setValue]);
+		const ids = new Set(payload.episodes.filter(episode => episode.score > -1).map(episode => episode.tmdb_id));
+		dispatch(removeWatchedEpisodes(Number(showId), ids));
+		ids.forEach(id => setValue([showId, id].join('_'), false));
+	}, [dispatch, updateMediaTracking, setValue]);
 
 	const setEpisodeScore = useCallback(async (showId: string, payload: ISetEpisodesPayload) => {
 		try {
 			await setEpisodesStatus(showId, payload);
 			dispatch(savedNotification());
-			hideWatchedEpisodes(showId, payload);
 		} catch (error) {
 			if (!isCancelledApiError(error))
 				dispatch(saveFailedNotification());
 			throw error;
 		}
-	}, [dispatch, setEpisodesStatus, hideWatchedEpisodes]);
+	}, [dispatch, setEpisodesStatus]);
 
 	const onSubmit = useCallback(async (values: TEpisodeSelections) => {
+		if (buttonIsLoading) return;
 		setButtonLoading(true);
 		const showsMap = new Map<string, Array<{tmdb_id: number; score: number}>>();
 
@@ -127,7 +162,6 @@ function UnwatchedPage() {
 			Array.from(showsMap.entries()).map(async ([showId, episodes]) => {
 				try {
 					await setEpisodesStatus(showId, {episodes});
-					hideWatchedEpisodes(showId, {episodes});
 					return {showId, episodes, status: 'saved'};
 				} catch (error) {
 					return {
@@ -155,7 +189,7 @@ function UnwatchedPage() {
 			dispatch(savedNotification());
 		}
 		setButtonLoading(false);
-	}, [dispatch, setEpisodesStatus, hideWatchedEpisodes, user?.id]);
+	}, [buttonIsLoading, dispatch, setEpisodesStatus, user?.id]);
 
 	if (!isAuthorized) {
 		return (
@@ -180,77 +214,55 @@ function UnwatchedPage() {
 		);
 	}
 
-	if (isError && !data) return <RequestState status='error' message='Не удалось загрузить серии' onRetry={refetch} />;
+	if (isError && !visibleShows.length) return <RequestState status='error' message='Не удалось загрузить серии' onRetry={refetch} />;
 
 	return (
 		<div className={bem.block()}>
-			<Form
+			<form
 				className={bem.element('body')}
-				methods={form}
-				onSubmit={onSubmit}
+				onSubmit={form.handleSubmit(onSubmit)}
 			>
-				<section className={bem.element('hero')}>
-					<div>
-						<h1 className={bem.element('title')}>Непросмотренные серии</h1>
-						<p className={bem.element('subtitle')}>
-							Отмечайте просмотренные серии и сохраняйте изменения одним действием
+				<header className={bem.element('hero')}>
+					<h1 className={bem.element('title')}>Непросмотренные серии</h1>
+					{stats.shows > 0 && (
+						<p className={bem.element('stats')}>
+							{stats.shows} {pluralizeRu(stats.shows, 'сериал', 'сериала', 'сериалов')}
+							{' · '}{stats.seasons} {pluralizeRu(stats.seasons, 'сезон', 'сезона', 'сезонов')}
+							{' · '}{stats.episodes} {pluralizeRu(stats.episodes, 'серия', 'серии', 'серий')}
 						</p>
-					</div>
-					<div className={bem.element('stats')}>
-						<div className={bem.element('stat')}>
-							<span className={bem.element('stat-value')}>{stats.shows}</span>
-							<span className={bem.element('stat-label')}>
-								{pluralizeRu(stats.shows, 'сериал', 'сериала', 'сериалов')}
-							</span>
-						</div>
-						<div className={bem.element('stat')}>
-							<span className={bem.element('stat-value')}>{stats.seasons}</span>
-							<span className={bem.element('stat-label')}>
-								{pluralizeRu(stats.seasons, 'сезон', 'сезона', 'сезонов')}
-							</span>
-						</div>
-						<div className={bem.element('stat')}>
-							<span className={bem.element('stat-value')}>{stats.episodes}</span>
-							<span className={bem.element('stat-label')}>
-								{pluralizeRu(stats.episodes, 'серия', 'серии', 'серий')}
-							</span>
-						</div>
-					</div>
-				</section>
+					)}
+				</header>
 
 				<LoadingOverlay active={isLoading} spinner text='Загрузка...'>
 					{visibleShows.length > 0 ? (
-						<div className={bem.element('shows')}>
+						<div className={bem.element('shows')} inert={buttonIsLoading} onChange={handleSelection}>
 							{visibleShows.map(show => (
 								<ShowBlock
 									show={show}
 									setShowEpisodeUserStatus={setEpisodeScore}
-									loggedIn={isAuthorized}
 									key={show.tmdb_id}
-									className={bem.element('show-block')}
+									control={form.control}
+									setValue={setValue}
 								/>
 							))}
 						</div>
 					) : (
 						<div className={bem.element('empty')}>
-							Все серии уже просмотрены
+							{!isLoading && 'Вы посмотрели все вышедшие серии. Новые появятся здесь после выхода.'}
 						</div>
 					)}
 				</LoadingOverlay>
 
-				<div className={bem.element('save-episodes-block', {hidden: !hasCheckedEpisodes})}>
-					<div className={bem.element('save-info')}>
-						Отмечено: {checkedCount} {pluralizeRu(checkedCount, 'серия', 'серии', 'серий')}
-					</div>
-					<Button
-						className={bem.element('save-episodes-button')}
-						type='submit'
-						isLoading={buttonIsLoading}
-					>
-						Сохранить
-					</Button>
-				</div>
-			</Form>
+				<SaveBar
+					control={form.control}
+					buttonIsLoading={buttonIsLoading}
+					onClear={() => {
+						selectionAnchor.current = null;
+						setDraft(null);
+						reset({});
+					}}
+				/>
+			</form>
 		</div>
 	);
 }

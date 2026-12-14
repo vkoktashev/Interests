@@ -1,0 +1,121 @@
+@use "style/colors";
+
+.show-feedback {
+    &__rating-row, &__login {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        color: colors.$newText2;
+    }
+
+    &__reviews {
+        display: grid;
+        grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+        gap: 32px;
+        align-items: start;
+    }
+
+    &__reviews, &__login {
+        border-top: 1px solid colors.alpha(colors.$ink, 0.12);
+        padding: 24px 0;
+    }
+
+    &__login {
+        justify-content: space-between;
+        gap: 12px;
+    }
+
+    &__reviews {
+        h2 {
+            font-size: 1.1875rem;
+            font-weight: 700;
+            line-height: 1.35;
+        }
+
+        section {
+            min-width: 0;
+        }
+
+        textarea {
+            font-family: inherit;
+        }
+
+        .FieldLayoutView {
+            margin: 0;
+        }
+
+        .friends-activity {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .friend-activity {
+            border: none;
+            background: none;
+            padding: 0;
+            box-shadow: none;
+            border-radius: 0;
+            gap: 8px;
+
+            + .friend-activity {
+                padding-top: 14px;
+                border-top: 1px solid colors.alpha(colors.$ink, 0.12);
+            }
+
+            &__review {
+                border: 0;
+                padding: 0;
+            }
+        }
+    }
+
+    &__hint {
+        color: colors.$newText2;
+        font-size: 0.9375rem;
+
+        a {
+            color: colors.$accentText;
+            font-size: inherit;
+        }
+    }
+
+    h2 + &__hint {
+        margin-top: 16px;
+    }
+
+    &__rating-row {
+        gap: 4px 16px;
+        margin: 8px 0 14px;
+        min-height: 44px;
+        font-size: 0.875rem;
+    }
+
+    &__rating {
+        font-size: 1.5rem;
+        line-height: 1;
+        color: colors.$warningText;
+    }
+
+    &__reviews &__tabs {
+        margin-top: 8px;
+
+        .categories-tabs__content {
+            padding: 14px 0 0;
+        }
+    }
+
+
+    @container (max-width: 860px) {
+        &__reviews {
+            grid-template-columns: minmax(0, 1fr);
+            gap: 20px;
+        }
+
+        &__reviews, &__login {
+            padding: 20px 0;
+        }
+
+        &__rating {
+            font-size: min(1.5rem, 8cqi);
+        }
+    }
+}

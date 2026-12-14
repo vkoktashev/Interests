@@ -21,6 +21,7 @@ export default function CastModal(props: ICastModalProps) {
 	const contentWidth = props.pageWidth
 		? Math.max(0, props.pageWidth - MODAL_HORIZONTAL_INSETS)
 		: undefined;
+	const hasCharacters = people.some(person => person.character);
 	const [search, setSearch] = useState('');
 	const filteredPeople = useMemo(() => {
 		const normalizedSearch = search.trim().toLocaleLowerCase('ru-RU');
@@ -61,8 +62,8 @@ export default function CastModal(props: ICastModalProps) {
 					<input
 						type='search'
 						className={bem.element('search-input')}
-						aria-label='Поиск по имени актёра или персонажа'
-						placeholder='Имя актёра или персонажа'
+						aria-label={hasCharacters ? 'Поиск по имени актёра или персонажа' : 'Поиск по имени актёра'}
+						placeholder={hasCharacters ? 'Имя актёра или персонажа' : 'Имя актёра'}
 						value={search}
 						onChange={event => setSearch(event.target.value)}
 					/>

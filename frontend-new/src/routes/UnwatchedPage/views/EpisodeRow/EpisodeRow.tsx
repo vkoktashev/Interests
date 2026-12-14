@@ -1,8 +1,9 @@
-import React, {useRef, useState} from 'react';
+import React, {useState} from 'react';
 import {Link} from 'ui/Link';
 import {useBem} from 'application/hooks';
-import {CheckboxField} from 'ui/form';
-import {FaRegClock} from 'react-icons/fa';
+import {useController, type Control} from 'react-hook-form';
+import {LuStar, LuEye} from 'react-icons/lu';
+import {DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger} from 'ui/DropdownMenu/DropdownMenu';
 import Rating from '../../../../shared/Rating';
 import formatDuration from '../../../../shared/formatDuration';
 import {ROUTE_SHOW_EPISODE} from 'routing/paths';
@@ -15,7 +16,7 @@ interface IEpisodeRowProps {
 	showID: number;
 	seasonNumber: number;
 	setShowEpisodeUserStatus: (showId: string, payload: ISetEpisodesPayload) => Promise<void>;
-	loggedIn: boolean;
+	control: Control<Record<string, boolean>>;
 }
 
 function formatDate(date?: string): string {
@@ -35,78 +36,95 @@ function EpisodeRow({
 	showID,
 	seasonNumber,
 	setShowEpisodeUserStatus,
-	loggedIn,
+	control,
 }: IEpisodeRowProps) {
-	const bem = useBem('episode-row');
-	const [rate, setRate] = useState(-1);
-	const savedRate = useRef(-1);
-	const isEstimatedDuration = !(Number(episode.tmdb_runtime) > 0);
-
-	const onRateChange = (score: number) => {
-		setRate(score);
-		setShowEpisodeUserStatus(String(showID), {
-			episodes: [{
-				tmdb_id: episode.tmdb_id,
-				score,
-			}],
-		}).then(() => {
-			savedRate.current = score;
-		}).catch(() => {
-			setRate(savedRate.current);
-		});
+	const bem = useBem('UnwatchedEpisode');
+	const {field} = useController<Record<string, boolean>>({
+		name: [showID, episode.tmdb_id].join('_'),
+		control,
+		defaultValue: false,
+	});
+	const [rating, setRating] = useState(false);
+	const name = episode.tmdb_name || `Серия ${episode.tmdb_episode_number}`;
+	const code = `S${seasonNumber}E${episode.tmdb_episode_number}`;
+	const onRateChange = async (score: number) => {
+		setRating(true);
+		try {
+			await setShowEpisodeUserStatus(String(showID), {
+				episodes: [{tmdb_id: episode.tmdb_id, score}],
+			});
+		} catch {
+			// The page reports save errors and keeps the episode in the list.
+		} finally {
+			setRating(false);
+		}
 	};
 
 	return (
-		<div className={bem.block()}>
-			<div className={bem.element('left')}>
-				<CheckboxField
-					fieldLayoutClassName={bem.element('checkbox')}
-					name={[showID, episode.tmdb_id].join('_')}
+		<div className={bem.block({selected: field.value})}>
+			<label
+				className={bem.element('select')}
+				onMouseDown={event => {
+					if (event.shiftKey) event.preventDefault();
+				}}
+			>
+				<input
+					type='checkbox'
+					data-episode
+					title='Shift + клик — выбрать диапазон серий'
+					aria-label={`Выбрать ${code} — ${name}`}
+					name={field.name}
+					ref={field.ref}
+					onChange={field.onChange}
+					onBlur={field.onBlur}
+					checked={Boolean(field.value)}
+					disabled={rating}
 				/>
-				<div className={bem.element('meta')}>
-					<span className={bem.element('code')}>
-						S{seasonNumber}E{episode.tmdb_episode_number}
-					</span>
-					<span className={bem.element('date')}>{formatDate(episode.tmdb_release_date)}</span>
-				</div>
-			</div>
-
-			<div className={bem.element('center')}>
-				<Link
-					className={bem.element('name')}
-					toRoute={ROUTE_SHOW_EPISODE}
-					toRouteParams={{
-						showId: showID,
-						showSeasonId: seasonNumber,
-						showEpisodeId: episode.tmdb_episode_number,
-					}}
-					title={episode.tmdb_name}
-				>
-					{episode.tmdb_name || `Серия ${episode.tmdb_episode_number}`}
-				</Link>
+			</label>
+			<span className={bem.element('code')}>{code}</span>
+			<Link
+				className={bem.element('name')}
+				toRoute={ROUTE_SHOW_EPISODE}
+				toRouteParams={{
+					showId: showID,
+					showSeasonId: seasonNumber,
+					showEpisodeId: episode.tmdb_episode_number,
+				}}
+				title={name}
+			>
+				{name}
+			</Link>
+			<span className={bem.element('date')}>{formatDate(episode.tmdb_release_date)}</span>
+			<span className={bem.element('duration')}>
 				{durationMinutes > 0 && (
-					<span
-						className={bem.element('duration')}
-						title={isEstimatedDuration ? 'Примерная длительность серии' : 'Длительность серии'}
-					>
-						<FaRegClock aria-hidden='true' />
-						{isEstimatedDuration ? '≈ ' : ''}{formatDuration(durationMinutes)}
-					</span>
+					<>{!(Number(episode.tmdb_runtime) > 0) && '≈ '}{formatDuration(durationMinutes)}</>
 				)}
+			</span>
+			<div className={bem.element('stars')}>
+				<Rating withEye initialRating={-1} disabled={rating} onChange={onRateChange} />
 			</div>
-
-			{loggedIn && (
-				<div className={bem.element('rate')}>
-					<Rating
-						withEye
-						readonly={!loggedIn}
-						initialRating={rate}
-						onChange={onRateChange}
-					/>
-				</div>
-			)}
+			<DropdownMenu>
+				<DropdownMenuTrigger
+					className={bem.element('rate')}
+					aria-label={`Оценить ${code} — ${name}`}
+					title='Отметить просмотр и поставить оценку'
+					disabled={rating}
+				>
+					<LuStar aria-hidden />
+				</DropdownMenuTrigger>
+				<DropdownMenuContent align='end' className={bem.element('scores')}>
+					<DropdownMenuItem onSelect={() => onRateChange(0)}>
+						<LuEye aria-hidden /> Просмотрено без оценки
+					</DropdownMenuItem>
+					{Array.from({length: 10}, (_, index) => (
+						<DropdownMenuItem key={index} onSelect={() => onRateChange(index + 1)}>
+							{index + 1}
+						</DropdownMenuItem>
+					))}
+				</DropdownMenuContent>
+			</DropdownMenu>
 		</div>
 	);
 }
 
-export default EpisodeRow;
+export default React.memo(EpisodeRow);
