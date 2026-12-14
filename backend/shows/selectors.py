@@ -43,9 +43,9 @@ def get_show_payload(show, request):
         show_genre.genre.tmdb_name
         for show_genre in show.showgenre_set.select_related('genre').all()
     ]
-    cast_people = _get_show_people(show, ShowPerson.ROLE_ACTOR, request)
-    directors_people = _get_show_people(show, ShowPerson.ROLE_DIRECTOR, request)
-    creators_people = _get_show_people(show, ShowPerson.ROLE_CREATOR, request)
+    cast_people = get_credit_people(show.showperson_set, ShowPerson.ROLE_ACTOR, request)
+    directors_people = get_credit_people(show.showperson_set, ShowPerson.ROLE_DIRECTOR, request)
+    creators_people = get_credit_people(show.showperson_set, ShowPerson.ROLE_CREATOR, request)
     seasons = [{
         'id': season.tmdb_id,
         'name': season.tmdb_name,
@@ -366,21 +366,19 @@ def user_watched_show(show, user):
         .exclude(status=UserShow.STATUS_NOT_WATCHED).exists()
 
 
-def _get_show_people(show, role, request):
+def get_credit_people(credits, role, request):
     result = []
-    for show_person in show.showperson_set.select_related('person') \
-            .filter(role=role).order_by('sort_order'):
+    for credit in credits.select_related('person').filter(role=role).order_by('sort_order', 'id'):
         person_data = {
-            'id': show_person.person.id,
-            'tmdb_id': show_person.person.tmdb_id,
-            'name': show_person.person.name,
-            'profile_path': get_proxy_url(request, show_person.person.tmdb_profile_path),
+            'id': credit.person_id,
+            'tmdb_id': credit.person.tmdb_id,
+            'name': credit.person.name,
+            'profile_path': get_proxy_url(request, credit.person.tmdb_profile_path),
         }
         if role == ShowPerson.ROLE_ACTOR:
-            person_data.update({
-                'character': show_person.character,
-                'episode_count': show_person.episode_count,
-            })
+            person_data['character'] = credit.character
+            if hasattr(credit, 'episode_count'):
+                person_data['episode_count'] = credit.episode_count
         result.append(person_data)
     return result
 

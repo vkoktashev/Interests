@@ -14,7 +14,7 @@ import {openModal} from 'reducers/dialogs';
 
 import ShowBlock from './views/ShowBlock';
 import {ISetEpisodesPayload, IUnwatchedShow} from './views/types';
-import pluralizeRu from './views/pluralizeRu';
+import pluralizeRu from '../../shared/pluralizeRu';
 import LoginForm from '../../modals/LoginForm';
 import {isCancelledApiError} from 'application/api';
 import {saveFailedNotification, savedNotification} from '../../shared/saveNotifications';

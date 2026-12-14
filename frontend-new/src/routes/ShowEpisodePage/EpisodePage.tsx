@@ -5,22 +5,17 @@ import useSavedValues from 'hooks/useSavedValues';
 import useUnsavedChanges from 'hooks/useUnsavedChanges';
 import useSerialUpdates, {mergeEpisodesPayload} from 'hooks/useSerialUpdates';
 import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
-import LoadingOverlay from 'ui/LoadingOverlay/LoadingOverlay';
+import ShowCast from '../../shared/ShowDetails/ShowCast';
+import ShowReviews from '../../shared/ShowDetails/ShowReviews';
 import Loader from 'ui/Loader/Loader';
-import {useBem, useDispatch, useSelector} from 'application/hooks';
+import {useBem, useSelector} from 'application/hooks';
 import {getUser} from 'reducers/auth';
 import {useParams} from 'react-router';
 import {Link} from 'ui/Link';
-import {openModal} from 'reducers/dialogs';
 
-import Rating from '../../shared/Rating';
-import FriendsActivity from '../../shared/FriendsActivity';
-import CategoriesTab from '../../shared/CategoriesTab';
 import {LuCalendarDays, LuChevronRight, LuClock, LuStar} from 'react-icons/lu';
 import LazyTrailersBlock from '../../shared/LazyTrailersBlock';
 import {ROUTE_SHOW, ROUTE_SHOW_SEASON} from 'routing/paths';
-import LoginForm from '../../modals/LoginForm';
-import {Button, TextField} from 'ui/form';
 import SaveDock from '../../shared/SaveDock';
 import './episode-page.scss';
 
@@ -32,13 +27,12 @@ const episodeFields = ({episodes: [episode]}) => {
 
 function EpisodePage() {
 	const bem = useBem('episode-page');
-	const dispatch = useDispatch();
+	const pageRef = useRef<HTMLDivElement>(null);
 	const user = useSelector(getUser);
 
 	const {showId, showSeasonId, showEpisodeId} = useParams();
 	const [review, setReview] = useState("");
 	const [userRate, setUserRate] = useState(-1);
-	const [activityTab, setActivityTab] = useState<string | null>(null);
 	const [failedImages, setFailedImages] = useState<string[]>([]);
 	const [isOverviewExpanded, setOverviewExpanded] = useState(false);
 
@@ -107,7 +101,6 @@ function EpisodePage() {
 
 	useEffect(() => {
 		setOverviewExpanded(false);
-		setActivityTab(null);
 		setFailedImages([]);
 	}, [showId, showSeasonId, showEpisodeId]);
 
@@ -132,15 +125,15 @@ function EpisodePage() {
 		return isLoading ? <Loader /> : <RequestState status='error' message='Не удалось загрузить эпизод' onRetry={refetch} />;
 	}
 
-	const {show, name, air_date, runtime, score, directors, cast, still_path} = showEpisode;
+	const {show, name, air_date, runtime, score, directors, still_path} = showEpisode;
+	const castPeople = showEpisode.cast_people || [];
+	const cast = castPeople.length ? '' : showEpisode.cast;
 	const seasonNumber = showEpisode.season_number ?? showSeasonId;
 	const episodeNumber = showEpisode.episode_number ?? showEpisodeId;
 	const image = [still_path, show?.tmdb_backdrop_path].find(src => src && !failedImages.includes(src));
-	const activeTab = activityTab ?? (friendsInfo?.length || !usersInfo?.length ? 'Друзья' : 'Пользователи');
-	const activity = activeTab === 'Друзья' ? friendsInfo : usersInfo;
 
 	return (
-		<div className={bem.block()}>
+		<div ref={pageRef} className={bem.block()}>
 			<nav className={bem.element('path')} aria-label='Навигация по сериалу'>
 				<Link toRoute={ROUTE_SHOW} toRouteParams={{showId}}>
 					{show?.tmdb_name || show?.tmdb_original_name || 'Сериал'}
@@ -200,67 +193,32 @@ function EpisodePage() {
 						</dl>
 					)}
 				</div>
+				{castPeople.length > 0 && (
+					<ShowCast
+						people={castPeople}
+						mediaName={[show?.tmdb_name, name || `Серия ${episodeNumber}`].filter(Boolean).join(' · ')}
+						pageRef={pageRef}
+					/>
+				)}
 			</header>
 
-			{user ? (
-				<LoadingOverlay active={userInfoIsLoading} spinner text='Загрузка…'>
-					<div className={bem.element('reviews')}>
-						<section>
-							<h2>Моя оценка и отзыв</h2>
-							{userWatchedShow ? (
-								<>
-									<div className={bem.element('rating-row')}>
-										<Rating
-											withEye
-											initialRating={userRate}
-											onChange={value => {
-												setUserRate(value);
-												setEpisodeScore(value);
-											}}
-											className={bem.element('rating')}
-										/>
-										<span aria-live='polite'>
-											{userRate > 0 ? `${userRate} / 10` : userRate === 0 ? 'Просмотрено' : 'Не просмотрено'}
-										</span>
-									</div>
-									<TextField
-										value={review}
-										inputProps={{'aria-label': 'Мой отзыв о серии'}}
-										placeholder='Что вам запомнилось в этой серии?'
-										disabled={isSaving}
-										onChange={setReview}
-									/>
-								</>
-							) : !userInfoIsLoading && (
-								<p className={bem.element('hint')}>
-									Чтобы оценить серию и оставить отзыв, выберите статус на{' '}
-									<Link toRoute={ROUTE_SHOW} toRouteParams={{showId}}>странице сериала</Link>.
-								</p>
-							)}
-						</section>
-						<section>
-							<h2>Оценки и отзывы</h2>
-							<CategoriesTab
-								className={bem.element('tabs')}
-								categories={['Друзья', 'Пользователи']}
-								activeCategory={activeTab}
-								onChangeCategory={setActivityTab}
-							>
-								{activity?.length ? <FriendsActivity info={activity} isEpisode /> : (
-									<p className={bem.element('hint')}>
-										{activeTab === 'Друзья' ? 'Друзья пока не отметили эту серию.' : 'Пока нет отметок о просмотре.'}
-									</p>
-								)}
-							</CategoriesTab>
-						</section>
-					</div>
-				</LoadingOverlay>
-			) : (
-				<div className={bem.element('login')}>
-					<p>Войдите, чтобы отметить просмотр, оценить серию и оставить отзыв.</p>
-					<Button onClick={() => dispatch(openModal(LoginForm))}>Войти</Button>
-				</div>
-			)}
+			<ShowReviews
+				key={showEpisode.id}
+				isEpisode
+				showId={showId}
+				loading={userInfoIsLoading}
+				canReview={userWatchedShow}
+				friends={friendsInfo}
+				users={usersInfo}
+				score={userRate}
+				onScore={value => {
+					setUserRate(value);
+					setEpisodeScore(value);
+				}}
+				review={review}
+				onReview={setReview}
+				disabled={isSaving}
+			/>
 
 			<LazyTrailersBlock
 				className={bem.element('trailers')}

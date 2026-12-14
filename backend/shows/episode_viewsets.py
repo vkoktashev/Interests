@@ -26,7 +26,7 @@ from shows.functions import (
 )
 from shows.models import UserEpisode, Show, Season, Episode, UserShow, EpisodePerson
 from shows.serializers import UserEpisodeSerializer, FollowedUserEpisodeSerializer, ShowSerializer
-from shows.selectors import user_watched_show
+from shows.selectors import get_credit_people, user_watched_show
 from shows.services.catalog import (
     ShowNotFoundError as CatalogShowNotFoundError,
     TmdbUnavailableError as CatalogTmdbUnavailableError,
@@ -114,6 +114,16 @@ class EpisodeViewSet(GenericViewSet, mixins.RetrieveModelMixin):
                 if not created:
                     update_fields_if_needed(episode, defaults)
                 sync_episode_people(episode, tmdb_episode_credits)
+
+        elif episode.tmdb_credits_last_update is None:
+            # Previously cached details can have a partial cast, or no credits at all.
+            try:
+                credits = get_tmdb_episode_credits(show_tmdb_id, season_number, episode_number)
+            except (TmdbNotFoundError, TmdbUnavailableError):
+                # Keep the existing page usable if TMDB is temporarily unavailable.
+                pass
+            else:
+                sync_episode_people(episode, credits)
 
         response = Response(parse_episode(episode, request))
         if show_needs_refresh:
@@ -218,11 +228,7 @@ class EpisodeViewSet(GenericViewSet, mixins.RetrieveModelMixin):
 
 
 def parse_episode(episode, request):
-    cast_names = [
-        episode_person.person.name
-        for episode_person in episode.episodeperson_set.select_related('person')
-        .filter(role=EpisodePerson.ROLE_ACTOR).order_by('sort_order')
-    ]
+    cast_people = get_credit_people(episode.episodeperson_set, EpisodePerson.ROLE_ACTOR, request)
     director_names = [
         episode_person.person.name
         for episode_person in episode.episodeperson_set.select_related('person')
@@ -239,7 +245,8 @@ def parse_episode(episode, request):
         'season_number': episode.tmdb_season.tmdb_season_number,
         'episode_number': episode.tmdb_episode_number,
         'show': ShowSerializer(episode.tmdb_season.tmdb_show, context={'request': request}).data,
-        'cast': ', '.join(cast_names),
+        'cast': ', '.join(person['name'] for person in cast_people),
+        'cast_people': cast_people,
         'directors': ', '.join(director_names),
     }
 

@@ -117,132 +117,74 @@ def sync_season_episodes(season, tmdb_episodes):
     Episode.objects.filter(tmdb_season=season).exclude(id__in=new_ids).delete()
 
 
-def sync_people_links(
-        parent_obj,
-        tmdb_credits,
-        relation_model,
-        parent_field,
-        extra_people_by_role=None,
-        cast_limit=5,
-        sync_profile_paths=False,
-        sync_cast_details=False,
-):
+def sync_people_links(parent_obj, tmdb_credits, relation_model, parent_field, extra_people_by_role=None):
     cast = tmdb_credits.get('cast') or []
-    if cast_limit is not None:
-        cast = cast[:cast_limit]
     crew = tmdb_credits.get('crew') or []
-    directors = [person for person in crew if is_director_credit(person)]
-    links_to_keep = []
+    people_by_role = {
+        relation_model.ROLE_ACTOR: cast,
+        relation_model.ROLE_DIRECTOR: [person for person in crew if is_director_credit(person)],
+        **(extra_people_by_role or {}),
+    }
+    # Fetch people once even when a season has hundreds of guest stars.
+    credits = {
+        item['id']: item for group in people_by_role.values() for item in group
+        if item.get('id') is not None and item.get('name')
+    }
+    people = Person.objects.in_bulk(credits, field_name='tmdb_id')
+    missing = [
+        Person(tmdb_id=key, name=data['name'], tmdb_profile_path=get_person_profile_path(data))
+        for key, data in credits.items() if key not in people
+    ]
+    if missing:
+        Person.objects.bulk_create(missing, ignore_conflicts=True)
+        people.update(Person.objects.in_bulk([person.tmdb_id for person in missing], field_name='tmdb_id'))
 
-    links_to_keep.extend(sync_people_role_links(
-        parent_obj,
-        cast,
-        relation_model,
-        parent_field,
-        relation_model.ROLE_ACTOR,
-        sync_profile_path=sync_profile_paths,
-        sync_cast_details=sync_cast_details,
-        use_tmdb_order=sync_cast_details,
-    ))
-    links_to_keep.extend(sync_people_role_links(
-        parent_obj,
-        directors,
-        relation_model,
-        parent_field,
-        relation_model.ROLE_DIRECTOR,
-        sync_profile_path=sync_profile_paths,
-        sync_director_details=sync_cast_details,
-    ))
+    changed = []
+    for key, data in credits.items():
+        person = people[key]
+        path = get_person_profile_path(data) or person.tmdb_profile_path
+        if (person.name, person.tmdb_profile_path) != (data['name'], path):
+            person.name = data['name']
+            person.tmdb_profile_path = path
+            changed.append(person)
+    if changed:
+        Person.objects.bulk_update(changed, ['name', 'tmdb_profile_path'], batch_size=500)
 
-    for role, people in (extra_people_by_role or {}).items():
-        links_to_keep.extend(
-            sync_people_role_links(
-                parent_obj,
-                people,
-                relation_model,
-                parent_field,
-                role,
-                sync_profile_path=sync_profile_paths,
-            )
+    parent = {parent_field: parent_obj}
+    existing = {(link.person_id, link.role): link for link in relation_model.objects.filter(**parent)}
+    links = []
+    has_counts = relation_model is not EpisodePerson
+    for role, group in people_by_role.items():
+        seen = set()
+        for index, data in enumerate(group):
+            person_id = data.get('id')
+            if person_id not in people or person_id in seen:
+                continue
+            seen.add(person_id)
+            person = people[person_id]
+            fields = {'sort_order': index, 'character': ''}
+            count = 0
+            if role == relation_model.ROLE_ACTOR:
+                fields['character'], count = get_aggregate_cast_details(data)
+                order = data.get('order')
+                if has_counts and isinstance(order, int) and order >= 0:
+                    fields['sort_order'] = order
+            elif role == relation_model.ROLE_DIRECTOR:
+                count = get_aggregate_director_episode_count(data)
+            if has_counts:
+                fields['episode_count'] = count
+            current = existing.pop((person.id, role), None)
+            if current is None or any(getattr(current, key) != value for key, value in fields.items()):
+                links.append(relation_model(**parent, person=person, role=role, **fields))
+
+    if links:
+        relation_model.objects.bulk_create(
+            links, batch_size=500, update_conflicts=True,
+            unique_fields=[parent_field, 'person', 'role'],
+            update_fields=['sort_order', 'character'] + (['episode_count'] if has_counts else []),
         )
-
-    relation_model.objects.filter(**{parent_field: parent_obj}).exclude(id__in=links_to_keep).delete()
-
-
-def sync_people_role_links(
-        parent_obj,
-        people,
-        relation_model,
-        parent_field,
-        role,
-        sync_profile_path=False,
-        sync_cast_details=False,
-        sync_director_details=False,
-        use_tmdb_order=False,
-):
-    links_to_keep = []
-
-    for index, person_data in enumerate(people):
-        person_id = person_data.get('id')
-        person_name = person_data.get('name')
-        if person_id is None or not person_name:
-            continue
-
-        profile_path = get_person_profile_path(person_data) if sync_profile_path else ''
-        person_obj, _ = Person.objects.get_or_create(
-            tmdb_id=person_id,
-            defaults={'name': person_name, 'tmdb_profile_path': profile_path},
-        )
-        person_fields_to_update = []
-        if person_obj.name != person_name:
-            person_obj.name = person_name
-            person_fields_to_update.append('name')
-        if profile_path and person_obj.tmdb_profile_path != profile_path:
-            person_obj.tmdb_profile_path = profile_path
-            person_fields_to_update.append('tmdb_profile_path')
-        if person_fields_to_update:
-            person_obj.save(update_fields=person_fields_to_update)
-
-        tmdb_order = person_data.get('order')
-        sort_order = tmdb_order if use_tmdb_order and isinstance(tmdb_order, int) and tmdb_order >= 0 else index
-        relation_defaults = {'sort_order': sort_order}
-        if sync_cast_details:
-            character, episode_count = get_aggregate_cast_details(person_data)
-            relation_defaults.update({
-                'character': character,
-                'episode_count': episode_count,
-            })
-        elif sync_director_details:
-            episode_count = get_aggregate_director_episode_count(person_data)
-            relation_defaults['episode_count'] = episode_count
-
-        relation_obj, _ = relation_model.objects.get_or_create(
-            **{
-                parent_field: parent_obj,
-                'person': person_obj,
-                'role': role
-            },
-            defaults=relation_defaults,
-        )
-        relation_fields_to_update = []
-        if relation_obj.sort_order != sort_order:
-            relation_obj.sort_order = sort_order
-            relation_fields_to_update.append('sort_order')
-        if sync_cast_details:
-            if relation_obj.character != character:
-                relation_obj.character = character
-                relation_fields_to_update.append('character')
-            if relation_obj.episode_count != episode_count:
-                relation_obj.episode_count = episode_count
-                relation_fields_to_update.append('episode_count')
-        elif sync_director_details and relation_obj.episode_count != episode_count:
-            relation_obj.episode_count = episode_count
-            relation_fields_to_update.append('episode_count')
-        if relation_fields_to_update:
-            relation_obj.save(update_fields=relation_fields_to_update)
-        links_to_keep.append(relation_obj.id)
-
-    return links_to_keep
+    if existing:
+        relation_model.objects.filter(pk__in=[link.pk for link in existing.values()]).delete()
 
 
 def get_person_profile_path(person_data):
@@ -306,18 +248,30 @@ def sync_show_people(show, tmdb_show_credits, tmdb_show):
         ShowPerson,
         'show',
         {ShowPerson.ROLE_CREATOR: creators},
-        cast_limit=None,
-        sync_profile_paths=True,
-        sync_cast_details=True,
     )
 
 
+@transaction.atomic
 def sync_season_people(season, tmdb_season_credits):
     sync_people_links(season, tmdb_season_credits, SeasonPerson, 'season')
+    season.tmdb_credits_last_update = timezone.now()
+    season.save(update_fields=['tmdb_credits_last_update'])
 
 
+@transaction.atomic
 def sync_episode_people(episode, tmdb_episode_credits):
-    sync_people_links(episode, tmdb_episode_credits, EpisodePerson, 'episode')
+    # Episode credits split the series regulars and the guest stars into two lists.
+    actors = {}
+    for group in ('cast', 'guest_stars'):
+        for data in tmdb_episode_credits.get(group) or []:
+            if data.get('id') is None or not data.get('name'):
+                continue
+            actor = actors.setdefault(data['id'], {**data, 'roles': []})
+            actor['roles'].append({'character': data.get('character')})
+    credits = {**tmdb_episode_credits, 'cast': list(actors.values())}
+    sync_people_links(episode, credits, EpisodePerson, 'episode')
+    episode.tmdb_credits_last_update = timezone.now()
+    episode.save(update_fields=['tmdb_credits_last_update'])
 
 
 def get_tmdb_show(tmdb_id):
@@ -430,10 +384,10 @@ def get_tmdb_season_videos(show_tmdb_id, season_number):
 
 
 def get_tmdb_season_credits(show_tmdb_id, season_number):
-    key = f'show_{show_tmdb_id}_season_{season_number}_credits'
+    key = f'show_{show_tmdb_id}_season_{season_number}_aggregate_credits'
     return cached_tmdb_call(
         key,
-        lambda: tmdb.TV_Seasons(show_tmdb_id, season_number).credits(language=LANGUAGE),
+        lambda: tmdb.TV_Seasons(show_tmdb_id, season_number).aggregate_credits(language=LANGUAGE),
     )
 
 
@@ -586,7 +540,7 @@ def clear_tmdb_show_cache(tmdb_id):
 def clear_tmdb_season_cache(show_tmdb_id, season_number):
     cache.delete_many((
         get_tmdb_season_key(show_tmdb_id, season_number),
-        f'show_{show_tmdb_id}_season_{season_number}_credits',
+        f'show_{show_tmdb_id}_season_{season_number}_aggregate_credits',
     ))
 
 

@@ -6,7 +6,7 @@ import {LuChevronDown, LuClock} from 'react-icons/lu';
 import EpisodeRow from '../EpisodeRow';
 import {ROUTE_SHOW} from 'routing/paths';
 import {ISetEpisodesPayload, IUnwatchedEpisode, IUnwatchedShow} from '../types';
-import pluralizeRu from '../pluralizeRu';
+import pluralizeRu from '../../../../shared/pluralizeRu';
 import formatDuration from '../../../../shared/formatDuration';
 import './show-block.scss';
 

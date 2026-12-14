@@ -92,6 +92,7 @@ class Season(models.Model):
     tmdb_poster_path = models.CharField(max_length=200, blank=True)
     tmdb_air_date = models.DateField(null=True)
     tmdb_last_update = models.DateTimeField(null=True)
+    tmdb_credits_last_update = models.DateTimeField(null=True)
     videos = models.ManyToManyField('videos.Video', through='SeasonVideo', related_name='seasons')
 
     class Meta:
@@ -115,6 +116,7 @@ class Episode(models.Model):
     tmdb_score = models.IntegerField(null=True)
     tmdb_still_path = models.CharField(max_length=200, blank=True)
     tmdb_last_update = models.DateTimeField(null=True)
+    tmdb_credits_last_update = models.DateTimeField(null=True)
     videos = models.ManyToManyField('videos.Video', through='EpisodeVideo', related_name='episodes')
 
     class Meta:
@@ -324,6 +326,8 @@ class SeasonPerson(models.Model):
     season = models.ForeignKey(Season, on_delete=models.CASCADE)
     person = models.ForeignKey(Person, on_delete=models.CASCADE)
     role = models.CharField(max_length=20, choices=ROLE_CHOICES)
+    character = models.CharField(max_length=500, blank=True)
+    episode_count = models.PositiveIntegerField(default=0)
     sort_order = models.PositiveIntegerField(default=0)
 
     class Meta:
@@ -341,6 +345,7 @@ class EpisodePerson(models.Model):
     episode = models.ForeignKey(Episode, on_delete=models.CASCADE)
     person = models.ForeignKey(Person, on_delete=models.CASCADE)
     role = models.CharField(max_length=20, choices=ROLE_CHOICES)
+    character = models.CharField(max_length=500, blank=True)
     sort_order = models.PositiveIntegerField(default=0)
 
     class Meta:

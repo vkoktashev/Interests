@@ -1,0 +1,56 @@
+@use "style/colors";
+
+.show-cast {
+    min-width: 0;
+    margin-top: 12px;
+
+    &__head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        min-height: 36px;
+        margin-bottom: 4px;
+
+        h2 {
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        button {
+            font: inherit;
+            font-size: 0.875rem;
+            color: colors.$accentText;
+            background: none;
+            border: none;
+            min-height: 36px;
+
+            &:hover {
+                text-decoration: underline;
+            }
+        }
+    }
+
+    &__list {
+        display: grid;
+        grid-auto-flow: column;
+        grid-auto-columns: minmax(158px, 185px);
+        gap: 8px;
+        overflow-x: auto;
+        padding: 4px 0 8px;
+        scrollbar-width: thin;
+        scroll-snap-type: x proximity;
+
+        .person-card {
+            scroll-snap-align: start;
+            box-shadow: none;
+
+            .person-card__info {
+                padding: 8px 6px;
+            }
+
+            &:focus-visible {
+                outline-offset: -2px;
+            }
+        }
+    }
+}
