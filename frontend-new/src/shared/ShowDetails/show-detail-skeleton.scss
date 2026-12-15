@@ -1,0 +1,87 @@
+@use "style/colors";
+
+.show-detail-skeleton {
+    &__image, &__crumb, &__title, &__fact, &__line, &__heading, &__thumbnail {
+        display: block;
+        background: colors.alpha(colors.$ink, 0.1);
+        border-radius: 6px;
+
+        @media (prefers-reduced-motion: no-preference) {
+            animation: show-detail-skeleton-pulse 1.6s ease-in-out infinite alternate;
+        }
+    }
+
+    & &__image { border-radius: 10px; }
+
+    &__crumb {
+        width: min(9rem, 34%);
+        height: 1rem;
+        margin-block: 8px;
+
+        &_short { width: min(4.5rem, 23%); }
+    }
+
+    &__title {
+        width: min(20rem, 85%);
+        height: 2rem;
+    }
+
+    &__fact {
+        width: 4.5rem;
+        height: 0.875rem;
+
+        &_short { width: 3rem; }
+    }
+
+    &__line {
+        width: min(100%, 34rem);
+        height: 0.875rem;
+        margin-block: 6px 10px;
+
+        &_short { width: min(74%, 25rem); }
+    }
+
+    &__episodes {
+        padding: 18px 0;
+        border-top: var(--show-divider);
+    }
+
+    &__heading {
+        width: 5rem;
+        height: 1.25rem;
+        margin: 4px 0 14px;
+    }
+
+    &__row {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        min-height: 56px;
+        padding: 10px 0;
+        border-top: var(--show-divider);
+    }
+
+    &__thumbnail {
+        width: 112px;
+        flex-shrink: 0;
+        aspect-ratio: 16 / 9;
+    }
+
+    &__row-details { flex: 1; }
+
+    @container (max-width: 860px) {
+        &__title { height: 1.625rem; }
+    }
+
+    @container (max-width: 680px) {
+        &__thumbnail { width: 86px; }
+    }
+
+    @container (max-width: 500px) {
+        &__thumbnail { display: none; }
+    }
+}
+
+@keyframes show-detail-skeleton-pulse {
+    to { opacity: 0.55; }
+}
