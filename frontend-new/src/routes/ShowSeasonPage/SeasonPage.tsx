@@ -15,13 +15,13 @@ import LazyTrailersBlock from '../../shared/LazyTrailersBlock';
 import {ROUTE_SHOW} from 'routing/paths';
 import ShowCast from '../../shared/ShowDetails/ShowCast';
 import ShowReviews from '../../shared/ShowDetails/ShowReviews';
+import ShowDetailSkeleton from '../../shared/ShowDetails/ShowDetailSkeleton';
 import pluralizeRu from '../../shared/pluralizeRu';
 import formatDuration from '../../shared/formatDuration';
 import {LuCalendarDays, LuChevronRight, LuClock, LuListVideo} from 'react-icons/lu';
 import SeasonEpisodes, {type SeasonEpisode} from './SeasonEpisodes';
 import './season-page.scss';
 import {setSaveEpisodes} from 'reducers/ui';
-import Loader from 'ui/Loader/Loader';
 import {saveFailedNotification, savedNotification} from '../../shared/saveNotifications';
 
 function SeasonPage() {
@@ -47,7 +47,7 @@ function SeasonPage() {
 	const [episodeCheckedOverrides, setEpisodeCheckedOverrides] = useState<Record<string, boolean>>({});
 
 	const mediaTarget = showId && showSeasonId ? {type: 'show', id: showId, season: showSeasonId} as const : skipToken;
-	const {currentData: showSeason, isLoading, refetch} = useMediaDetailQuery(mediaTarget);
+	const {currentData: showSeason, isFetching, refetch} = useMediaDetailQuery(mediaTarget);
 
 	const {
 		currentData: userInfoResponse,
@@ -242,7 +242,7 @@ function SeasonPage() {
 	}, [isEpisodeSaving, hasChanges, pendingEpisodes, hasReviewChanges, review, showId, updateMediaTracking, sendUpdate, dispatch, episodeUserInfo, markReviewSaved]);
 
 	if (!showSeason) {
-		return isLoading ? <Loader /> : <RequestState status='error' message='Не удалось загрузить сезон' onRetry={refetch} />;
+		return isFetching ? <ShowDetailSkeleton page='season-page' /> : <RequestState status='error' message='Не удалось загрузить сезон' onRetry={refetch} />;
 	}
 
 	const {show, name, poster_path, directors, air_date} = showSeason;

@@ -5,7 +5,6 @@ import RequestState from 'ui/RequestState/RequestState';
 import useUnsavedChanges from 'hooks/useUnsavedChanges';
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {useForm, useWatch, type Control} from 'react-hook-form';
-import LoadingOverlay from 'ui/LoadingOverlay/LoadingOverlay';
 import {useBem, useDispatch, useSelector} from 'application/hooks';
 import {getUser} from 'reducers/auth';
 import {Button} from 'ui/form';
@@ -13,6 +12,7 @@ import {showNotification} from 'reducers/notifications';
 import {openModal} from 'reducers/dialogs';
 
 import ShowBlock from './views/ShowBlock';
+import UnwatchedSkeleton from './UnwatchedSkeleton';
 import {ISetEpisodesPayload, IUnwatchedShow} from './views/types';
 import pluralizeRu from '../../shared/pluralizeRu';
 import LoginForm from '../../modals/LoginForm';
@@ -97,10 +97,13 @@ function UnwatchedPage() {
 		reset(draft && draft.userId === user?.id ? draft.values : {});
 	}, [draft, reset, user?.id]);
 
-	const {currentData: visibleShows = EMPTY_SHOWS, isLoading, isError, refetch} = useUnwatchedQuery(
+	const {currentData, isFetching, isError, refetch} = useUnwatchedQuery(
 		isAuthorized ? undefined : skipToken,
 		{refetchOnMountOrArgChange: true},
 	);
+
+	const visibleShows = currentData ?? EMPTY_SHOWS;
+	const pending = isFetching && !currentData;
 
 	const stats = useMemo(() => {
 		return visibleShows.reduce((acc, show) => {
@@ -224,6 +227,7 @@ function UnwatchedPage() {
 			>
 				<header className={bem.element('hero')}>
 					<h1 className={bem.element('title')}>Непросмотренные серии</h1>
+					{pending && <span className={bem.element('placeholder', {stats: true})} aria-hidden='true' />}
 					{stats.shows > 0 && (
 						<p className={bem.element('stats')}>
 							{stats.shows} {pluralizeRu(stats.shows, 'сериал', 'сериала', 'сериалов')}
@@ -233,25 +237,25 @@ function UnwatchedPage() {
 					)}
 				</header>
 
-				<LoadingOverlay active={isLoading} spinner text='Загрузка...'>
-					{visibleShows.length > 0 ? (
-						<div className={bem.element('shows')} inert={buttonIsLoading} onChange={handleSelection}>
-							{visibleShows.map(show => (
-								<ShowBlock
-									show={show}
-									setShowEpisodeUserStatus={setEpisodeScore}
-									key={show.tmdb_id}
-									control={form.control}
-									setValue={setValue}
-								/>
-							))}
-						</div>
-					) : (
-						<div className={bem.element('empty')}>
-							{!isLoading && 'Вы посмотрели все вышедшие серии. Новые появятся здесь после выхода.'}
-						</div>
-					)}
-				</LoadingOverlay>
+				{pending ? (
+					<UnwatchedSkeleton />
+				) : visibleShows.length > 0 ? (
+					<div className={bem.element('shows')} inert={buttonIsLoading} onChange={handleSelection}>
+						{visibleShows.map(show => (
+							<ShowBlock
+								show={show}
+								setShowEpisodeUserStatus={setEpisodeScore}
+								key={show.tmdb_id}
+								control={form.control}
+								setValue={setValue}
+							/>
+						))}
+					</div>
+				) : (
+					<div className={bem.element('empty')}>
+						Вы посмотрели все вышедшие серии. Новые появятся здесь после выхода.
+					</div>
+				)}
 
 				<SaveBar
 					control={form.control}

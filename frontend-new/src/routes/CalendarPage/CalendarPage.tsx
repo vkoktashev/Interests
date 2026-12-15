@@ -1,26 +1,27 @@
-import {useReleaseCalendarQuery} from 'api/discoveryApi';
-import RequestState from 'ui/RequestState/RequestState';
-import React, {useCallback, useEffect, useMemo, useState} from 'react';
+import {useMemo, useRef, useState} from 'react';
 import Calendar from 'react-calendar';
-import LoadingOverlay from 'ui/LoadingOverlay/LoadingOverlay';
-import Loader from 'ui/Loader/Loader';
+import {LuChevronLeft, LuChevronRight} from 'react-icons/lu';
+
+import {useReleaseCalendarQuery} from 'api/discoveryApi';
 import {useBem, useSelector} from 'application/hooks';
 import {getUser} from 'reducers/auth';
+import LoadingOverlay from 'ui/LoadingOverlay/LoadingOverlay';
+import RequestState from 'ui/RequestState/RequestState';
 
-import useWindowDimensions from '../../hooks/useWindowDimensions';
-import DayInfo from './views/DayInfo';
-import ReleasesList from './views/ReleasesList';
-import {EMPTY_CALENDAR_DAY, ICalendarDay, TCalendarEntry, TCalendarMap} from './calendarTypes';
-
-import 'react-calendar/dist/Calendar.css';
+import pluralizeRu from '../../shared/pluralizeRu';
 import './calendar-page.scss';
+import {EMPTY_CALENDAR_DAY, ICalendarDay, TCalendarEntry, TCalendarMap} from './calendarTypes';
 import './react-calendar.scss';
+import ReleasesList from './views/ReleasesList';
+import ReleasesSkeleton from './views/ReleasesList/ReleasesSkeleton';
 
-const MOBILE_BREAKPOINT = 860;
-const CALENDAR_MODE_PERSONAL = 'personal';
-const CALENDAR_MODE_PUBLIC = 'public';
-
-type TCalendarMode = typeof CALENDAR_MODE_PERSONAL | typeof CALENDAR_MODE_PUBLIC;
+const categories = {
+	games: 'Игры',
+	movies: 'Фильмы',
+	episodes: 'Серии',
+};
+const types = Object.keys(categories) as (keyof ICalendarDay)[];
+type Filter = 'all' | keyof ICalendarDay;
 
 function pad(number: number): string {
 	return number < 10 ? `0${number}` : String(number);
@@ -39,194 +40,219 @@ function normalizeCalendar(data: unknown): TCalendarMap {
 		return {};
 	}
 
-	return Object.entries(data as Record<string, unknown>).reduce<TCalendarMap>((acc, [date, value]) => {
-		if (!isCalendarDay(value)) {
+	return Object.entries(data as Record<string, unknown>)
+		.reduce<TCalendarMap>((acc, [date, value]) => {
+			if (!isCalendarDay(value)) {
+				return acc;
+			}
+
+			acc[date] = {
+				games: Array.isArray(value.games) ? value.games : [],
+				movies: Array.isArray(value.movies) ? value.movies : [],
+				episodes: Array.isArray(value.episodes) ? value.episodes : [],
+			};
+
 			return acc;
-		}
-
-		acc[date] = {
-			games: Array.isArray(value.games) ? value.games : [],
-			movies: Array.isArray(value.movies) ? value.movies : [],
-			episodes: Array.isArray(value.episodes) ? value.episodes : [],
-		};
-
-		return acc;
-	}, {});
+		}, {});
 }
 
 function getDayTotal(day: ICalendarDay): number {
 	return day.games.length + day.movies.length + day.episodes.length;
 }
 
-function toMonthKey(date: Date): string {
-	return `${date.getFullYear()}-${pad(date.getMonth() + 1)}`;
-}
-
-function sortCalendarEntries(entries: TCalendarEntry[]): TCalendarEntry[] {
-	return [...entries].sort((first, second) => {
-		const firstTime = new Date(`${first[0]}T00:00:00`).getTime();
-		const secondTime = new Date(`${second[0]}T00:00:00`).getTime();
-		return firstTime - secondTime;
-	});
+function getCalendar(data: unknown, filter: Filter) {
+	const entries: TCalendarEntry[] = [];
+	const totals: Record<string, number> = {};
+	let count = 0;
+	for (const [key, day] of Object.entries(normalizeCalendar(data))) {
+		const filtered =
+			filter === 'all'
+				? day
+				: {
+					...EMPTY_CALENDAR_DAY,
+					[filter]: day[filter],
+				};
+		const total = getDayTotal(filtered);
+		if (!total) {
+			continue;
+		}
+		entries.push([key, filtered]);
+		count += total;
+		for (const period of [key.slice(0, 7), key.slice(0, 4)]) {
+			totals[period] = (totals[period] || 0) + total;
+		}
+	}
+	entries.sort(([a], [b]) => a.localeCompare(b));
+	return {
+		entries,
+		totals,
+		count,
+		days: Object.fromEntries(entries),
+	};
 }
 
 function CalendarPage() {
 	const bem = useBem('CalendarPage');
 	const user = useSelector(getUser);
-	const {width} = useWindowDimensions();
-	const isMobile = width <= MOBILE_BREAKPOINT;
+	const [personal, setPersonal] = useState(true);
 	const isAuthorized = Boolean(user?.id);
-	const [selectedDate, setSelectedDate] = useState<Date>(new Date());
-	const [mode, setMode] = useState<TCalendarMode>(isAuthorized ? CALENDAR_MODE_PERSONAL : CALENDAR_MODE_PUBLIC);
+	const mode = isAuthorized && personal ? 'personal' : 'public';
+	const {currentData: data, isFetching, isError, refetch} = useReleaseCalendarQuery(mode);
+	const [filter, setFilter] = useState<Filter>('all');
+	const today = new Date();
+	today.setHours(0, 0, 0, 0);
+	const [selectedDate, setSelectedDate] = useState(today);
+	const [calendarKey, setCalendarKey] = useState(0);
+	const selectedKey = toDateKey(selectedDate);
+	const main = useRef<HTMLDivElement>(null);
 
-	useEffect(() => {
-		if (!isAuthorized) {
-			setMode(CALENDAR_MODE_PUBLIC);
-		}
-	}, [isAuthorized]);
-
-	const isPublicMode = mode === CALENDAR_MODE_PUBLIC;
-	const {currentData: data, isFetching: isLoading, isError, refetch} = useReleaseCalendarQuery(
-		isPublicMode || !isAuthorized ? 'public' : 'personal',
-	);
-
-	const calendarMap = useMemo(() => normalizeCalendar(data), [data]);
-	const selectedDay = useMemo(() => calendarMap[toDateKey(selectedDate)] || EMPTY_CALENDAR_DAY, [calendarMap, selectedDate]);
-
-	const entries = useMemo(
-		() => sortCalendarEntries(Object.entries(calendarMap) as TCalendarEntry[]),
-		[calendarMap]
-	);
-	const monthlyTotals = useMemo(() => {
-		return entries.reduce<Record<string, {games: number; movies: number; episodes: number}>>((acc, [dateKey, day]) => {
-			const monthKey = dateKey.slice(0, 7);
-			if (!acc[monthKey]) {
-				acc[monthKey] = {games: 0, movies: 0, episodes: 0};
-			}
-			acc[monthKey].games += day.games.length;
-			acc[monthKey].movies += day.movies.length;
-			acc[monthKey].episodes += day.episodes.length;
-			return acc;
-		}, {});
-	}, [entries]);
-
-	const calendarStats = useMemo(() => {
-		return entries.reduce((acc, [, day]) => {
-			acc.games += day.games.length;
-			acc.movies += day.movies.length;
-			acc.episodes += day.episodes.length;
-			acc.days += getDayTotal(day) > 0 ? 1 : 0;
-			return acc;
-		}, {games: 0, movies: 0, episodes: 0, days: 0});
-	}, [entries]);
-
-	const tileContent = useCallback(({date, view}: {date: Date; view: string}) => {
-		if (view === 'year') {
-			const monthStats = monthlyTotals[toMonthKey(date)];
-			if (!monthStats) {
-				return null;
-			}
-			const monthTotal = monthStats.games + monthStats.movies + monthStats.episodes;
-			if (monthTotal < 1) {
-				return null;
-			}
-			return (
-				<div className={bem.element('tile-month-counters')}>
-					<span className={bem.element('tile-month-total')}>{monthTotal}</span>
-					{monthStats.games > 0 && <span className={bem.element('tile-counter', {game: true})}>{monthStats.games}</span>}
-					{monthStats.movies > 0 && <span className={bem.element('tile-counter', {movie: true})}>{monthStats.movies}</span>}
-					{monthStats.episodes > 0 && <span className={bem.element('tile-counter', {episode: true})}>{monthStats.episodes}</span>}
-				</div>
-			);
-		}
-
-		if (view === 'month') {
-			const day = calendarMap[toDateKey(date)];
-			if (!day || getDayTotal(day) === 0) {
-				return null;
-			}
-
-			return (
-				<div className={bem.element('tile-counters')}>
-					{day.games.length > 0 && <span className={bem.element('tile-counter', {game: true})}>{day.games.length}</span>}
-					{day.movies.length > 0 && <span className={bem.element('tile-counter', {movie: true})}>{day.movies.length}</span>}
-					{day.episodes.length > 0 && <span className={bem.element('tile-counter', {episode: true})}>{day.episodes.length}</span>}
-				</div>
-			);
-		}
-		return null;
-	}, [bem, calendarMap, monthlyTotals]);
-
-	if (isError && !data) return <RequestState status='error' message='Не удалось загрузить календарь' onRetry={refetch} />;
-	if (!data && isLoading) {
-		return <Loader />;
+	const {entries, totals, count, days} = useMemo(() => getCalendar(data, filter), [data, filter]);
+	const upcoming = entries.filter(([key]) => key >= selectedKey);
+	if (!days[selectedKey]) {
+		upcoming.unshift([selectedKey, EMPTY_CALENDAR_DAY]);
 	}
+
+	function showStart() {
+		if (main.current && main.current.getBoundingClientRect().top < 64) {
+			main.current.scrollIntoView({block: 'start'});
+		}
+	}
+
+	function selectDate(date: Date) {
+		setSelectedDate(date < today ? today : date);
+		showStart();
+	}
+
+	function tileContent({date, view}: {date: Date, view: string}) {
+		const key = toDateKey(date);
+		if (view !== 'month') {
+			const total = totals[key.slice(0, view === 'year' ? 7 : 4)];
+			return <span className={bem.element('total')}>{total || ''}</span>;
+		}
+		const day = days[key];
+		return (
+			<span className={bem.element('markers')}>
+				{day &&
+					types.map(
+						type =>
+							day[type].length > 0 && (
+								<span
+									key={type}
+									className={bem.element('dot', {[type]: true})}
+									role='img'
+									aria-label={`${categories[type]}: ${day[type].length}`}
+									title={`${categories[type]}: ${day[type].length}`}
+								/>
+							),
+					)}
+			</span>
+		);
+	}
+
+	if (isError && !data) {
+		return <RequestState status='error'
+			message='Не удалось загрузить календарь'
+			onRetry={refetch} />;
+	}
+	const pending = !data && isFetching;
 
 	return (
 		<div className={bem.block()}>
-			<section className={bem.element('hero')}>
-				<div className={bem.element('hero-main')}>
-					<h1 className={bem.element('title')}>Календарь релизов</h1>
-					<p className={bem.element('subtitle')}>
-						{isPublicMode
-							? 'Смотрите все ближайшие релизы сайта: игры, фильмы и серии в одном календаре'
-							: 'Следите за ближайшими играми, фильмами и сериями из ваших списков'}
-					</p>
-					<div className={bem.element('modes')}>
-						<button
-							type='button'
-							className={bem.element('mode-button', {active: mode === CALENDAR_MODE_PERSONAL})}
-							onClick={() => setMode(CALENDAR_MODE_PERSONAL)}
-							disabled={!isAuthorized}
-						>
+			<header className={bem.element('header')}>
+				<div>
+					<h1>Календарь релизов</h1>
+					{pending ? (
+						<span className={bem.element('placeholder', {stats: true})} aria-hidden='true' />
+					) : (
+						<p aria-live='polite'>
+							{count} {pluralizeRu(count, 'релиз', 'релиза', 'релизов')} · {entries.length}{' '}
+							{pluralizeRu(entries.length, 'день', 'дня', 'дней')} с релизами
+						</p>
+					)}
+				</div>
+				{isAuthorized && (
+					<div className={bem.element('modes')}
+						role='group'
+						aria-label='Календарь'>
+						<button type='button'
+							aria-pressed={personal}
+							onClick={() => setPersonal(true)}>
 							Мои релизы
 						</button>
-						<button
-							type='button'
-							className={bem.element('mode-button', {active: isPublicMode})}
-							onClick={() => setMode(CALENDAR_MODE_PUBLIC)}
-						>
+						<button type='button'
+							aria-pressed={!personal}
+							onClick={() => setPersonal(false)}>
 							Все релизы сайта
 						</button>
 					</div>
-				</div>
-				<div className={bem.element('stats')}>
-					<div className={bem.element('stat')}>
-						<span className={bem.element('stat-value')}>{calendarStats.days}</span>
-						<span className={bem.element('stat-label')}>дней с релизами</span>
-					</div>
-					<div className={bem.element('stat')}>
-						<span className={bem.element('stat-value')}>{calendarStats.games + calendarStats.movies + calendarStats.episodes}</span>
-						<span className={bem.element('stat-label')}>всего релизов</span>
-					</div>
-				</div>
-			</section>
-
-			<LoadingOverlay active={isLoading} spinner text='Обновляем календарь...'>
-				<div className={bem.element('main')}>
-					<section className={bem.element('calendar-card')}>
+				)}
+			</header>
+			<LoadingOverlay active={isFetching && !pending}
+				spinner
+				text='Обновляем календарь…'>
+				<div className={bem.element('main')}
+					ref={main}>
+					<aside className={bem.element('sidebar')}>
+						<button
+							type='button'
+							className={bem.element('today')}
+							onClick={() => {
+								selectDate(today);
+								setCalendarKey(key => key + 1);
+							}}
+						>
+							Сегодня
+						</button>
 						<Calendar
-							onChange={value => setSelectedDate(Array.isArray(value) ? value[0] : value)}
+							key={calendarKey}
 							value={selectedDate}
-							defaultView='month'
+							onClickDay={selectDate}
+							onClickMonth={selectDate}
+							onActiveStartDateChange={({activeStartDate, view, action}) => {
+								if (view === 'month' && activeStartDate && (action === 'next' || action === 'prev')) {
+									selectDate(activeStartDate);
+								}
+							}}
 							minDetail='decade'
 							locale='ru-RU'
-							minDate={new Date()}
+							formatMonthYear={(_, date) =>
+								date.toLocaleDateString('ru-RU', {month: 'long'}) + ' ' + date.getFullYear()
+							}
+							minDate={today}
+							prev2Label={null}
+							next2Label={null}
+							prevLabel={<LuChevronLeft />}
+							nextLabel={<LuChevronRight />}
+							prevAriaLabel='Назад'
+							nextAriaLabel='Вперёд'
 							tileContent={tileContent}
 						/>
-					</section>
-
-					<section className={bem.element('day-card')}>
-						<DayInfo day={selectedDay} date={selectedDate} compact={isMobile} />
-					</section>
+						<div className={bem.element('filters')}
+							role='group'
+							aria-label='Тип релиза'>
+							{(['all', ...types] as const).map(type => (
+								<button
+									type='button'
+									key={type}
+									aria-pressed={filter === type}
+									onClick={() => {
+										setFilter(type);
+										showStart();
+									}}
+								>
+									{type !== 'all' && <span className={bem.element('dot', {[type]: true})} />}
+									{type === 'all' ? 'Все' : categories[type]}
+								</button>
+							))}
+						</div>
+					</aside>
+					{pending ? <ReleasesSkeleton /> : (
+						<ReleasesList
+							key={`${mode}-${selectedKey}-${filter}`}
+							entries={upcoming}
+						/>
+					)}
 				</div>
-
-				<section className={bem.element('timeline-card')}>
-					<h2 className={bem.element('timeline-title')}>
-						{isPublicMode ? 'Лента всех ближайших релизов' : 'Лента ваших ближайших релизов'}
-					</h2>
-					<ReleasesList entries={entries} />
-				</section>
 			</LoadingOverlay>
 		</div>
 	);

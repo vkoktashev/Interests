@@ -1,151 +1,178 @@
-import React, {useMemo} from 'react';
+import {ReactNode, useState} from 'react';
+import {LuFilm, LuGamepad2, LuTv} from 'react-icons/lu';
+import {Link} from 'react-router';
+
 import {useBem} from 'application/hooks';
-import {Link} from 'ui/Link';
+import {getRouteHref} from 'routing/navigation';
 import {ROUTE_GAME, ROUTE_MOVIE, ROUTE_SHOW, ROUTE_SHOW_EPISODE} from 'routing/paths';
-import {hasApproximateGameReleaseDate, ICalendarDay} from '../../calendarTypes';
+
 import StatusBadge from '../../../../shared/StatusBadge';
 import {getGameReleaseStatusBadge} from '../../../../shared/mediaStatus';
+import pluralizeRu from '../../../../shared/pluralizeRu';
+import {hasApproximateGameReleaseDate, ICalendarDay, ICalendarGame} from '../../calendarTypes';
 import './day-info.scss';
 
-interface IDayInfoProps {
-	day: ICalendarDay;
-	date: Date;
-	compact?: boolean;
+const categories = {
+	games: {
+		Icon: LuGamepad2,
+		label: 'Игра',
+	},
+	movies: {
+		Icon: LuFilm,
+		label: 'Фильм',
+	},
+	episodes: {
+		Icon: LuTv,
+		label: 'Серия',
+	},
+};
+
+interface ReleaseProps {
+	type: keyof ICalendarDay,
+	poster?: string,
+	title: string,
+	href: string,
+	children?: ReactNode,
 }
 
-interface ICategoryItem {
-	id: string | number;
-	render: React.ReactNode;
-}
-
-interface ICategory {
-	key: string;
-	title: string;
-	items: ICategoryItem[];
-}
-
-function DayInfo({day, date, compact}: IDayInfoProps) {
+function Release({type, poster, title, href, children}: ReleaseProps) {
 	const bem = useBem('day-info');
-	const categories = useMemo<ICategory[]>(() => {
-		return [
-			{
-				key: 'games',
-				title: 'Игры',
-				items: day.games.map(game => {
-					const releaseStatusBadge = getGameReleaseStatusBadge(game.game_status);
-					return {
-						id: game.id,
-						render: (
-							<span>
-								<Link
-									className='day-info__link'
-									toRoute={ROUTE_GAME}
-									toRouteParams={{gameId: game.slug}}
-								>
-									{game.name}
-								</Link>
-								{releaseStatusBadge && (
-									<StatusBadge
-										className={bem.element('release-status')}
-										label={releaseStatusBadge.label}
-										tone={releaseStatusBadge.tone}
-										size='sm'
-									/>
-								)}
-								{hasApproximateGameReleaseDate(game) ? (
-									<span className={bem.element('item-note')}> · {game.release_date_display}</span>
-								) : null}
-							</span>
-						),
-					};
-				}),
-			},
-			{
-				key: 'movies',
-				title: 'Фильмы',
-				items: day.movies.map(movie => ({
-					id: `${movie.tmdb_id}-${movie.calendar_release_type || 'theatrical'}`,
-					render: (
-						<span>
-							<Link
-								className='day-info__link'
-								toRoute={ROUTE_MOVIE}
-								toRouteParams={{movieId: movie.tmdb_id}}
-							>
-								{movie.tmdb_name}
-							</Link>
-							{movie.calendar_release_type === 'digital' ? (
-								<span className={bem.element('item-note')}> · цифровой релиз</span>
-							) : null}
-						</span>
-					),
-				})),
-			},
-			{
-				key: 'episodes',
-				title: 'Серии',
-				items: day.episodes.map(episode => ({
-					id: episode.tmdb_id,
-					render: (
-						<span>
-							<Link
-								className='day-info__link'
-								toRoute={ROUTE_SHOW_EPISODE}
-								toRouteParams={{
-									showId: episode.tmdb_show.tmdb_id,
-									showSeasonId: episode.tmdb_season_number,
-									showEpisodeId: episode.tmdb_episode_number,
-								}}
-							>
-								S{episode.tmdb_season_number}E{episode.tmdb_episode_number}
-							</Link>
-							{' '}сериала{' '}
-							<Link
-								className='day-info__link'
-								toRoute={ROUTE_SHOW}
-								toRouteParams={{showId: episode.tmdb_show.tmdb_id}}
-							>
-								{episode.tmdb_show.tmdb_name}
-							</Link>
-						</span>
-					),
-				})),
-			},
-		];
-	}, [bem, day]);
-
-	const hasItems = categories.some(category => category.items.length > 0);
+	const [failed, setFailed] = useState(false);
+	const {Icon, label} = categories[type];
 
 	return (
-		<div className={`day-info ${compact ? 'day-info_compact' : ''}`}>
-			<h2 className='day-info__date'>
-				{date.toLocaleDateString('ru-RU', {
-					year: date.getFullYear() === new Date().getFullYear() ? undefined : 'numeric',
-					month: 'long',
-					day: 'numeric',
-					weekday: 'long',
-				})}
-			</h2>
+		<li className={bem.element('release', {[type]: true})}>
+			<Link to={href}
+				className={bem.element('cover')}
+				aria-hidden='true'
+				tabIndex={-1}>
+				{poster && !failed
+					? (
+						<img src={poster}
+							alt=''
+							loading='lazy'
+							onError={() => setFailed(true)} />
+					)
+					: (
+						<Icon />
+					)}
+			</Link>
+			<div>
+				<Link to={href}
+					className={bem.element('name')}>
+					{title}
+				</Link>
+				{children && <div className={bem.element('details')}>{children}</div>}
+			</div>
+			<span className={bem.element('type')}>
+				<Icon aria-hidden='true' />
+				{label}
+			</span>
+		</li>
+	);
+}
 
-			{hasItems ? categories.map(category => (
-				category.items.length > 0 && (
-					<section className='day-info__category' key={category.key}>
-						<h3 className='day-info__category-header'>{category.title}</h3>
-						<div className='day-info__items'>
-							{category.items.map(item => (
-								<div key={item.id} className='day-info__item'>
-									{item.render}
-								</div>
-							))}
-						</div>
-					</section>
-				)
-			)) : (
-				<div className='day-info__empty'>
-					На выбранную дату релизов нет
-				</div>
+function renderGame(game: ICalendarGame) {
+	const status = getGameReleaseStatusBadge(game.game_status);
+	const approximate = hasApproximateGameReleaseDate(game);
+	return (
+		<Release
+			key={`game-${game.id}`}
+			type='games'
+			poster={game.poster_path}
+			title={game.name}
+			href={getRouteHref(ROUTE_GAME, {gameId: game.slug})}
+		>
+			{(approximate || status) && (
+				<>
+					{approximate && `Ориентировочно · ${game.release_date_display}`}
+					{status && <StatusBadge label={status.label}
+						tone={status.tone}
+						size='sm' />}
+				</>
 			)}
-		</div>
+		</Release>
+	);
+}
+function DayInfo({dateKey, day}: {dateKey: string, day: ICalendarDay}) {
+	const bem = useBem('day-info');
+	const exactGames = day.games.filter(game => !hasApproximateGameReleaseDate(game));
+	const approximateGames = day.games.filter(hasApproximateGameReleaseDate);
+	const hasExact = Boolean(exactGames.length || day.movies.length || day.episodes.length);
+	const date = new Date(`${dateKey}T00:00:00`);
+	const today = new Date();
+	today.setHours(0, 0, 0, 0);
+	const diff = Math.round((date.getTime() - today.getTime()) / 86400000);
+	const relative =
+		diff === 0
+			? 'Сегодня'
+			: diff === 1
+				? 'Завтра'
+				: `Через ${diff} ${pluralizeRu(diff, 'день', 'дня', 'дней')}`;
+
+	return (
+		<section className={bem.block()}>
+			{(hasExact || !approximateGames.length) && (
+				<header className={bem.element('header')}>
+					<h2>
+						<time dateTime={dateKey}>
+							{date.toLocaleDateString('ru-RU', {
+								day: 'numeric',
+								month: 'long',
+								year: date.getFullYear() === today.getFullYear() ? undefined : 'numeric',
+							})}
+						</time>
+					</h2>
+					<span>{date.toLocaleDateString('ru-RU', {weekday: 'long'})}</span>
+					<span className={bem.element('relative', {today: diff === 0})}>{relative}</span>
+				</header>
+			)}
+			{!day.games.length && !day.movies.length && !day.episodes.length && (
+				<p className={bem.element('empty')}>На этот день релизов нет</p>
+			)}
+			<ul>
+				{exactGames.map(renderGame)}
+				{day.movies.map(movie => (
+					<Release
+						key={`movie-${movie.tmdb_id}-${movie.calendar_release_type}`}
+						type='movies'
+						poster={movie.tmdb_poster_path}
+						title={movie.tmdb_name}
+						href={getRouteHref(ROUTE_MOVIE, {movieId: movie.tmdb_id})}
+					>
+						{movie.calendar_release_type === 'digital' ? 'Цифровой релиз' : 'В кино'}
+					</Release>
+				))}
+				{day.episodes.map(episode => (
+					<Release
+						key={`episode-${episode.tmdb_id}`}
+						type='episodes'
+						poster={episode.tmdb_show.tmdb_poster_path}
+						title={episode.tmdb_show.tmdb_name}
+						href={getRouteHref(ROUTE_SHOW, {showId: episode.tmdb_show.tmdb_id})}
+					>
+						<Link
+							to={getRouteHref(ROUTE_SHOW_EPISODE, {
+								showId: episode.tmdb_show.tmdb_id,
+								showSeasonId: episode.tmdb_season_number,
+								showEpisodeId: episode.tmdb_episode_number,
+							})}
+						>
+							S{episode.tmdb_season_number}E{episode.tmdb_episode_number}
+							{episode.tmdb_name && ` · ${episode.tmdb_name}`}
+						</Link>
+					</Release>
+				))}
+			</ul>
+			{approximateGames.length > 0 && (
+				<>
+					<header className={bem.element('header')}>
+						<h2>Игры без точной даты</h2>
+					</header>
+					<ul>{approximateGames.map(renderGame)}</ul>
+				</>
+			)}
+		</section>
 	);
 }
 

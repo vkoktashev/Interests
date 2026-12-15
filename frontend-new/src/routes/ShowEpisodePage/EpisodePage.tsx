@@ -7,7 +7,7 @@ import useSerialUpdates, {mergeEpisodesPayload} from 'hooks/useSerialUpdates';
 import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import ShowCast from '../../shared/ShowDetails/ShowCast';
 import ShowReviews from '../../shared/ShowDetails/ShowReviews';
-import Loader from 'ui/Loader/Loader';
+import ShowDetailSkeleton from '../../shared/ShowDetails/ShowDetailSkeleton';
 import {useBem, useSelector} from 'application/hooks';
 import {getUser} from 'reducers/auth';
 import {useParams} from 'react-router';
@@ -37,7 +37,7 @@ function EpisodePage() {
 	const [isOverviewExpanded, setOverviewExpanded] = useState(false);
 
 	const mediaTarget = showId && showSeasonId && showEpisodeId ? {type: 'show', id: showId, season: showSeasonId, episode: showEpisodeId} as const : skipToken;
-	const {currentData: showEpisode, isLoading, refetch} = useMediaDetailQuery(mediaTarget);
+	const {currentData: showEpisode, isFetching, refetch} = useMediaDetailQuery(mediaTarget);
 
 	const {currentData: userInfoResponse, isLoading: userInfoIsLoading} = useMediaUserInfoQuery(user ? mediaTarget : skipToken);
 
@@ -122,7 +122,7 @@ function EpisodePage() {
 	const canCollapseOverview = overviewPlainText.length > 520;
 
 	if (!showEpisode) {
-		return isLoading ? <Loader /> : <RequestState status='error' message='Не удалось загрузить эпизод' onRetry={refetch} />;
+		return isFetching ? <ShowDetailSkeleton page='episode-page' /> : <RequestState status='error' message='Не удалось загрузить эпизод' onRetry={refetch} />;
 	}
 
 	const {show, name, air_date, runtime, score, directors, still_path} = showEpisode;
