@@ -333,7 +333,7 @@ def _get_tracked_people(request, profile_user, viewer_movies, viewer_shows):
         item.movie_id: {
             'type': TYPE_MOVIE,
             'id': item.movie.tmdb_id,
-            'name': item.movie.tmdb_name or item.movie.tmdb_original_name or 'Без названия',
+            'name': item.movie.display_name or 'Без названия',
             'year': item.movie.tmdb_release_date.year if item.movie.tmdb_release_date else None,
             '_updated_at': item.updated_at,
         }
@@ -343,7 +343,7 @@ def _get_tracked_people(request, profile_user, viewer_movies, viewer_shows):
         item.show_id: {
             'type': TYPE_SHOW,
             'id': item.show.tmdb_id,
-            'name': item.show.tmdb_name or item.show.tmdb_original_name or 'Без названия',
+            'name': item.show.display_name or 'Без названия',
             'year': item.show.tmdb_release_date.year if item.show.tmdb_release_date else None,
             '_updated_at': item.updated_at,
         }

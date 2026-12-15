@@ -6,6 +6,7 @@ from django.utils import timezone
 from movies.models import Genre
 from people.models import Person
 from users.models import UserScore, UserLogAbstract
+from utils.functions import resolve_display_name
 
 
 class Show(models.Model):
@@ -47,8 +48,17 @@ class Show(models.Model):
     tmdb_last_update = models.DateTimeField(null=True)
     videos = models.ManyToManyField('videos.Video', through='ShowVideo', related_name='shows')
 
+    @property
+    def display_name(self):
+        return resolve_display_name(
+            self.tmdb_name,
+            self.tmdb_original_name,
+            self.tmdb_name_en,
+            self.tmdb_original_language,
+        )
+
     def __str__(self):
-        return self.tmdb_name or self.tmdb_original_name or f'Show #{self.tmdb_id}'
+        return self.display_name or f'Show #{self.tmdb_id}'
 
     class Meta:
         verbose_name = 'сериал'
