@@ -6,7 +6,11 @@ from urllib.parse import urlencode
 import tmdbsimple as tmdb
 from rest_framework import serializers
 
-from integrations.tmdb import cached_tmdb_call
+from integrations.tmdb import (
+    TMDB_ENGLISH_LANGUAGE,
+    apply_tmdb_payload_english_name_fallback,
+    cached_tmdb_call,
+)
 from utils.constants import LANGUAGE
 
 
@@ -23,11 +27,11 @@ class TmdbSearchParams(serializers.Serializer):
     sort = serializers.ChoiceField(choices=('popular', 'rating', 'newest'), required=False)
 
 
-def search_tmdb_media(media_type, filters):
+def _fetch_tmdb_media(media_type, filters, language):
     is_movie = media_type == 'movie'
     year_param = 'primary_release_year' if is_movie else 'first_air_date_year'
     date_param = 'primary_release_date' if is_movie else 'first_air_date'
-    params = {'page': filters['page'], 'language': LANGUAGE}
+    params = {'page': filters['page'], 'language': language}
     if 'year' in filters:
         params[year_param] = filters['year']
 
@@ -59,6 +63,15 @@ def search_tmdb_media(media_type, filters):
 
     cache_key = f'tmdb_{media_type}_{mode}:{sha256(urlencode(params).encode()).hexdigest()}'
     return cached_tmdb_call(cache_key, lambda: getattr(provider(), media_type)(**params))
+
+
+def search_tmdb_media(media_type, filters):
+    payload = _fetch_tmdb_media(media_type, filters, LANGUAGE)
+    return apply_tmdb_payload_english_name_fallback(
+        payload,
+        media_type,
+        lambda: _fetch_tmdb_media(media_type, filters, TMDB_ENGLISH_LANGUAGE),
+    )
 
 
 def get_tmdb_genres(media_type):

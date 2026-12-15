@@ -60,6 +60,12 @@ def get_english_translation_data(tmdb_data):
     return {}
 
 
+def needs_english_name_fallback(localized_name, original_name, original_language):
+    if original_language in ('ru', 'en'):
+        return False
+    return not localized_name or localized_name == original_name
+
+
 def resolve_display_name(localized_name, original_name, english_name, original_language):
     has_russian = original_language == 'ru' or bool(localized_name and localized_name != original_name)
     if has_russian:

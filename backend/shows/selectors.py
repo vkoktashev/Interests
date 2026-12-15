@@ -61,12 +61,7 @@ def get_show_payload(show, request):
         'id': show.tmdb_id,
         'object_id': show.pk,
         'imdb_id': show.imdb_id,
-        'name': resolve_display_name(
-            show.tmdb_name,
-            show.tmdb_original_name,
-            show.tmdb_name_en,
-            show.tmdb_original_language,
-        ),
+        'name': show.display_name,
         'original_name': show.tmdb_original_name,
         'overview': show.tmdb_overview or show.tmdb_overview_en,
         'episode_run_time': show.tmdb_episode_runtime,
@@ -155,10 +150,12 @@ def get_database_show_search_results(user, query, page, page_size):
         similarity=Greatest(
             TrigramSimilarity('tmdb_name', query),
             TrigramSimilarity('tmdb_original_name', query),
+            TrigramSimilarity('tmdb_name_en', query),
         )
     ).filter(
         Q(tmdb_name__icontains=query)
         | Q(tmdb_original_name__icontains=query)
+        | Q(tmdb_name_en__icontains=query)
         | Q(similarity__gt=0.1)
     ).order_by('-similarity', 'tmdb_name')
     paginator_page = Paginator(shows, page_size).get_page(page)
@@ -198,6 +195,9 @@ def get_top_rated_shows_payload(user, request, limit_value, page_value, page_siz
     rows_qs = base_qs.values(
         'show__tmdb_id',
         'show__tmdb_name',
+        'show__tmdb_original_name',
+        'show__tmdb_name_en',
+        'show__tmdb_original_language',
         'show__tmdb_poster_path',
         'show__tmdb_backdrop_path',
         'show__tmdb_release_date',
@@ -239,7 +239,12 @@ def get_top_rated_shows_payload(user, request, limit_value, page_value, page_siz
     status_by_show_id = _get_show_status_by_tmdb_id(user, show_ids)
     results = [{
         'id': row.get('show__tmdb_id'),
-        'name': row.get('show__tmdb_name'),
+        'name': resolve_display_name(
+            row.get('show__tmdb_name') or '',
+            row.get('show__tmdb_original_name') or '',
+            row.get('show__tmdb_name_en') or '',
+            row.get('show__tmdb_original_language') or '',
+        ),
         'poster_path': get_proxy_url(request, row.get('show__tmdb_poster_path') or ''),
         'backdrop_path': get_proxy_url(request, row.get('show__tmdb_backdrop_path') or ''),
         'release_date': row.get('show__tmdb_release_date'),
