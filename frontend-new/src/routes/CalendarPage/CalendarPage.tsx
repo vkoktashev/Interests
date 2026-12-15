@@ -5,7 +5,6 @@ import {LuChevronLeft, LuChevronRight} from 'react-icons/lu';
 import {useReleaseCalendarQuery} from 'api/discoveryApi';
 import {useBem, useSelector} from 'application/hooks';
 import {getUser} from 'reducers/auth';
-import Loader from 'ui/Loader/Loader';
 import LoadingOverlay from 'ui/LoadingOverlay/LoadingOverlay';
 import RequestState from 'ui/RequestState/RequestState';
 
@@ -14,6 +13,7 @@ import './calendar-page.scss';
 import {EMPTY_CALENDAR_DAY, ICalendarDay, TCalendarEntry, TCalendarMap} from './calendarTypes';
 import './react-calendar.scss';
 import ReleasesList from './views/ReleasesList';
+import ReleasesSkeleton from './views/ReleasesList/ReleasesSkeleton';
 
 const categories = {
 	games: 'Игры',
@@ -154,19 +154,21 @@ function CalendarPage() {
 			message='Не удалось загрузить календарь'
 			onRetry={refetch} />;
 	}
-	if (!data && isFetching) {
-		return <Loader />;
-	}
+	const pending = !data && isFetching;
 
 	return (
 		<div className={bem.block()}>
 			<header className={bem.element('header')}>
 				<div>
 					<h1>Календарь релизов</h1>
-					<p aria-live='polite'>
-						{count} {pluralizeRu(count, 'релиз', 'релиза', 'релизов')} · {entries.length}{' '}
-						{pluralizeRu(entries.length, 'день', 'дня', 'дней')} с релизами
-					</p>
+					{pending ? (
+						<span className={bem.element('placeholder', {stats: true})} aria-hidden='true' />
+					) : (
+						<p aria-live='polite'>
+							{count} {pluralizeRu(count, 'релиз', 'релиза', 'релизов')} · {entries.length}{' '}
+							{pluralizeRu(entries.length, 'день', 'дня', 'дней')} с релизами
+						</p>
+					)}
 				</div>
 				{isAuthorized && (
 					<div className={bem.element('modes')}
@@ -185,7 +187,7 @@ function CalendarPage() {
 					</div>
 				)}
 			</header>
-			<LoadingOverlay active={isFetching}
+			<LoadingOverlay active={isFetching && !pending}
 				spinner
 				text='Обновляем календарь…'>
 				<div className={bem.element('main')}
@@ -244,8 +246,12 @@ function CalendarPage() {
 							))}
 						</div>
 					</aside>
-					<ReleasesList key={`${mode}-${selectedKey}-${filter}`}
-						entries={upcoming} />
+					{pending ? <ReleasesSkeleton /> : (
+						<ReleasesList
+							key={`${mode}-${selectedKey}-${filter}`}
+							entries={upcoming}
+						/>
+					)}
 				</div>
 			</LoadingOverlay>
 		</div>

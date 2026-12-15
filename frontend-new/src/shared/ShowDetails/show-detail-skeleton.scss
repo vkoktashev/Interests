@@ -1,14 +1,8 @@
-@use "style/colors";
+@use "style/skeleton";
 
 .show-detail-skeleton {
     &__image, &__crumb, &__title, &__fact, &__line, &__heading, &__thumbnail {
-        display: block;
-        background: colors.alpha(colors.$ink, 0.1);
-        border-radius: 6px;
-
-        @media (prefers-reduced-motion: no-preference) {
-            animation: show-detail-skeleton-pulse 1.6s ease-in-out infinite alternate;
-        }
+        @include skeleton.placeholder;
     }
 
     & &__image { border-radius: 10px; }
@@ -80,8 +74,4 @@
     @container (max-width: 500px) {
         &__thumbnail { display: none; }
     }
-}
-
-@keyframes show-detail-skeleton-pulse {
-    to { opacity: 0.55; }
 }

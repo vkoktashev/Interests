@@ -1,0 +1,15 @@
+@use "style/colors";
+
+@mixin placeholder {
+    display: block;
+    background: colors.alpha(colors.$ink, 0.1);
+    border-radius: 6px;
+
+    @media (prefers-reduced-motion: no-preference) {
+        animation: skeleton-pulse 1.6s ease-in-out infinite alternate;
+    }
+}
+
+@keyframes skeleton-pulse {
+    to { opacity: 0.55; }
+}
