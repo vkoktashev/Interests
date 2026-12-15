@@ -1,74 +1,88 @@
 @use "style/colors";
 
 .day-info {
-    width: 100%;
-
-    &__date {
-        margin: 0;
-        color: colors.$newText3;
-        font-weight: 600;
-        font-size: 1.15rem;
-        text-transform: capitalize;
+    & + & {
+        border-top: 1px solid var(--line);
+        margin-top: 16px;
+        padding-top: 16px;
     }
 
-    &__category {
-        margin-top: 12px;
-        padding-top: 10px;
-        border-top: 1px solid colors.alpha(colors.$ink, 0.08);
-    }
-
-    &__category-header {
-        margin: 0;
-        font-size: 0.95rem;
-        font-weight: 600;
-        color: colors.$newText2;
-        text-transform: uppercase;
-        letter-spacing: 0.03em;
-    }
-
-    &__items {
-        margin-top: 8px;
+    &__header {
         display: flex;
-        flex-direction: column;
-        gap: 6px;
-    }
-
-    &__item {
-        color: colors.$newText3;
-        line-height: 1.3;
-    }
-
-    &__item-note {
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 2px 10px;
+        padding: 4px 0 8px;
         color: colors.$newText2;
-        font-size: 0.82rem;
-    }
+        font-size: 0.9rem;
 
-    &__release-status {
-        margin-left: 6px;
-        vertical-align: middle;
-    }
-
-    &__link {
-        color: colors.$newAccent2;
-        text-decoration: none;
-        border-bottom: 1px solid transparent;
-        transition: border-color 0.14s ease, color 0.14s ease;
-
-        &:hover,
-        &:focus-visible {
-            color: colors.$accentText;
-            border-color: colors.alpha(colors.$accentText, 0.55);
-            outline: none;
+        h2 {
+            color: colors.$newText3;
+            font-weight: 700;
+            font-size: 1.25rem;
         }
     }
 
-    &__empty {
-        margin-top: 12px;
-        padding: 14px;
-        border-radius: 10px;
-        border: 1px dashed colors.alpha(colors.$ink, 0.16);
-        background: colors.alpha(colors.$ink, 0.02);
+    &__relative {
+        margin-left: auto;
+        &_today { color: colors.$accentText; font-weight: 600; }
+    }
+
+    &__empty { padding: 14px 0; color: colors.$newText2; }
+
+    &__release {
+        display: grid;
+        grid-template-columns: 48px minmax(0, 1fr) auto;
+        gap: 14px;
+        align-items: center;
+        padding: 8px 0;
+        line-height: 1.35;
+        overflow-wrap: anywhere;
+
+        &_games { --type: var(--games); }
+        &_movies { --type: var(--movies); }
+        &_episodes { --type: var(--episodes); }
+
+        a:hover { color: colors.$accentText; text-decoration: underline; }
+    }
+
+    &__cover {
+        display: grid;
+        place-items: center;
+        aspect-ratio: 2 / 3;
+        border-radius: 6px;
+        background: colors.$newBackground3;
+        overflow: hidden;
+        svg { color: var(--type); font-size: 1.25rem; }
+        img { width: 100%; height: 100%; object-fit: cover; }
+    }
+
+    &__name { font-weight: 600; font-size: 1.05rem; }
+    &__details, &__type {
+        display: flex;
+        align-items: center;
+        gap: 6px;
         color: colors.$newText2;
-        text-align: center;
+        font-size: 0.875rem;
+    }
+
+    &__details {
+        margin-top: 4px;
+        flex-wrap: wrap;
+        a { color: inherit; }
+    }
+
+    &__type svg { font-size: 1.1rem; color: var(--type); }
+
+    @container (max-width: 900px) {
+        &__release { grid-template-columns: 42px minmax(0, 1fr) auto; gap: 10px; }
+        &__type { font-size: 0; gap: 0; }
+        &__name { font-size: 1rem; }
+    }
+
+    @container (max-width: 480px) {
+        &__header { font-size: 0.8rem; gap: 2px 6px; }
+        &__header h2 { font-size: 1.1rem; }
+        &__relative:not(.day-info__relative_today) { display: none; }
     }
 }
