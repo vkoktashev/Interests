@@ -1,0 +1,190 @@
+@use 'style/colors';
+@use 'style/breakpoints';
+
+.ModalView_overlay:has(.auth-modal) {
+    padding: max(16px, env(safe-area-inset-top)) 12px max(16px, env(safe-area-inset-bottom));
+    background: colors.alpha(colors.$shadow, 0.62);
+    backdrop-filter: blur(5px);
+}
+
+.auth-modal.ModalView__body {
+    --modal-padding: 26px;
+    width: 424px;
+    flex-shrink: 0;
+    border-radius: 20px;
+    background: colors.$newBackground2;
+    box-shadow: 0 16px 64px colors.alpha(colors.$shadow, 0.32);
+    border: 1px solid colors.alpha(colors.$ink, 0.12);
+    overflow-wrap: anywhere;
+
+    .ModalView__header {
+        padding: 18px calc(var(--modal-padding) - 10px) 0 var(--modal-padding);
+    }
+
+    .ModalView__title {
+        font-size: 1.5rem;
+        line-height: 1.2;
+        letter-spacing: -0.025em;
+    }
+
+    .ModalView__close {
+        width: 44px;
+        height: 44px;
+        color: colors.$newText2;
+        border-radius: 50%;
+
+        &:hover { background: colors.alpha(colors.$ink, 0.07); }
+    }
+
+    .ModalView__content {
+        padding-block: 14px 20px;
+    }
+
+    @media (max-width: breakpoints.$mobile-width) {
+        --modal-padding: 18px;
+        border-radius: 16px;
+
+        .ModalView__header { padding-top: 10px; }
+        .ModalView__content { padding-block: 10px 14px; }
+        .ModalView__title { font-size: 1.375rem; }
+    }
+}
+
+.auth-modal {
+    &__screen { outline: none; }
+
+    &__form {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+
+        @media (max-width: breakpoints.$mobile-width), (max-height: 740px) {
+            gap: 12px;
+        }
+    }
+
+    .FieldLayoutView { margin: 0; }
+
+    .FieldLayoutView__label {
+        font-weight: 600;
+        margin-bottom: 5px;
+        line-height: 20px;
+    }
+
+    .FieldLayoutView__label_required::after { content: none; }
+
+    .AppInputFieldView, .AppPasswordFieldView {
+        --input-radius: 10px;
+        --input-font-size: 1rem;
+        --toggle-size: 40px;
+        gap: 5px;
+
+        &__input-wrapper {
+            background: colors.$surfaceInput;
+            border-color: colors.alpha(colors.$ink, 0.16);
+        }
+
+        &:focus-within > :is(.AppInputFieldView__input-wrapper, .AppPasswordFieldView__input-wrapper) {
+            border-color: colors.$newAccent2;
+            box-shadow: 0 0 0 3px colors.alpha(colors.$newAccent2, 0.14);
+        }
+    }
+
+    .AppPasswordFieldView__toggle { right: 2px; }
+    .AppPasswordFieldView__security-track { height: 3px; border: 0; }
+    .AppPasswordFieldView_hasError .AppPasswordFieldView__input-wrapper { border-color: colors.$dangerText; }
+
+    &__password { position: relative; }
+
+    &__link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        background: none;
+        border: none;
+        color: colors.$accentText;
+        font-size: 0.9rem;
+        font-weight: 600;
+        min-height: 36px;
+
+        &:hover { text-decoration: underline; }
+
+        &_forgot {
+            position: absolute;
+            right: 0;
+            top: -8px;
+            font-size: 0.875rem;
+        }
+    }
+
+    &__gender {
+        .AppRadioListFieldView { grid-template-columns: 1fr 1fr; }
+
+        .AppRadioFieldView {
+            padding: 0;
+            border-radius: 10px;
+            background: colors.$surfaceInput;
+
+            &:has(:checked) {
+                border-color: colors.alpha(colors.$newAccent2, 0.6);
+                background: colors.alpha(colors.$newAccent2, 0.12);
+            }
+        }
+
+        .AppRadioFieldView__label {
+            min-height: 42px;
+            padding: 0 10px;
+        }
+    }
+
+    &__hint {
+        margin-top: 4px;
+        color: colors.$newText2;
+        font-size: 0.8125rem;
+
+        &_warn { color: colors.$warningText; }
+    }
+
+    &__description {
+        color: colors.$newText2;
+        font-size: 0.9375rem;
+        line-height: 1.5;
+
+        strong { color: colors.$newText3; }
+    }
+
+    &__sent { color: colors.$successText; width: 36px; height: 36px; }
+
+    &__error {
+        color: colors.$dangerText;
+        white-space: pre-line;
+        font-size: 0.875rem;
+    }
+
+    & &__primary {
+        min-height: 46px;
+        border-radius: 10px;
+        border: 0;
+        box-shadow: none;
+        background: colors.$newAccent2;
+        color: white;
+        font-weight: 700;
+
+        &:hover:not(:disabled) { filter: brightness(1.08); }
+    }
+
+    .google-sign-in-button__divider-text { background: colors.$newBackground2; }
+
+    &__footer {
+        border-top: 1px solid colors.alpha(colors.$ink, 0.1);
+        padding-top: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 0 6px;
+        font-size: 0.9rem;
+        color: colors.$newText2;
+    }
+}

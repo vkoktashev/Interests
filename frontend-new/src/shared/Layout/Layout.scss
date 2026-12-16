@@ -12,15 +12,19 @@
     grid-template-rows: 1fr auto;
     grid-template-areas:
         "sidebar content"
-        "footer footer";
+        "sidebar footer";
 
-    &:has(.navbar_mobile) {
-        --navbar-height: 56px;
+    &:has(.mobile-navigation) {
+        --navbar-height: 0px;
+        --bottom-nav: 62px;
+        padding-top: env(safe-area-inset-top);
+        padding-bottom: calc(var(--bottom-nav) + env(safe-area-inset-bottom));
+        scroll-padding-bottom: calc(var(--bottom-nav) + env(safe-area-inset-bottom));
         grid-template-columns: minmax(0, 1fr);
         grid-template-areas: "content" "footer";
     }
 
-    &:has(.sidebar_mobile.sidebar_open, .search-input__dialog[open]) {
+    &:has(.profile-menu__sheet[open], .search-input__dialog[open]) {
         overflow-y: hidden;
     }
 

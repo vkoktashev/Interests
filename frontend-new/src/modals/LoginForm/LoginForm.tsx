@@ -1,19 +1,13 @@
-import React, {useCallback, useState} from 'react';
+import type {AuthFormProps} from '../AuthModal';
+import {useCallback, useState} from 'react';
 import {useForm} from 'react-hook-form';
-import Modal from 'ui/Modal/Modal';
-import { IModalProps } from 'ui/Modal/Modal';
 import {useBem, useComponents, useDispatch} from 'application/hooks';
-import './login-form.scss';
-import {openModal} from 'reducers/dialogs';
-import RegisterForm from '../RegisterForm';
-import ResetPasswordForm from '../ResetPasswordForm';
 import {login} from 'actions/auth';
 import {Button, Form, InputField, PasswordField} from 'ui/form';
-import {Link} from 'ui/Link';
 import GoogleSignInButton from '../../shared/auth/GoogleSignInButton';
 
-export function LoginForm(props: IModalProps) {
-	const bem = useBem('login-form');
+export function LoginForm({onClose, onSwitch}: AuthFormProps) {
+	const bem = useBem('auth-modal');
 	const dispatch = useDispatch();
 	const {http} = useComponents();
 	const form = useForm({defaultValues: {username: '', password: ''}});
@@ -27,24 +21,14 @@ export function LoginForm(props: IModalProps) {
 		try {
 			const response = await http.post('/users/auth/login/', values);
 			dispatch(login(response.access, response.refresh));
-			props.onClose();
+			onClose();
 		} catch (e) {
 			const errorMessage = e.response?.data?.detail || __('Внутренняя ошибка сервера');
 			setError(errorMessage);
 		} finally {
 			setLoading(false);
 		}
-	}, [dispatch, http, props]);
-
-	const onPasswordRecovery = useCallback(() => {
-		dispatch(openModal(ResetPasswordForm));
-		props.onClose();
-	}, [dispatch, props]);
-
-	const onRegistration = useCallback(() => {
-		dispatch(openModal(RegisterForm));
-		props.onClose();
-	}, [dispatch, props]);
+	}, [dispatch, http, onClose]);
 
 	const onGoogleCredential = useCallback(async (credential: string) => {
 		setError('');
@@ -53,86 +37,46 @@ export function LoginForm(props: IModalProps) {
 		try {
 			const response = await http.post('/users/auth/google_login/', {credential});
 			dispatch(login(response.access, response.refresh));
-			props.onClose();
+			onClose();
 		} catch (e) {
 			const errorMessage = e.response?.data?.error || __('Не удалось войти через Google');
 			setError(errorMessage);
 		} finally {
 			setLoading(false);
 		}
-	}, [dispatch, http, props]);
+	}, [dispatch, http, onClose]);
 
 	return (
-		<Modal
-			{...props}
-			size='sm'
-			title={__('Войти')}
-			className={bem.block()}
-			onClose={props.onClose}
-		>
-			<Form methods={form} onSubmit={onSubmit} className={bem.element('form')}>
-				<div className={bem.element('intro')}>
-					<div className={bem.element('intro-title')}>{__('С возвращением')}</div>
-					<div className={bem.element('intro-text')}>
-						{__('Войдите в аккаунт, чтобы продолжить отмечать просмотренное, ставить оценки и смотреть статистику.')}
-					</div>
-				</div>
-
-				{!!error && (
-					<p className={bem.element('fail')}>
-						{error}
-					</p>
-				)}
-
-				<div className={bem.element('fields')}>
-					<InputField
-						name='username'
-						label={__('Логин')}
-						className={bem.element('input')}
-						placeholder={__('Ваш никнейм или email')}
-						inputProps={{autoComplete: 'username'}}
-					/>
-
-					<PasswordField
-						name='password'
-						label={__('Пароль')}
-						className={bem.element('input')}
-						inputProps={{autoComplete: 'current-password'}}
-					/>
-				</div>
-
-				<div className={bem.element('footer')}>
-					<div className={bem.element('actions')}>
-						<Button
-							type='submit'
-							className={bem.element('auth-button')}
-							label={isLoading ? __('Входим...') : __('Войти')}
-							disabled={isLoading}
-						/>
-					</div>
-
-					<GoogleSignInButton
-						className={bem.element('google')}
-						disabled={isLoading}
-						onCredential={onGoogleCredential}
-						onError={setError}
-					/>
-
-					<Link onClick={onPasswordRecovery} className={bem.element('link-muted')}>
-						{__('Забыли пароль?')}
-					</Link>
-
-					<div className={bem.element('signup')}>
-						<p className={bem.element('signup-text')}>
-							{__('Нет аккаунта?')}
-						</p>
-						<Link onClick={onRegistration} className={bem.element('link-primary')}>
-							{__('Создать аккаунт')}
-						</Link>
-					</div>
-				</div>
-			</Form>
-		</Modal>
+		<Form methods={form} onSubmit={onSubmit} className={bem.element('form')}>
+			<InputField
+				name='username'
+				label='Никнейм или почта'
+				required
+				inputProps={{autoComplete: 'username', autoCapitalize: 'none', spellCheck: false}}
+			/>
+			<div className={bem.element('password')}>
+				<PasswordField name='password' label='Пароль' required inputProps={{autoComplete: 'current-password'}} />
+				<button
+					type='button'
+					className={bem.element('link', {forgot: true})}
+					disabled={isLoading}
+					onClick={() => onSwitch('reset')}
+				>
+					Забыли пароль?
+				</button>
+			</div>
+			{error && <p className={bem.element('error')} role='alert'>{error}</p>}
+			<Button type='submit' className={bem.element('primary')} disabled={isLoading}>
+				{isLoading ? 'Входим…' : 'Войти'}
+			</Button>
+			<GoogleSignInButton disabled={isLoading} onCredential={onGoogleCredential} onError={setError} />
+			<div className={bem.element('footer')}>
+				Нет аккаунта?
+				<button type='button' className={bem.element('link')} disabled={isLoading} onClick={() => onSwitch('register')}>
+					Создать аккаунт
+				</button>
+			</div>
+		</Form>
 	);
 }
 

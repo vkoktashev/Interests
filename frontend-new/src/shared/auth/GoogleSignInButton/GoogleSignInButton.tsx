@@ -1,4 +1,4 @@
-import React, {useEffect, useMemo, useRef, useState} from 'react';
+import {useEffect, useRef, useState} from 'react';
 import {useBem} from 'application/hooks';
 import './google-sign-in-button.scss';
 
@@ -55,10 +55,8 @@ function GoogleSignInButton(props: TGoogleSignInButtonProps) {
 	const containerRef = useRef<HTMLDivElement | null>(null);
 	const [isScriptReady, setScriptReady] = useState(false);
 
-	const clientId = useMemo(
-		() => props.clientId || import.meta.env.REACT_APP_GOOGLE_CLIENT_ID,
-		[props.clientId],
-	);
+	const {onCredential, onError} = props;
+	const clientId = props.clientId || import.meta.env.REACT_APP_GOOGLE_CLIENT_ID;
 
 	useEffect(() => {
 		if (!clientId) {
@@ -77,13 +75,13 @@ function GoogleSignInButton(props: TGoogleSignInButtonProps) {
 				if (!isMounted) {
 					return;
 				}
-				props.onError?.(__('Не удалось загрузить Google Sign-In'));
+				onError?.(__('Не удалось загрузить Google Sign-In'));
 			});
 
 		return () => {
 			isMounted = false;
 		};
-	}, [clientId, props]);
+	}, [clientId, onError]);
 
 	useEffect(() => {
 		if (!isScriptReady || !clientId || !containerRef.current || !window.google?.accounts?.id) {
@@ -91,31 +89,42 @@ function GoogleSignInButton(props: TGoogleSignInButtonProps) {
 		}
 
 		const googleId = window.google.accounts.id;
-		containerRef.current.innerHTML = '';
+		const host = containerRef.current;
 
 		googleId.initialize({
 			client_id: clientId,
 			callback: (response: { credential?: string }) => {
 				if (!response?.credential) {
-					props.onError?.(__('Google не вернул токен авторизации'));
+					onError?.(__('Google не вернул токен авторизации'));
 					return;
 				}
-				props.onCredential(response.credential);
+				onCredential(response.credential);
 			},
 			auto_select: false,
 			cancel_on_tap_outside: true,
 		});
 
-		googleId.renderButton(containerRef.current, {
-			theme: 'outline',
-			size: 'large',
-			type: 'standard',
-			shape: 'pill',
-			text: 'continue_with',
-			logo_alignment: 'left',
-			width: '320',
+		let width = 0;
+		const resize = new ResizeObserver(() => {
+			const nextWidth = Math.min(400, host.clientWidth);
+			if (!nextWidth || nextWidth === width) {
+				return;
+			}
+			width = nextWidth;
+			host.replaceChildren();
+			googleId.renderButton(host, {
+				theme: 'outline',
+				size: 'large',
+				type: 'standard',
+				shape: 'rectangular',
+				text: 'continue_with',
+				logo_alignment: 'left',
+				width: String(width),
+			});
 		});
-	}, [clientId, isScriptReady, props]);
+		resize.observe(host);
+		return () => resize.disconnect();
+	}, [clientId, isScriptReady, onCredential, onError]);
 
 	if (!clientId) {
 		return null;

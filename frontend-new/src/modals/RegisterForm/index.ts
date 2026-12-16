@@ -1,3 +1,1 @@
-import {RegisterForm} from './RegisterForm';
-
-export default RegisterForm;
+export {RegisterModal as default} from '../AuthModal';

@@ -40,7 +40,7 @@
 
     &__save-episodes-block {
         position: sticky;
-        bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+        bottom: calc(12px + var(--bottom-nav, 0px) + env(safe-area-inset-bottom, 0px));
         z-index: 10;
         display: flex;
         align-items: center;

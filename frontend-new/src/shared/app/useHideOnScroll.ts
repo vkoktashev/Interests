@@ -4,13 +4,12 @@ import type {RefObject} from 'react';
 const HIDE_DISTANCE = 16;
 const REVEAL_DISTANCE = 8;
 
-export default function useHideOnScroll(scrollRef: RefObject<HTMLElement | null>, enabled: boolean) {
+export default function useHideOnScroll(scrollRef: RefObject<HTMLElement | null>) {
 	const [hidden, setHidden] = useState(false);
 
 	useEffect(() => {
-		setHidden(false);
 		const container = scrollRef.current;
-		if (!enabled || !container) {
+		if (!container) {
 			return;
 		}
 
@@ -33,7 +32,7 @@ export default function useHideOnScroll(scrollRef: RefObject<HTMLElement | null>
 
 		container.addEventListener('scroll', onScroll, {passive: true});
 		return () => container.removeEventListener('scroll', onScroll);
-	}, [enabled, scrollRef]);
+	}, [scrollRef]);
 
-	return enabled && hidden;
+	return hidden;
 }

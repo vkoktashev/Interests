@@ -93,7 +93,13 @@ export default function Layout() {
                     <ModalPortal />
                 </div>
             </QueryParamProvider>
-            <Footer className={bem.element('footer')} />
+            <Footer
+                className={bem.element('footer')}
+                onScrollTop={() => layoutRef.current?.scrollTo({
+                    top: 0,
+                    behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+                })}
+            />
         </div>
     );
 }

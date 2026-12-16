@@ -1,3 +1,1 @@
-import LoginForm from './LoginForm';
-
-export default LoginForm;
+export {LoginModal as default} from '../AuthModal';

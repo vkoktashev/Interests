@@ -1,4 +1,5 @@
 import {useBem} from 'application/hooks';
+import ProfileMenu from 'shared/app/Sidebar/ProfileMenu';
 import {Button} from 'ui/form';
 
 import {getDefaultAvatarUrl} from '../../../../shared/avatar';
@@ -87,6 +88,7 @@ export default function UserHeader({user, isCurrentUser, isFollowPending, onTogg
 							<span className={bem.element('privacy')}>Приватный профиль</span>
 						)}
 					</div>
+					{isCurrentUser && <ProfileMenu />}
 				</div>
 
 				{user.is_available && !isCurrentUser && (

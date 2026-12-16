@@ -100,24 +100,4 @@
         &__account { width: 44px; padding: 0; }
         &__start, &__actions { gap: 0; }
     }
-
-    &_mobile {
-        grid-template-columns: 1fr auto auto;
-        gap: 0;
-
-        .navbar__login {
-            height: 44px;
-            padding: 0 10px;
-
-            svg { display: none; }
-        }
-
-        @media (prefers-reduced-motion: no-preference) {
-            transition: transform 180ms ease-out;
-        }
-    }
-
-    &_hidden:not(:has(:focus-visible, dialog[open])) {
-        transform: translateY(-100%);
-    }
 }
