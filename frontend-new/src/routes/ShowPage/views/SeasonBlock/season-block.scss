@@ -1,163 +1,148 @@
 @use "style/colors";
 
 .season-block {
-    border-radius: 14px;
-    border: 1px solid colors.alpha(colors.$ink, 0.07);
-    background:
-      linear-gradient(180deg, colors.alpha(colors.$ink, 0.02), colors.alpha(colors.$ink, 0)),
-      colors.alpha(colors.$newBackground1, 0.34);
-    padding: 12px;
+    &__header, &__title-col, &__meta, &__summary {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
 
     &__header {
-        display: flex;
+        position: relative;
+        padding: 12px 0;
+        isolation: isolate;
         justify-content: space-between;
-        align-items: flex-start;
-        gap: 12px;
-        margin-bottom: 10px;
+        min-height: 40px;
     }
 
-    &__title-col {
-        min-width: 0;
-        display: flex;
-        flex-direction: column;
-        gap: 6px;
-    }
-
-    &__link {
-        text-decoration: none;
-        color: inherit;
-    }
-
-    &__name {
-        margin: 0;
-        font-weight: 600;
-        font-size: 1.05rem;
-        line-height: 1.2;
-        color: colors.$newText3;
-        overflow-wrap: anywhere;
-    }
-
+    &__link, &__rate { position: relative; z-index: 1; }
+    &__title-col { margin-right: auto; flex-wrap: wrap; gap: 6px 20px; }
+    &__link { color: inherit; }
+    &__link:hover { color: colors.$accentText; }
+    &__name { font-weight: 600; font-size: 1.05rem; }
     &__meta {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 6px;
-    }
-
-    &__meta-chip {
-        display: inline-flex;
-        align-items: center;
-        border-radius: 999px;
-        padding: 4px 8px;
-        font-size: 0.78rem;
+        font-size: 0.875rem;
         color: colors.$newText2;
-        border: 1px solid colors.alpha(colors.$ink, 0.06);
-        background: colors.alpha(colors.$ink, 0.03);
+        font-variant-numeric: tabular-nums;
 
-        &_completed {
-            color: colors.$successText;
-            border-color: rgba(34, 197, 94, 0.22);
-            background:
-              linear-gradient(180deg, rgba(34, 197, 94, 0.14), rgba(34, 197, 94, 0.08)),
-              colors.alpha(colors.$ink, 0.02);
-            box-shadow: inset 0 0 0 1px rgba(34, 197, 94, 0.08);
+        progress {
+            width: clamp(72px, 10cqi, 144px);
+            height: 5px;
+            border: 0;
+            border-radius: 5px;
+            overflow: hidden;
+            appearance: none;
+            background: colors.$newBackground3;
+            &::-webkit-progress-bar { background: colors.$newBackground3; }
+            &::-webkit-progress-value { background: colors.$newAccent2; }
+            &::-moz-progress-bar { background: colors.$newAccent2; }
         }
     }
 
-    &__rate {
+    &__rate, .detail-episode-row__rate {
+        color: colors.$warningText;
+        font-size: 1.125rem;
+        line-height: 1;
         flex-shrink: 0;
     }
 
-    &__episodes {
-        width: 100%;
-        margin: 0;
-        color: colors.$newText3;
+    &__rate:not([hidden]), .detail-episode-row__rate:not([hidden]) {
+        display: flex;
+        align-items: center;
+        gap: 12px;
     }
 
     &__summary {
+        justify-content: flex-end;
+        min-width: 108px;
+        border: none;
+        background: none;
+        font: inherit;
+        min-height: 40px;
+        padding: 0 5px;
         cursor: pointer;
         color: colors.$newText2;
-        margin-bottom: 8px;
-        list-style: none;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-        padding: 8px 10px;
-        border-radius: 10px;
-        border: 1px solid colors.alpha(colors.$ink, 0.06);
-        background: colors.alpha(colors.$ink, 0.02);
+        font-size: 0.9rem;
 
-        &::-webkit-details-marker {
-            display: none;
-        }
-
+        &:hover { color: colors.$accentText; }
         &::before {
             content: '';
-            width: 8px;
-            height: 8px;
-            border-right: 2px solid colors.alpha(colors.$ink, 0.45);
-            border-bottom: 2px solid colors.alpha(colors.$ink, 0.45);
-            transform: rotate(45deg);
-            transition: transform 0.15s ease;
-            flex-shrink: 0;
-            margin-right: 2px;
+            position: absolute;
+            inset: 0;
+            border-radius: 8px;
         }
-
+        &:hover::before { background: colors.alpha(colors.$ink, 0.035); }
+        &:focus-visible { outline: none; }
+        &:focus-visible::before { outline: 2px solid colors.$accentText; }
         &::after {
-            content: 'Развернуть';
-            margin-left: auto;
-            color: colors.$newText2;
-            font-size: 0.8rem;
+            content: '';
+            width: 7px;
+            height: 7px;
+            border-right: 2px solid currentColor;
+            border-bottom: 2px solid currentColor;
+            transform: translateY(-2px) rotate(45deg);
         }
     }
 
-    &__episodes[open] &__summary::before {
-        transform: rotate(-135deg);
-        margin-top: 4px;
-    }
-
-    &__episodes[open] &__summary::after {
-        content: 'Свернуть';
-    }
+    &__summary[aria-expanded='true']::after { transform: translateY(2px) rotate(225deg); }
 
     &__check-all {
-        margin-bottom: 8px;
+        display: block;
+        margin: 0 0 12px;
+        width: fit-content;
         color: colors.$newText2;
         font-size: 0.9rem;
+        cursor: pointer;
+        &[hidden] { display: none; }
     }
 
     &__check-all-input {
         width: 16px;
         height: 16px;
-        border-radius: 4px;
-        border: 1px solid colors.alpha(colors.$ink, 0.18);
         accent-color: colors.$newAccent2;
-        background: colors.alpha(colors.$ink, 0.03);
-        cursor: pointer;
         vertical-align: middle;
     }
 
-    &__episodes-ul {
-        list-style: none;
-        padding-left: 0;
-        margin: 0;
-        display: grid;
-        gap: 6px;
-    }
-
     &__episode {
-        border-radius: 10px;
-        overflow: hidden;
-        background: colors.alpha(colors.$ink, 0.02);
-        border: 1px solid colors.alpha(colors.$ink, 0.05);
+        border-top: 1px solid colors.alpha(colors.$ink, 0.06);
+        &:hover { background: colors.alpha(colors.$ink, 0.03); }
     }
 
-    @media (max-width: 760px) {
-        padding: 10px;
+    .detail-episode-row {
+        padding: 4px 0;
+        &:has(.detail-episode-row__rate[hidden]) { padding-block: 10px; }
+        &__name:hover .detail-episode-row__episode-title { color: colors.$accentText; }
+    }
 
+    @container (min-width: 761px) {
+        .detail-episode-row:has(.detail-episode-row__checkbox[hidden]) {
+            grid-template-columns: 92px minmax(0, 1fr);
+        }
+    }
+
+    @container (max-width: 760px) {
+        &__summary { min-width: 96px; }
         &__header {
-            flex-direction: column;
-            gap: 8px;
+            display: grid;
+            gap: 6px;
+            grid-template-columns: minmax(0, 1fr) auto;
+        }
+        &__rate { grid-row: 2; grid-column: 1 / -1; justify-self: start; }
+        .detail-episode-row {
+            grid-template-columns: auto minmax(0, 1fr);
+            grid-template-areas: 'check name' 'date rate';
+            &__checkbox { grid-area: check; }
+            &__date { grid-area: date; }
+            &__name { grid-area: name; }
+            &__rate { grid-area: rate; justify-self: start; font-size: clamp(0.9rem, 4.8cqi, 1.125rem); }
+        }
+    }
+
+    @container (max-width: 380px) {
+        .detail-episode-row:has(.detail-episode-row__checkbox:not([hidden])) {
+            grid-template-columns: auto minmax(0, 1fr) auto;
+            grid-template-areas: 'check name date' 'rate rate rate';
+            .detail-episode-row__rate { justify-self: stretch; justify-content: space-between; font-size: 1.125rem; }
         }
     }
 }

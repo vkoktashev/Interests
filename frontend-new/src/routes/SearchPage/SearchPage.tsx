@@ -2,7 +2,7 @@ import {useCallback, useEffect, useMemo} from 'react';
 import {skipToken} from '@reduxjs/toolkit/query';
 import {FormProvider, useForm} from 'react-hook-form';
 import {LuArrowRight, LuSearch} from 'react-icons/lu';
-import LoadingOverlay from 'ui/LoadingOverlay/LoadingOverlay';
+import SearchSkeleton from './views/SearchSkeleton';
 import {Button} from 'ui/form';
 import Pagination from 'ui/Pagination/Pagination';
 import {getApiErrorStatus} from 'application/api';
@@ -362,7 +362,7 @@ function SearchPreview({values, category, isAuthenticated}: {
 			) : result ? (
 				renderCategoryCards(result, PREVIEW_SIZE)
 			) : (
-				<RequestState status='loading' message={CATEGORY_LOADING_TEXT[category]} />
+				<SearchSkeleton label={CATEGORY_LOADING_TEXT[category]} users={category === 'Пользователи'} preview />
 			)}
 		</section>
 	);
@@ -496,7 +496,7 @@ function SearchPage() {
 
 		return result
 			? renderCategoryCards(result)
-			: <RequestState status='loading' message={CATEGORY_LOADING_TEXT[activeCategory]} />;
+			: <SearchSkeleton label={CATEGORY_LOADING_TEXT[activeCategory]} users={activeCategory === 'Пользователи'} />;
 	};
 
 	const total = result?.total || 0;
@@ -573,13 +573,7 @@ function SearchPage() {
 								onBrowse={() => submitQuery('')}
 							/>
 						)}
-						<LoadingOverlay
-							active={isFetching && Boolean(result)}
-							spinner
-							text={CATEGORY_LOADING_TEXT[activeCategory]}
-						>
-							{renderContent()}
-						</LoadingOverlay>
+						<div aria-busy={isFetching}>{renderContent()}</div>
 
 						{showPagination && (
 							<Pagination

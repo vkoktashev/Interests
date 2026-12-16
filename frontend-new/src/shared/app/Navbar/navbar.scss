@@ -2,166 +2,102 @@
 
 .navbar {
     position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    box-sizing: border-box;
-    min-height: 64px;
-    display: grid;
-    grid-template-columns: auto minmax(260px, 560px) auto;
-    align-items: center;
-    gap: 16px;
-    padding: 10px 16px;
-    background:
-        linear-gradient(140deg, colors.alpha(colors.$newAccent2, 0.12), transparent 40%),
-        colors.alpha(colors.$newBackground2, 0.92);
-    border-bottom: 1px solid colors.alpha(colors.$ink, 0.1);
-    backdrop-filter: blur(8px);
+    inset: 0 0 auto;
     z-index: 1100;
-    color: colors.$newText3 !important;
+    height: var(--navbar-height);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) min(44vw, 600px) minmax(0, 1fr);
+    align-items: center;
+    gap: 12px;
+    padding: 0 16px;
+    background: colors.alpha(colors.$newBackground2, 0.96);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid colors.alpha(colors.$ink, 0.12);
+    color: colors.$newText3;
 
-    &__left {
+    &__start, &__actions, &__search, &__brand, &__account, &__icon, &__login {
         display: flex;
         align-items: center;
-        gap: 10px;
-    }
-
-    &__sidebar-button,
-    &__theme-toggle,
-    &__title,
-    &__user-button {
-        border: none;
-        outline: none;
-        background: transparent;
-        color: inherit;
-        padding: 0;
-        cursor: pointer;
-    }
-
-    &__sidebar-button {
-        width: 36px;
-        height: 36px;
-        border-radius: 8px;
-        font-size: 1.2rem;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-
-        &:hover {
-            background: colors.alpha(colors.$ink, 0.08);
-        }
-    }
-
-    &__theme-toggle {
-        width: 36px;
-        height: 36px;
-        border-radius: 8px;
-        font-size: 1.1rem;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-
-        &:hover {
-            background: colors.alpha(colors.$ink, 0.08);
-        }
-
-        &:focus-visible {
-            outline: 2px solid colors.$newAccent2;
-            outline-offset: 2px;
-        }
-
-        svg {
-            width: 16px;
-            height: 16px;
-            display: block;
-            flex-shrink: 0;
-        }
-    }
-
-    &__title {
-        font-size: 1.2rem;
-        font-weight: 600;
-        letter-spacing: 0.01em;
-        color: colors.$newText3;
-        white-space: nowrap;
-        padding: 2px 4px;
-        border-radius: 6px;
-
-        &:hover {
-            color: colors.$ink;
-            background: colors.alpha(colors.$ink, 0.06);
-        }
-    }
-
-    &__center {
-        display: flex;
-        align-items: center;
-        justify-content: center;
         min-width: 0;
     }
 
-    &__right {
-        display: flex;
-        align-items: center;
-        justify-content: flex-end;
-        gap: 10px;
-        min-width: 128px;
+    &__start, &__actions {
+        gap: 8px;
     }
 
-    &__user-button {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        padding: 8px 12px;
-        border-radius: 10px;
-        background: colors.alpha(colors.$ink, 0.06);
-        font-weight: 500;
-        font-size: 0.93rem;
-        white-space: nowrap;
+    &__actions {
+        justify-content: flex-end;
+    }
 
-        &:hover {
-            background: colors.alpha(colors.$ink, 0.12);
+    &__icon, &__login, &__brand, &__account {
+        justify-content: center;
+        flex-shrink: 0;
+        height: 44px;
+        gap: 8px;
+        border: 0;
+        border-radius: 10px;
+        padding: 0;
+        background: transparent;
+        font-size: 0.9375rem;
+        font-weight: 600;
+        color: inherit;
+
+        &:focus-visible {
+            outline: 2px solid colors.$newAccent2;
+        }
+
+        svg {
+            width: 20px;
+            height: 20px;
         }
     }
 
-    &__login-button {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 0.93rem;
-        white-space: nowrap;
+    &__icon {
+        width: 44px;
+    }
 
-        .AppButtonView__label,
-        .AppButtonView__text {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
+    &__brand {
+        font-size: 1.25rem;
+        letter-spacing: -0.035em;
+        font-weight: 700;
+    }
+
+    &__account {
+        padding: 0 10px 0 6px;
+        flex-shrink: 1;
+
+        img {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: colors.$surfaceInset;
+        }
+
+        span {
+            overflow: hidden;
+            text-overflow: ellipsis;
             white-space: nowrap;
         }
-
-        &_iconOnly {
-            min-width: auto;
-
-            .AppButtonView__label,
-            .AppButtonView__text {
-                gap: 0;
-            }
-        }
     }
 
-    &_mobile {
-        grid-template-columns: minmax(0, 1fr) auto;
-        gap: 10px;
-        padding: 10px 12px;
+    &__login {
+        padding: 0 14px;
+        height: 40px;
+        color: colors.$accentText;
+        background: colors.alpha(colors.$newAccent2, 0.15);
+    }
 
-        .navbar__left {
-            gap: 8px;
-            min-width: 0;
-        }
+    @media (hover: hover) {
+        &__icon:hover, &__account:hover { background: colors.alpha(colors.$ink, 0.07); }
+        &__login:hover { background: colors.alpha(colors.$newAccent2, 0.24); }
+    }
 
-        .navbar__right {
-            gap: 6px;
-            min-width: 0;
-        }
+    @media (max-width: 840px) {
+        padding: 0 6px;
+        gap: 4px;
+
+        &__account span { display: none; }
+        &__account { width: 44px; padding: 0; }
+        &__start, &__actions { gap: 0; }
     }
 }

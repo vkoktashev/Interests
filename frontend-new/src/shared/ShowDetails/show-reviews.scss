@@ -10,12 +10,11 @@
 
     &__reviews {
         display: grid;
-        grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+        grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
         gap: 32px;
-        align-items: start;
     }
 
-    &__reviews, &__login {
+    &__reviews, &__login, &__pending {
         border-top: 1px solid colors.alpha(colors.$ink, 0.12);
         padding: 24px 0;
     }
@@ -37,6 +36,7 @@
         }
 
         textarea {
+            display: block;
             font-family: inherit;
         }
 
@@ -44,28 +44,23 @@
             margin: 0;
         }
 
-        .friends-activity {
+        .categories-tabs { margin-top: 0; }
+        .categories-tabs__content { padding: 14px 0 0; }
+        .AppTextFieldView { --textarea-min-height: 124px; }
+    }
+
+    @container (min-width: 861px) {
+        &__reviews > section:first-child {
+            display: grid;
+            grid-template-rows: auto auto 1fr;
             grid-template-columns: minmax(0, 1fr);
         }
 
-        .friend-activity {
-            border: none;
-            background: none;
-            padding: 0;
-            box-shadow: none;
-            border-radius: 0;
-            gap: 8px;
-
-            + .friend-activity {
-                padding-top: 14px;
-                border-top: 1px solid colors.alpha(colors.$ink, 0.12);
-            }
-
-            &__review {
-                border: 0;
-                padding: 0;
-            }
+        &__editor {
+            .FieldLayoutView, .FieldLayoutView__field, .AppTextFieldView { height: 100%; }
         }
+        &__reviews .AppTextFieldView { --textarea-min-height: 190px; }
+        &__reviews textarea { height: 100%; }
     }
 
     &__hint {
@@ -95,22 +90,13 @@
         color: colors.$warningText;
     }
 
-    &__reviews &__tabs {
-        margin-top: 8px;
-
-        .categories-tabs__content {
-            padding: 14px 0 0;
-        }
-    }
-
-
     @container (max-width: 860px) {
         &__reviews {
             grid-template-columns: minmax(0, 1fr);
             gap: 20px;
         }
 
-        &__reviews, &__login {
+        &__reviews, &__login, &__pending {
             padding: 20px 0;
         }
 

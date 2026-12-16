@@ -52,17 +52,17 @@ function ReviewsModal({items, ...props}: ReviewsModalProps) {
 interface MediaReviewsProps {
 	items: MediaReviewInfo[],
 	category: string,
-	game: boolean,
+	title: string,
 }
 
-function ReviewsList({items, category, game}: MediaReviewsProps) {
+function ReviewsList({items, category, title}: MediaReviewsProps) {
 	const dispatch = useDispatch();
 	const bem = useBem('media-reviews');
 
 	function showReviews(info?: MediaReviewInfo) {
 		dispatch(openModal(ReviewsModal, {
 			items: info ? [info] : items,
-			title: info ? (game ? 'Отзыв об игре' : 'Отзыв о фильме') : `Оценки и отзывы · ${category}`,
+			title: info ? title : `Оценки и отзывы · ${category}`,
 		}));
 	}
 
@@ -92,17 +92,40 @@ function ReviewsList({items, category, game}: MediaReviewsProps) {
 	);
 }
 
+const reviewLabels = {
+	season: {
+		title: 'Отзыв о сезоне',
+		empty: 'Друзья пока не оценили этот сезон.',
+	},
+	episode: {
+		title: 'Отзыв о серии',
+		empty: 'Друзья пока не отметили эту серию.',
+	},
+	movie: {
+		title: 'Отзыв о фильме',
+		empty: 'Друзья пока не смотрели этот фильм.',
+	},
+	show: {
+		title: 'Отзыв о сериале',
+		empty: 'Друзья пока не смотрели этот сериал.',
+	},
+	game: {
+		title: 'Отзыв об игре',
+		empty: 'Друзья пока не играли в эту игру.',
+	},
+};
+
 interface ReviewTabsProps {
 	friends?: MediaReviewInfo[],
 	users?: MediaReviewInfo[],
-	game?: boolean,
+	mediaType?: keyof typeof reviewLabels,
 }
 
-export default function MediaReviews({friends, users, game = false}: ReviewTabsProps) {
+export default function MediaReviews({friends, users, mediaType = 'movie'}: ReviewTabsProps) {
 	const [tab, setTab] = useState<string | null>(null);
 	const category = tab ?? (friends?.length || !users?.length ? 'Друзья' : 'Пользователи');
 	const items = category === 'Друзья' ? friends : users;
-	const empty = game ? 'Друзья пока не играли в эту игру.' : 'Друзья пока не смотрели этот фильм.';
+	const {title, empty} = reviewLabels[mediaType];
 
 	return (
 		<CategoriesTab
@@ -116,7 +139,7 @@ export default function MediaReviews({friends, users, game = false}: ReviewTabsP
 						key={category}
 						items={items}
 						category={category}
-						game={game}
+						title={title}
 					/>
 				)
 				: <p>{category === 'Друзья' ? empty : 'Пока нет оценок и отзывов.'}</p>}

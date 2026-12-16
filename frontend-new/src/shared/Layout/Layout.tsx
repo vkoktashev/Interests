@@ -6,6 +6,7 @@ import {useBem} from 'application/hooks';
 import {Button} from 'ui/form';
 import Notifications from 'ui/Notifications/Notifications';
 import ModalPortal from 'ui/Modal/ModalPortal';
+import {PageSkeleton} from 'ui/Skeleton/Skeleton';
 import RequestState from 'ui/RequestState/RequestState';
 import useSessionInitialization from 'hooks/useSessionInitialization';
 import {useNavigationGuard} from 'hooks/useUnsavedChanges';
@@ -13,8 +14,7 @@ import QueryAdapter from 'routing/QueryAdapter';
 import {ROUTE_SEARCH} from 'routing/paths';
 
 import Footer from '../app/Footer';
-import Navbar from '../app/Navbar';
-import Sidebar from '../app/Sidebar';
+import Navigation from '../app/Navigation';
 import './Layout.scss';
 
 const APP_TITLE = 'Interests';
@@ -80,8 +80,7 @@ export default function Layout() {
             ref={layoutRef}
             className={bem.block()}
         >
-            <Navbar className={bem.element('header')} />
-            <Sidebar className={bem.element('sidebar')} />
+            <Navigation scrollRef={layoutRef} />
             <QueryParamProvider adapter={QueryAdapter}>
                 <div className={bem.element('content')} aria-busy={navigation.state !== 'idle'}>
                     <Notifications />
@@ -89,12 +88,18 @@ export default function Layout() {
                     {waitsForSession ? (
                         initialization === 'error' ? (
                             <RequestState status='error' message={sessionError} onRetry={retry} />
-                        ) : <RequestState status='loading' message='Проверяем сессию…' />
+                        ) : <PageSkeleton />
                     ) : <Outlet />}
                     <ModalPortal />
                 </div>
             </QueryParamProvider>
-            <Footer className={bem.element('footer')} />
+            <Footer
+                className={bem.element('footer')}
+                onScrollTop={() => layoutRef.current?.scrollTo({
+                    top: 0,
+                    behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+                })}
+            />
         </div>
     );
 }

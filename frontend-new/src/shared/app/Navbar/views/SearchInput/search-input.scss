@@ -52,7 +52,6 @@
     }
 
     &__clear,
-    &__trigger,
     &__back {
         display: inline-grid;
         place-items: center;
@@ -84,14 +83,9 @@
         color: colors.$newText2;
     }
 
-    &__trigger,
     &__back {
         width: 44px;
         height: 44px;
-    }
-
-    &__trigger {
-        background: colors.alpha(colors.$ink, 0.06);
     }
 
     &__panel {

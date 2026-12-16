@@ -1,16 +1,14 @@
-import React, {useCallback, useState} from 'react';
+import type {AuthFormProps} from '../AuthModal';
+import {useCallback, useState} from 'react';
 import {useForm, useWatch} from 'react-hook-form';
-import Modal from 'ui/Modal/Modal';
 import {useBem, useComponents, useDispatch} from 'application/hooks';
-import {IModalProps} from 'ui/Modal/Modal';
-import './register-form.scss';
 import {login} from 'actions/auth';
 import {
 	Button,
 	Form,
 	InputField,
 	PasswordField,
-	RadioListField
+	RadioListField,
 } from 'ui/form';
 import GoogleSignInButton from '../../shared/auth/GoogleSignInButton';
 
@@ -33,13 +31,12 @@ const genderItems = [
 	},
 ];
 
-export function RegisterForm(props: IModalProps) {
-    const bem = useBem('register-form');
+export function RegisterForm(props: AuthFormProps) {
+	const bem = useBem('auth-modal');
 	const {http} = useComponents();
 	const dispatch = useDispatch();
 	const [isLoading, setLoading] = useState(false);
 	const [error, setError] = useState('');
-	const [isRegistrationSuccess, setRegistrationSuccess] = useState(false);
 	const [googleSignupPending, setGoogleSignupPending] = useState<{signupToken: string, email: string} | null>(null);
 	const form = useForm<IRegistrationValues>({
 		defaultValues: {username: '', email: '', password: '', passwordConfirm: '', gender: 'male'},
@@ -50,13 +47,12 @@ export function RegisterForm(props: IModalProps) {
 	const passwordTooShort = !!password?.length && password.length < 6;
 	const isGoogleMode = !!googleSignupPending;
 	const isInvalid = isGoogleMode
-		? (!username?.length || isRegistrationSuccess)
+		? !username?.length
 		: (password !== passwordConfirm
 			|| !username?.length
 			|| !email?.length
 			|| !password?.length
-			|| passwordTooShort
-			|| isRegistrationSuccess);
+			|| passwordTooShort);
 
 	const onRegistration = useCallback(async (values: IRegistrationValues) => {
 		if (isInvalid || isLoading) {
@@ -77,7 +73,7 @@ export function RegisterForm(props: IModalProps) {
 			}
 
 			await http.post('/users/auth/signup/', values);
-			setRegistrationSuccess(true);
+			props.onSent(values.email);
 		} catch (error) {
 			const data = error?.response?.data;
 			const errorMessage = data?.error
@@ -87,7 +83,7 @@ export function RegisterForm(props: IModalProps) {
 		} finally {
 			setLoading(false);
 		}
-    }, [dispatch, googleSignupPending, http, isInvalid, isLoading, props]);
+	}, [dispatch, googleSignupPending, http, isInvalid, isLoading, props]);
 
 	const onGoogleCredential = useCallback(async (credential: string) => {
 		setLoading(true);
@@ -109,136 +105,59 @@ export function RegisterForm(props: IModalProps) {
 	}, [http, setValue]);
 
 	return (
-		<Modal
-            {...props}
-            size='sm'
-            className={bem.block()}
-            onClose={props.onClose}
-			title={__('Регистрация')}
-		>
-			<Form
-				methods={form}
-				onSubmit={onRegistration}
-				className={bem.element('form')}
-			>
-				<div className={bem.element('intro')}>
-					<div className={bem.element('intro-title')}>
-						{isGoogleMode ? __('Выберите никнейм') : __('Создайте аккаунт')}
-					</div>
-					<div className={bem.element('intro-text')}>
-						{isGoogleMode
-							? __('Google аккаунт подтверждён. Укажите ник, под которым вас будут видеть другие пользователи.')
-							: __('Сохраняйте игры, фильмы и сериалы, ставьте оценки и собирайте статистику в одном профиле.')}
-					</div>
-				</div>
-
-				{!!error && (
-					<p className={bem.element('fail')}>
-						{error}
-					</p>
-				)}
-
-				{isRegistrationSuccess && (
-					<div className={bem.element('success-card')}>
-						<div className={bem.element('success-title')}>
-							{__('Аккаунт создан')}
-						</div>
-						<div className={bem.element('success-text')}>
-							<strong>{username}</strong>, {__('добро пожаловать! Осталось подтвердить электронную почту по письму, которое мы отправили.')}
-						</div>
-						<div className={bem.element('actions')}>
-							<Button
-								type='button'
-								className={bem.element('secondary-button')}
-								label={__('Закрыть')}
-								onClick={props.onClose}
-							/>
-						</div>
-					</div>
-				)}
-
-				{!isRegistrationSuccess && (
-					<div className={bem.element('fields')}>
-						<InputField
-							name='username'
-							label={__('Никнейм')}
-							placeholder={__('Например, cinefox')}
-							className={bem.element('input')}
-							inputProps={{autoComplete: 'username'}}
+		<Form methods={form} onSubmit={onRegistration} className={bem.element('form')}>
+			{googleSignupPending && (
+				<p className={bem.element('description')}>
+					Аккаунт Google <strong>{googleSignupPending.email}</strong> подтверждён. Выберите никнейм для профиля.
+				</p>
+			)}
+			<InputField
+				name='username'
+				label='Никнейм'
+				required
+				inputProps={{autoComplete: 'username', autoCapitalize: 'none', spellCheck: false}}
+			/>
+			{!isGoogleMode && (
+				<>
+					<InputField
+						type='email'
+						name='email'
+						label='Электронная почта'
+						placeholder='name@example.com'
+						required
+						inputProps={{autoComplete: 'email'}}
+					/>
+					<div>
+						<PasswordField
+							name='password'
+							label='Пароль'
+							required
+							showSecurityBar
+							inputProps={{autoComplete: 'new-password', minLength: 6}}
 						/>
-						<RadioListField
-							name='gender'
-							items={genderItems}
-							label={__('Пол')}
-							fieldLayoutClassName={bem.element('input')}
-						/>
-						{isGoogleMode ? (
-							<div className={bem.element('google-selected')}>
-								<div className={bem.element('google-selected-label')}>{__('Google аккаунт')}</div>
-								<div className={bem.element('google-selected-email')}>{googleSignupPending?.email}</div>
-							</div>
-						) : (
-							<>
-								<InputField
-									type='email'
-									name='email'
-									label={__('Электронная почта')}
-									placeholder='name@example.com'
-									className={bem.element('input')}
-									inputProps={{autoComplete: 'email'}}
-								/>
-								<PasswordField
-									name='password'
-									label={__('Пароль')}
-									className={bem.element('input')}
-									showSecurityBar
-									inputProps={{autoComplete: 'new-password'}}
-								/>
-								<div className={bem.element('hint', {warn: passwordTooShort})}>
-									{__('Минимум 6 символов. Лучше использовать буквы разного регистра и цифры.')}
-								</div>
-
-								<PasswordField
-									name='passwordConfirm'
-									label={__('Подтверждение пароля')}
-									className={bem.element('input')}
-									inputProps={{autoComplete: 'new-password'}}
-									errors={[passwordsMismatch && __('Пароли не совпадают')].filter(Boolean)}
-								/>
-								<div className={bem.element('hint', {error: passwordsMismatch, ok: !!passwordConfirm && !passwordsMismatch})}>
-									{passwordsMismatch
-										? __('Пароли не совпадают')
-										: (passwordConfirm ? __('Пароли совпадают') : __('Повторите пароль для проверки'))}
-								</div>
-							</>
-						)}
+						<p className={bem.element('hint', {warn: passwordTooShort})}>Минимум 6 символов</p>
 					</div>
-				)}
-
-				{!isRegistrationSuccess && (
-					<div className={bem.element('footer')}>
-						<div className={bem.element('actions')}>
-							<Button
-								type='submit'
-								className={bem.element('auth-button')}
-								disabled={isInvalid || isLoading}
-								label={isLoading
-									? (isGoogleMode ? __('Создаём аккаунт...') : __('Создаём аккаунт...'))
-									: (isGoogleMode ? __('Завершить регистрацию через Google') : __('Зарегистрироваться'))}
-							/>
-						</div>
-
-						{!isGoogleMode && (
-							<GoogleSignInButton
-								className={bem.element('google')}
-								disabled={isLoading}
-								onCredential={onGoogleCredential}
-								onError={setError}
-							/>
-						)}
-					</div>
-				)}
-			</Form>
-		</Modal>
+					<PasswordField
+						name='passwordConfirm'
+						label='Повторите пароль'
+						required
+						inputProps={{autoComplete: 'new-password'}}
+						errors={passwordsMismatch ? ['Пароли не совпадают'] : undefined}
+					/>
+				</>
+			)}
+			<RadioListField name='gender' items={genderItems} label='Пол' fieldLayoutClassName={bem.element('gender')} />
+			{error && <p className={bem.element('error')} role='alert'>{error}</p>}
+			<Button type='submit' className={bem.element('primary')} disabled={isInvalid || isLoading}>
+				{isLoading ? 'Создаём аккаунт…' : (isGoogleMode ? 'Завершить регистрацию' : 'Зарегистрироваться')}
+			</Button>
+			{!isGoogleMode && <GoogleSignInButton disabled={isLoading} onCredential={onGoogleCredential} onError={setError} />}
+			<div className={bem.element('footer')}>
+				Уже есть аккаунт?
+				<button type='button' className={bem.element('link')} disabled={isLoading} onClick={() => props.onSwitch('login')}>
+					Войти
+				</button>
+			</div>
+		</Form>
 	);
 }

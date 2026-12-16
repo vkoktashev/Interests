@@ -5,7 +5,7 @@ import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import SeasonBlock from "../SeasonBlock";
 
 import "./seasons-block.scss";
-import {useDispatch, useSelector} from 'application/hooks';
+import {useBem, useDispatch, useSelector} from 'application/hooks';
 import {getUser} from 'reducers/auth';
 import { setSaveEpisodes } from 'reducers/ui';
 import {showNotification} from 'reducers/notifications';
@@ -43,6 +43,7 @@ function SeasonsBlock({
 	onBusyChange,
 	onCompleteShow,
 }) {
+	const bem = useBem('seasons-block');
 	const [updateMediaTracking] = useUpdateMediaTrackingMutation();
 	const mounted = useRef(true);
 	useEffect(() => {
@@ -51,7 +52,43 @@ function SeasonsBlock({
 	}, []);
 	const user = useSelector(getUser);
     const dispatch = useDispatch();
-	const [dataVersion, setDataVersion] = useState(0);
+	const listRef = useRef<HTMLElement>(null);
+	const selectionAnchor = useRef<HTMLInputElement | null>(null);
+	const [episodeCheckedOverrides, setEpisodeCheckedOverrides] = useState<Record<string, boolean>>({});
+
+	const setChecked = useCallback((ids: Array<number | string>, checked: boolean) => {
+		setEpisodeCheckedOverrides(previous => {
+			const next = {...previous};
+			for (const id of ids) {
+				next[id] = checked;
+			}
+			return next;
+		});
+	}, []);
+
+	const selectEpisodes = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
+		const input = event.currentTarget;
+		const anchor = selectionAnchor.current;
+		selectionAnchor.current = input;
+		if (anchor && event.nativeEvent instanceof MouseEvent && event.nativeEvent.shiftKey) {
+			const rows = Array.from(listRef.current.querySelectorAll<HTMLInputElement>(
+				'input[data-episode]:enabled:not([hidden], [hidden] *)'
+			));
+			const start = rows.indexOf(anchor);
+			const end = rows.indexOf(input);
+			if (start >= 0 && end >= 0) {
+				const range = rows.slice(Math.min(start, end), Math.max(start, end) + 1);
+				setChecked(range.map(row => row.value), input.checked);
+				return;
+			}
+		}
+		setChecked([input.value], input.checked);
+	}, [setChecked]);
+
+	const selectSeason = useCallback((ids: number[], checked: boolean) => {
+		selectionAnchor.current = null;
+		setChecked(ids, checked);
+	}, [setChecked]);
 	const [showSeasons, setShowSeasons] = useState([]);
 	const [showSeasonsUserInfo, setShowSeasonsUserInfo] = useState<any>({});
 	const [pendingBySeason, setPendingBySeason] = useState<Record<string, any[]>>({});
@@ -127,7 +164,8 @@ function SeasonsBlock({
 			await updateMediaTracking({target: {type: 'show', id: showId}, action: 'complete', update: {}}).unwrap();
 			if (!mounted.current) return;
 			onCompleteShow();
-			setDataVersion(current => current + 1);
+			selectionAnchor.current = null;
+			setEpisodeCheckedOverrides({});
 			setPendingBySeason({});
 			dispatch(showNotification('Сериал отмечен просмотренным'));
 			dispatch(setSaveEpisodes(false));
@@ -165,28 +203,35 @@ function SeasonsBlock({
 		}));
 	}, []);
 
+	if (!seasons?.length) {return null;}
+
 	return (
-	<div className='seasons-block'>
-			{user && (
-				<div className='seasons-block__actions'>
+		<section ref={listRef}
+			className={bem.block()}>
+			<div className={bem.element('actions')}>
+				<h2>Сезоны и серии</h2>
+				{user && (
 					<Button
-						className='seasons-block__all-button'
+						className={bem.element('all-button')}
 						disabled={disabled || !userWatchedShow}
 						onClick={sendAllEpisodes}>
 						Посмотрел весь сериал
 					</Button>
-				</div>
-			)}
+				)}
+			</div>
 			{seasons
 				?.map((season) => <SeasonBlock
-					className='seasons-block__season-block'
+					className={bem.element('season-block')}
 					showID={showId}
 					seasonNumber={season.season_number}
 					key={season.season_number}
 					userWatchedShow={userWatchedShow}
 					onSeasonLoad={addSeason}
 					onSeasonUserInfoLoad={addSeasonUserInfo}
-					dataVersion={dataVersion}
+					episodeCheckedOverrides={episodeCheckedOverrides}
+					onSelectEpisodes={selectEpisodes}
+					onSelectSeason={selectSeason}
+					onCheckedChange={setChecked}
 					onPendingChange={onPendingChange}
 					savedEpisodes={savedEpisodes}
 					onEpisodesSaved={onEpisodesSaved}
@@ -194,7 +239,7 @@ function SeasonsBlock({
 					disabled={disabled}
 				/>)
 				.reverse()}
-		</div>
+		</section>
 	);
 }
 

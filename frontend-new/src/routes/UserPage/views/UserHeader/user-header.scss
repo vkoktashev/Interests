@@ -135,9 +135,19 @@
         }
 
         &__stats {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 4px;
+            gap: 10px 4px;
             padding-top: 8px;
+        }
+
+        &__stat {
+            padding: 0;
+        }
+
+        &__stat-label {
+            max-width: 15ch;
+            font-size: 0.75rem;
+            line-height: 1.25;
+            text-wrap: balance;
         }
 
         &__stat-value {

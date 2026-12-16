@@ -1,3 +1,4 @@
+import {ProfileTabSkeleton} from '../../ProfileSkeleton';
 import React from "react";
 import {useBem, useDispatch} from 'application/hooks';
 import {openModal} from 'reducers/dialogs';
@@ -28,7 +29,7 @@ function StatisticsBlock({ userId }: IStatisticsBlockProps) {
 	);
 
 	if (isFetching && !stats) {
-		return <RequestState status='loading' />;
+		return <ProfileTabSkeleton tab='stats' />;
 	}
 	if (isError) {
 		return <RequestState status='error' message='Не удалось загрузить статистику' onRetry={refetch} />;

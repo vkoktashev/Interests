@@ -1,0 +1,33 @@
+.media-skeleton {
+    &__facts {
+        display: grid;
+        grid-template-columns: 23% 1fr;
+        gap: 12px;
+        margin-block: 8px;
+    }
+
+    &__strip {
+        display: grid;
+        grid-auto-flow: column;
+        grid-auto-columns: max(115px, calc((100% - 112px) / 8));
+        gap: 16px;
+        overflow: hidden;
+        padding-block: 18px;
+        border-top: var(--show-divider);
+    }
+}
+
+.tracking-skeleton {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: 32px;
+
+    > div { display: grid; align-content: start; gap: 18px; }
+    &__editor { height: 218px; }
+
+    @container (max-width: 990px) {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 18px;
+        &__editor { height: 124px; }
+    }
+}

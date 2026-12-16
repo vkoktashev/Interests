@@ -22,6 +22,8 @@ import './search-input.scss';
 
 interface ISearchInputProps {
 	isMobile: boolean;
+	triggerClassName?: string;
+	active?: boolean;
 }
 
 interface IQuickSearchSection {
@@ -44,7 +46,7 @@ function getReleaseYear(date?: string, displayDate?: string) {
 	return (displayDate || date || '').match(/\d{4}/)?.[0] || '';
 }
 
-export function SearchInput({isMobile}: ISearchInputProps) {
+export function SearchInput({isMobile, triggerClassName, active}: ISearchInputProps) {
 	const bem = useBem('search-input');
 	const searchId = useId();
 	const formRef = useRef<HTMLFormElement>(null);
@@ -340,13 +342,15 @@ export function SearchInput({isMobile}: ISearchInputProps) {
 		<>
 			<button
 				type='button'
-				className={bem.element('trigger')}
+				className={triggerClassName}
+				aria-current={active ? 'page' : undefined}
 				aria-label='Открыть быстрый поиск'
 				aria-haspopup='dialog'
 				aria-controls={searchId}
 				onClick={openMobileSearch}
 			>
 				<LuSearch aria-hidden='true' />
+				Поиск
 			</button>
 			<dialog
 				ref={dialogRef}

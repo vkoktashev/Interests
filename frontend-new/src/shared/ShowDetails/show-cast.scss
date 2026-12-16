@@ -1,8 +1,10 @@
 @use "style/colors";
+@use "../MediaDetails/page";
 
 .show-cast {
     min-width: 0;
-    margin-top: 12px;
+    border-top: var(--show-divider);
+    padding: 18px 0;
 
     &__head {
         display: flex;
@@ -12,8 +14,8 @@
         margin-bottom: 4px;
 
         h2 {
-            font-size: 1rem;
-            font-weight: 600;
+            font-size: 1.2rem;
+            font-weight: 700;
         }
 
         button {
@@ -30,27 +32,9 @@
         }
     }
 
-    &__list {
-        display: grid;
-        grid-auto-flow: column;
-        grid-auto-columns: minmax(158px, 185px);
-        gap: 8px;
-        overflow-x: auto;
-        padding: 4px 0 8px;
-        scrollbar-width: thin;
-        scroll-snap-type: x proximity;
+    &__list { @include page.cast-list; }
 
-        .person-card {
-            scroll-snap-align: start;
-            box-shadow: none;
-
-            .person-card__info {
-                padding: 8px 6px;
-            }
-
-            &:focus-visible {
-                outline-offset: -2px;
-            }
-        }
+    @container (max-width: 520px) {
+        &__list { gap: 10px; }
     }
 }

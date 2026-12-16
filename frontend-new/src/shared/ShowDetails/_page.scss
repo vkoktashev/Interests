@@ -129,6 +129,13 @@
         dt {
             color: colors.$newText2;
         }
+
+        a {
+            color: colors.$accentText;
+            text-underline-offset: 3px;
+
+            &:hover, &:focus-visible { text-decoration: underline; }
+        }
     }
 
     & &__trailers {

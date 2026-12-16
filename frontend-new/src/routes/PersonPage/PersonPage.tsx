@@ -7,7 +7,7 @@ import './person-page.scss';
 import {useBem, useSelector} from 'application/hooks';
 import {getUser} from 'reducers/auth';
 import {useParams} from 'react-router';
-import Loader from 'ui/Loader/Loader';
+import {Block, Lines, Rows, Skeleton} from 'ui/Skeleton/Skeleton';
 
 import TmdbMediaCard from '../../shared/TmdbMediaCard/TmdbMediaCard';
 import {getMediaStatusBadgeByLabel} from '../../shared/mediaStatus';
@@ -158,7 +158,30 @@ export function PersonPage() {
 	].filter(item => Boolean(item.value));
 
 	if (!person) {
-		return isLoading ? <Loader /> : <RequestState status='error' message='Не удалось загрузить страницу человека' onRetry={refetch} />;
+		if (isLoading) {
+			return (
+				<Skeleton className={bem.block()} label='Загрузка страницы человека'>
+					<div className={bem.element('body')}>
+						<div className={bem.element('header')}>
+							<Block className={bem.element('poster')} />
+							<div className={bem.element('main')}>
+								<Block width='70%' height={32} />
+								<Lines count={5} />
+							</div>
+						</div>
+						<div className={bem.element('card')}>
+							<Block width={150} height={22} />
+							<Lines count={5} />
+						</div>
+						<div className={bem.element('credits-grid')}>
+							<Rows count={3} />
+							<Rows count={3} />
+						</div>
+					</div>
+				</Skeleton>
+			);
+		}
+		return <RequestState status='error' message='Не удалось загрузить страницу человека' onRetry={refetch} />;
 	}
 
 	return (

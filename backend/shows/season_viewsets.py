@@ -240,9 +240,7 @@ def parse_season(season, request):
     } for episode in season.episode_set.order_by('tmdb_episode_number').all()]
 
     cast_people = get_credit_people(season.seasonperson_set, SeasonPerson.ROLE_ACTOR, request)
-    director_names = [season_person.person.name for season_person in season.seasonperson_set.select_related('person')
-                      .filter(role=SeasonPerson.ROLE_DIRECTOR).order_by('sort_order')]
-
+    directors_people = get_credit_people(season.seasonperson_set, SeasonPerson.ROLE_DIRECTOR, request)
     return {
         'id': season.tmdb_id,
         'name': season.tmdb_name,
@@ -254,7 +252,8 @@ def parse_season(season, request):
         'episodes': episodes,
         'cast': ', '.join(person['name'] for person in cast_people),
         'cast_people': cast_people,
-        'directors': ', '.join(director_names),
+        'directors': ', '.join(person['name'] for person in directors_people),
+        'directors_people': directors_people,
     }
 
 

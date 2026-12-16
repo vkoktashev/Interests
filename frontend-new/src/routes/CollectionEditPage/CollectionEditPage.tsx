@@ -6,7 +6,7 @@ import useUnsavedChanges from 'hooks/useUnsavedChanges';
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {useForm, useWatch} from 'react-hook-form';
 import {Button, DropDownField, Form, InputField, TextField} from 'ui/form';
-import Loader from 'ui/Loader/Loader';
+import {Block, Lines, Rows, Skeleton} from 'ui/Skeleton/Skeleton';
 import {useGoToRoute} from 'routing/navigation';
 import {showNotification} from 'reducers/notifications';
 import {getUser} from 'reducers/auth';
@@ -168,7 +168,27 @@ function CollectionEditForm({collectionId}: {collectionId?: string,}) {
 	}, [clearUnsavedChanges, collection, dispatch, goToRoute, isOwner, items, reorderCollection, updateMetadata]);
 
 	if (isLoading && !initialized.current) {
-		return <Loader />;
+		return (
+			<Skeleton className={bem.block()} label='Загрузка редактора подборки'>
+				<div className={bem.element('body')}>
+					<div className={bem.element('header')}>
+						<Lines count={1} />
+						<Block width='min(100%, 320px)' height={32} />
+					</div>
+					<div className={bem.element('form')}>
+						<div className={bem.element('fields')}>
+							{[44, 112, 44, 44].map((height, index) => (
+								<div key={index} className={index < 2 ? bem.element('wide-field') : undefined}>
+									<Lines count={1} />
+									<Block height={height} />
+								</div>
+							))}
+						</div>
+						<Rows count={3} />
+					</div>
+				</div>
+			</Skeleton>
+		);
 	}
 
 	if (isError || !collection || !isOwner) {

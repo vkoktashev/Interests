@@ -1,3 +1,1 @@
-import {ResetPasswordForm} from "./ResetPasswordForm";
-
-export default ResetPasswordForm;
+export {ResetPasswordModal as default} from '../AuthModal';

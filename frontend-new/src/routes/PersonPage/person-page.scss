@@ -3,6 +3,8 @@
 .person-page {
   position: relative;
   max-width: 1300px;
+
+  &[role="status"] { width: 100%; }
   color: colors.$newText3;
 
   &__background {

@@ -1,0 +1,28 @@
+@use 'shared/MediaTile/tile-grid';
+
+.profile-skeleton {
+    container-type: inline-size;
+
+    &__name { min-width: 0; flex: 1; max-width: 24rem; }
+    &__tabs {
+        contain: inline-size;
+        display: grid;
+        grid-auto-columns: minmax(74px, 1fr);
+        grid-auto-flow: column;
+        gap: 12px;
+        margin-block: 20px;
+        overflow: hidden;
+    }
+    &__tiles { @include tile-grid.grid; }
+    &__charts, &__people {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+        gap: 16px;
+    }
+    &__toolbar {
+        display: grid;
+        grid-template-columns: minmax(0, 340px) minmax(0, 180px);
+        gap: 12px;
+        margin-bottom: 16px;
+    }
+}

@@ -5,7 +5,7 @@ import {collectionsApi, useCollectionQuery, useCloneCollectionMutation, useSubsc
 import React, {useCallback, useState} from 'react';
 import {useNavigate, useParams, useSearchParams} from 'react-router';
 import {Button} from 'ui/form';
-import Loader from 'ui/Loader/Loader';
+import {Block, Lines, Skeleton} from 'ui/Skeleton/Skeleton';
 import {Link} from 'ui/Link';
 import {getRouteHref, useGoToRoute} from 'routing/navigation';
 import {showNotification} from 'reducers/notifications';
@@ -231,7 +231,26 @@ function CollectionPage() {
 	);
 
 	if (isLoading && !collection) {
-		return <Loader />;
+		return (
+			<Skeleton className={bem.block()} label='Загрузка подборки'>
+				{backButton}
+				<div className={bem.element('header')}>
+					<div>
+						<Lines count={1} />
+						<Block width={360} height={34} />
+						<Lines count={2} />
+					</div>
+				</div>
+				<div className={bem.element('items')}>
+					{Array.from({length: 10}, (_, index) => (
+						<div key={index}>
+							<Block ratio='2 / 3' />
+							<Lines count={2} />
+						</div>
+					))}
+				</div>
+			</Skeleton>
+		);
 	}
 
 	if (isError || !collection) {

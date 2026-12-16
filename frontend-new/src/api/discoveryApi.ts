@@ -68,6 +68,8 @@ const discoveryApi = appApi.injectEndpoints({
 
 export const {useReleaseCalendarQuery, useUnwatchedQuery, useTrendingQuery, useCommunityPicksQuery} = discoveryApi;
 
+export const selectUnwatched = discoveryApi.endpoints.unwatched.select();
+
 export function removeWatchedEpisodes(showId: number, ids: Set<number>) {
     return discoveryApi.util.updateQueryData('unwatched', undefined, shows => {
         const index = shows.findIndex(show => show.tmdb_id === showId);

@@ -1,247 +1,141 @@
 @use "style/colors";
 
 .footer {
-    position: relative;
-    width: 100%;
+    container-type: inline-size;
+    min-width: 0;
     margin-top: auto;
+    border-top: 1px solid colors.alpha(colors.$ink, 0.1);
+    background: colors.$newBackground2;
     color: colors.$newText2;
-    background:
-        linear-gradient(180deg, colors.alpha(colors.$newAccent3, 0.08), colors.alpha(colors.$newBackground1, 0)),
-        colors.$newBackground1;
-    border-top: 1px solid colors.alpha(colors.$ink, 0.06);
 
     &__body {
-        max-width: 1280px;
+        max-width: 80rem;
         margin: 0 auto;
-        padding: 1.4rem 1.25rem 1rem;
-        display: grid;
-        grid-template-columns: minmax(0, 1.3fr) repeat(3, minmax(0, 1fr));
-        gap: 14px;
+        padding: 14px clamp(16px, 3cqw, 32px);
     }
 
-    &__brand,
-    &__column {
-        border: 1px solid colors.alpha(colors.$ink, 0.07);
-        border-radius: 14px;
-        background:
-            linear-gradient(145deg, colors.alpha(colors.$ink, 0.025), colors.alpha(colors.$ink, 0.01)),
-            colors.alpha(colors.$newBackground2, 0.8);
-        padding: 14px;
-    }
-
-    &__brand-badge {
-        display: inline-flex;
+    &__main, &__details, &__links, &__actions, &__contact, &__creators, &__sources {
+        display: flex;
         align-items: center;
-        padding: 4px 10px;
-        border-radius: 999px;
-        border: 1px solid colors.alpha(colors.$newAccent1, 0.28);
-        background: colors.alpha(colors.$newAccent1, 0.12);
+    }
+
+    &__main, &__details {
+        justify-content: space-between;
+        gap: 8px 18px;
+        flex-wrap: wrap;
+    }
+
+    &__main {
+        padding-bottom: 12px;
         color: colors.$newText3;
-        font-size: 0.75rem;
-        letter-spacing: 0.06em;
-        text-transform: uppercase;
-        margin-bottom: 10px;
     }
 
-    &__name {
-        font-size: 1.2rem;
-        color: colors.$newText3;
-        font-weight: 600;
-        margin: 0 0 8px;
-        line-height: 1.25;
-    }
-
-    &__description {
-        margin: 0 0 10px;
-        line-height: 1.5;
-        font-size: 0.95rem;
-    }
-
-    &__email {
-        font-size: 0.9rem;
-        margin: 0;
-
-        a {
-            color: colors.$newText3;
-            text-decoration: none;
-            border-bottom: 1px dashed colors.alpha(colors.$ink, 0.25);
-            transition: border-color 0.2s ease, color 0.2s ease;
-
-            &:hover {
-                color: colors.$accentText;
-                border-color: colors.alpha(colors.$accentText, 0.55);
-            }
-        }
-    }
-
-    &__title {
-        margin: 0 0 8px;
-        font-size: 0.85rem;
-        color: colors.$newText3;
-        font-weight: 600;
-        letter-spacing: 0.04em;
-        text-transform: uppercase;
-    }
-
-    &__muted {
-        margin: 0 0 10px;
-        font-size: 0.88rem;
-        line-height: 1.45;
-        color: colors.$newText2;
+    &__brand {
+        font-size: 1.25rem;
+        font-weight: 700;
+        letter-spacing: -0.035em;
     }
 
     &__links {
-        display: flex;
-        flex-direction: column;
-        gap: 6px;
+        gap: clamp(16px, 3cqw, 32px);
+        font-size: 0.9375rem;
+        font-weight: 500;
     }
 
-    &__link {
-        color: colors.$newText2;
-        text-decoration: none;
-        border-radius: 8px;
-        padding: 4px 6px;
-        margin: 0 -6px;
-        transition: background-color 0.2s ease, color 0.2s ease;
-
-        &:hover {
-            color: colors.$newText3;
-            background: colors.alpha(colors.$ink, 0.04);
-        }
-    }
-
-    &__socials {
-        display: flex;
-        gap: 8px;
-        align-items: center;
-    }
-
-    &__social-link {
-        width: 40px;
-        height: 40px;
+    a, button {
         display: inline-flex;
         align-items: center;
-        justify-content: center;
-        border-radius: 10px;
-        border: 1px solid colors.alpha(colors.$ink, 0.08);
-        background: colors.alpha(colors.$ink, 0.02);
-        color: colors.$newText3;
-        font-size: 1.2rem;
-        text-decoration: none;
-        transition: transform 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
+        min-height: 36px;
+        border-radius: 6px;
+        color: inherit;
 
-        &:hover {
-            transform: translateY(-1px);
-            border-color: colors.alpha(colors.$newAccent2, 0.38);
-            background: colors.alpha(colors.$newAccent2, 0.09);
+        &:hover, &:focus-visible { color: colors.$accentText; }
+    }
+
+    &__actions {
+        margin-right: -8px;
+
+        a, button {
+            width: 44px;
+            height: 44px;
+            justify-content: center;
+            background: none;
+            border: none;
+            font-size: 1.25rem;
+
+            &:hover { background: colors.alpha(colors.$ink, 0.06); }
+        }
+
+        button:last-child {
+            margin-left: 6px;
+            border-radius: 50%;
+            background: colors.alpha(colors.$ink, 0.06);
+
+            &:hover { background: colors.alpha(colors.$newAccent2, 0.18); }
         }
     }
 
-    &__partners {
-        display: flex;
+    &__details {
+        padding-top: 10px;
+        border-top: 1px solid colors.alpha(colors.$ink, 0.09);
+        font-size: 0.8125rem;
+
+        a { color: colors.$newText3; }
+    }
+
+    &__contact, &__creators, &__sources {
+        gap: 0 14px;
         flex-wrap: wrap;
-        align-items: center;
-        gap: 10px;
     }
 
-    &__igdb-logo {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        min-height: 44px;
-        padding: 0 12px;
-        border-radius: 10px;
-        border: 1px solid colors.alpha(colors.$ink, 0.08);
-        background: colors.alpha(colors.$ink, 0.02);
-        text-decoration: none;
-        font-size: 1.45rem;
-        font-weight: 900;
-        line-height: 1;
-        letter-spacing: 2px;
-        color: colors.$newText3;
-        text-transform: uppercase;
-        transition: border-color 0.2s ease, background-color 0.2s ease;
-        font-family: -apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Oxygen,Ubuntu,Cantarell,Open Sans,Helvetica Neue,sans-serif;
+    &__sources {
+        a {
+            font-weight: 800;
+            font-size: 1rem;
+            letter-spacing: 0.05em;
+        }
 
-        &:hover {
-            border-color: colors.alpha(colors.$newAccent2, 0.38);
-            background: colors.alpha(colors.$newAccent2, 0.08);
+        svg { width: 50px; height: auto; }
+    }
+
+    @container (max-width: 860px) {
+        &__contact { flex-direction: column; align-items: flex-start; }
+        &__creators, &__sources {
+            span:first-child { flex-basis: 100%; }
         }
     }
 
-    &__tmdb-link {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        min-height: 44px;
-        padding: 4px 10px;
-        border-radius: 10px;
-        border: 1px solid colors.alpha(colors.$ink, 0.08);
-        background: colors.alpha(colors.$ink, 0.02);
-        transition: border-color 0.2s ease, background-color 0.2s ease;
-        text-decoration: none;
-
-        &:hover {
-            border-color: colors.alpha(colors.$newAccent2, 0.38);
-            background: colors.alpha(colors.$newAccent2, 0.08);
-        }
-    }
-
-    &__tmdb-logo {
-        svg {
-            width: 88px;
-            height: 36px;
-        }
-    }
-
-    &__bottom {
-        max-width: 1280px;
-        margin: 0 auto;
-        padding: 0 1.25rem 1.1rem;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-        flex-wrap: wrap;
-        color: colors.$newText2;
-        font-size: 0.82rem;
-    }
-
-    &__copyright {
-        color: colors.$newText3;
-    }
-
-    &__creators {
-        display: flex;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 4px 12px;
-    }
-
-    @media (max-width: 1100px) {
-        &__body {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
+    @container (max-width: 700px) {
+        &__links {
+            order: 1;
+            width: 100%;
+            justify-content: space-between;
+            font-size: 0.875rem;
         }
 
-        &__brand {
-            grid-column: 1 / -1;
-        }
-    }
-
-    @media (max-width: 700px) {
-        &__body {
-            grid-template-columns: 1fr;
-            padding: 1rem 0.85rem 0.8rem;
-        }
-
-        &__bottom {
-            padding: 0 0.85rem 0.95rem;
+        &__details {
             flex-direction: column;
-            align-items: flex-start;
+            align-items: stretch;
+            gap: 0;
         }
 
-        &__igdb-logo {
-            font-size: 1.2rem;
+        &__contact, &__creators, &__sources {
+            flex-direction: row;
+            align-items: center;
+            gap: 0 10px;
+            span:first-child { flex: 1; }
         }
+
+        &__contact { order: 1; }
+        &__main { padding-bottom: 6px; }
+        &__details { padding-top: 6px; }
+        &__actions { margin-right: 0; }
+        a, button { min-height: 44px; }
+    }
+
+    @container (max-width: 380px) {
+        &__links { display: grid; grid-template-columns: 1.2fr 1fr; gap: 0 16px; }
+        &__contact { font-size: 0.75rem; }
+        &__creators { gap: 0 8px; }
     }
 }

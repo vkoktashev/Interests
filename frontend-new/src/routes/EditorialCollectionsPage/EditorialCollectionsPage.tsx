@@ -1,3 +1,4 @@
+import {CollectionCardsSkeleton} from 'ui/Skeleton/Skeleton';
 import {useEditorialCollectionsQuery} from 'api/collectionsApi';
 import React, {useState} from 'react';
 import {useBem} from 'application/hooks';
@@ -28,7 +29,7 @@ function EditorialCollectionsPage() {
 				/>
 			</header>
 			{isLoading && !data ? (
-				<div className={bem.element('state')} role='status'>Загрузка подборок...</div>
+				<CollectionCardsSkeleton className={bem.element('grid')} />
 			) : isError ? (
 				<div className={bem.element('state')} role='status'>Не удалось загрузить подборки</div>
 			) : filteredCollections.length > 0 ? (

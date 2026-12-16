@@ -1,7 +1,7 @@
 @use "style/skeleton";
 
 .show-detail-skeleton {
-    &__image, &__crumb, &__title, &__fact, &__line, &__heading, &__thumbnail {
+    &__image, &__crumb, &__title, &__fact, &__line, &__heading, &__thumbnail, &__editor {
         @include skeleton.placeholder;
     }
 
@@ -35,6 +35,17 @@
         &_short { width: min(74%, 25rem); }
     }
 
+    &__feedback {
+        display: grid;
+        gap: 32px;
+        padding: 24px 0;
+        border-top: var(--show-divider);
+        grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    }
+
+    &__editor { height: 220px; }
+    &__preview { padding: 12px 0; }
+
     &__episodes {
         padding: 18px 0;
         border-top: var(--show-divider);
@@ -65,6 +76,8 @@
 
     @container (max-width: 860px) {
         &__title { height: 1.625rem; }
+        &__feedback { grid-template-columns: 1fr; gap: 20px; padding: 20px 0; }
+        &__editor { height: 124px; }
     }
 
     @container (max-width: 680px) {

@@ -1,3 +1,4 @@
+import ProfileSkeleton, {ProfileTabSkeleton} from './ProfileSkeleton';
 import React, {useCallback, useEffect, useState} from 'react';
 import type {ComponentProps} from 'react';
 import {skipToken} from '@reduxjs/toolkit/query';
@@ -118,7 +119,7 @@ function UserProfile({userId, viewerId}: {userId: number, viewerId?: number,}) {
 	const renderList = (key: TProfileListTab, render: (items: unknown[]) => React.ReactNode) => {
 		const {currentData: items, isFetching: isListFetching, error: listError, refetch: refetchList} = lists[key];
 		if (isListFetching && !items) {
-			return <RequestState status='loading' />;
+			return <ProfileTabSkeleton tab={key} table={urlQuery.view === 'table'} />;
 		}
 		if (getApiErrorStatus(listError) === 403) {
 			return <RequestState status='empty' message={PRIVATE_PROFILE} />;
@@ -147,7 +148,7 @@ function UserProfile({userId, viewerId}: {userId: number, viewerId?: number,}) {
 	}, [user?.username]);
 
 	if (isFetching && !user) {
-		return <RequestState status='loading' />;
+		return <ProfileSkeleton tab={activeTab} table={urlQuery.view === 'table'} />;
 	}
 	const errorStatus = getApiErrorStatus(error);
 	if (errorStatus === 404) {

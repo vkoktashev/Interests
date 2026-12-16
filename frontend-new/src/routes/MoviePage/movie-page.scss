@@ -6,10 +6,7 @@
 
     &__tagline + &__overview { margin-top: 6px; }
 
-    &__team, &__recommendations {
-        border-top: var(--show-divider);
-        padding: 18px 0;
-    }
+    @include page.screen-team;
 
     &__count {
         gap: 8px;
@@ -29,38 +26,4 @@
     }
 
     &__tagline { margin-top: 0; font-style: italic; color: colors.$newText2; }
-    &__people {
-        display: grid;
-        grid-auto-flow: column;
-        grid-auto-columns: max(115px, calc((100% - 112px) / 8));
-        gap: 16px;
-        overflow-x: auto;
-        padding: 6px 0;
-        margin-top: 6px;
-        scrollbar-width: thin;
-        scroll-snap-type: x proximity;
-
-        .person-card {
-            background: none;
-            border: 0;
-            box-shadow: none;
-            scroll-snap-align: start;
-            border-radius: 0;
-            &:hover .person-card__name { color: colors.$accentText; }
-            &:focus-visible { outline-offset: -2px; }
-        }
-
-        .person-card__portrait { border-radius: 9px; aspect-ratio: 4 / 5; }
-        .person-card__info { padding: 9px 0 0; gap: 3px; }
-        .person-card__subtitle { overflow-wrap: anywhere; }
-    }
-
-    &__recommendations {
-        padding: 8px 0;
-        .tmdb-recommendations-block__toggle { min-height: 44px; font-size: 1rem; font-weight: 600; }
-    }
-
-    @container (max-width: 520px) {
-        &__people { gap: 10px; }
-    }
 }

@@ -1,3 +1,4 @@
+import {CollectionCardsSkeleton} from 'ui/Skeleton/Skeleton';
 import {useEditorialCollectionsQuery} from 'api/collectionsApi';
 import {LuArrowRight} from 'react-icons/lu';
 import {Link} from 'react-router';
@@ -21,7 +22,7 @@ function SystemCollectionsBlock() {
 				</Link>
 			</header>
 			{isLoading && !data ? (
-				<div className={bem.element('trending-empty')} role='status'>Загрузка подборок...</div>
+				<CollectionCardsSkeleton className={bem.element('collections-grid')} count={3} />
 			) : isError ? (
 				<div className={bem.element('trending-empty')} role='status'>Не удалось загрузить подборки</div>
 			) : collections.length > 0 ? (

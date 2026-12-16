@@ -1,4 +1,5 @@
-import {useBem} from 'application/hooks';
+import {useBem, useSelector} from 'application/hooks';
+import {getUser} from 'reducers/auth';
 
 import './show-detail-skeleton.scss';
 
@@ -7,6 +8,7 @@ interface IShowDetailSkeletonProps {
 }
 
 export default function ShowDetailSkeleton({page}: IShowDetailSkeletonProps) {
+	const user = useSelector(getUser);
 	const isSeason = page === 'season-page';
 	const layout = useBem(page);
 	const bem = useBem('show-detail-skeleton');
@@ -43,6 +45,27 @@ export default function ShowDetailSkeleton({page}: IShowDetailSkeletonProps) {
 						{!isSeason && description}
 					</div>
 					{isSeason && <div className={layout.element('about')}>{description}</div>}
+				</div>
+
+				<div className={bem.element('feedback')}>
+					{user ? (
+						<>
+							<div>
+								<div className={bem.element('heading')} />
+								<div className={bem.element('editor')} />
+							</div>
+							<div>
+								<div className={bem.element('heading')} />
+								{[1, 2, 3].map(row => (
+									<div key={row}
+										className={bem.element('preview')}>
+										<span className={bem.element('fact')} />
+										<span className={bem.element('line')} />
+									</div>
+								))}
+							</div>
+						</>
+					) : <div className={bem.element('line')} />}
 				</div>
 
 				{isSeason && (
