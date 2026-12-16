@@ -1,8 +1,8 @@
 @use "style/colors";
-@use "../../shared/ShowDetails/page";
+@use "../../shared/MediaDetails/page";
 
 .season-page {
-    @include page.page;
+    @include page.show-part;
 
     &__intro {
         grid-template-columns: clamp(212px, 23cqi, 276px) minmax(0, 1fr);
@@ -26,28 +26,7 @@
         min-width: 0;
     }
 
-    &__overview {
-        max-width: 84ch;
-
-        &_collapsed p {
-            display: -webkit-box;
-            -webkit-box-orient: vertical;
-            -webkit-line-clamp: 5;
-            overflow: hidden;
-        }
-    }
-
-    @container (min-width: 641px) {
-        &__overview_short {
-            p {
-                display: block;
-            }
-
-            button {
-                display: none;
-            }
-        }
-    }
+    &__overview { max-width: 84ch; --overview-lines: 9; }
 
     @container (max-width: 640px) {
         &__intro {
@@ -65,9 +44,7 @@
             gap: 4px 12px;
         }
 
-        &__overview_collapsed p {
-            -webkit-line-clamp: 4;
-        }
+        &__overview { --overview-lines: 4; }
 
         &__poster {
             grid-row: auto;
@@ -233,6 +210,8 @@
         }
     }
 
+    .show-review-button { flex: none; margin-left: 10px; }
+
     &__stars {
         color: colors.$newText2;
         font-size: 1.125rem;
@@ -286,6 +265,8 @@
     }
 
     @container (max-width: 500px) {
+        .show-review-button { margin-left: 0; }
+
         &__progress {
             order: 1;
             width: 100%;

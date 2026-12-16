@@ -1,14 +1,9 @@
-@use "../../shared/ShowDetails/page";
+@use "../../shared/MediaDetails/page";
 
 .episode-page {
-    @include page.page;
+    @include page.show-part;
 
     &__intro {
         row-gap: 16px;
-    }
-
-    &__intro .show-cast {
-        grid-column: 1 / -1;
-        margin-top: 0;
     }
 }

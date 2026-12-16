@@ -1,8 +1,15 @@
 @use "style/colors";
 @use "../ShowDetails/page";
 
-.Layout:has(.movie-page__ambient, .game-page__ambient) {
+.Layout:has(.movie-page__ambient, .game-page__ambient, .show-page__ambient, .season-page__ambient, .episode-page__ambient) {
     isolation: isolate;
+}
+
+.media-overview_collapsed {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: var(--overview-lines, 3);
+    overflow: hidden;
 }
 
 @mixin detail-page {
@@ -22,29 +29,7 @@
         padding-top: var(--gutter);
     }
 
-    &__ambient {
-        position: fixed;
-        inset: -24px;
-        z-index: -1;
-        pointer-events: none;
-        background: center / cover no-repeat;
-        filter: blur(14px);
-        opacity: 0.46;
-
-        @media (max-width: 1300px) { display: none; }
-    }
-
-    &__backdrop {
-        position: absolute;
-        grid-row: 1 / 3;
-        inset: calc(-1 * var(--gutter)) calc(-1 * var(--gutter)) 0;
-        z-index: -1;
-        border-radius: 16px 16px 0 0;
-        background-size: cover;
-        background-position: center 30%;
-        opacity: 0.32;
-        mask-image: linear-gradient(to bottom, black, transparent 82%);
-    }
+    @include background;
 
     &__poster {
         grid-row: span 2;
@@ -257,5 +242,133 @@
         &__info div { grid-template-columns: 7rem minmax(0, 1fr); gap: 8px; }
         &__heading { flex-wrap: wrap; gap: 4px; }
         &__stars { flex-wrap: wrap; gap: 8px; }
+    }
+}
+
+@mixin screen-team {
+    &__team, &__recommendations {
+        border-top: var(--show-divider);
+        padding: 18px 0;
+    }
+
+    &__people { @include cast-list; }
+
+    &__recommendations {
+        padding: 8px 0;
+        .tmdb-recommendations-block__toggle { min-height: 44px; font-size: 1rem; font-weight: 600; }
+    }
+
+    @container (max-width: 520px) {
+        &__people { gap: 10px; }
+    }
+}
+
+@mixin tracking-controls {
+    @container (min-width: 991px) {
+        &__selection {
+            align-self: stretch;
+            display: grid;
+            grid-template-rows: auto auto 1fr;
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        &__review {
+            .FieldLayoutView, .FieldLayoutView__field, .AppTextFieldView { height: 100%; }
+            .AppTextFieldView { --textarea-min-height: 190px; }
+            textarea { height: 100%; }
+        }
+    }
+
+    @container (max-width: 580px) {
+        &__actions { align-items: start; gap: 6px; }
+
+        & &__statuses {
+            grid-template-columns: repeat(6, minmax(0, 1fr));
+            .status-button-group__highlight { display: none; }
+            .status-button-group__item {
+                grid-column: span 2;
+                padding-inline: 2px;
+                border-radius: 8px;
+                font-size: 0.8rem;
+                &:nth-of-type(-n + 2) { grid-column: span 3; }
+                &_active { background: var(--status-active-background); }
+            }
+        }
+    }
+}
+
+
+@mixin cast-list {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: max(115px, calc((100% - 112px) / 8));
+    gap: 16px;
+    overflow-x: auto;
+    padding: 6px 0;
+    margin-top: 6px;
+    scrollbar-width: thin;
+    scroll-snap-type: x proximity;
+
+    .person-card {
+        background: none;
+        border: 0;
+        box-shadow: none;
+        scroll-snap-align: start;
+        border-radius: 0;
+        &:hover .person-card__name { color: colors.$accentText; }
+        &:focus-visible { outline-offset: -2px; }
+    }
+
+    .person-card__portrait { border-radius: 9px; aspect-ratio: 4 / 5; }
+    .person-card__info { padding: 9px 0 0; gap: 3px; }
+    .person-card__subtitle { overflow-wrap: anywhere; }
+}
+
+@mixin background {
+    &__ambient {
+        position: fixed;
+        inset: -24px;
+        z-index: -1;
+        pointer-events: none;
+        background: center / cover no-repeat;
+        filter: blur(14px);
+        opacity: 0.46;
+
+        @media (max-width: 1300px) { display: none; }
+    }
+
+    &__backdrop {
+        position: absolute;
+        grid-row: 1 / 3;
+        inset: calc(-1 * var(--gutter)) calc(-1 * var(--gutter)) 0;
+        z-index: -1;
+        border-radius: 16px 16px 0 0;
+        background-size: cover;
+        background-position: center 30%;
+        opacity: 0.32;
+        mask-image: linear-gradient(to bottom, black, transparent 82%);
+    }
+}
+
+@mixin show-part {
+    @include page.page;
+    @include background;
+
+    --gutter: 28px;
+    --overview-lines: 6;
+
+    &__hero { position: relative; isolation: isolate; }
+    &__backdrop { inset-block-start: 0; grid-row: auto; }
+    &__details h1 { font-size: clamp(1.75rem, 3.4cqi, 2.75rem); }
+    &__facts { color: colors.$newText3; font-size: 0.9375rem; }
+
+    @media (max-width: 1000px) {
+        --gutter: 16px;
+    }
+
+    @container (max-width: 860px) {
+        &__overview { --overview-lines: 4; }
+        &__details h1 { font-size: clamp(1.25rem, 5cqi, 1.75rem); }
+        &__facts { font-size: 0.875rem; }
     }
 }

@@ -13,6 +13,8 @@ import {Link} from 'ui/Link';
 
 import LazyTrailersBlock from '../../shared/LazyTrailersBlock';
 import {ROUTE_SHOW} from 'routing/paths';
+import MediaOverview from '../../shared/MediaDetails/MediaOverview';
+import ShowDirectors from '../../shared/ShowDetails/ShowDirectors';
 import ShowCast from '../../shared/ShowDetails/ShowCast';
 import ShowReviews from '../../shared/ShowDetails/ShowReviews';
 import ShowDetailSkeleton from '../../shared/ShowDetails/ShowDetailSkeleton';
@@ -35,7 +37,6 @@ function SeasonPage() {
 	const [review, setReview] = useState('');
 	const [userRate, setUserRate] = useState(0);
 	const [posterFailed, setPosterFailed] = useState(false);
-	const [isOverviewExpanded, setOverviewExpanded] = useState(false);
 	const [isSaving, setSaving] = useState(false);
 	const [isEpisodeSaving, setEpisodeSaving] = useState(false);
 	const isBusy = isSaving || isEpisodeSaving;
@@ -105,7 +106,6 @@ function SeasonPage() {
 	}, [showSeason?.name, showSeason?.show?.tmdb_name]);
 
 	useEffect(() => {
-		setOverviewExpanded(false);
 		setPosterFailed(false);
 	}, [showId, showSeasonId]);
 
@@ -118,10 +118,9 @@ function SeasonPage() {
 		() => String(showSeason?.overview || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim(),
 		[showSeason?.overview]
 	);
-	const canCollapseOverview = overviewPlainText.length > 170;
 	const episodeUserInfo = useMemo(() => {
 		const info = new Map<string, any>((userInfoResponse?.episodes_user_info || []).map(item => [String(item.tmdb_id), item]));
-		Object.entries(savedEpisodeOverrides).forEach(([id, item]) => info.set(id, item));
+		Object.entries(savedEpisodeOverrides).forEach(([id, item]) => info.set(id, {...info.get(id), ...item}));
 		return info;
 	}, [userInfoResponse, savedEpisodeOverrides]);
 
@@ -152,33 +151,44 @@ function SeasonPage() {
 		setEpisodeCheckedOverrides(prev => ({...prev, ...changes}));
 	}, [dispatch]);
 
-	const rateEpisode = useCallback(async (id: number, score: number) => {
+	const updateEpisode = useCallback(async (id: number, change: {score: number} | {review: string}) => {
 		const session = sessionRef.current;
 		setEpisodeSaving(true);
 		try {
 			await updateMediaTracking({
-				target: {type: 'show', id: showId},
+				target: {
+					type: 'show',
+					id: showId,
+				},
 				action: 'episodes',
-				update: {episodes: [{tmdb_id: id, score}]},
+				update: {episodes: [{
+					tmdb_id: id,
+					...change,
+				}]},
 			}).unwrap();
+			if (session !== sessionRef.current) {return;}
 			dispatch(savedNotification());
-			if (session === sessionRef.current) {
+			if ('score' in change) {
 				setEpisodeCheckedOverrides(current => {
 					const next = {...current};
 					delete next[id];
 					return next;
 				});
-				setSavedEpisodeOverrides(current => ({
-					...current,
-					[id]: {...episodeUserInfo.get(String(id)), tmdb_id: id, score},
-				}));
 			}
-		} catch {
+			setSavedEpisodeOverrides(current => ({
+				...current,
+				[id]: {
+					...current[id],
+					...change,
+				},
+			}));
+		} catch (error) {
+			if ('review' in change) {throw error;}
 			dispatch(saveFailedNotification());
 		} finally {
-			if (session === sessionRef.current) setEpisodeSaving(false);
+			if (session === sessionRef.current) {setEpisodeSaving(false);}
 		}
-	}, [showId, updateMediaTracking, dispatch, episodeUserInfo]);
+	}, [showId, updateMediaTracking, dispatch]);
 
 	const saveChanges = useCallback(async () => {
 		if (savingRef.current || isEpisodeSaving || !hasChanges) {
@@ -247,79 +257,62 @@ function SeasonPage() {
 
 	const {show, name, poster_path, directors, air_date} = showSeason;
 	const castPeople = showSeason.cast_people || [];
-	const cast = castPeople.length ? '' : showSeason.cast;
+	const background = show?.tmdb_backdrop_path || poster_path;
 	const seasonName = Number(showSeasonId) === 0 ? 'Спецвыпуски' : `Сезон ${showSeasonId}`;
 	const poster = posterFailed ? null : poster_path || show?.tmdb_poster_path;
 	const canTrack = Boolean(user && userWatchedShow);
 
 	return (
 		<div ref={pageRef} className={bem.block()}>
-			<nav className={bem.element('path')} aria-label='Навигация по сериалу'>
-				<Link toRoute={ROUTE_SHOW} toRouteParams={{showId}}>
-					{show?.tmdb_name || show?.tmdb_original_name || 'Сериал'}
-					{show?.tmdb_name && show.tmdb_original_name && show.tmdb_original_name !== show.tmdb_name && (
-						<span className={bem.element('original')}>{show.tmdb_original_name}</span>
-					)}
-				</Link>
-				<span className={bem.element('position')}>
-					<LuChevronRight aria-hidden />
-					<span aria-current='page'>{seasonName}</span>
-				</span>
-			</nav>
-
-			<header className={bem.element('intro', {plain: !poster})}>
-				{poster && <img className={bem.element('poster')} src={poster} alt='' onError={() => setPosterFailed(true)} />}
-				<div className={bem.element('details')}>
-					<h1>{name || seasonName}</h1>
-					<div className={bem.element('facts')}>
-						{air_date && <span><LuCalendarDays aria-hidden />{air_date}</span>}
-						<span><LuListVideo aria-hidden />{episodes.length} {pluralizeRu(episodes.length, 'серия', 'серии', 'серий')}</span>
-						{duration > 0 && <span><LuClock aria-hidden />{formatDuration(duration)}</span>}
-					</div>
-				</div>
-				{(overviewPlainText || directors || cast || castPeople.length > 0) && (
-					<div className={bem.element('about')}>
-						{overviewPlainText && (
-							<div className={bem.element('overview', {
-								short: overviewPlainText.length <= 420,
-								collapsed: canCollapseOverview && !isOverviewExpanded,
-							})}>
-								<p>{overviewPlainText}</p>
-								{canCollapseOverview && (
-									<button type='button' aria-expanded={isOverviewExpanded} onClick={() => setOverviewExpanded(prev => !prev)}>
-										{isOverviewExpanded ? 'Свернуть' : 'Показать полностью'}
-									</button>
-								)}
-							</div>
-						)}
-						{(directors || cast) && (
-							<dl className={bem.element('credits')}>
-								{directors && <><dt>{directors.includes(',') ? 'Режиссёры' : 'Режиссёр'}</dt><dd>{directors}</dd></>}
-								{cast && <><dt>В ролях</dt><dd>{cast}</dd></>}
-							</dl>
-						)}
-						{castPeople.length > 0 && (
-							<ShowCast
-								people={castPeople}
-								mediaName={[show?.tmdb_name, name || seasonName].filter(Boolean).join(' · ')}
-								pageRef={pageRef}
-							/>
-						)}
-					</div>
+			{background && (
+				<div className={bem.element('ambient')}
+					style={{backgroundImage: `url("${background}")`}} />
+			)}
+			<header className={bem.element('hero')}>
+				{background && (
+					<div className={bem.element('backdrop')}
+						style={{backgroundImage: `url("${background}")`}} />
 				)}
+				<nav className={bem.element('path')} aria-label='Навигация по сериалу'>
+					<Link toRoute={ROUTE_SHOW} toRouteParams={{showId}}>
+						{show?.tmdb_name || show?.tmdb_original_name || 'Сериал'}
+						{show?.tmdb_name && show.tmdb_original_name && show.tmdb_original_name !== show.tmdb_name && (
+							<span className={bem.element('original')}>{show.tmdb_original_name}</span>
+						)}
+					</Link>
+					<span className={bem.element('position')}>
+						<LuChevronRight aria-hidden />
+						<span aria-current='page'>{seasonName}</span>
+					</span>
+				</nav>
+
+				<div className={bem.element('intro', {plain: !poster})}>
+					{poster && <img className={bem.element('poster')} src={poster} alt='' onError={() => setPosterFailed(true)} />}
+					<div className={bem.element('details')}>
+						<h1>{name || seasonName}</h1>
+						<div className={bem.element('facts')}>
+							{air_date && <span><LuCalendarDays aria-hidden />{air_date}</span>}
+							<span><LuListVideo aria-hidden />{episodes.length} {pluralizeRu(episodes.length, 'серия', 'серии', 'серий')}</span>
+							{duration > 0 && <span><LuClock aria-hidden />{formatDuration(duration)}</span>}
+						</div>
+					</div>
+					{(overviewPlainText || directors || showSeason.directors_people?.length > 0) && (
+						<div className={bem.element('about')}>
+							{overviewPlainText && (
+								<MediaOverview key={showSeason.id}
+									className={bem.element('overview')}
+									text={overviewPlainText} />
+							)}
+							<ShowDirectors
+							className={bem.element('credits')}
+							people={showSeason.directors_people}
+							fallback={directors}
+						/>
+						</div>
+					)}
+				</div>
 			</header>
 
-			<SeasonEpisodes
-				key={`episodes-${showSeason.id}`}
-				showId={showId}
-				episodes={episodes}
-				canTrack={canTrack}
-				disabled={isBusy}
-				userInfo={episodeUserInfo}
-				overrides={episodeCheckedOverrides}
-				onCheck={checkEpisodes}
-				onRate={rateEpisode}
-			/>
 			<ShowReviews
 				key={`reviews-${showSeason.id}`}
 				showId={showId}
@@ -335,6 +328,23 @@ function SeasonPage() {
 				review={review}
 				onReview={setReview}
 				disabled={isBusy}
+			/>
+			<SeasonEpisodes
+				key={`episodes-${showSeason.id}`}
+				showId={showId}
+				episodes={episodes}
+				canTrack={canTrack}
+				disabled={isBusy}
+				userInfo={episodeUserInfo}
+				overrides={episodeCheckedOverrides}
+				onCheck={checkEpisodes}
+				onUpdate={updateEpisode}
+			/>
+			<ShowCast
+				people={castPeople}
+				fallback={showSeason.cast}
+				mediaName={[show?.tmdb_name, name || seasonName].filter(Boolean).join(' · ')}
+				pageRef={pageRef}
 			/>
 			<LazyTrailersBlock
 				className={bem.element('trailers')}

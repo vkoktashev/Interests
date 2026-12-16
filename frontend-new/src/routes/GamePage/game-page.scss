@@ -3,13 +3,7 @@
 
 .game-page {
     @include page.detail-page;
-
-    &__summary_collapsed {
-        display: -webkit-box;
-        -webkit-box-orient: vertical;
-        -webkit-line-clamp: 3;
-        overflow: hidden;
-    }
+    @include page.tracking-controls;
 
     &__poster {
         aspect-ratio: 3 / 4;
@@ -61,21 +55,6 @@
         &__played { flex: 1 0 100%; justify-content: space-between; }
     }
 
-    @container (min-width: 991px) {
-        &__selection {
-            align-self: stretch;
-            display: grid;
-            grid-template-rows: auto auto 1fr;
-            grid-template-columns: minmax(0, 1fr);
-        }
-
-        &__review {
-            .FieldLayoutView, .FieldLayoutView__field, .AppTextFieldView { height: 100%; }
-            .AppTextFieldView { --textarea-min-height: 190px; }
-            textarea { height: 100%; }
-        }
-    }
-
     & &__gallery {
         margin: 0;
         border: 0;
@@ -84,23 +63,6 @@
         background: none;
         backdrop-filter: none;
         padding: 12px 0;
-    }
-
-    @container (max-width: 580px) {
-        &__actions { align-items: start; gap: 6px; }
-
-        & &__statuses {
-            grid-template-columns: repeat(6, minmax(0, 1fr));
-            .status-button-group__highlight { display: none; }
-            .status-button-group__item {
-                grid-column: span 2;
-                padding-inline: 2px;
-                border-radius: 8px;
-                font-size: 0.8rem;
-                &:nth-of-type(-n + 2) { grid-column: span 3; }
-                &_active { background: var(--status-active-background); }
-            }
-        }
     }
 
     &__prices-list {

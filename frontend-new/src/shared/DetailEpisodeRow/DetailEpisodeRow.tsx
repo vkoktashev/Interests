@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import {useBem} from 'application/hooks';
 
+import ShowReviewButton from '../ShowDetails/ShowReviewButton';
 import Rating from '../Rating';
 import "./detail-episode-row.scss";
 
@@ -8,39 +9,21 @@ function DetailEpisodeRow({
 	episode,
 	showID,
 	setEpisodeUserStatus,
+	reviewReady,
 	loggedIn,
 	userInfo,
-	checkAll,
+	onSelectEpisodes,
 	userWatchedShow,
 	setSaveEpisodes,
 	onCheckedChange,
-	checkedValue = undefined,
+	checkedValue,
 	disabled = false,
 }) {
 	const bem = useBem('detail-episode-row');
 	const [userRate, setUserRate] = useState(0);
-	const [isChecked, setIsChecked] = useState(false);
-
 	useEffect(() => {
 		setUserRate(userInfo?.score);
-		setIsChecked(userInfo?.score > -1);
-		if (checkedValue === undefined) {
-			onCheckedChange?.(episode.id, userInfo?.score > -1);
-		}
 	}, [userInfo]);
-
-	useEffect(() => {
-		if (checkedValue !== undefined) {
-			return;
-		}
-		if (checkAll === -1) {
-			setIsChecked(false);
-			onCheckedChange?.(episode.id, false);
-		} else if (checkAll === 1) {
-			setIsChecked(true);
-			onCheckedChange?.(episode.id, true);
-		}
-	}, [checkAll]);
 
 	function parseDate(date) {
 		if (!date) {
@@ -70,12 +53,18 @@ function DetailEpisodeRow({
 			<input
 				type='checkbox'
 				id={`cbEpisode${episode.id}`}
-				checked={checkedValue ?? isChecked}
+				checked={checkedValue}
+				data-episode
+				value={episode.id}
+				title='Shift + клик — выбрать диапазон серий'
+				aria-label={`Выбрать серию ${episode.episode_number} — ${episode.name}`}
+				onMouseDown={event => {
+					if (event.shiftKey) {event.preventDefault();}
+				}}
 				disabled={disabled || !userWatchedShow}
 				onChange={(res) => {
 					setSaveEpisodes(true);
-					setIsChecked(res.target.checked);
-					onCheckedChange?.(episode.id, res.target.checked);
+					onSelectEpisodes(res);
 				}}
 				hidden={!loggedIn}
 				className={bem.element('checkbox')}
@@ -99,13 +88,27 @@ function DetailEpisodeRow({
 						try {
 							await setEpisodeUserStatus(showID, {episodes: [{tmdb_id: episode.id, score}]});
 							setUserRate(score);
-							setIsChecked(score > -1);
-							onCheckedChange?.(episode.id, score > -1);
+							onCheckedChange([episode.id], score > -1);
 						} catch {
 							// Тост об ошибке показывает setEpisodeUserStatus; оценку и галочку не меняем
 						}
 					}}
 				/>
+				{loggedIn && (
+					<ShowReviewButton
+						episode
+						name={`Серия ${episode.episode_number} · ${episode.name}`}
+						review={userInfo?.review || ''}
+						userWatchedShow={userWatchedShow}
+						disabled={disabled || !reviewReady}
+						onSave={review => setEpisodeUserStatus(showID, {
+							episodes: [{
+								tmdb_id: episode.id,
+								review,
+							}],
+						})}
+					/>
+				)}
 			</div>
 		</div>
 	);

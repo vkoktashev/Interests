@@ -5,6 +5,7 @@ import {useBem} from 'application/hooks';
 import {Link} from 'ui/Link';
 import {DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger} from 'ui/DropdownMenu/DropdownMenu';
 import {ROUTE_SHOW_EPISODE} from 'routing/paths';
+import ShowReviewButton from '../../shared/ShowDetails/ShowReviewButton';
 import Rating from '../../shared/Rating';
 import {nivoTheme} from '../UserPage/views/StatisticsBlock/chartConfig';
 
@@ -24,10 +25,10 @@ interface Props {
 	episodes: SeasonEpisode[];
 	canTrack: boolean;
 	disabled: boolean;
-	userInfo: Map<string, {score: number}>;
+	userInfo: Map<string, {score: number; review?: string}>;
 	overrides: Record<string, boolean>;
 	onCheck: (changes: Record<string, boolean>) => void;
-	onRate: (id: number, score: number) => Promise<void>;
+	onUpdate: (id: number, change: {score: number} | {review: string}) => Promise<void>;
 }
 
 const chartMargin = {top: 12, right: 16, bottom: 30, left: 28};
@@ -36,7 +37,7 @@ function scoreLabel(value: number) {
 	return (value / 10).toFixed(1).replace('.', ',');
 }
 
-function SeasonEpisodes({showId, episodes, canTrack, disabled, userInfo, overrides, onCheck, onRate}: Props) {
+function SeasonEpisodes({showId, episodes, canTrack, disabled, userInfo, overrides, onCheck, onUpdate}: Props) {
 	const bem = useBem('season-episodes');
 	const anchor = useRef<number | null>(null);
 	const [showChart, setShowChart] = useState(false);
@@ -122,19 +123,21 @@ function SeasonEpisodes({showId, episodes, canTrack, disabled, userInfo, overrid
 			)}
 			<ul>
 				{episodes.map((episode, index) => {
-					const score = userInfo.get(String(episode.id))?.score ?? -1;
+					const info = userInfo.get(String(episode.id));
+					const score = info?.score ?? -1;
 					const checked = isChecked(episode);
 					const label = `Серия ${episode.episode_number}`;
-					const rate = (value: number) => onRate(episode.id, value);
+					const rate = (value: number) => onUpdate(episode.id, {score: value});
 					return (
 						<li key={episode.id} className={bem.element('row', {changed: checked !== (score > -1)})}>
 							{canTrack && (
-								<label className={bem.element('select')} onMouseDown={event => {
-									if (event.shiftKey) event.preventDefault();
-								}}>
+								<label className={bem.element('select')}>
 									<input
 										type='checkbox'
 										aria-label={label}
+										onMouseDown={event => {
+											if (event.shiftKey) {event.preventDefault();}
+										}}
 										title='Shift + клик — выбрать диапазон серий'
 										checked={checked}
 										disabled={disabled}
@@ -180,6 +183,14 @@ function SeasonEpisodes({showId, episodes, canTrack, disabled, userInfo, overrid
 											))}
 										</DropdownMenuContent>
 									</DropdownMenu>
+										<ShowReviewButton
+											episode
+											name={episode.name ? `${label} · ${episode.name}` : label}
+											review={info?.review || ''}
+											userWatchedShow={canTrack}
+											disabled={disabled}
+											onSave={review => onUpdate(episode.id, {review})}
+										/>
 								</>
 							)}
 						</li>

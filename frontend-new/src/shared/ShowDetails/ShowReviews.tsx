@@ -1,4 +1,3 @@
-import {useState, type ComponentProps} from 'react';
 import {useBem, useDispatch, useSelector} from 'application/hooks';
 import {getUser} from 'reducers/auth';
 import {openModal} from 'reducers/dialogs';
@@ -8,19 +7,17 @@ import {Button, TextField} from 'ui/form';
 import LoadingOverlay from 'ui/LoadingOverlay/LoadingOverlay';
 import LoginForm from '../../modals/LoginForm';
 import Rating from '../Rating';
-import FriendsActivity from '../FriendsActivity';
-import CategoriesTab from '../CategoriesTab';
+import MediaReviews from '../MediaDetails/MediaReviews';
+import type {MediaReviewInfo} from '../MediaDetails/MediaReview';
 import './show-reviews.scss';
-
-type Activity = ComponentProps<typeof FriendsActivity>['info'];
 
 interface ShowReviewsProps {
 	isEpisode?: boolean;
 	showId: string;
 	loading: boolean;
 	canReview: boolean;
-	friends?: Activity;
-	users?: Activity;
+	friends?: MediaReviewInfo[];
+	users?: MediaReviewInfo[];
 	score: number;
 	onScore: (score: number) => void;
 	review: string;
@@ -34,9 +31,9 @@ export default function ShowReviews({
 	const bem = useBem('show-feedback');
 	const user = useSelector(getUser);
 	const dispatch = useDispatch();
-	const [activityTab, setActivityTab] = useState<string | null>(null);
-	const activeTab = activityTab ?? (friends?.length || !users?.length ? 'Друзья' : 'Пользователи');
-	const activity = activeTab === 'Друзья' ? friends : users;
+	const formatReviews = (items?: MediaReviewInfo[]) => isEpisode
+		? items?.map(item => ({...item, status: item.status || 'Просмотрено'}))
+		: items;
 
 	if (!user) {
 		return (
@@ -68,13 +65,15 @@ export default function ShowReviews({
 									{score > 0 ? `${score} / 10` : !isEpisode ? 'Без оценки' : score === 0 ? 'Просмотрено' : 'Не просмотрено'}
 								</span>
 							</div>
-							<TextField
-								value={review}
-								inputProps={{'aria-label': isEpisode ? 'Мой отзыв о серии' : 'Мой отзыв о сезоне'}}
-								placeholder={isEpisode ? 'Что вам запомнилось в этой серии?' : 'Что вам запомнилось в этом сезоне?'}
-								disabled={disabled}
-								onChange={onReview}
-							/>
+							<div className={bem.element('editor')}>
+								<TextField
+									value={review}
+									inputProps={{'aria-label': isEpisode ? 'Мой отзыв о серии' : 'Мой отзыв о сезоне'}}
+									placeholder={isEpisode ? 'Что вам запомнилось в этой серии?' : 'Что вам запомнилось в этом сезоне?'}
+									disabled={disabled}
+									onChange={onReview}
+								/>
+							</div>
 						</>
 					) : !loading && (
 						<p className={bem.element('hint')}>
@@ -83,22 +82,12 @@ export default function ShowReviews({
 						</p>
 					)}
 				</section>
-				<section>
-					<h2>Оценки и отзывы</h2>
-					<CategoriesTab
-						className={bem.element('tabs')}
-						categories={['Друзья', 'Пользователи']}
-						activeCategory={activeTab}
-						onChangeCategory={setActivityTab}
-					>
-						{activity?.length ? <FriendsActivity info={activity} isEpisode={isEpisode} /> : (
-							<p className={bem.element('hint')}>
-								{isEpisode
-									? activeTab === 'Друзья' ? 'Друзья пока не отметили эту серию.' : 'Пока нет отметок о просмотре.'
-									: activeTab === 'Друзья' ? 'Друзья пока не оценили сезон.' : 'У сезона пока нет оценок.'}
-							</p>
-						)}
-					</CategoriesTab>
+				<section aria-label='Оценки и отзывы'>
+					<MediaReviews
+						mediaType={isEpisode ? 'episode' : 'season'}
+						friends={formatReviews(friends)}
+						users={formatReviews(users)}
+					/>
 				</section>
 			</div>
 		</LoadingOverlay>

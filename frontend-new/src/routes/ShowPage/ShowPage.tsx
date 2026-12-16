@@ -5,9 +5,9 @@ import SaveDock from '../../shared/SaveDock';
 import useSavedValues from 'hooks/useSavedValues';
 import useUnsavedChanges, {STATUS_RESET_MESSAGE} from 'hooks/useUnsavedChanges';
 import useSerialUpdates from 'hooks/useSerialUpdates';
-import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
+import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import LoadingOverlay from 'ui/LoadingOverlay/LoadingOverlay';
-import {SiThemoviedatabase} from 'react-icons/si';
+import {LuArrowUpRight, LuClock, LuStar, LuTv} from 'react-icons/lu';
 import {useBem, useDispatch, useSelector} from 'application/hooks';
 import {getUser} from 'reducers/auth';
 import Loader from 'ui/Loader/Loader';
@@ -15,9 +15,10 @@ import {useParams} from 'react-router';
 import {openModal} from 'reducers/dialogs';
 import Rating from '../../shared/Rating';
 import StatusButtonGroup from '../../shared/StatusButtonGroup';
-import FriendsActivity from '../../shared/FriendsActivity';
+import MediaOverview from '../../shared/MediaDetails/MediaOverview';
+import MediaReviews from '../../shared/MediaDetails/MediaReviews';
 import SeasonsBlock from './views/SeasonsBlock';
-import ScoreBlock from '../../shared/ScoreBlock';
+import pluralizeRu from '../../shared/pluralizeRu';
 import TmdbRecommendationsBlock from '../../shared/TmdbRecommendationsBlock/TmdbRecommendationsBlock';
 import LazyTrailersBlock from '../../shared/LazyTrailersBlock';
 import AddToCollectionButton from '../../shared/AddToCollectionButton';
@@ -31,10 +32,7 @@ import LoginForm from '../../modals/LoginForm';
 import {TextField} from 'ui/form';
 import {savedNotification} from '../../shared/saveNotifications';
 
-/**
- * Основная страница приложения
- */
-function ShowPage(props) {
+function ShowPage() {
 	const bem = useBem('show-page');
 	const pageRef = useRef<HTMLDivElement>(null);
     const dispatch = useDispatch();
@@ -52,8 +50,7 @@ function ShowPage(props) {
 	const reviewInitialized = useRef(false);
 	const [userStatus, setUserStatus] = useState("Не смотрел");
 	const [userRate, setUserRate] = useState(0);
-	const [isOverviewExpanded, setOverviewExpanded] = useState(false);
-	const [isMobileViewport, setIsMobileViewport] = useState(false);
+	const [posterFailed, setPosterFailed] = useState(false);
 	const [runtimeInfo, setRuntimeInfo] = useState<any>(null);
 	const [seasonsResetKey, setSeasonsResetKey] = useState(0);
 
@@ -85,7 +82,13 @@ function ShowPage(props) {
 	const onEpisodesSaved = useCallback((episodes) => {
 		setSavedEpisodes(current => {
 			const saved = new Map(current.map(item => [String(item.tmdb_id), item]));
-			episodes.forEach(item => saved.set(String(item.tmdb_id), item));
+			episodes.forEach(item => {
+				const id = String(item.tmdb_id);
+				saved.set(id, {
+					...saved.get(id),
+					...item,
+				});
+			});
 			return Array.from(saved.values());
 		});
 	}, []);
@@ -120,22 +123,9 @@ function ShowPage(props) {
 	}, [show?.name]);
 
 	useEffect(() => {
-		setOverviewExpanded(false);
+		setPosterFailed(false);
 		setRuntimeInfo(null);
 	}, [showId]);
-
-	useEffect(() => {
-		const updateViewport = () => {
-			if (typeof window === 'undefined') {
-				return;
-			}
-			setIsMobileViewport(window.innerWidth <= 760);
-		};
-
-		updateViewport();
-		window.addEventListener('resize', updateViewport);
-		return () => window.removeEventListener('resize', updateViewport);
-	}, []);
 
 	useEffect(() => {
         if (!userInfoResponse) return;
@@ -214,372 +204,234 @@ function ShowPage(props) {
 		&& ["Буду смотреть", "Смотрю", "Посмотрел"].includes(userStatus)
 		&& remainingRuntime > 0
 		&& remainingRuntime < totalRuntime;
-	const infoRows = useMemo(() => ([
-        {label: 'Жанр', value: show?.genres},
-        {label: 'Компания', value: show?.production_companies},
-        {label: 'Первая серия', value: show?.first_air_date},
-        {label: 'Последняя серия', value: show?.last_air_date},
-        {
-            label: 'Длительность серии',
-            value: episodeRuntime
-                ? `${episodeRuntime} мин`
-                : '',
-        },
-        {
-            label: 'Длительность сериала',
-            value: runtimeInfo?.totalRuntime
-                ? formatDuration(runtimeInfo.totalRuntime)
-                : '',
-        },
-        {
-            label: 'Осталось смотреть',
-            value: shouldShowRemainingRuntime
-                ? formatDuration(runtimeInfo.remainingRuntime)
-                : '',
-        },
-        {label: 'Количество сезонов', value: show?.seasons_count},
-        {label: 'Количество серий', value: show?.episodes_count},
-        {label: 'Статус', value: show?.status},
-    ]).filter(item => Boolean(item.value)), [
-        show?.genres,
-        show?.production_companies,
-        show?.first_air_date,
-        show?.last_air_date,
-        show?.episode_run_time,
-        episodeRuntime,
-        runtimeInfo,
-        shouldShowRemainingRuntime,
-        show?.seasons_count,
-        show?.episodes_count,
-        show?.status,
-    ]);
+	const overviewPlainText = useMemo(() => String(show?.overview || '')
+		.replace(/<[^>]*>/g, ' ')
+		.replace(/\s+/g, ' ')
+		.trim(), [show?.overview]);
 
-    const overviewPlainText = useMemo(
-        () => String(show?.overview || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim(),
-        [show?.overview]
-    );
-    const canCollapseOverview = overviewPlainText.length > 420;
-    const castPeople = (show?.cast_people || []) as IPersonCardItem[];
-    const creatorsPeople = (show?.creators_people || []) as IPersonCardItem[];
-    const peopleLimit = 7;
-    const visibleCreators = creatorsPeople.slice(0, peopleLimit);
-    const visibleCast = castPeople.slice(0, Math.max(0, peopleLimit - visibleCreators.length));
+	if (!show) {
+		return isLoading
+			? <Loader />
+			: <RequestState status='error'
+				message='Не удалось загрузить сериал'
+				onRetry={refetch} />;
+	}
 
-    if (!show) {
-        return isLoading ? <Loader /> : <RequestState status='error' message='Не удалось загрузить сериал' onRetry={refetch} />;
-    }
+	const castPeople = (show.cast_people || []) as IPersonCardItem[];
+	const creatorsPeople = (show.creators_people || []) as IPersonCardItem[];
+	const visibleCast = castPeople.slice(0, Math.max(4, 8 - creatorsPeople.length));
+	const title = show.name || show.original_name;
+	const background = show.backdrop_path || show.poster_path;
+	const scoreLabel = (show.score / 10).toLocaleString('ru-RU', {
+		minimumFractionDigits: 1,
+		maximumFractionDigits: 1
+	});
+	const facts = [
+		['Первая серия', show.first_air_date],
+		['Последняя серия', show.last_air_date],
+		['Весь сериал', totalRuntime > 0 && formatDuration(totalRuntime)],
+		['Осталось смотреть', shouldShowRemainingRuntime && formatDuration(remainingRuntime)],
+		['Производство', show.production_companies],
+	].filter(([, value]) => value);
+
+	function changeStatus(status: string) {
+		if (isBusy) {return;}
+		if (!user) {
+			dispatch(openModal(LoginForm));
+			return;
+		}
+		if (status === 'Не смотрел' && hasChanges) {
+			if (!window.confirm(STATUS_RESET_MESSAGE)) {return;}
+			setReview(savedReview.review);
+			setPendingEpisodes([]);
+			setSeasonsResetKey(key => key + 1);
+		}
+		setUserStatus(status);
+		setShowStatus({status});
+	}
 
 	return (
-		<div ref={pageRef} className={bem.block()}>
-			<div
-                className={bem.element('background')}
-                style={{ backgroundImage: `url(${show?.backdrop_path})` }}
-            />
-			<LoadingOverlay
-                active={isLoading}
-                spinner
-                text='Загрузка...'
-            >
-				<div className={bem.element('body')}>
-					<div className={bem.element('header')}>
-						<div className={bem.element('poster')}>
-							<img
-                                src={show?.poster_path}
-                                className={bem.element('poster-img')}
-                                alt=''
-                            />
-						</div>
-						<div className={bem.element('info')}>
-							<div className={bem.element('title-row')}>
-								<div className={bem.element('title-block')}>
-									<h1 className={bem.element('info-header')}>
-										{show?.name}
-									</h1>
-                                    {!!show?.original_name && show?.original_name !== show?.name && (
-									    <div className={bem.element('info-subheader')}>
-										    {show?.original_name}
-									    </div>
-                                    )}
-								</div>
-								<div className={bem.element('title-actions')}>
-									<AddToCollectionButton
-										mediaType='show'
+		<div ref={pageRef}
+			className={bem.block()}>
+			{background && (
+				<div className={bem.element('ambient')}
+					style={{backgroundImage: `url("${background}")`}} />
+			)}
+			<header className={bem.element('intro')}>
+				{show.backdrop_path && (
+					<div className={bem.element('backdrop')}
+						style={{backgroundImage: `url("${show.backdrop_path}")`}} />
+				)}
+				<div className={bem.element('poster')}>
+					{show.poster_path && !posterFailed
+						? (
+							<img src={show.poster_path}
+								alt=''
+								onError={() => setPosterFailed(true)} />
+						)
+						: <LuTv aria-hidden />}
+				</div>
+				<div className={bem.element('identity')}>
+					<h1>{title}</h1>
+					{show.original_name && show.original_name !== title && <p>{show.original_name}</p>}
+					<div className={bem.element('facts')}>
+						{show.score > 0 && (
+							<span className={bem.element('score')}>
+								<LuStar aria-hidden /> <strong>{scoreLabel}</strong> TMDB
+							</span>
+						)}
+						{show.status && <span>{show.status}</span>}
+						{show.seasons_count > 0 && (
+							<span>{show.seasons_count} {pluralizeRu(show.seasons_count, 'сезон', 'сезона', 'сезонов')}</span>
+						)}
+						{show.episodes_count > 0 && (
+							<span>{show.episodes_count} {pluralizeRu(show.episodes_count, 'серия', 'серии', 'серий')}</span>
+						)}
+						{episodeRuntime > 0 && <span><LuClock aria-hidden />{episodeRuntime} мин на серию</span>}
+						{show.genres && <span className={bem.element('genres')}>{show.genres}</span>}
+					</div>
+				</div>
+				<div className={bem.element('details')}>
+					{overviewPlainText && (
+						<MediaOverview key={showId}
+							className={bem.element('overview')}
+							text={overviewPlainText} />
+					)}
+					<dl className={bem.element('info')}>
+						{facts.map(([label, value]) => (
+							<div key={label}><dt>{label}</dt><dd>{value}</dd></div>
+						))}
+					</dl>
+					<div className={bem.element('links')}>
+						{show.id && <a href={`https://www.themoviedb.org/tv/${show.id}`}
+							target='_blank'
+							rel='noreferrer'>TMDB <LuArrowUpRight /></a>}
+						{show.imdb_id && <a href={`https://www.imdb.com/title/${show.imdb_id}/`}
+							target='_blank'
+							rel='noreferrer'>IMDb <LuArrowUpRight /></a>}
+					</div>
+				</div>
+				<div className={bem.element('tracking')}>
+					<LoadingOverlay active={userInfoIsLoading}
+						spinner
+						text='Загрузка…'>
+						<div className={bem.element('controls', {guest: !user})}>
+							<div className={bem.element('selection')}>
+								<div className={bem.element('actions')}>
+									<StatusButtonGroup
+										statuses={['Не смотрел', 'Буду смотреть', 'Смотрю', 'Дропнул', 'Посмотрел']}
+										className={bem.element('statuses')}
+										userStatus={userStatus}
+										disabled={isBusy}
+										onChangeStatus={changeStatus}
+									/>
+									<AddToCollectionButton mediaType='show'
 										objectId={show.object_id}
-										mediaName={show.name}
-									/>
-									<ScoreBlock
-										score={show?.score}
-										text='TMDB score'
-										className={bem.element('info-score')}
-									/>
+										mediaName={title} />
 								</div>
-							</div>
-
-							<div className={bem.element('info-panel')}>
-								<div className={bem.element('info-list')}>
-                                    {infoRows.map(item => (
-                                        <div key={String(item.label)} className={bem.element('info-row')}>
-                                            <span className={bem.element('info-row-label')}>{item.label}</span>
-                                            <span className={bem.element('info-row-value')}>{item.value}</span>
-                                        </div>
-                                    ))}
-                                </div>
-
-								{!!show?.id && (
-									<div className={bem.element('resource-group')}>
-										<div className={bem.element('resource-group-label')}>Контент</div>
-										<div className={bem.element('media-links')}>
-											<a
-												className={bem.element('media-link', {tmdb: true})}
-												href={`https://www.themoviedb.org/tv/${show.id}`}
-												target='_blank'
-												rel='noreferrer'
-												title='TMDB'
-												aria-label='Открыть на TMDB'
-											>
-												<SiThemoviedatabase className={bem.element('media-link-icon')} />
-											</a>
-											{!!show?.imdb_id && (
-												<a
-													className={bem.element('media-link', {imdb: true})}
-													href={`https://www.imdb.com/title/${show.imdb_id}/`}
-													target='_blank'
-													rel='noreferrer'
-													title='IMDb'
-													aria-label='Открыть на IMDb'
-												>
-													<span className={bem.element('media-link-label')}>IMDb</span>
-												</a>
-											)}
+								{user && (
+									<div className={bem.element('personal')}>
+										<div className={bem.element('stars')}>
+											<Rating
+												initialRating={userRate}
+												disabled={isBusy || userStatus === 'Не смотрел'}
+												onChange={score => {
+													setUserRate(score);
+													setShowStatus({score});
+												}}
+												className={bem.element('rating')}
+											/>
+											<span>{userRate > 0 ? `${userRate} / 10` : 'Без оценки'}</span>
 										</div>
 									</div>
 								)}
-							</div>
-
-							<div className={bem.element('actions')}>
-								<LoadingOverlay
-									active={userInfoIsLoading && !isLoading}
-									spinner
-									text='Загрузка...'
-								>
-									<div className={bem.element('actions-group')}>
-                                        <div className={bem.element('actions-rating')}>
-										<Rating
-											initialRating={userRate}
-											readonly={isBusy || !user}
-											disabled={!!user && userStatus === "Не смотрел"}
-											onChange={(score) => {
-												if (!user) {
-													dispatch(openModal(LoginForm));
-												} else {
-													setUserRate(score);
-													setShowStatus({ score: score });
-												}
-											}}
-											className={bem.element('rating')}
+								{user && (
+									<div className={bem.element('review')}>
+										<TextField
+											value={review}
+											inputProps={{'aria-label': 'Мой отзыв о сериале'}}
+											placeholder={userStatus === 'Не смотрел'
+												? 'Выберите статус, чтобы написать отзыв'
+												: 'Ваш отзыв о сериале…'}
+											disabled={isBusy || userStatus === 'Не смотрел'}
+											onChange={setReview}
 										/>
-                                        </div>
-                                        <div className={bem.element('actions-statuses')}>
-										<StatusButtonGroup
-											statuses={["Не смотрел", "Буду смотреть", "Смотрю", "Дропнул", "Посмотрел"]}
-											className={bem.element('info-statuses')}
-											userStatus={userStatus}
-											onChangeStatus={(status) => {
-                                                if (isBusy) return;
-                                                if (status === "Не смотрел" && hasChanges) {
-                                                    if (!window.confirm(STATUS_RESET_MESSAGE)) {
-                                                        return;
-                                                    }
-                                                    setReview(savedReview.review);
-                                                    setPendingEpisodes([]);
-                                                    setSeasonsResetKey(key => key + 1);
-                                                }
-												if (!user) {
-													dispatch(openModal(LoginForm));
-												} else {
-													setUserStatus(status);
-													setShowStatus({ status: status });
-
-												}
-											}}
-										/>
-                                        </div>
 									</div>
-								</LoadingOverlay>
+								)}
 							</div>
+							{user && (
+								<section className={bem.element('reviews')}
+									aria-label='Оценки и отзывы'>
+									<MediaReviews
+										key={showId}
+										mediaType='show'
+										friends={friendsInfo}
+										users={usersInfo}
+									/>
+								</section>
+							)}
 						</div>
-					</div>
-
-                    {(castPeople.length > 0 || creatorsPeople.length > 0) && (
-                        <section className={bem.element('people')}>
-                            <div className={bem.element('people-head')}>
-                                <div className={bem.element('people-title')}>Команда сериала</div>
-                                {castPeople.length > visibleCast.length && (
-                                    <button
-                                        type='button'
-                                        className={bem.element('people-all')}
-                                        onClick={() => dispatch(openModal(CastModal, {
-                                            people: castPeople,
-                                            mediaName: show?.name,
-                                            pageWidth: pageRef.current?.getBoundingClientRect().width,
-                                        }))}
-                                    >
-                                        Все актёры
-                                        <span className={bem.element('people-count')}>{castPeople.length}</span>
-                                    </button>
-                                )}
-                            </div>
-
-                            <div className={bem.element('people-line')}>
-                                {visibleCreators.length > 0 && (
-                                    <div
-                                        className={bem.element('people-group', {creators: true})}
-                                        style={{'--people-count': visibleCreators.length} as React.CSSProperties}
-                                    >
-                                        <div className={bem.element('people-group-title')}>Создатели</div>
-                                        <div className={bem.element('people-group-list')}>
-                                            {visibleCreators.map(person => (
-                                                <PersonCard
-                                                    key={person.id}
-                                                    person={person}
-                                                    subtitle='Создатель'
-                                                    compact
-                                                />
-                                            ))}
-                                        </div>
-                                    </div>
-                                )}
-
-                                {visibleCast.length > 0 && (
-                                    <div
-                                        className={bem.element('people-group', {cast: true})}
-                                        style={{'--people-count': visibleCast.length} as React.CSSProperties}
-                                    >
-                                        <div className={bem.element('people-group-title')}>Актёры</div>
-                                        <div className={bem.element('people-group-list')}>
-                                            {visibleCast.map(person => (
-                                                <PersonCard key={person.id} person={person} compact />
-                                            ))}
-                                        </div>
-                                    </div>
-                                )}
-                            </div>
-                        </section>
-                    )}
-
-					<LazyTrailersBlock
-                        className={bem.element('media-card')}
-                        endpoint={`/shows/show/${showId}/trailers/`}
-                        isMobileViewport={isMobileViewport}
-                    />
-
-					<div className={bem.element('overview')}>
-                        <div className={bem.element('content-grid')}>
-                            <div className={bem.element('main-column')}>
-                                <section className={bem.element('content-card', {description: true})}>
-                                    <h3 className={bem.element('overview-header')}>Описание</h3>
-                                    <div
-                                        className={bem.element('overview-content', {
-                                            collapsed: canCollapseOverview && !isOverviewExpanded,
-                                        })}
-                                        dangerouslySetInnerHTML={{ __html: show?.overview }}
-                                    />
-                                    <div className={bem.element('overview-actions')} hidden={!canCollapseOverview}>
-                                        <button
-                                            type='button'
-                                            className={bem.element('overview-toggle')}
-                                            onClick={() => setOverviewExpanded(prev => !prev)}
-                                        >
-                                            {isOverviewExpanded ? 'Свернуть' : 'Показать полностью'}
-                                        </button>
-                                    </div>
-                                </section>
-
-                                <section className={bem.element('content-card', {seasons: true})}>
-                                    <h3 className={bem.element('seasons-header')}>Список серий</h3>
-                                    <SeasonsBlock
-                                        key={`${showId}:${user?.id}:${seasonsResetKey}`}
-                                        onPendingEpisodesChange={setPendingEpisodes}
-                                        savedEpisodes={savedEpisodes}
-                                        onEpisodesSaved={onEpisodesSaved}
-                                        disabled={isBusy}
-                                        onBusyChange={setCompleting}
-                                        onCompleteShow={onCompleteShow}
-                                        showId={showId}
-                                        seasons={show?.seasons}
-                                        userWatchedShow={userStatus !== "Не смотрел"}
-                                        defaultEpisodeRuntime={show?.episode_run_time}
-                                        onRuntimeInfoChange={setRuntimeInfo}
-                                    />
-                                </section>
-
-                                <section className={bem.element('content-card', {review: true})} hidden={!user}>
-                                    <h3 className={bem.element('review-header')}>Отзыв</h3>
-                                    <LoadingOverlay
-                                        active={userInfoIsLoading && !isLoading}
-                                        spinner
-                                        text='Загрузка...'
-                                    >
-                                        <div className={bem.element('review-body')}>
-                                            <TextField
-                                                value={review}
-                                                placeholder={userStatus === "Не смотрел" ? 'Выберите статус, чтобы написать отзыв' : 'Напишите отзыв…'}
-                                                disabled={isBusy || userStatus === "Не смотрел"}
-                                                onChange={(value) => setReview(value)}
-                                            />
-                                        </div>
-                                    </LoadingOverlay>
-                                </section>
-
-                                <TmdbRecommendationsBlock
-                                    className={bem.element('content-card', {tmdbRecommendations: true})}
-                                    itemType='show'
-                                    title='Рекомендации TMDB'
-                                    endpoint={`/shows/show/${showId}/tmdb_recommendations/`}
-                                />
-                            </div>
-
-                            <div className={bem.element('side-column')}>
-                                <section className={bem.element('content-card', {friends: true})} hidden={!user}>
-                                    <h4 className={bem.element('friends-header')}>Отзывы друзей</h4>
-                                    {friendsInfo?.length > 0 ? (
-                                        <FriendsActivity info={friendsInfo} />
-                                    ) : (
-                                        <div className={bem.element('friends-empty')}>
-                                            Никто из друзей ещё не смотрел этот сериал
-                                        </div>
-                                    )}
-                                </section>
-
-                                <section className={bem.element('content-card', {friends: true})} hidden={!user}>
-                                    <h4 className={bem.element('friends-header')}>Отзывы пользователей</h4>
-                                    {usersInfo?.length > 0 ? (
-                                        <FriendsActivity info={usersInfo} />
-                                    ) : (
-                                        <div className={bem.element('friends-empty')}>
-                                            Другие пользователи ещё не смотрели этот сериал
-                                        </div>
-                                    )}
-                                </section>
-
-                                <ItemCollectionsBlock
-                                    className={bem.element('content-card', {collections: true})}
-                                    mediaType='show'
-                                    objectId={show.object_id}
-                                />
-
-                            </div>
-                        </div>
-						<SaveDock
-							visible={hasChanges || isSaving}
-							isSaving={isSaving}
-							disabled={isBusy}
-							error={saveError}
-							onSave={saveChanges}
-						/>
-					</div>
+					</LoadingOverlay>
 				</div>
-			</LoadingOverlay>
+			</header>
+
+			<SeasonsBlock
+				key={`${showId}:${user?.id}:${seasonsResetKey}`}
+				onPendingEpisodesChange={setPendingEpisodes}
+				savedEpisodes={savedEpisodes}
+				onEpisodesSaved={onEpisodesSaved}
+				disabled={isBusy}
+				onBusyChange={setCompleting}
+				onCompleteShow={onCompleteShow}
+				showId={showId}
+				seasons={show?.seasons}
+				userWatchedShow={userStatus !== 'Не смотрел'}
+				defaultEpisodeRuntime={show?.episode_run_time}
+				onRuntimeInfoChange={setRuntimeInfo}
+			/>
+
+			{(castPeople.length > 0 || creatorsPeople.length > 0) && (
+				<section className={bem.element('team')}>
+					<div className={bem.element('heading')}>
+						<h2>Команда сериала</h2>
+						{castPeople.length > visibleCast.length && (
+							<button type='button'
+								onClick={() => dispatch(openModal(CastModal, {
+									people: castPeople,
+									mediaName: title,
+									pageWidth: pageRef.current?.getBoundingClientRect().width,
+								}))}>
+								Все актёры ({castPeople.length})
+							</button>
+						)}
+					</div>
+					<div className={bem.element('people')}>
+						{creatorsPeople.map(person => <PersonCard key={`creator-${person.id}`}
+							person={person}
+							subtitle='Создатель' />)}
+						{visibleCast.map(person => <PersonCard key={person.id}
+							person={person} />)}
+					</div>
+				</section>
+			)}
+			<LazyTrailersBlock className={bem.element('trailers')}
+				endpoint={`/shows/show/${showId}/trailers/`} />
+			<TmdbRecommendationsBlock
+				className={bem.element('recommendations')}
+				itemType='show'
+				title='Рекомендации TMDB'
+				endpoint={`/shows/show/${showId}/tmdb_recommendations/`}
+			/>
+			<ItemCollectionsBlock className={bem.element('collections')}
+				mediaType='show'
+				objectId={show.object_id} />
+			<SaveDock
+				visible={!!user && (hasChanges || isSaving)}
+				isSaving={isSaving}
+				error={saveError}
+				disabled={isBusy}
+				onSave={saveChanges}
+			/>
 		</div>
 	);
 }

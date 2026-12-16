@@ -229,11 +229,7 @@ class EpisodeViewSet(GenericViewSet, mixins.RetrieveModelMixin):
 
 def parse_episode(episode, request):
     cast_people = get_credit_people(episode.episodeperson_set, EpisodePerson.ROLE_ACTOR, request)
-    director_names = [
-        episode_person.person.name
-        for episode_person in episode.episodeperson_set.select_related('person')
-        .filter(role=EpisodePerson.ROLE_DIRECTOR).order_by('sort_order')
-    ]
+    directors_people = get_credit_people(episode.episodeperson_set, EpisodePerson.ROLE_DIRECTOR, request)
     return {
         'id': episode.tmdb_id,
         'name': episode.tmdb_name,
@@ -247,7 +243,8 @@ def parse_episode(episode, request):
         'show': ShowSerializer(episode.tmdb_season.tmdb_show, context={'request': request}).data,
         'cast': ', '.join(person['name'] for person in cast_people),
         'cast_people': cast_people,
-        'directors': ', '.join(director_names),
+        'directors': ', '.join(person['name'] for person in directors_people),
+        'directors_people': directors_people,
     }
 
 

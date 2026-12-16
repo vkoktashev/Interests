@@ -7,14 +7,16 @@ import './show-cast.scss';
 
 interface ShowCastProps {
 	people: IPersonCardItem[];
+	fallback?: string;
 	mediaName: string;
 	pageRef: RefObject<HTMLDivElement | null>;
 }
 
-export default function ShowCast({people, mediaName, pageRef}: ShowCastProps) {
+export default function ShowCast({people, fallback, mediaName, pageRef}: ShowCastProps) {
 	const bem = useBem('show-cast');
 	const dispatch = useDispatch();
-	const visible = people.slice(0, 7);
+	if (!people.length && !fallback) {return null;}
+	const visible = people.slice(0, 8);
 
 	return (
 		<section className={bem.block()}>
@@ -30,9 +32,11 @@ export default function ShowCast({people, mediaName, pageRef}: ShowCastProps) {
 					</button>
 				)}
 			</div>
-			<div className={bem.element('list')}>
-				{visible.map(person => <PersonCard key={person.id} person={person} compact />)}
-			</div>
+			{visible.length ? (
+				<div className={bem.element('list')}>
+					{visible.map(person => <PersonCard key={person.id} person={person} />)}
+				</div>
+			) : <p>{fallback}</p>}
 		</section>
 	);
 }

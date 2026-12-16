@@ -1,13 +1,15 @@
 import {skipToken} from '@reduxjs/toolkit/query';
 import {useMediaDetailQuery, useMediaUserInfoQuery, useUpdateMediaTrackingMutation} from 'api/mediaApi';
-import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
+import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import LoadingOverlay from 'ui/LoadingOverlay/LoadingOverlay';
 import useSerialUpdates from 'hooks/useSerialUpdates';
 
 import DetailEpisodeRow from '../../../../shared/DetailEpisodeRow';
+import pluralizeRu from '../../../../shared/pluralizeRu';
 import Rating from '../../../../shared/Rating';
 
-import "./season-block.scss";
+import ShowReviewButton from '../../../../shared/ShowDetails/ShowReviewButton';
+import './season-block.scss';
 import {useBem, useDispatch, useSelector} from 'application/hooks';
 import {getUser} from 'reducers/auth';
 import {openModal} from 'reducers/dialogs';
@@ -22,7 +24,10 @@ function SeasonBlock({
 	className,
 	onSeasonLoad,
 	onSeasonUserInfoLoad,
-	dataVersion,
+	episodeCheckedOverrides,
+	onSelectEpisodes,
+	onSelectSeason,
+	onCheckedChange,
 	onPendingChange,
 	savedEpisodes,
 	onEpisodesSaved,
@@ -40,7 +45,8 @@ function SeasonBlock({
 	const user = useSelector(getUser);
 
 	const [userRate, setUserRate] = useState(0);
-	const [episodeCheckedOverrides, setEpisodeCheckedOverrides] = useState<Record<string, boolean>>({});
+	const [review, setReview] = useState('');
+	const [expanded, setExpanded] = useState(false);
 
 	const mediaTarget = showID && seasonNumber != null ? {type: 'show', id: showID, season: seasonNumber} as const : skipToken;
 	const {
@@ -69,7 +75,10 @@ function SeasonBlock({
 	const confirmedRate = useRef(0);
 	const {sendUpdate, pickFromSnapshot} = useSerialUpdates({type: 'show', id: showID, season: seasonNumber} as const, {
 		onSettled: ({data}) => {
-			if (data) confirmedRate.current = data.score || 0;
+			if (data) {
+				confirmedRate.current = data.score || 0;
+				setReview(data.review || '');
+			}
 			setUserRate(confirmedRate.current);
 		},
 	});
@@ -94,26 +103,17 @@ function SeasonBlock({
 
 	useEffect(() => {
 		confirmedRate.current = showUserInfo?.user_info?.score || 0;
-		const values = pickFromSnapshot({score: confirmedRate.current});
+		const values = pickFromSnapshot({
+			score: confirmedRate.current,
+			review: showUserInfo?.user_info?.review || '',
+		});
+		if ('review' in values) {setReview(values.review);}
 		if ('score' in values) setUserRate(values.score);
 	}, [showUserInfo, pickFromSnapshot]);
-
-
-
-	useEffect(() => {
-		setEpisodeCheckedOverrides({});
-	}, [dataVersion]);
 
 	const setSaveEpisodesLocal = useCallback((value: boolean) => {
 		dispatch(setSaveEpisodes(value));
 	}, [dispatch]);
-
-	const handleEpisodeCheckedChange = useCallback((episodeId: number | string, checked: boolean) => {
-		setEpisodeCheckedOverrides(prev => ({
-			...prev,
-			[String(episodeId)]: checked,
-		}));
-	}, []);
 
 	useEffect(() => {
 		if (showSeason) {
@@ -143,21 +143,26 @@ function SeasonBlock({
 						<a
 							href={`/show/${showID}/season/${seasonNumber}`}
 							className={bem.element('link')}>
-							<h5 className={bem.element('name')}>{showSeason?.name}</h5>
+							<h3 className={bem.element('name')}>{showSeason?.name}</h3>
 						</a>
 						<div className={bem.element('meta')}>
-							<span className={bem.element('meta-chip')}>{showSeason?.episodes?.length || 0} серий</span>
-							<span
-								className={bem.element('meta-chip', {
-									completed: totalEpisodesCount > 0 && watchedEpisodesCount >= totalEpisodesCount,
-								})}
-							>
-								Просмотрено {watchedEpisodesCount}/{showSeason?.episodes?.length || 0}
-							</span>
+							{user && totalEpisodesCount > 0
+								? (
+									<>
+										<progress
+											aria-label={`Просмотрено серий · ${showSeason?.name}`}
+											value={watchedEpisodesCount}
+											max={totalEpisodesCount}
+										/>
+										<span>{watchedEpisodesCount} из {totalEpisodesCount}</span>
+									</>
+								)
+								: <span>{totalEpisodesCount} {pluralizeRu(totalEpisodesCount, 'серия', 'серии', 'серий')}</span>}
 						</div>
 					</div>
 
-					<div hidden={!user} className={bem.element('rate')}>
+					<div hidden={!user}
+						className={bem.element('rate')}>
 						<Rating
 							initialRating={userRate}
 							readonly={disabled}
@@ -171,12 +176,32 @@ function SeasonBlock({
 								}
 							}}
 						/>
+						<ShowReviewButton
+							name={showSeason?.name}
+							review={review}
+							userWatchedShow={userWatchedShow}
+							disabled={disabled || !showUserInfo}
+							onSave={async text => {
+								await sendUpdate({review: text});
+								dispatch(savedNotification());
+							}}
+						/>
 					</div>
+					<button
+						type='button'
+						className={bem.element('summary')}
+						aria-expanded={expanded}
+						aria-controls={`episodes-${showID}-${seasonNumber}`}
+						aria-label={`${expanded ? 'Свернуть' : 'Показать'} серии · ${showSeason?.name}`}
+						onClick={() => setExpanded(current => !current)}
+					>
+						{expanded ? 'Свернуть' : 'Серии'}
+					</button>
 				</div>
-
-				<details className={bem.element('episodes')}>
-					<summary className={bem.element('summary')}>Список серий</summary>
-					<div hidden={!user} className={bem.element('check-all')}>
+				<div id={`episodes-${showID}-${seasonNumber}`}
+					hidden={!expanded}>
+					<label hidden={!user}
+						className={bem.element('check-all')}>
 						Выбрать все&nbsp;
 						<input
 							className={bem.element('check-all-input')}
@@ -185,14 +210,15 @@ function SeasonBlock({
 							checked={totalEpisodesCount > 0 && watchedEpisodesCount === totalEpisodesCount}
 							onChange={(res) => {
 								setSaveEpisodesLocal(true);
-								setEpisodeCheckedOverrides(Object.fromEntries(showSeason.episodes.map(episode => [String(episode.id), res.target.checked])));
+								onSelectSeason(showSeason.episodes.map(episode => episode.id), res.target.checked);
 							}}
 						/>
-					</div>
+					</label>
 					<ul className={bem.element('episodes-ul')}>
 						{showSeason?.episodes
-							?.map((episode, counter) => (
-								<li className={bem.element('episode')} key={counter}>
+							?.map(episode => (
+								<li className={bem.element('episode')}
+									key={episode.id}>
 									<DetailEpisodeRow
 										episode={episode}
 										showID={showID}
@@ -201,16 +227,17 @@ function SeasonBlock({
 										checkedValue={episodeCheckedOverrides[String(episode.id)] ?? (episodeInfo.get(String(episode.id))?.score > -1)}
 										disabled={disabled || userInfoIsLoading}
 										setEpisodeUserStatus={setEpisodesStatus}
-										checkAll={0}
+										reviewReady={Boolean(showUserInfo)}
+										onSelectEpisodes={onSelectEpisodes}
 										userWatchedShow={userWatchedShow}
 										setSaveEpisodes={setSaveEpisodesLocal}
-										onCheckedChange={handleEpisodeCheckedChange}
+										onCheckedChange={onCheckedChange}
 									/>
 								</li>
 							))
 							.reverse()}
 					</ul>
-				</details>
+				</div>
 			</div>
 		</LoadingOverlay>
 	);

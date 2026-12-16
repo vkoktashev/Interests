@@ -1,0 +1,35 @@
+@use "style/colors";
+
+.show-review-button {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: colors.$newText2;
+    font-size: 1.15rem;
+
+    &_filled { color: colors.$accentText; background: colors.$newAccent3; }
+    &:enabled:hover { color: colors.$accentText; background: colors.$newBackground3; }
+    &:focus-visible { outline: 2px solid colors.$accentText; }
+    &:disabled { opacity: 0.4; cursor: default; }
+}
+
+.show-review-modal {
+    width: min(100%, 34rem);
+
+    .ModalView__content { padding-top: 0; }
+    textarea { font-family: inherit; }
+    .AppTextFieldView { --textarea-min-height: clamp(140px, 30vh, 280px); }
+    [role='alert'] { color: colors.$dangerText; }
+
+    &__actions {
+        display: flex;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 12px;
+    }
+}

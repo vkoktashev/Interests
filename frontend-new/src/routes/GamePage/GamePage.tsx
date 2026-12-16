@@ -25,6 +25,7 @@ import AddToCollectionButton from '../../shared/AddToCollectionButton';
 import GameStores from '../../shared/GameStores';
 import InputNumber from '../../shared/InputNumber';
 import ItemCollectionsBlock from '../../shared/ItemCollectionsBlock';
+import MediaOverview from '../../shared/MediaDetails/MediaOverview';
 import MediaReviews from '../../shared/MediaDetails/MediaReviews';
 import MediaGalleryBlock from '../../shared/MediaGalleryBlock';
 import Rating from '../../shared/Rating';
@@ -60,7 +61,6 @@ function GamePageContent() {
 	const [spentTime, setSpentTime] = useState<number | string>('');
 	const [userStatus, setUserStatus] = useState('Не играл');
 	const [userRate, setUserRate] = useState(0);
-	const [isOverviewExpanded, setOverviewExpanded] = useState(false);
 	const [shouldLoadHltb, setShouldLoadHltb] = useState(false);
 	const [hltbFetchGameId, setHltbFetchGameId] = useState<any>();
 	const [hltbRefreshPolls, setHltbRefreshPolls] = useState(0);
@@ -208,10 +208,6 @@ function GamePageContent() {
 		lastExternalSyncNotificationKey.current = notificationKey;
 		dispatch(showNotification(message, 'warning', {timeOut: 6000}));
 	}, [dispatch, game?.external_sync?.status, game?.slug, gameId]);
-
-	useEffect(() => {
-		setOverviewExpanded(false);
-	}, [gameId]);
 
 	useEffect(() => {
 		setShouldLoadHltb(false);
@@ -381,19 +377,6 @@ function GamePageContent() {
 			.trim(),
 		[game?.overview]
 	);
-	const overviewRef = useRef<HTMLParagraphElement>(null);
-	const [hasOverflow, setHasOverflow] = useState(false);
-
-	useEffect(() => {
-		const paragraph = overviewRef.current;
-		if (!paragraph || isOverviewExpanded) {
-			return;
-		}
-		const measure = () => setHasOverflow(paragraph.scrollHeight > paragraph.clientHeight + 1);
-		const observer = new ResizeObserver(measure);
-		observer.observe(paragraph);
-		return () => observer.disconnect();
-	}, [overviewPlainText, isOverviewExpanded]);
 
 	if (!game) {
 		return isLoading
@@ -468,21 +451,9 @@ function GamePageContent() {
 				</div>
 				<div className={bem.element('details')}>
 					{overviewPlainText && (
-						<div className={bem.element('overview')}>
-							<p
-								ref={overviewRef}
-								className={bem.element('summary', {collapsed: !isOverviewExpanded})}
-							>
-								{overviewPlainText}
-							</p>
-							{(hasOverflow || isOverviewExpanded) && (
-								<button type='button'
-									aria-expanded={isOverviewExpanded}
-									onClick={() => setOverviewExpanded(prev => !prev)}>
-									{isOverviewExpanded ? 'Свернуть' : 'Показать полностью'}
-								</button>
-							)}
-						</div>
+						<MediaOverview key={gameId}
+							className={bem.element('overview')}
+							text={overviewPlainText} />
 					)}
 					<dl className={bem.element('info')}>
 						{facts.map(([label, value]) => (
@@ -578,7 +549,7 @@ function GamePageContent() {
 							{user && (
 								<section className={bem.element('reviews')}
 									aria-label='Оценки и отзывы'>
-									<MediaReviews game
+									<MediaReviews mediaType='game'
 										friends={friendsInfo}
 										users={usersInfo} />
 								</section>
