@@ -29,15 +29,7 @@
   },
   "src/routes/GamePage/GamePage.tsx": {
     "@typescript-eslint/no-use-before-define": {
-      "count": 4
-    },
-    "prefer-const": {
-      "count": 2
-    }
-  },
-  "src/routes/MoviePage/MoviePage.tsx": {
-    "@typescript-eslint/no-use-before-define": {
-      "count": 1
+      "count": 3
     }
   },
   "src/routes/ShowEpisodePage/EpisodePage.tsx": {

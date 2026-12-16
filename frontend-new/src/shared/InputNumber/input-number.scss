@@ -1,102 +1,60 @@
-@use "style/colors";
-@use "style/project-fonts" as fonts;
+@use 'style/colors';
 
 .input-number {
-	position: relative;
-	max-width: 100%;
-	color: colors.$newText3;
+    display: inline-flex;
+    align-items: stretch;
+    border: 1px solid colors.$newBackground3;
+    border-radius: 9px;
+    background: colors.$surfaceInput;
+    color: colors.$newText2;
+    font-variant-numeric: tabular-nums;
 
-	&__control {
-		display: grid;
-		grid-template-columns: 38px minmax(64px, 84px) 38px;
-		align-items: stretch;
-		width: fit-content;
-		border-radius: 12px;
-		border: 1px solid colors.alpha(colors.$ink, 0.1);
-		background:
-			linear-gradient(180deg, colors.alpha(colors.$newAccent2, 0.08) 0%, colors.alpha(colors.$newAccent1, 0.03) 100%),
-			colors.$newBackground2;
-		box-shadow: inset 0 1px 0 colors.alpha(colors.$ink, 0.03);
-		overflow: hidden;
-	}
+    &_disabled { opacity: 0.55; }
+    &:focus-within { border-color: colors.$newAccent2; }
 
-	&__input {
-		background: transparent;
-		color: colors.$newText3;
-		border: none;
-		outline: none;
-		text-align: center;
-		padding: 9px 6px;
-		min-width: 0;
-		font-size: 16px;
-		font-weight: 600;
-		line-height: 1.2;
+    label {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        padding: 0 10px;
+        cursor: text;
+    }
 
-		&::placeholder {
-			color: colors.alpha(colors.$newText2, 0.8);
-		}
-	}
+    input {
+        width: 7ch;
+        min-height: 38px;
+        font: inherit;
+        font-size: 1rem;
+        font-weight: 600;
+        text-align: right;
+        color: colors.$newText3;
+        background: transparent;
+        outline: none;
+        border: 0;
+        padding: 0;
+    }
 
-	&__button {
-		border: none;
-		outline: none;
-		background: colors.alpha(colors.$ink, 0.02);
-		color: colors.$newText3;
-		font-size: 16px;
-		font-weight: 600;
-		cursor: pointer;
-		transition: background-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+    & &__trigger {
+        min-height: 38px;
+        width: 38px;
+        justify-content: center;
+        border: 0;
+        border-left: 1px solid colors.$newBackground3;
+        border-radius: 0 8px 8px 0;
+        background: transparent;
+        font-size: 1rem;
+        &:disabled { cursor: default; }
+        &[data-state='open'] svg { transform: rotate(180deg); }
+    }
 
-		&:hover:not(:disabled) {
-			background: colors.alpha(colors.$newAccent2, 0.14);
-			color: colors.$accentText;
-		}
+    &__option {
+        justify-content: space-between;
+        gap: 24px;
+        strong { font-variant-numeric: tabular-nums; }
+    }
 
-		&:disabled {
-			opacity: 0.35;
-			cursor: default;
-		}
-	}
-
-	&__hints {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 8px;
-		margin-top: 10px;
-	}
-
-	&__hint {
-		@include fonts.headline6;
-		border: 1px solid colors.alpha(colors.$ink, 0.08);
-		background: colors.alpha(colors.$ink, 0.03);
-		color: colors.$newText2;
-		padding: 6px 10px;
-		border-radius: 999px;
-		cursor: pointer;
-		transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
-
-		&:hover {
-			color: colors.$newText3;
-			border-color: colors.alpha(colors.$newAccent2, 0.35);
-			background: colors.alpha(colors.$newAccent2, 0.12);
-		}
-	}
-}
-
-@media (max-width: 767px) {
-	.input-number {
-		&__control {
-			grid-template-columns: 34px minmax(56px, 72px) 34px;
-			border-radius: 10px;
-		}
-
-		&__input {
-			font-size: 14px;
-			padding: 8px 4px;
-		}
-
-		&__button {
-			font-size: 15px;
-		}
-	}
+    @media (pointer: coarse) {
+        input, & &__trigger { min-height: 42px; }
+        & &__trigger { width: 44px; }
+    }
 }

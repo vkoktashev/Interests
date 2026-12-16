@@ -1,41 +1,41 @@
-import RequestState from 'ui/RequestState/RequestState';
 import {skipToken} from '@reduxjs/toolkit/query';
-import {useMediaDetailQuery, useMediaUserInfoQuery, useGameTimeQuery, useGamePricesQuery} from 'api/mediaApi';
-import useSavedValues from 'hooks/useSavedValues';
-import useUnsavedChanges, {STATUS_RESET_MESSAGE} from 'hooks/useUnsavedChanges';
-import useSerialUpdates from 'hooks/useSerialUpdates';
-import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
-import LoadingOverlay from 'ui/LoadingOverlay/LoadingOverlay';
-import {getUser} from 'reducers/auth';
-import {useParams} from 'react-router';
-import {openModal} from 'reducers/dialogs';
-import {useBem, useDispatch, useSelector} from 'application/hooks';
-import {showNotification} from 'reducers/notifications';
-import _uniq from 'lodash/uniq';
+import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {FaPencilAlt, FaTwitch, FaYoutube} from 'react-icons/fa';
-import {SiIgdb} from 'react-icons/si';
 import {GiTigerHead} from 'react-icons/gi';
+import {LuClock, LuGamepad2, LuStar} from 'react-icons/lu';
+import {SiIgdb} from 'react-icons/si';
+import {useParams} from 'react-router';
+
+import {useMediaDetailQuery, useMediaUserInfoQuery, useGameTimeQuery, useGamePricesQuery} from 'api/mediaApi';
+import {useBem, useDispatch, useSelector} from 'application/hooks';
+import useSavedValues from 'hooks/useSavedValues';
+import useSerialUpdates from 'hooks/useSerialUpdates';
+import useUnsavedChanges, {STATUS_RESET_MESSAGE} from 'hooks/useUnsavedChanges';
+import {getUser} from 'reducers/auth';
+import {openModal} from 'reducers/dialogs';
+import {showNotification} from 'reducers/notifications';
 import Loader from 'ui/Loader/Loader';
-import SaveDock from '../../shared/SaveDock';
-import StatusButtonGroup from '../../shared/StatusButtonGroup';
-import FriendsActivity from '../../shared/FriendsActivity';
-import TimeToBeat from './views/TimeToBeat';
-import ScoreBlock from '../../shared/ScoreBlock';
-import AgeRatingBlock from '../../shared/AgeRatingBlock';
-import Rating from '../../shared/Rating';
-import InputNumber from '../../shared/InputNumber';
-import GameStores from "../../shared/GameStores";
+import LoadingOverlay from 'ui/LoadingOverlay/LoadingOverlay';
+import RequestState from 'ui/RequestState/RequestState';
+import {TextField} from 'ui/form';
+
+import {IGamePricesResponse} from '../../interfaces/IGamePrice';
 import LoginForm from '../../modals/LoginForm';
-import MediaGalleryBlock from '../../shared/MediaGalleryBlock';
-import GamePrices from './views/GamePrices';
 import AddToCollectionButton from '../../shared/AddToCollectionButton';
+import GameStores from '../../shared/GameStores';
+import InputNumber from '../../shared/InputNumber';
 import ItemCollectionsBlock from '../../shared/ItemCollectionsBlock';
+import MediaReviews from '../../shared/MediaDetails/MediaReviews';
+import MediaGalleryBlock from '../../shared/MediaGalleryBlock';
+import Rating from '../../shared/Rating';
+import SaveDock from '../../shared/SaveDock';
 import StatusBadge from '../../shared/StatusBadge';
+import StatusButtonGroup from '../../shared/StatusButtonGroup';
 import {getGameReleaseStatusBadge} from '../../shared/mediaStatus';
 import {GAME_TYPE_LABELS} from '../SearchPage/views/searchTypes';
-import {IGamePricesResponse} from '../../interfaces/IGamePrice';
-import "./game-page.scss";
-import {TextField} from 'ui/form';
+import './game-page.scss';
+import GamePrices from './views/GamePrices';
+import {metrics, TimeToBeat} from './views/TimeToBeat/TimeToBeat';
 
 const HLTB_REFRESH_POLL_INTERVAL_MS = 3000;
 const HLTB_REFRESH_MAX_POLLS = 20;
@@ -43,10 +43,6 @@ const IGDB_SYNC_NOTIFICATION_BY_STATUS: Record<string, string> = {
 	temporarily_unavailable: 'Не удалось обновить данные игры из IGDB. Показываем сохранённую версию.',
 	source_not_found: 'Игра больше не найдена в IGDB. Показываем сохранённые данные.',
 };
-
-function HltbIcon(props: {className?: string}) {
-	return <span className={props.className} aria-hidden='true' />;
-}
 
 export function GamePage() {
 	const user = useSelector(getUser);
@@ -60,18 +56,23 @@ function GamePageContent() {
 	const dispatch = useDispatch();
 	const gameId = useParams().gameId;
 
-	const [review, setReview] = useState("");
-	const [spentTime, setSpentTime] = useState("");
-	const [userStatus, setUserStatus] = useState("Не играл");
+	const [review, setReview] = useState('');
+	const [spentTime, setSpentTime] = useState<number | string>('');
+	const [userStatus, setUserStatus] = useState('Не играл');
 	const [userRate, setUserRate] = useState(0);
 	const [isOverviewExpanded, setOverviewExpanded] = useState(false);
 	const [shouldLoadHltb, setShouldLoadHltb] = useState(false);
 	const [hltbFetchGameId, setHltbFetchGameId] = useState<any>();
 	const [hltbRefreshPolls, setHltbRefreshPolls] = useState(0);
-	const [isMobileViewport, setIsMobileViewport] = useState(false);
+	const [posterFailed, setPosterFailed] = useState(false);
 	const lastExternalSyncNotificationKey = useRef<string | undefined>(undefined);
 
-	const mediaTarget = gameId ? {type: 'game', id: gameId} as const : skipToken;
+	const mediaTarget = gameId
+		? {
+			type: 'game',
+			id: gameId
+		} as const
+		: skipToken;
 	const {currentData: game, isLoading, refetch} = useMediaDetailQuery(mediaTarget);
 
 	const isCurrentGameReleased = game?.slug === gameId && game?.is_released;
@@ -93,37 +94,57 @@ function GamePageContent() {
 		[gameId, gamePricesResponse],
 	);
 
-	const {currentData: userInfoResponse, isLoading: userInfoIsLoading, refetch: fetchUserInfo, error: userInfoError} = useMediaUserInfoQuery(user ? mediaTarget : skipToken);
+	const {
+		currentData: userInfoResponse,
+		isLoading: userInfoIsLoading,
+		refetch: fetchUserInfo,
+		error: userInfoError,
+	} = useMediaUserInfoQuery(user ? mediaTarget : skipToken);
 	const [isUserInfoReady, setUserInfoReady] = useState(false);
 	const isMounted = useRef(true);
 	useEffect(() => {
 		isMounted.current = true;
-		return () => { isMounted.current = false; };
+		return () => {isMounted.current = false;};
 	}, []);
 
 	const [userInfo, setUserInfo] = useState<any>(null);
-	const {savedValues: savedReview, markSaved: markReviewSaved} = useSavedValues({review: userInfo?.review || '', spentTime: Number(userInfo?.spent_time || 0)}, `${user?.id}:${gameId}`);
-	const confirmedState = useRef({status: 'Не играл', score: 0});
-	const {sendUpdate, pickFromSnapshot} = useSerialUpdates({type: 'game', id: gameId} as const, {
+	const {savedValues: savedReview, markSaved: markReviewSaved} = useSavedValues({
+		review: userInfo?.review || '',
+		spentTime: Number(userInfo?.spent_time || 0)
+	}, `${user?.id}:${gameId}`);
+	const confirmedState = useRef({
+		status: 'Не играл',
+		score: 0
+	});
+	const {sendUpdate, pickFromSnapshot} = useSerialUpdates({
+		type: 'game',
+		id: gameId
+	} as const, {
 		onSettled: ({data}) => {
 			if (data) {
-				confirmedState.current = {status: data.status, score: data.score};
-				markReviewSaved({review: data.review || '', spentTime: Number(data.spent_time || 0)});
+				confirmedState.current = {
+					status: data.status,
+					score: data.score
+				};
+				markReviewSaved({
+					review: data.review || '',
+					spentTime: Number(data.spent_time || 0)
+				});
 			}
 			setUserStatus(confirmedState.current.status);
 			setUserRate(confirmedState.current.score);
 		},
 	});
+	const [saveError, setSaveError] = useState('');
 	const hasChanges = review !== savedReview.review || Number(spentTime || 0) !== savedReview.spentTime;
 	useUnsavedChanges(hasChanges);
 	useEffect(() => {
-		if (!hasChanges) setSaveError('');
+		if (!hasChanges) {setSaveError('');}
 	}, [hasChanges]);
 	const [isSaving, setSaving] = useState(false);
-	const [saveError, setSaveError] = useState('');
 
 	const saveChanges = useCallback(async () => {
-		if (isSaving || !isUserInfoReady) return;
+		if (isSaving || !isUserInfoReady) {return;}
 		setSaving(true);
 		setSaveError('');
 		try {
@@ -131,13 +152,18 @@ function GamePageContent() {
 				review,
 				spent_time: spentTime,
 			}, {notify: true});
-			if (isMounted.current) markReviewSaved({review, spentTime: Number(spentTime || 0)});
+			if (isMounted.current) {
+				markReviewSaved({
+					review,
+					spentTime: Number(spentTime || 0)
+				});
+			}
 		} catch {
 			if (isMounted.current) {
 				setSaveError('Не удалось сохранить отзыв и время прохождения. Повторите сохранение.');
 			}
 		} finally {
-			if (isMounted.current) setSaving(false);
+			if (isMounted.current) {setSaving(false);}
 		}
 	}, [sendUpdate, review, spentTime, markReviewSaved, isSaving, isUserInfoReady]);
 
@@ -145,10 +171,11 @@ function GamePageContent() {
 	const usersInfo = useMemo(() => userInfoResponse?.users_info, [userInfoResponse]);
 
 	const setGameStatus = useCallback((payload) => {
-		if (!isUserInfoReady) return;
-		if (payload.status !== undefined) setUserStatus(payload.status);
-		if (payload.score !== undefined) setUserRate(payload.score);
-		sendUpdate(payload, {notify: true}).catch(() => {});
+		if (!isUserInfoReady) {return;}
+		if (payload.status !== undefined) {setUserStatus(payload.status);}
+		if (payload.score !== undefined) {setUserRate(payload.score);}
+		sendUpdate(payload, {notify: true})
+			.catch(() => {});
 	}, [sendUpdate, isUserInfoReady]);
 
 	useEffect(
@@ -156,7 +183,7 @@ function GamePageContent() {
 			lastExternalSyncNotificationKey.current = undefined;
 			setClearUI();
 		},
-		// eslint-disable-next-line
+
 		[gameId]
 	);
 
@@ -224,22 +251,9 @@ function GamePageContent() {
 		return () => window.clearTimeout(timeoutId);
 	}, [displayedGameTime?.refreshing, fetchGameTime, gameId, hltbRefreshPolls, isGameTimeError, isGameTimeLoading]);
 
-	useEffect(() => {
-		const updateViewport = () => {
-			if (typeof window === 'undefined') {
-				return;
-			}
-			setIsMobileViewport(window.innerWidth <= 760);
-		};
-
-		updateViewport();
-		window.addEventListener('resize', updateViewport);
-		return () => window.removeEventListener('resize', updateViewport);
-	}, []);
-
 	useEffect(
 		() => {
-			if (!userInfoResponse || isUserInfoReady) return;
+			if (!userInfoResponse || isUserInfoReady) {return;}
 			const initialUserInfo = userInfoResponse.user_info;
 			const snapshot = {
 				status: initialUserInfo?.status || 'Не играл',
@@ -247,37 +261,26 @@ function GamePageContent() {
 				review: initialUserInfo?.review || '',
 				spent_time: initialUserInfo?.spent_time ?? '',
 			};
-			confirmedState.current = {status: snapshot.status, score: snapshot.score};
+			confirmedState.current = {
+				status: snapshot.status,
+				score: snapshot.score
+			};
 			setUserInfo(initialUserInfo);
 			const values = pickFromSnapshot(snapshot);
-			if ('status' in values) setUserStatus(values.status);
-			if ('score' in values) setUserRate(values.score);
-			if ('review' in values) setReview(values.review);
-			if ('spent_time' in values) setSpentTime(values.spent_time);
+			if ('status' in values) {setUserStatus(values.status);}
+			if ('score' in values) {setUserRate(values.score);}
+			if ('review' in values) {setReview(values.review);}
+			if ('spent_time' in values) {setSpentTime(values.spent_time);}
 			setUserInfoReady(true);
 		},
 		[userInfoResponse, isUserInfoReady, pickFromSnapshot]
 	);
 
 	function setClearUI() {
-		setReview("");
-		setSpentTime("");
-		setUserStatus("Не играл");
+		setReview('');
+		setSpentTime('');
+		setUserStatus('Не играл');
 		setUserRate(0);
-	}
-
-	function strToFloat(text) {
-		if (typeof text === 'number') {
-			return (Math.round(text * 10) / 10).toFixed(1);
-		}
-		let cleanStr = text;
-		if (cleanStr && cleanStr !== -1) {
-			if (cleanStr.indexOf("½") + 1) {
-				return (Math.round((parseFloat(cleanStr) + 0.5) * 10) / 10).toFixed(1);
-			} else {
-				return (Math.round(parseFloat(cleanStr) * 10) / 10).toFixed(1);
-			}
-		}
 	}
 
 	function hasTimeToBeatMetrics(hltbInfo) {
@@ -288,23 +291,18 @@ function GamePageContent() {
 		);
 	}
 
-	function hltbToDatalist(hltbInfo) {
-		let newData = [];
-		if (!(!hltbInfo || hltbInfo === "0 часов" || Number(hltbInfo?.gameplay_main) <= 0)) {
-			if (typeof hltbInfo === 'string') {
-				newData.push(strToFloat(hltbInfo));
-			} else {
-				newData.push(strToFloat(hltbInfo?.gameplay_main));
-			}
-		}
-		if (Number(hltbInfo?.gameplay_main_extra) > 0) {
-			newData.push(strToFloat(hltbInfo?.gameplay_main_extra));
-		}
-		if (Number(hltbInfo?.gameplay_completionist) > 0) {
-			newData.push(strToFloat(hltbInfo?.gameplay_completionist));
-		}
-		return _uniq(newData).filter(Boolean);
-	}
+	const timeInfo = displayedGameTime || game?.hltb;
+	const timeOptions = metrics.flatMap(([key, label]) => {
+		const raw = typeof timeInfo === 'string' && key === 'gameplay_main' ? timeInfo : timeInfo?.[key];
+		const text = String(raw)
+			.replace(',', '.');
+		const hours = Math.round((parseFloat(text) + (text.includes('½') ? 0.5 : 0)) * 10) / 10;
+		if (!Number.isFinite(hours) || hours <= 0) {return [];}
+		return [{
+			label,
+			value: hours
+		}];
+	});
 
 	const mediaLinks = useMemo(() => {
 		const gameName = (game?.name || '').trim();
@@ -340,7 +338,7 @@ function GamePageContent() {
 				id: 'hltb',
 				title: 'HowLongToBeat',
 				href: `https://howlongtobeat.com/game/${encodeURIComponent(hltbId)}`,
-				Icon: HltbIcon,
+				Icon: LuClock,
 			});
 		}
 
@@ -353,14 +351,14 @@ function GamePageContent() {
 			});
 		}
 
-			return links.filter(item => Boolean(item.href));
-		}, [
-			displayedGameTime?.hltb_id,
-			game?.hltb_id,
-			game?.name,
-			game?.slug,
-			game?.red_tigerino_playlist_url,
-		]);
+		return links.filter(item => Boolean(item.href));
+	}, [
+		displayedGameTime?.hltb_id,
+		game?.hltb_id,
+		game?.name,
+		game?.slug,
+		game?.red_tigerino_playlist_url,
+	]);
 
 	const canEditRedTigerinoPlaylist = useMemo(
 		() => Boolean(user?.permissions?.includes('games.change_game')),
@@ -376,295 +374,235 @@ function GamePageContent() {
 	const gameTypeLabel = game?.game_type != null ? GAME_TYPE_LABELS[game.game_type] : undefined;
 	const releaseStatusBadge = getGameReleaseStatusBadge(game?.game_status);
 
-	const infoRows = useMemo(() => ([
-		{label: 'Тип', value: gameTypeLabel},
-		{label: 'Разработчики', value: game?.developers},
-		{label: 'Издатели', value: game?.publishers},
-		{label: 'Дата релиза', value: releaseDateText},
-		{label: 'Жанр', value: game?.genres},
-		{label: 'Платформы', value: game?.platforms},
-	]).filter(item => Boolean(item.value)), [gameTypeLabel, game?.developers, game?.publishers, releaseDateText, game?.genres, game?.platforms]);
-
 	const overviewPlainText = useMemo(
-		() => String(game?.overview || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim(),
+		() => String(game?.overview || '')
+			.replace(/<[^>]*>/g, ' ')
+			.replace(/\s+/g, ' ')
+			.trim(),
 		[game?.overview]
 	);
-	const canCollapseOverview = overviewPlainText.length > 420;
+	const overviewRef = useRef<HTMLParagraphElement>(null);
+	const [hasOverflow, setHasOverflow] = useState(false);
 
-	const hasMedia = useMemo(
-		() => Boolean(game?.trailers?.length || game?.screenshots?.length),
-		[game?.trailers?.length, game?.screenshots?.length],
-	);
-	const hasStores = useMemo(
-		() => Boolean(game?.stores?.length),
-		[game?.stores?.length],
-	);
+	useEffect(() => {
+		const paragraph = overviewRef.current;
+		if (!paragraph || isOverviewExpanded) {
+			return;
+		}
+		const measure = () => setHasOverflow(paragraph.scrollHeight > paragraph.clientHeight + 1);
+		const observer = new ResizeObserver(measure);
+		observer.observe(paragraph);
+		return () => observer.disconnect();
+	}, [overviewPlainText, isOverviewExpanded]);
 
 	if (!game) {
-		return isLoading ? <Loader /> : <RequestState status='error' message='Не удалось загрузить игру' onRetry={refetch} />;
+		return isLoading
+			? <Loader />
+			: <RequestState status='error'
+				message='Не удалось загрузить игру'
+				onRetry={refetch} />;
+	}
+
+	const background = game.background || game.poster;
+	const age = String(game.pegi_rating || '')
+		.trim();
+	const disabled = !isUserInfoReady || userStatus === 'Не играл';
+	const facts = [
+		['Разработчики', game.developers],
+		['Издатели', game.publishers],
+		['Жанры', game.genres],
+		['Платформы', game.platforms],
+	].filter(([, value]) => value);
+
+	function changeStatus(status: string) {
+		if (!user) {
+			dispatch(openModal(LoginForm));
+			return;
+		}
+		if (!isUserInfoReady || status === userStatus) {return;}
+		if (status === 'Не играл' && hasChanges) {
+			if (!window.confirm(STATUS_RESET_MESSAGE)) {return;}
+			setReview(savedReview.review);
+			setSpentTime(savedReview.spentTime);
+		}
+		setGameStatus({status});
 	}
 
 	return (
 		<div className={bem.block()}>
-			<div style={{ backgroundImage: `url(${game?.background})` }} className='game-page__background' />
-			<LoadingOverlay active={isLoading} spinner text='Загрузка...'>
-				<div className={bem.element('body')}>
-					<div className={bem.element('header')}>
-						<div className={bem.element('poster')}>
-							<img src={game.poster} className={bem.element('poster-image')} alt='' />
-						</div>
-						<div className={bem.element('info')}>
-							<div className={bem.element('title-row')}>
-								<div className={bem.element('title-main')}>
-									<h1 className={bem.element('info-header')}>
-										{game.name}
-									</h1>
-									{releaseStatusBadge && (
-										<StatusBadge
-											className={bem.element('release-status')}
-											label={releaseStatusBadge.label}
-											tone={releaseStatusBadge.tone}
-										/>
-									)}
-								</div>
-								<div className={bem.element('title-actions')}>
-									<a
-										hidden={!canEditRedTigerinoPlaylist}
-										className={bem.element('edit-button')}
-										href={adminEditUrl}
-										target='_blank'
-										rel='noreferrer'
-										aria-label='Редактировать игру'
-										title='Редактировать игру'
-									>
-										<FaPencilAlt />
-									</a>
-									<AddToCollectionButton
-										mediaType='game'
-										objectId={game.id}
-										mediaName={game.name}
-									/>
-									<AgeRatingBlock
-										rating={game.pegi_rating}
-										text='PEGI'
-										className={bem.element('info-score')}
-									/>
-									<ScoreBlock
-										score={game.metacritic}
-										text='Metascore'
-										className={bem.element('info-score')}
-									/>
-								</div>
-							</div>
-
-							<div className={bem.element('info-panel')}>
-								<div className={bem.element('info-list')}>
-									{infoRows.map(item => (
-										<div key={item.label} className={bem.element('info-row')}>
-											<span className={bem.element('info-row-label')}>{item.label}</span>
-											<span className={bem.element('info-row-value')}>{item.value}</span>
-										</div>
-									))}
-								</div>
-
-								<TimeToBeat
-									hltbInfo={displayedGameTime}
-									isLoading={shouldShowGameTimeLoading}
-									className={bem.element('time-to-beat')}
-								/>
-
-								<div className={bem.element('resources')}>
-									<div className={bem.element('resources-grid')}>
-										<div className={bem.element('resource-column')}>
-											{hasStores && (
-												<div className={bem.element('resource-group')}>
-													<div className={bem.element('resource-group-label')}>Магазины</div>
-													<GameStores stores={game.stores} showLabel={false} className={bem.element('stores')} />
-												</div>
-											)}
-											<GamePrices prices={gamePrices} isLoading={isPricesLoading} />
-										</div>
-
-										<div className={bem.element('resource-group')} hidden={!mediaLinks.length}>
-											<div className={bem.element('resource-group-label')}>Контент</div>
-											<div className={bem.element('media-links')}>
-													{mediaLinks.map(({id, title, href, Icon}) => (
-														<a
-														key={id}
-														href={href}
-														target='_blank'
-														rel='noreferrer'
-														title={title}
-														aria-label={title}
-															className={bem.element('media-link', {[id]: true})}
-														>
-															<Icon className={bem(
-																bem.element('media-link-icon'),
-																bem.element('media-link-icon', {[id]: true}),
-															)} />
-														</a>
-													))}
-											</div>
-										</div>
-									</div>
-								</div>
-							</div>
-
-							<LoadingOverlay
-								active={userInfoIsLoading && !isUserInfoReady && !isLoading}
-								spinner
-								text='Загрузка...'
-							>
-								<div className={bem.element('actions-panel')}>
-									<div className={bem.element('actions-rating')}>
-										<Rating
-											initialRating={userRate}
-											readonly={!user}
-											disabled={!!user && (!isUserInfoReady || userStatus === "Не играл")}
-											onChange={(score) => {
-												setGameStatus({ score });
-											}}
-											className='game-page__rating'
-										/>
-									</div>
-									<div className={bem.element('actions-statuses')}>
-										<StatusButtonGroup
-											statuses={["Не играл", "Буду играть", "Играю", "Дропнул", "Прошел"]}
-											className={bem.element('info-statuses')}
-											userStatus={userStatus}
-											disabled={!!user && !isUserInfoReady}
-											onChangeStatus={(status) => {
-												if (user && (!isUserInfoReady || status === userStatus)) return;
-												if (status === "Не играл" && hasChanges) {
-													if (!window.confirm(STATUS_RESET_MESSAGE)) {
-														return;
-													}
-													setReview(savedReview.review);
-													setSpentTime(savedReview.spentTime as any);
-												}
-												if (!user) {
-													dispatch(openModal(LoginForm));
-												} else {
-													setGameStatus({ status });
-												}
-											}}
-										/>
-									</div>
-								</div>
-							</LoadingOverlay>
-							{userInfoError && !isUserInfoReady && (
-								<div role='alert'>
-									Не удалось загрузить ваши данные.{' '}
-									<button type='button' onClick={() => fetchUserInfo()}>Повторить</button>
-								</div>
-							)}
-						</div>
+			{background && <div className={bem.element('ambient')}
+				style={{backgroundImage: `url("${background}")`}} />}
+			<header className={bem.element('intro')}>
+				{game.background && <div className={bem.element('backdrop')}
+					style={{backgroundImage: `url("${game.background}")`}} />}
+				<div className={bem.element('poster')}>
+					{game.poster && !posterFailed
+						? <img src={game.poster}
+							alt=''
+							onError={() => setPosterFailed(true)} />
+						: <LuGamepad2 aria-hidden />}
+				</div>
+				<div className={bem.element('identity')}>
+					<div className={bem.element('heading')}>
+						<h1>{game.name}</h1>
+						{canEditRedTigerinoPlaylist && adminEditUrl && (
+							<a href={adminEditUrl}
+								target='_blank'
+								rel='noreferrer'
+								aria-label='Редактировать игру'
+								title='Редактировать игру'>
+								<FaPencilAlt />
+							</a>
+						)}
 					</div>
-					<MediaGalleryBlock
-						key={gameId}
-						className={bem.element('media-card')}
-						trailers={game?.trailers}
-						screenshots={game?.screenshots}
-						isMobileViewport={isMobileViewport}
-						isCollapsedByDefault
-					/>
-
-					<div className={bem.element('overview', {withMedia: hasMedia && !isMobileViewport})}>
-						<div className={bem.element('content-grid')}>
-							<div className={bem.element('main-column')}>
-								<section className={bem.element('content-card', {description: true})}>
-								<h3 className={bem.element('overview-header')}>Описание</h3>
-								<div
-									className={bem.element('overview-content', {
-										collapsed: canCollapseOverview && !isOverviewExpanded,
-									})}
-									dangerouslySetInnerHTML={{ __html: game.overview }}
-								/>
-								<div className={bem.element('overview-actions')} hidden={!canCollapseOverview}>
-									<button
-										type='button'
-										className={bem.element('overview-toggle')}
-										onClick={() => setOverviewExpanded(prev => !prev)}
-									>
-										{isOverviewExpanded ? 'Свернуть' : 'Показать полностью'}
-									</button>
-								</div>
-								</section>
-
-								<section className={bem.element('content-card', {review: true})} hidden={!user}>
-									<h3 className={bem.element('review-header')}>
-										Отзыв
-									</h3>
-									<LoadingOverlay
-										active={userInfoIsLoading && !isLoading}
-										spinner
-										text='Загрузка...'
-									>
-										<div className={bem.element('review-body')} hidden={!user}>
-											<TextField
-												value={review}
-												placeholder={userStatus === "Не играл" ? 'Выберите статус, чтобы написать отзыв' : 'Напишите отзыв…'}
-												disabled={isSaving || userStatus === "Не играл"}
-												onChange={(value) => setReview(value)}
-											/>
-
-											<div className={bem.element('review-time')}>
-												<span className={bem.element('review-time-label')}>Время прохождения (часы)</span>
-												<InputNumber
-													className='game-page__time-input'
-													value={spentTime}
-													disabled={isSaving || userStatus === "Не играл"}
-													min={0}
-													max={100000}
-													onChange={(value) => setSpentTime(value as any)}
-													dataList={hltbToDatalist(displayedGameTime || (game as any).hltb)}
-												/>
-											</div>
-											</div>
-										</LoadingOverlay>
-								</section>
-							</div>
-
-							<div className={bem.element('side-column')}>
-								<section className={bem.element('content-card', {friends: true})} hidden={!user}>
-									<h4 className={bem.element('friends-header')}>Отзывы друзей</h4>
-									{friendsInfo?.length > 0 ? (
-										<FriendsActivity info={friendsInfo} />
-									) : (
-										<div className={bem.element('friends-empty')}>
-										Никто из друзей ещё не играл в эту игру
-									</div>
-								)}
-							</section>
-
-							<section className={bem.element('content-card', {friends: true})} hidden={!user}>
-								<h4 className={bem.element('friends-header')}>Отзывы пользователей</h4>
-								{usersInfo?.length > 0 ? (
-									<FriendsActivity info={usersInfo} />
-								) : (
-									<div className={bem.element('friends-empty')}>
-										Другие пользователи ещё не играли в эту игру
-									</div>
-								)}
-							</section>
-
-							<ItemCollectionsBlock
-								className={bem.element('content-card', {collections: true})}
-								mediaType='game'
-								objectId={game.id}
-							/>
-						</div>
-						</div>
-						<SaveDock
-							visible={!!user && (hasChanges || isSaving)}
-							isSaving={isSaving}
-							disabled={!isUserInfoReady}
-							error={saveError}
-							onSave={saveChanges}
-						/>
+					<div className={bem.element('facts')}>
+						{game.metacritic > 0 && (
+							<span className={bem.element('score')}><LuStar aria-hidden /><strong>{game.metacritic}</strong> Metascore</span>
+						)}
+						{releaseDateText && <span>{releaseDateText}</span>}
+						{age && <span className={bem.element('age')}>PEGI {/^\d+$/.test(age) ? age + '+' : age}</span>}
+						{gameTypeLabel && <span>{gameTypeLabel}</span>}
+						{releaseStatusBadge && <StatusBadge label={releaseStatusBadge.label}
+							tone={releaseStatusBadge.tone} />}
 					</div>
 				</div>
-			</LoadingOverlay>
+				<div className={bem.element('details')}>
+					{overviewPlainText && (
+						<div className={bem.element('overview')}>
+							<p
+								ref={overviewRef}
+								className={bem.element('summary', {collapsed: !isOverviewExpanded})}
+							>
+								{overviewPlainText}
+							</p>
+							{(hasOverflow || isOverviewExpanded) && (
+								<button type='button'
+									aria-expanded={isOverviewExpanded}
+									onClick={() => setOverviewExpanded(prev => !prev)}>
+									{isOverviewExpanded ? 'Свернуть' : 'Показать полностью'}
+								</button>
+							)}
+						</div>
+					)}
+					<dl className={bem.element('info')}>
+						{facts.map(([label, value]) => (
+							<div key={label}><dt>{label}</dt><dd>{value}</dd></div>
+						))}
+					</dl>
+					<TimeToBeat hltbInfo={displayedGameTime}
+						isLoading={shouldShowGameTimeLoading}
+						className={bem.element('time')} />
+					<div className={bem.element('resources')}>
+						{!!game.stores?.length && <GameStores stores={game.stores} />}
+						<GamePrices prices={gamePrices}
+							isLoading={isPricesLoading} />
+					</div>
+					<div className={bem.element('links')}>
+						{mediaLinks.map(({id, title, href, Icon}) => (
+							<a key={id}
+								href={href}
+								target='_blank'
+								rel='noreferrer'>
+								<Icon aria-hidden />{title}
+							</a>
+						))}
+					</div>
+				</div>
+				<div className={bem.element('tracking')}>
+					{userInfoError && !isUserInfoReady && (
+						<div role='alert'>
+							Не удалось загрузить ваши данные.{' '}
+							<button type='button'
+								onClick={() => fetchUserInfo()}>Повторить</button>
+						</div>
+					)}
+					<LoadingOverlay active={userInfoIsLoading && !isUserInfoReady}
+						spinner
+						text='Загрузка…'>
+						<div className={bem.element('controls', {guest: !user})}>
+							<div className={bem.element('selection')}>
+								<div className={bem.element('actions')}>
+									<StatusButtonGroup
+										statuses={['Не играл', 'Буду играть', 'Играю', 'Дропнул', 'Прошел']}
+										className={bem.element('statuses')}
+										userStatus={userStatus}
+										disabled={!!user && !isUserInfoReady}
+										onChangeStatus={changeStatus}
+									/>
+									<AddToCollectionButton mediaType='game'
+										objectId={game.id}
+										mediaName={game.name} />
+								</div>
+								{user && (
+									<>
+										<div className={bem.element('personal')}>
+											<div className={bem.element('stars')}>
+												<Rating
+													initialRating={userRate}
+													disabled={disabled}
+													onChange={score => setGameStatus({score})}
+													className={bem.element('rating')}
+												/>
+												<span>{userRate > 0 ? `${userRate} / 10` : 'Без оценки'}</span>
+											</div>
+											<div className={bem.element('played')}>
+												<label htmlFor='game-hours'><LuClock aria-hidden />В игре</label>
+												<InputNumber
+													value={spentTime}
+													disabled={isSaving || disabled}
+													min={0}
+													max={100000}
+													onChange={setSpentTime}
+													id='game-hours'
+													placeholder='0'
+													unit='ч'
+													options={timeOptions}
+													optionsLabel='Выбрать время прохождения'
+												/>
+											</div>
+										</div>
+										<div className={bem.element('review')}>
+											<TextField
+												value={review}
+												inputProps={{'aria-label': 'Мой отзыв об игре'}}
+												placeholder={userStatus === 'Не играл'
+													? 'Выберите статус, чтобы написать отзыв'
+													: 'Ваш отзыв об игре…'}
+												disabled={isSaving || disabled}
+												onChange={setReview}
+											/>
+										</div>
+									</>
+								)}
+							</div>
+							{user && (
+								<section className={bem.element('reviews')}
+									aria-label='Оценки и отзывы'>
+									<MediaReviews game
+										friends={friendsInfo}
+										users={usersInfo} />
+								</section>
+							)}
+						</div>
+					</LoadingOverlay>
+				</div>
+			</header>
+			<MediaGalleryBlock
+				className={bem.element('gallery')}
+				trailers={game.trailers}
+				screenshots={game.screenshots}
+				isCollapsedByDefault
+			/>
+			<ItemCollectionsBlock className={bem.element('collections')}
+				mediaType='game'
+				objectId={game.id} />
+			<SaveDock
+				visible={!!user && (hasChanges || isSaving)}
+				isSaving={isSaving}
+				disabled={!isUserInfoReady}
+				error={saveError}
+				onSave={saveChanges}
+			/>
 		</div>
 	);
 }

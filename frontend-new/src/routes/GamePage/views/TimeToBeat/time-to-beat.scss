@@ -2,52 +2,47 @@
 
 .time-to-beat {
     display: flex;
+    align-items: center;
     flex-wrap: wrap;
-    align-items: baseline;
-    gap: 8px;
+    gap: 6px 18px;
+    color: colors.$newText2;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
 
-    &__label {
-        margin: 0;
-        color: colors.$newText2;
-        font-size: 0.9rem;
-        line-height: 1.25;
-    }
-
-    &__loading {
-        color: colors.$newText2;
-        font-size: 0.9rem;
-        line-height: 1.25;
-    }
-
-    &__element {
-        display: inline-flex;
+    h3, dl, dl div {
+        display: flex;
         align-items: center;
-        gap: 4px;
-        margin-right: 0;
-        min-height: 28px;
-        box-sizing: border-box;
-        padding: 0 10px;
-        border-radius: 999px;
-        border: 1px solid colors.alpha(colors.$ink, 0.08);
-        background: colors.alpha(colors.$ink, 0.03);
-        color: colors.$newText3;
-        font-size: 0.88rem;
-        line-height: 1;
+        gap: 6px;
     }
 
-    &__icon {
-        flex-shrink: 0;
-        font-size: 14px;
-        margin-right: 0;
+    h3 {
+        font: inherit;
+        svg { font-size: 1rem; }
+    }
 
-        &_green {
-            color: colors.$successText;
+    dl {
+        flex-wrap: wrap;
+        column-gap: 18px;
+    }
+
+    dd {
+        color: colors.$newText3;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
+
+    @container (max-width: 580px) {
+        dl {
+            width: 100%;
+            justify-content: space-between;
+            column-gap: 10px;
         }
-        &_yellow {
-            color: colors.$warningText;
-        }
-        &_red {
-            color: colors.$dangerText;
+
+        dl div {
+            flex-direction: column;
+            align-items: start;
+            gap: 0;
         }
     }
 }

@@ -1,0 +1,261 @@
+@use "style/colors";
+@use "../ShowDetails/page";
+
+.Layout:has(.movie-page__ambient, .game-page__ambient) {
+    isolation: isolate;
+}
+
+@mixin detail-page {
+    @include page.page;
+    --gutter: 28px;
+
+    @media (max-width: 1000px) {
+        --gutter: 16px;
+    }
+
+    &__intro {
+        position: relative;
+        isolation: isolate;
+        grid-template-columns: clamp(245px, 28cqi, 340px) minmax(0, 1fr);
+        grid-template-rows: auto 1fr;
+        gap: 18px 32px;
+        padding-top: var(--gutter);
+    }
+
+    &__ambient {
+        position: fixed;
+        inset: -24px;
+        z-index: -1;
+        pointer-events: none;
+        background: center / cover no-repeat;
+        filter: blur(14px);
+        opacity: 0.46;
+
+        @media (max-width: 1300px) { display: none; }
+    }
+
+    &__backdrop {
+        position: absolute;
+        grid-row: 1 / 3;
+        inset: calc(-1 * var(--gutter)) calc(-1 * var(--gutter)) 0;
+        z-index: -1;
+        border-radius: 16px 16px 0 0;
+        background-size: cover;
+        background-position: center 30%;
+        opacity: 0.32;
+        mask-image: linear-gradient(to bottom, black, transparent 82%);
+    }
+
+    &__poster {
+        grid-row: span 2;
+        display: grid;
+        place-items: center;
+        width: 100%;
+        aspect-ratio: 2 / 3;
+        border-radius: 12px;
+        overflow: hidden;
+        background: colors.$newBackground3;
+        color: colors.$newText2;
+        font-size: 3rem;
+
+        img { width: 100%; height: 100%; object-fit: cover; }
+    }
+
+    &__actions, &__heading, &__personal, &__stars, &__count, &__links, &__links a {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    &__heading, &__personal { justify-content: space-between; }
+    &__actions {
+        .add-to-collection-button__button { width: 44px; height: 44px; }
+    }
+
+    h1 {
+        font-size: clamp(1.75rem, 3.4cqi, 2.75rem);
+        letter-spacing: -0.025em;
+        line-height: 1.12;
+        font-weight: 700;
+        text-wrap: balance;
+    }
+
+    h2, .item-collections-block__title {
+        font-size: 1.2rem;
+        line-height: 1.3;
+        font-weight: 700;
+    }
+
+    &__identity > p {
+        margin-top: 5px;
+        color: colors.$newText2;
+        font-size: 1.05rem;
+    }
+
+    &__facts {
+        color: colors.$newText3;
+        gap: 8px 18px;
+        font-size: 0.9375rem;
+        line-height: 1.25rem;
+
+        strong { font-size: inherit; }
+        svg { flex: none; }
+    }
+
+    &__age {
+        padding: 0 5px;
+        border-radius: 4px;
+        border: 1px solid colors.alpha(colors.$ink, 0.4);
+        font-size: 0.8125rem;
+        line-height: 1.125rem;
+    }
+
+    &__tracking {
+        grid-column: 1 / -1;
+        padding-top: 20px;
+        border-top: var(--show-divider);
+    }
+
+    &__controls {
+        display: grid;
+        grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+        align-items: start;
+        gap: 32px;
+
+        &_guest {
+            display: block;
+            max-width: 40rem;
+        }
+    }
+
+    &__selection, &__reviews { min-width: 0; }
+
+    &__review {
+        margin-top: 20px;
+        .FieldLayoutView { margin: 0; }
+        .AppTextFieldView { --textarea-min-height: 232px; }
+        textarea { display: block; font-family: inherit; }
+    }
+
+    @container (max-width: 990px) {
+        &__controls { grid-template-columns: 1fr; gap: 14px; }
+        &__review { margin-top: 14px; }
+        &__review .AppTextFieldView { --textarea-min-height: 124px; }
+    }
+
+    & &__statuses {
+        width: 100%;
+        display: grid;
+        background: colors.$surfaceInset;
+
+        .status-button-group__item {
+            padding: 8px 4px;
+            font-size: 0.875rem;
+            letter-spacing: 0;
+            min-height: 38px;
+        }
+    }
+
+    &__personal {
+        flex-wrap: wrap;
+        min-height: 36px;
+        margin-top: 20px;
+        font-size: 0.875rem;
+        color: colors.$newText2;
+    }
+
+    @container (max-width: 990px) {
+        &__personal { min-height: 0; margin-top: 12px; }
+    }
+
+    &__rating {
+        font-size: clamp(1.125rem, 2.5cqi, 1.45rem);
+        line-height: 1;
+        color: colors.$warningText;
+    }
+
+    &__details > &__overview:first-child { margin-top: 0; }
+
+
+    &__overview button, &__heading button {
+        border: 0;
+        background: none;
+        font: inherit;
+        font-size: 0.9rem;
+        color: colors.$accentText;
+        min-height: 36px;
+
+        &:hover { text-decoration: underline; }
+    }
+
+    &__info {
+        margin-top: 12px;
+        font-size: 0.9rem;
+
+        div {
+            display: grid;
+            grid-template-columns: 9rem minmax(0, 1fr);
+            gap: 12px;
+            margin-top: 5px;
+        }
+
+        dt { color: colors.$newText2; }
+    }
+
+    &__links {
+        margin-top: 8px;
+        gap: 20px;
+
+        a {
+            gap: 4px;
+            color: colors.$accentText;
+            font-size: 0.875rem;
+            min-height: 36px;
+            font-weight: 600;
+            &:hover { text-decoration: underline; }
+        }
+    }
+
+    &__collections {
+        border-top: var(--show-divider);
+        padding: 18px 0;
+    }
+
+    &__reviews {
+        .categories-tabs { margin-top: 0; }
+        .categories-tabs__content { padding: 14px 0 0; }
+        .categories-tabs__content > p { color: colors.$newText2; }
+    }
+
+    .item-collections-block__list { grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); }
+
+    @container (max-width: 800px) {
+        &__intro {
+            grid-template-columns: clamp(110px, 33cqi, 200px) minmax(0, 1fr);
+            gap: 16px;
+            align-items: center;
+            grid-template-rows: auto;
+        }
+
+        &__poster { grid-row: auto; }
+        &__details { grid-column: 1 / -1; }
+        &__controls { max-width: none; }
+        &__backdrop { height: 340px; }
+        &__facts { gap: 6px 8px; font-size: 0.875rem; }
+        h1 { font-size: clamp(1.25rem, 5cqi, 1.75rem); }
+        &__identity > p { font-size: 0.9rem; }
+    }
+
+    @container (max-width: 520px) {
+        &__actions { gap: 6px; }
+        & &__statuses .status-button-group__item { font-size: 0.8rem; }
+        & &__statuses {
+            grid-template-columns: 1fr 1fr;
+            .status-button-group__highlight { display: none; }
+            .status-button-group__item_active { background: var(--status-active-background); border-radius: 8px; }
+        }
+        &__info div { grid-template-columns: 7rem minmax(0, 1fr); gap: 8px; }
+        &__heading { flex-wrap: wrap; gap: 4px; }
+        &__stars { flex-wrap: wrap; gap: 8px; }
+    }
+}
