@@ -1,0 +1,95 @@
+import {LuStar} from 'react-icons/lu';
+import {Link} from 'react-router';
+
+import {useBem} from 'application/hooks';
+import {getRouteHref} from 'routing/navigation';
+import {ROUTE_USER} from 'routing/paths';
+
+import {getDefaultAvatarUrl} from '../../shared/avatar';
+
+export interface MovieReviewInfo {
+	user: {
+		id: number | string,
+		username: string,
+		avatar?: string,
+		image?: string,
+		gender?: 'male' | 'female',
+	},
+	status?: string,
+	score?: number,
+	review?: string,
+	last_updated?: string,
+}
+
+interface MovieReviewProps {
+	info: MovieReviewInfo,
+	onRead?: () => void,
+	onClose?: () => void,
+}
+
+function formatDate(value?: string) {
+	if (!value) {
+		return '';
+	}
+	const date = new Date(value);
+	if (Number.isNaN(date.getTime())) {
+		return '';
+	}
+	const today = new Date();
+	return date.toLocaleDateString('ru-RU', {
+		day: 'numeric',
+		month: 'short',
+		year: date.getFullYear() === today.getFullYear() ? undefined : 'numeric',
+	});
+}
+
+export default function MovieReview({info, onRead, onClose}: MovieReviewProps) {
+	const bem = useBem('movie-review');
+	const {user, status, score, last_updated: updated} = info;
+	const avatar = user.avatar || user.image || getDefaultAvatarUrl(user.username || user.id, user.gender);
+	const review = info.review?.trim() || '';
+	const compact = review.replace(/\s+/g, ' ');
+	const shortened = onRead && compact.length > 64;
+	const meta = [status, formatDate(updated)].filter(Boolean)
+		.join(' · ');
+
+	return (
+		<li className={bem.block()}>
+			<Link
+				className={bem.element('author')}
+				to={getRouteHref(ROUTE_USER, {userId: user.id})}
+				onClick={onClose}
+			>
+				<img
+					src={avatar}
+					alt=''
+					loading='lazy'
+				/>
+				<span>{user.username}</span>
+			</Link>
+			{meta && <span className={bem.element('meta')}>{meta}</span>}
+			{typeof score === 'number' && score > 0 && (
+				<span className={bem.element('score')}>
+					<LuStar aria-hidden />
+					<strong>{score}</strong>/10
+				</span>
+			)}
+			{review && (
+				<div className={bem.element('body')}>
+					{shortened
+						? (
+							<button
+								type='button'
+								aria-haspopup='dialog'
+								onClick={onRead}
+							>
+								<span>{compact.slice(0, 64)}…</span>
+								Читать
+							</button>
+						)
+						: <p>{onRead ? compact : review}</p>}
+				</div>
+			)}
+		</li>
+	);
+}

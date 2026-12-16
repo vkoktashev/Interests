@@ -35,11 +35,6 @@
       "count": 2
     }
   },
-  "src/routes/MoviePage/MoviePage.tsx": {
-    "@typescript-eslint/no-use-before-define": {
-      "count": 1
-    }
-  },
   "src/routes/ShowEpisodePage/EpisodePage.tsx": {
     "@typescript-eslint/no-use-before-define": {
       "count": 1
