@@ -1,630 +1,183 @@
 @use "style/colors";
-@use "style/mixins";
+@use "../../shared/MediaDetails/page";
 
 .game-page {
-  position: relative;
-  max-width: 1300px;
-  color: colors.$newText3;
-  border-radius: 16px;
-  overflow: visible;
-
-  &__background {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: 50%;
-    width: 100vw;
-    transform: translateX(-50%) scale(1.015);
-    background-position: center;
-    background-size: cover;
-    opacity: 0.62;
-    filter: blur(0.5px);
-    pointer-events: none;
-    z-index: 0;
-
-    &::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background:
-        radial-gradient(circle at 15% 10%, colors.alpha(colors.$newAccent2, 0.2), transparent 60%),
-        linear-gradient(180deg, colors.alpha(colors.$newBackground1, 0.28), colors.alpha(colors.$newBackground1, 0.62));
-    }
-  }
-
-  &__body {
-    position: relative;
-    z-index: 1;
-    margin-left: auto;
-    margin-right: auto;
-    border-radius: 16px;
-    overflow: clip;
-  }
-
-  &__header {
-    display: grid;
-    grid-template-columns: minmax(230px, 340px) minmax(0, 1fr);
-    gap: 18px;
-    align-items: stretch;
-    padding: 16px;
-    border-radius: 16px;
-    background: colors.alpha(colors.$newBackground1, 0.72);
-    backdrop-filter: blur(10px);
-    border-bottom: 1px solid colors.alpha(colors.$ink, 0.06);
-  }
-
-  &__poster {
-    min-width: 0;
-    aspect-ratio: 2 / 3;
-    align-self: start;
-    border-radius: 14px;
-    overflow: hidden;
-    background: colors.alpha(colors.$ink, 0.02);
-    border: 1px solid colors.alpha(colors.$ink, 0.06);
-    box-shadow: 0 16px 40px colors.alpha(colors.$shadow, 0.28);
-  }
-
-  &__poster-image {
-    width: 100%;
-    height: 100%;
-    display: block;
-    object-fit: cover;
-    background: colors.$newBackground2;
-  }
-
-  &__info {
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-  }
-
-  &__title-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-  }
-
-  &__title-main {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 8px 10px;
-    min-width: 0;
-  }
-
-  &__release-status {
-    flex-shrink: 0;
-    align-self: center;
-    font-size: 0.76rem;
-  }
-
-  &__title-actions {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-shrink: 0;
-  }
-
-  &__edit-button {
-    width: 34px;
-    height: 34px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 10px;
-    border: 1px solid colors.alpha(colors.$ink, 0.1);
-    background: colors.alpha(colors.$ink, 0.03);
-    color: colors.$newText2;
-    cursor: pointer;
-    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
-
-    &:hover {
-      transform: translateY(-1px);
-      color: colors.$newText3;
-      border-color: colors.alpha(colors.$newAccent2, 0.36);
-      background: colors.alpha(colors.$newAccent2, 0.12);
-    }
-  }
-
-  &__info-header {
-    margin: 0;
-    font-size: clamp(1.55rem, 2.1vw, 2.2rem);
-    line-height: 1.1;
-    font-weight: 700;
-    min-width: 0;
-  }
-
-  &__info-score {
-    flex-shrink: 0;
-    margin-top: 0;
-  }
-
-  &__info-panel {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    border-radius: 14px;
-    border: 1px solid colors.alpha(colors.$ink, 0.08);
-    background:
-      linear-gradient(160deg, colors.alpha(colors.$newAccent2, 0.08), colors.alpha(colors.$newAccent1, 0.03)),
-      colors.alpha(colors.$newBackground2, 0.78);
-    padding: 14px;
-  }
-
-  &__info-list {
-    display: grid;
-    gap: 8px;
-  }
-
-  &__info-row {
-    display: grid;
-    grid-template-columns: 140px minmax(0, 1fr);
-    gap: 10px;
-    align-items: start;
-  }
-
-  &__info-row-label {
-    color: colors.$newText2;
-    font-size: 0.9rem;
-    line-height: 1.3;
-  }
-
-  &__info-row-value {
-    color: colors.$newText3;
-    font-size: 0.95rem;
-    line-height: 1.35;
-    overflow-wrap: anywhere;
-  }
-
-  &__time-to-beat {
-    padding: 12px 0;
-    border-top: 1px solid colors.alpha(colors.$ink, 0.05);
-    border-bottom: 1px solid colors.alpha(colors.$ink, 0.05);
-  }
-
-  &__time-to-beat + &__resources {
-    padding-top: 0;
-    border-top: 0;
-  }
-
-  &__resources {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    padding-top: 2px;
-    border-top: 1px solid colors.alpha(colors.$ink, 0.05);
-  }
-
-  &__stores {
-    width: 100%;
-  }
-
-  &__resource-column {
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-
-  &__resources-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 12px;
-    align-items: start;
-  }
-
-  &__resource-group {
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-
-  &__resource-group-label {
-    color: colors.$newText2;
-    font-size: 0.86rem;
-    line-height: 1.2;
-  }
-
-  &__media-links {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-
-  &__prices-list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-
-  &__prices-loading {
-    color: colors.$newText2;
-    font-size: 0.9rem;
-    line-height: 1.35;
-    border-radius: 12px;
-    border: 1px dashed colors.alpha(colors.$ink, 0.1);
-    background: colors.alpha(colors.$ink, 0.02);
-    padding: 10px 12px;
-  }
-
-  &__price-card {
-    display: inline-flex;
-    align-items: center;
-    justify-content: flex-start;
-    gap: 7px;
-    width: auto;
-    max-width: 100%;
-    border-radius: 999px;
-    border: 1px solid colors.alpha(colors.$ink, 0.08);
-    background: colors.alpha(colors.$ink, 0.03);
-    padding: 7px 10px;
-    text-decoration: none;
-    color: colors.$newText3;
-    transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
-
-    &:hover {
-      transform: translateY(-1px);
-    }
-
-    &_steam:hover {
-      border-color: rgba(59, 130, 246, 0.3);
-      background: rgba(59, 130, 246, 0.1);
-    }
-
-    &_igm:hover {
-      border-color: colors.alpha(colors.$newAccent2, 0.35);
-      background: colors.alpha(colors.$newAccent2, 0.12);
-    }
-  }
-
-  &__price-card-icon {
-    font-size: 15px;
-    color: colors.$newText2;
-    flex-shrink: 0;
-  }
-
-  &__price-card-label {
-    color: colors.$newText2;
-    font-size: 0.82rem;
-    line-height: 1;
-    font-weight: 500;
-    white-space: nowrap;
-  }
-
-  &__price-card-price {
-    color: colors.$newText3;
-    font-size: 0.84rem;
-    line-height: 1;
-    font-weight: 600;
-    white-space: nowrap;
-  }
-
-  &__price-card-discount {
-    color: colors.$successText;
-    font-size: 0.66rem;
-    line-height: 1;
-    border-radius: 999px;
-    padding: 2px 5px;
-    background: rgba(64, 196, 142, 0.14);
-    border: 1px solid rgba(64, 196, 142, 0.24);
-  }
-
-  &__media-link {
-    width: 34px;
-    height: 34px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 10px;
-    border: 1px solid colors.alpha(colors.$ink, 0.08);
-    background: colors.alpha(colors.$ink, 0.03);
-    color: colors.$newText2;
-    text-decoration: none;
-    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
-
-    &:hover {
-      transform: translateY(-1px);
-    }
-
-    &_twitch:hover {
-      color: colors.$violetText;
-      border-color: rgba(145, 70, 255, 0.35);
-      background: rgba(145, 70, 255, 0.12);
-    }
-
-    &_youtube:hover {
-      color: colors.$dangerText;
-      border-color: rgba(239, 68, 68, 0.35);
-      background: rgba(239, 68, 68, 0.12);
-    }
-
-    &_hltb:hover {
-      color: colors.$newText3;
-      border-color: colors.alpha(colors.$newAccent2, 0.35);
-      background: colors.alpha(colors.$newAccent2, 0.12);
-    }
-
-    &_redTigerino {
-      color: rgba(248, 113, 113, 0.88);
-      border-color: rgba(239, 68, 68, 0.24);
-      background: rgba(127, 29, 29, 0.16);
-    }
-
-    &_redTigerino:hover {
-      color: colors.$dangerText;
-      border-color: rgba(239, 68, 68, 0.42);
-      background: rgba(239, 68, 68, 0.16);
-    }
-  }
-
-  &__media-link-icon {
-    font-size: 18px;
-
-    &_igdb {
-      font-size: 24px;
-    }
-
-    &_hltb {
-      display: inline-block;
-      width: 14px;
-      height: 16px;
-      background:
-        linear-gradient(currentColor 0 0) left / 4px 100% no-repeat,
-        linear-gradient(currentColor 0 0) right / 4px 100% no-repeat,
-        linear-gradient(currentColor 0 0) center / 100% 4px no-repeat;
-    }
-  }
-
-  &__actions-panel {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    border-radius: 14px;
-    border: 1px solid colors.alpha(colors.$ink, 0.08);
-    background: colors.alpha(colors.$newBackground2, 0.72);
-    padding: 12px 14px;
-  }
-
-  &__actions-rating {
-    display: flex;
-    align-items: center;
-    min-height: 26px;
-  }
-
-  &__actions-statuses {
-    padding-top: 10px;
-    border-top: 1px solid colors.alpha(colors.$ink, 0.06);
-  }
-
-  &__rating {
-    font-size: 1.35rem;
-  }
-
-  &__info-statuses {
-    margin-top: 0;
-  }
-
-  &__media-card {
-    margin-top: 14px;
-  }
-
-  &__overview {
-    background: colors.alpha(colors.$newBackground2, 0.8);
-    padding: 16px;
-    border-radius: 16px;
-
-    &_withMedia {
-      margin-top: 14px;
-    }
-  }
-
-  &__content-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1.6fr) minmax(300px, 0.9fr);
-    gap: 16px;
-    align-items: start;
-  }
-
-  &__main-column {
-    display: grid;
-    gap: 16px;
-    align-items: start;
-  }
-
-  &__side-column {
-    display: grid;
-    gap: 16px;
-    align-items: start;
-  }
-
-  &__content-card {
-    border-radius: 14px;
-    border: 1px solid colors.alpha(colors.$ink, 0.07);
-    background:
-      linear-gradient(180deg, colors.alpha(colors.$ink, 0.02), colors.alpha(colors.$ink, 0)),
-      colors.alpha(colors.$newBackground1, 0.46);
-    padding: 14px;
-    min-width: 0;
-  }
-
-  &__overview-header,
-  &__review-header {
-    margin: 0 0 12px;
-    font-weight: 500;
-    font-size: 1.25rem;
-    line-height: 1.2;
-  }
-
-  &__friends-header {
-    margin: 0 0 10px;
-    font-weight: 500;
-    font-size: 1.1rem;
-  }
-
-  &__friends-empty {
-    color: colors.$newText2;
-    font-size: 0.95rem;
-    line-height: 1.45;
-    border-radius: 12px;
-    border: 1px dashed colors.alpha(colors.$ink, 0.1);
-    background: colors.alpha(colors.$ink, 0.02);
-    padding: 12px;
-  }
-
-  &__overview-content {
-    color: colors.$newText3;
-    line-height: 1.65;
-    font-size: 0.98rem;
-    position: relative;
-
-    p:first-child {
-      margin-top: 0;
-    }
-
-    p {
-      margin: 0 0 0.75rem;
-    }
-
-    ul,
-    ol {
-      padding-left: 1.1rem;
-      margin: 0.25rem 0 0.9rem;
-    }
-
-    li + li {
-      margin-top: 0.35rem;
-    }
-
-    &_collapsed {
-      max-height: 290px;
-      overflow: hidden;
-      mask-image: linear-gradient(to bottom, black 0%, black 72%, transparent 100%);
-      -webkit-mask-image: linear-gradient(to bottom, black 0%, black 72%, transparent 100%);
-    }
-  }
-
-  &__overview-actions {
-    margin-top: 8px;
-  }
-
-  &__overview-toggle {
-    border: 1px solid colors.alpha(colors.$ink, 0.08);
-    background: colors.alpha(colors.$ink, 0.03);
-    color: colors.$newText2;
-    border-radius: 999px;
-    padding: 7px 12px;
-    font-size: 0.9rem;
-    cursor: pointer;
-    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
-
-    &:hover {
-      color: colors.$newText3;
-      border-color: colors.alpha(colors.$newAccent2, 0.35);
-      background: colors.alpha(colors.$newAccent2, 0.12);
-    }
-  }
-
-  &__review-body {
-    max-width: 100%;
-    display: flex;
-    flex-direction: column;
-    position: relative;
-    gap: 10px;
-  }
-
-  &__review-time {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 6px;
-    max-width: 100%;
-  }
-
-  &__review-time-label {
-    color: colors.$newText2;
-    font-size: 0.92rem;
-  }
-
-  &__time-input {
-    margin-left: 0;
-  }
-
-  &__button {
-    width: fit-content;
-    min-width: 140px;
-    margin-top: 4px;
-  }
-
-  @media (max-width: 1024px) {
-    &__content-grid {
-      grid-template-columns: 1fr;
-    }
-
-    &__side-column {
-      grid-template-columns: 1fr;
-    }
-  }
-
-  @media (max-width: 760px) {
-    border-radius: 12px;
-
-    &__header {
-      grid-template-columns: 1fr;
-      gap: 12px;
-      padding: 12px;
-      border-radius: 12px;
+    @include page.detail-page;
+
+    &__summary_collapsed {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 3;
+        overflow: hidden;
     }
 
     &__poster {
-      width: min(100%, 226px);
-      justify-self: center;
-      border-radius: 12px;
+        aspect-ratio: 3 / 4;
+        img { object-fit: contain; }
     }
 
-    &__title-row {
-      align-items: center;
-      gap: 10px;
+    &__time { margin-top: 10px; }
+
+    &__resources {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px 24px;
     }
 
-    &__info-panel,
-    &__actions-panel,
-    &__content-card,
-    &__media-card {
-      border-radius: 12px;
-      padding: 12px;
+    &__resources {
+        align-items: start;
+        &:not(:empty) { margin-top: 12px; }
     }
 
-    &__info-row {
-      grid-template-columns: 1fr;
-      gap: 2px;
+    &__resource-group-label {
+        font-size: 0.9rem;
+        line-height: 1.2;
+        color: colors.$newText2;
+        margin-bottom: 8px;
     }
 
-    &__resources-grid {
-      grid-template-columns: 1fr;
-      gap: 10px;
+    &__links {
+        flex-wrap: wrap;
+        row-gap: 0;
+        a { gap: 6px; }
+        svg { font-size: 1rem; }
     }
 
-    &__overview {
-      padding: 12px;
-      border-radius: 12px;
+    &__played {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+
+        > label {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            cursor: text;
+        }
     }
 
-    &__button {
-      width: 100%;
+    @container (max-width: 580px) {
+        &__played { flex: 1 0 100%; justify-content: space-between; }
     }
 
-    &__overview-content {
-      &_collapsed {
-        max-height: 240px;
-      }
+    @container (min-width: 991px) {
+        &__selection {
+            align-self: stretch;
+            display: grid;
+            grid-template-rows: auto auto 1fr;
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        &__review {
+            .FieldLayoutView, .FieldLayoutView__field, .AppTextFieldView { height: 100%; }
+            .AppTextFieldView { --textarea-min-height: 190px; }
+            textarea { height: 100%; }
+        }
     }
 
-    &__body {
-      border-radius: 12px;
+    & &__gallery {
+        margin: 0;
+        border: 0;
+        border-top: var(--show-divider);
+        border-radius: 0;
+        background: none;
+        backdrop-filter: none;
+        padding: 12px 0;
     }
-  }
+
+    @container (max-width: 580px) {
+        &__actions { align-items: start; gap: 6px; }
+
+        & &__statuses {
+            grid-template-columns: repeat(6, minmax(0, 1fr));
+            .status-button-group__highlight { display: none; }
+            .status-button-group__item {
+                grid-column: span 2;
+                padding-inline: 2px;
+                border-radius: 8px;
+                font-size: 0.8rem;
+                &:nth-of-type(-n + 2) { grid-column: span 3; }
+                &_active { background: var(--status-active-background); }
+            }
+        }
+    }
+
+    &__prices-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    &__prices-loading {
+        color: colors.$newText2;
+        font-size: 0.9rem;
+        line-height: 1.35;
+        border-radius: 12px;
+        border: 1px dashed colors.alpha(colors.$ink, 0.1);
+        background: colors.alpha(colors.$ink, 0.02);
+        padding: 10px 12px;
+    }
+
+    &__price-card {
+        display: inline-flex;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 7px;
+        width: auto;
+        max-width: 100%;
+        border-radius: 999px;
+        border: 1px solid colors.alpha(colors.$ink, 0.08);
+        background: colors.alpha(colors.$ink, 0.03);
+        padding: 7px 10px;
+        text-decoration: none;
+        color: colors.$newText3;
+        transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+
+        &:hover {
+            transform: translateY(-1px);
+        }
+
+        &_steam:hover {
+            border-color: colors.alpha(colors.$infoText, 0.3);
+            background: colors.alpha(colors.$infoText, 0.1);
+        }
+
+        &_igm:hover {
+            border-color: colors.alpha(colors.$newAccent2, 0.35);
+            background: colors.alpha(colors.$newAccent2, 0.12);
+        }
+    }
+
+    &__price-card-icon {
+        font-size: 15px;
+        color: colors.$newText2;
+        flex-shrink: 0;
+    }
+
+    &__price-card-label {
+        color: colors.$newText2;
+        font-size: 0.82rem;
+        line-height: 1;
+        font-weight: 500;
+        white-space: nowrap;
+    }
+
+    &__price-card-price {
+        color: colors.$newText3;
+        font-size: 0.84rem;
+        line-height: 1;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    &__price-card-discount {
+        color: colors.$successText;
+        font-size: 0.66rem;
+        line-height: 1;
+        border-radius: 999px;
+        padding: 2px 5px;
+        background: colors.alpha(colors.$successText, 0.14);
+        border: 1px solid colors.alpha(colors.$successText, 0.24);
+    }
 }

@@ -18,16 +18,15 @@ import {TextField} from 'ui/form';
 import CastModal from '../../modals/CastModal';
 import LoginForm from '../../modals/LoginForm';
 import AddToCollectionButton from '../../shared/AddToCollectionButton';
-import CategoriesTab from '../../shared/CategoriesTab';
 import ItemCollectionsBlock from '../../shared/ItemCollectionsBlock';
 import LazyTrailersBlock from '../../shared/LazyTrailersBlock';
+import MediaReviews from '../../shared/MediaDetails/MediaReviews';
 import PersonCard, {IPersonCardItem} from '../../shared/PersonCard';
 import Rating from '../../shared/Rating';
 import SaveDock from '../../shared/SaveDock';
 import StatusButtonGroup from '../../shared/StatusButtonGroup';
 import TmdbRecommendationsBlock from '../../shared/TmdbRecommendationsBlock/TmdbRecommendationsBlock';
 import formatDuration from '../../shared/formatDuration';
-import MovieReviews from './MovieReviews';
 import './movie-page.scss';
 
 export function MoviePage() {
@@ -42,7 +41,6 @@ export function MoviePage() {
 	const [userWatchCount, setUserWatchCount] = useState(0);
 	const [isOverviewExpanded, setOverviewExpanded] = useState(false);
 	const [posterFailed, setPosterFailed] = useState(false);
-	const [activityTab, setActivityTab] = useState<string | null>(null);
 
 	const mediaTarget = movieId
 		? {
@@ -135,7 +133,6 @@ export function MoviePage() {
 	useEffect(() => {
 		setOverviewExpanded(false);
 		setPosterFailed(false);
-		setActivityTab(null);
 	}, [movieId]);
 
 	useEffect(
@@ -187,8 +184,6 @@ export function MoviePage() {
 	const castPeople = (movie?.cast_people || []) as IPersonCardItem[];
 	const directorsPeople = (movie?.directors_people || []) as IPersonCardItem[];
 	const visibleCast = castPeople.slice(0, Math.max(4, 8 - directorsPeople.length));
-	const activeTab = activityTab ?? (friendsInfo?.length || !usersInfo?.length ? 'Друзья' : 'Пользователи');
-	const activity = activeTab === 'Друзья' ? friendsInfo : usersInfo;
 
 	if (!movie) {
 		return isFetching
@@ -368,26 +363,11 @@ export function MoviePage() {
 							{user && (
 								<section className={bem.element('reviews')}
 									aria-label='Оценки и отзывы'>
-									<CategoriesTab
-										className={bem.element('tabs')}
-										categories={['Друзья', 'Пользователи']}
-										activeCategory={activeTab}
-										onChangeCategory={setActivityTab}
-									>
-										{activity?.length
-											? (
-												<MovieReviews
-													key={activeTab}
-													items={activity}
-													category={activeTab}
-												/>
-											)
-											: (
-												<p>{activeTab === 'Друзья'
-													? 'Друзья пока не смотрели этот фильм.'
-													: 'Пока нет отметок о просмотре.'}</p>
-											)}
-									</CategoriesTab>
+									<MediaReviews
+										key={movieId}
+										friends={friendsInfo}
+										users={usersInfo}
+									/>
 								</section>
 							)}
 						</div>

@@ -5,9 +5,10 @@ import {useBem} from 'application/hooks';
 import {getRouteHref} from 'routing/navigation';
 import {ROUTE_USER} from 'routing/paths';
 
-import {getDefaultAvatarUrl} from '../../shared/avatar';
+import {getDefaultAvatarUrl} from '../avatar';
+import formatHours from '../formatHours';
 
-export interface MovieReviewInfo {
+export interface MediaReviewInfo {
 	user: {
 		id: number | string,
 		username: string,
@@ -16,13 +17,14 @@ export interface MovieReviewInfo {
 		gender?: 'male' | 'female',
 	},
 	status?: string,
+	spent_time?: number,
 	score?: number,
 	review?: string,
 	last_updated?: string,
 }
 
-interface MovieReviewProps {
-	info: MovieReviewInfo,
+interface MediaReviewProps {
+	info: MediaReviewInfo,
 	onRead?: () => void,
 	onClose?: () => void,
 }
@@ -43,14 +45,15 @@ function formatDate(value?: string) {
 	});
 }
 
-export default function MovieReview({info, onRead, onClose}: MovieReviewProps) {
-	const bem = useBem('movie-review');
+export default function MediaReview({info, onRead, onClose}: MediaReviewProps) {
+	const bem = useBem('media-review');
 	const {user, status, score, last_updated: updated} = info;
 	const avatar = user.avatar || user.image || getDefaultAvatarUrl(user.username || user.id, user.gender);
 	const review = info.review?.trim() || '';
 	const compact = review.replace(/\s+/g, ' ');
 	const shortened = onRead && compact.length > 64;
-	const meta = [status, formatDate(updated)].filter(Boolean)
+	const time = info.spent_time > 0 ? formatHours(info.spent_time, {fractionDigits: 1}) : null;
+	const meta = [status, time, formatDate(updated)].filter(Boolean)
 		.join(' · ');
 
 	return (
