@@ -29,12 +29,7 @@ def get_movie_payload(movie, request):
         'id': movie.tmdb_id,
         'object_id': movie.pk,
         'imdb_id': movie.imdb_id,
-        'name': resolve_display_name(
-            movie.tmdb_name,
-            movie.tmdb_original_name,
-            movie.tmdb_name_en,
-            movie.tmdb_original_language,
-        ),
+        'name': movie.display_name,
         'original_name': movie.tmdb_original_name,
         'overview': movie.tmdb_overview or movie.tmdb_overview_en,
         'runtime': movie.tmdb_runtime,
@@ -113,10 +108,12 @@ def get_database_movie_search_results(user, query, page, page_size):
         similarity=Greatest(
             TrigramSimilarity('tmdb_name', query),
             TrigramSimilarity('tmdb_original_name', query),
+            TrigramSimilarity('tmdb_name_en', query),
         )
     ).filter(
         Q(tmdb_name__icontains=query)
         | Q(tmdb_original_name__icontains=query)
+        | Q(tmdb_name_en__icontains=query)
         | Q(similarity__gt=0.1)
     ).order_by('-similarity', 'tmdb_name')
     paginator_page = Paginator(movies, page_size).get_page(page)
@@ -156,6 +153,9 @@ def get_top_rated_movies_payload(user, request, limit_value, page_value, page_si
     rows_qs = base_qs.values(
         'movie__tmdb_id',
         'movie__tmdb_name',
+        'movie__tmdb_original_name',
+        'movie__tmdb_name_en',
+        'movie__tmdb_original_language',
         'movie__tmdb_poster_path',
         'movie__tmdb_backdrop_path',
         'movie__tmdb_release_date',
@@ -197,7 +197,12 @@ def get_top_rated_movies_payload(user, request, limit_value, page_value, page_si
     status_by_movie_id = _get_movie_status_by_tmdb_id(user, movie_ids)
     results = [{
         'id': row.get('movie__tmdb_id'),
-        'name': row.get('movie__tmdb_name'),
+        'name': resolve_display_name(
+            row.get('movie__tmdb_name') or '',
+            row.get('movie__tmdb_original_name') or '',
+            row.get('movie__tmdb_name_en') or '',
+            row.get('movie__tmdb_original_language') or '',
+        ),
         'poster_path': get_proxy_url(request, row.get('movie__tmdb_poster_path') or ''),
         'backdrop_path': get_proxy_url(request, row.get('movie__tmdb_backdrop_path') or ''),
         'release_date': row.get('movie__tmdb_release_date'),

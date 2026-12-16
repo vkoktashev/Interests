@@ -85,7 +85,7 @@ class ShowLogSerializer(serializers.ModelSerializer):
 
     @staticmethod
     def get_target(show_log):
-        return show_log.show.tmdb_name
+        return show_log.show.display_name
 
     @staticmethod
     def get_target_id(show_log):
@@ -123,7 +123,7 @@ class SeasonLogSerializer(serializers.ModelSerializer):
     @staticmethod
     def get_target(season_log):
         return {'name': season_log.season.tmdb_name,
-                'parent_name': season_log.season.tmdb_show.tmdb_name}
+                'parent_name': season_log.season.tmdb_show.display_name}
 
     @staticmethod
     def get_target_id(season_log):
@@ -162,7 +162,7 @@ class EpisodeLogSerializer(serializers.ModelSerializer):
     @staticmethod
     def get_target(episode_log):
         return {'name': episode_log.episode.tmdb_name,
-                'parent_name': episode_log.episode.tmdb_season.tmdb_show.tmdb_name}
+                'parent_name': episode_log.episode.tmdb_season.tmdb_show.display_name}
 
     @staticmethod
     def get_target_id(episode_log):
@@ -208,8 +208,13 @@ class FollowedUserEpisodeSerializer(UserEpisodeSerializer):
 
 class ShowSerializer(serializers.ModelSerializer):
     object_id = serializers.ReadOnlyField(source='pk')
+    tmdb_name = serializers.SerializerMethodField('get_tmdb_name')
     tmdb_backdrop_path = serializers.SerializerMethodField('get_backdrop_path')
     tmdb_poster_path = serializers.SerializerMethodField('get_poster_path')
+
+    @staticmethod
+    def get_tmdb_name(show):
+        return show.display_name
 
     def get_backdrop_path(self, show):
         if self.context.get('request'):

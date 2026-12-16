@@ -124,7 +124,7 @@ class CollectionSerializer(serializers.ModelSerializer):
                 name = item.igdb_name
                 url = item.igdb_cover_url
             else:
-                name = item.tmdb_name or item.tmdb_original_name
+                name = item.display_name
                 url = item.tmdb_poster_path
             covers.append({
                 'type': media_type,
@@ -223,7 +223,7 @@ class CollectionDetailSerializer(CollectionSerializer):
                     'type': 'movie',
                     'id': item.tmdb_id,
                     'order_id': object_id,
-                    'name': item.tmdb_name or item.tmdb_original_name,
+                    'name': item.display_name,
                     'release_year': item.tmdb_release_date.year if item.tmdb_release_date else None,
                     'cover_url': get_proxy_url(request, item.tmdb_poster_path),
                 }
@@ -232,7 +232,7 @@ class CollectionDetailSerializer(CollectionSerializer):
                     'type': 'show',
                     'id': item.tmdb_id,
                     'order_id': object_id,
-                    'name': item.tmdb_name or item.tmdb_original_name,
+                    'name': item.display_name,
                     'release_year': item.tmdb_release_date.year if item.tmdb_release_date else None,
                     'cover_url': get_proxy_url(request, item.tmdb_poster_path),
                     'episodes_count': item.tmdb_number_of_episodes,

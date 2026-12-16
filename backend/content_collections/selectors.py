@@ -156,10 +156,12 @@ def search_content(query):
         .annotate(similarity=Greatest(
             TrigramSimilarity('tmdb_name', query),
             TrigramSimilarity('tmdb_original_name', query),
+            TrigramSimilarity('tmdb_name_en', query),
         ))
         .filter(
             Q(tmdb_name__icontains=query)
             | Q(tmdb_original_name__icontains=query)
+            | Q(tmdb_name_en__icontains=query)
             | Q(similarity__gt=0.1)
         )
         .order_by('-similarity', 'tmdb_name')[:5]
@@ -169,10 +171,12 @@ def search_content(query):
         .annotate(similarity=Greatest(
             TrigramSimilarity('tmdb_name', query),
             TrigramSimilarity('tmdb_original_name', query),
+            TrigramSimilarity('tmdb_name_en', query),
         ))
         .filter(
             Q(tmdb_name__icontains=query)
             | Q(tmdb_original_name__icontains=query)
+            | Q(tmdb_name_en__icontains=query)
             | Q(similarity__gt=0.1)
         )
         .order_by('-similarity', 'tmdb_name')[:5]
@@ -199,7 +203,7 @@ def get_content_search_payload(search_results, request):
             {
                 'type': TYPE_MOVIE,
                 'object_id': movie.pk,
-                'name': movie.tmdb_name or movie.tmdb_original_name,
+                'name': movie.display_name,
                 'release_year': movie.tmdb_release_date.year if movie.tmdb_release_date else None,
                 'cover_url': get_proxy_url(request, movie.tmdb_poster_path),
             }
@@ -209,7 +213,7 @@ def get_content_search_payload(search_results, request):
             {
                 'type': TYPE_SHOW,
                 'object_id': show.pk,
-                'name': show.tmdb_name or show.tmdb_original_name,
+                'name': show.display_name,
                 'release_year': show.tmdb_release_date.year if show.tmdb_release_date else None,
                 'cover_url': get_proxy_url(request, show.tmdb_poster_path),
             }

@@ -178,7 +178,7 @@ def _build_user_sections(user, context):
             .exclude(usermovie__status=UserMovie.STATUS_NOT_WATCHED) \
             .exclude(usermovie__status=UserMovie.STATUS_STOPPED)
         _add_section(sections, counts, 'movies', 'Новые фильмы', [
-            [_link(movie.tmdb_name, f'{FRONTEND_URL}/movie/{movie.tmdb_id}/')]
+            [_link(movie.display_name, f'{FRONTEND_URL}/movie/{movie.tmdb_id}/')]
             for movie in movies
         ])
 
@@ -189,7 +189,7 @@ def _build_user_sections(user, context):
         if user.receive_movies_releases:
             digital_movies = digital_movies.exclude(tmdb_release_date=today_date)
         _add_section(sections, counts, 'digital_movies', 'Цифровые релизы фильмов', [
-            [_link(movie.tmdb_name, f'{FRONTEND_URL}/movie/{movie.tmdb_id}/')]
+            [_link(movie.display_name, f'{FRONTEND_URL}/movie/{movie.tmdb_id}/')]
             for movie in digital_movies
         ])
 
@@ -296,7 +296,7 @@ def _get_episode_item(episode):
         _text(' '),
         _link(f'{season.tmdb_season_number} сезона', season_url),
         _text(' сериала '),
-        _link(show.tmdb_name, show_url),
+        _link(show.display_name, show_url),
     ]
 
 
@@ -343,7 +343,7 @@ def _get_person_credit_segments(credit):
 
 def _get_show_status_change_item(status_change):
     show = status_change.show
-    show_link = _link(show.tmdb_name, f'{FRONTEND_URL}/show/{show.tmdb_id}/')
+    show_link = _link(show.display_name, f'{FRONTEND_URL}/show/{show.tmdb_id}/')
     active_statuses = (
         Show.TMDB_STATUS_RETURNING_SERIES,
         Show.TMDB_STATUS_IN_PRODUCTION,

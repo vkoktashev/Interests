@@ -115,14 +115,15 @@ FEED_LOG_SOURCES = {
         (GameLog, ('user', 'game'), ('game__igdb_name',)),
     ),
     TYPE_MOVIE: (
-        (MovieLog, ('user', 'movie'), ('movie__tmdb_name', 'movie__tmdb_original_name')),
+        (MovieLog, ('user', 'movie'), ('movie__tmdb_name', 'movie__tmdb_original_name', 'movie__tmdb_name_en')),
     ),
     TYPE_SHOW: (
-        (ShowLog, ('user', 'show'), ('show__tmdb_name', 'show__tmdb_original_name')),
+        (ShowLog, ('user', 'show'), ('show__tmdb_name', 'show__tmdb_original_name', 'show__tmdb_name_en')),
         (SeasonLog, ('user', 'season__tmdb_show'),
-         ('season__tmdb_show__tmdb_name', 'season__tmdb_show__tmdb_original_name')),
+         ('season__tmdb_show__tmdb_name', 'season__tmdb_show__tmdb_original_name', 'season__tmdb_show__tmdb_name_en')),
         (EpisodeLog, ('user', 'episode__tmdb_season__tmdb_show'),
-         ('episode__tmdb_season__tmdb_show__tmdb_name', 'episode__tmdb_season__tmdb_show__tmdb_original_name')),
+         ('episode__tmdb_season__tmdb_show__tmdb_name', 'episode__tmdb_season__tmdb_show__tmdb_original_name',
+          'episode__tmdb_season__tmdb_show__tmdb_name_en')),
     ),
     TYPE_USER: (
         (UserLog, ('user', 'followed_user'), ('followed_user__username',)),

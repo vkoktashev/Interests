@@ -4,7 +4,11 @@ from django.core.cache import cache
 from django.utils import timezone
 import tmdbsimple as tmdb
 
-from integrations.tmdb import cached_tmdb_call
+from integrations.tmdb import (
+    TMDB_ENGLISH_LANGUAGE,
+    apply_tmdb_payload_english_name_fallback,
+    cached_tmdb_call,
+)
 from movies.models import Genre, MovieGenre, MoviePerson
 from people.models import Person
 from utils.constants import TMDB_BACKDROP_PATH_PREFIX, TMDB_POSTER_PATH_PREFIX, LANGUAGE, \
@@ -178,14 +182,23 @@ def get_cast_crew(tmdb_id):
     )
 
 
-def get_tmdb_movie_recommendations(tmdb_id, page=1):
-    key = f'movie_{tmdb_id}_recommendations_{LANGUAGE.replace("-", "_")}_{page}'
-    tmdb_recommendations = cached_tmdb_call(
+def _fetch_tmdb_movie_recommendations(tmdb_id, page, language):
+    key = f'movie_{tmdb_id}_recommendations_{language.replace("-", "_")}_{page}'
+    return cached_tmdb_call(
         key,
-        lambda: tmdb.Movies(tmdb_id).recommendations(language=LANGUAGE, page=page),
+        lambda: tmdb.Movies(tmdb_id).recommendations(language=language, page=page),
     )
 
-    return tmdb_recommendations or {'page': page, 'total_pages': 1, 'total_results': 0, 'results': []}
+
+def get_tmdb_movie_recommendations(tmdb_id, page=1):
+    tmdb_recommendations = _fetch_tmdb_movie_recommendations(tmdb_id, page, LANGUAGE)
+    if not tmdb_recommendations:
+        return {'page': page, 'total_pages': 1, 'total_results': 0, 'results': []}
+    return apply_tmdb_payload_english_name_fallback(
+        tmdb_recommendations,
+        'movie',
+        lambda: _fetch_tmdb_movie_recommendations(tmdb_id, page, TMDB_ENGLISH_LANGUAGE),
+    )
 
 
 def update_movie_genres(movie, tmdb_movie):

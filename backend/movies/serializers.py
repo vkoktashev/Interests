@@ -83,7 +83,7 @@ class MovieLogSerializer(serializers.ModelSerializer):
 
     @staticmethod
     def get_target(movie_log):
-        return movie_log.movie.tmdb_name
+        return movie_log.movie.display_name
 
     @staticmethod
     def get_target_id(movie_log):
@@ -96,8 +96,13 @@ class MovieLogSerializer(serializers.ModelSerializer):
 
 class MovieSerializer(serializers.ModelSerializer):
     object_id = serializers.ReadOnlyField(source='pk')
+    tmdb_name = serializers.SerializerMethodField('get_tmdb_name')
     tmdb_backdrop_path = serializers.SerializerMethodField('get_backdrop_path')
     tmdb_poster_path = serializers.SerializerMethodField('get_poster_path')
+
+    @staticmethod
+    def get_tmdb_name(movie):
+        return movie.display_name
 
     def get_backdrop_path(self, show):
         if self.context.get('request'):
