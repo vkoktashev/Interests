@@ -1,7 +1,7 @@
 import {useCommunityPicksQuery} from 'api/discoveryApi';
 import RequestState from 'ui/RequestState/RequestState';
 import React, {useState} from 'react';
-import LoadingOverlay from 'ui/LoadingOverlay/LoadingOverlay';
+import {Rows, Skeleton} from 'ui/Skeleton/Skeleton';
 import Pagination from 'ui/Pagination/Pagination';
 import {useBem} from 'application/hooks';
 import CategoriesTab from '../../shared/CategoriesTab';
@@ -35,7 +35,7 @@ function CommunityPicksPage() {
 		pageSize: PAGE_SIZE,
 	});
 	const results = currentData?.results || [];
-	const showInitialLoader = isFetching && !results.length;
+	const pending = isFetching && !results.length;
 
 	return (
 		<div className={bem.block()}>
@@ -55,7 +55,9 @@ function CommunityPicksPage() {
 				onChangeCategory={(category: string) => setActiveCategory(category as TCategory)}
 			>
 				<div className={bem.element('panel')}>
-					<LoadingOverlay active={showInitialLoader} spinner text='Загружаем топ...'>
+					{pending ? (
+						<Skeleton label='Загрузка рейтинга'><Rows variant='ranking' /></Skeleton>
+					) : (
 						<div className={bem.element('list')}>
 							{results.map((item, index) => {
 								const rank = (currentPage - 1) * PAGE_SIZE + index + 1;
@@ -135,7 +137,7 @@ function CommunityPicksPage() {
 								<div className={bem.element('empty')}>Пока недостаточно оценок для этого рейтинга</div>
 							)}
 						</div>
-					</LoadingOverlay>
+					)}
 
 					{currentData?.count > PAGE_SIZE && (
 						<Pagination

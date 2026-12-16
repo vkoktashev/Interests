@@ -1,3 +1,4 @@
+import {ProfileTabSkeleton} from '../../ProfileSkeleton';
 import React, {useEffect, useMemo, useRef, useState} from 'react';
 import {useForm, useWatch} from 'react-hook-form';
 import {getApiErrorStatus, isCancelledApiError} from 'application/api';
@@ -100,7 +101,7 @@ function LogsBlock({userId, showUsername = false, onLoad}: ILogsBlockProps) {
 
 	const renderLogs = () => {
 		if (isFetching && !visibleLogs) {
-			return <RequestState status='loading' />;
+			return <ProfileTabSkeleton tab='feed' />;
 		}
 		if (getApiErrorStatus(error) === 403) {
 			return <RequestState status='empty' message='Лента недоступна' />;

@@ -6,6 +6,7 @@ import {useBem} from 'application/hooks';
 import {Button} from 'ui/form';
 import Notifications from 'ui/Notifications/Notifications';
 import ModalPortal from 'ui/Modal/ModalPortal';
+import {PageSkeleton} from 'ui/Skeleton/Skeleton';
 import RequestState from 'ui/RequestState/RequestState';
 import useSessionInitialization from 'hooks/useSessionInitialization';
 import {useNavigationGuard} from 'hooks/useUnsavedChanges';
@@ -89,7 +90,7 @@ export default function Layout() {
                     {waitsForSession ? (
                         initialization === 'error' ? (
                             <RequestState status='error' message={sessionError} onRetry={retry} />
-                        ) : <RequestState status='loading' message='Проверяем сессию…' />
+                        ) : <PageSkeleton />
                     ) : <Outlet />}
                     <ModalPortal />
                 </div>

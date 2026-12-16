@@ -6,11 +6,10 @@ import useSavedValues from 'hooks/useSavedValues';
 import useUnsavedChanges, {STATUS_RESET_MESSAGE} from 'hooks/useUnsavedChanges';
 import useSerialUpdates from 'hooks/useSerialUpdates';
 import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
-import LoadingOverlay from 'ui/LoadingOverlay/LoadingOverlay';
+import MediaSkeleton, {TrackingContent} from '../../shared/MediaDetails/MediaSkeleton';
 import {LuArrowUpRight, LuClock, LuStar, LuTv} from 'react-icons/lu';
 import {useBem, useDispatch, useSelector} from 'application/hooks';
 import {getUser} from 'reducers/auth';
-import Loader from 'ui/Loader/Loader';
 import {useParams} from 'react-router';
 import {openModal} from 'reducers/dialogs';
 import Rating from '../../shared/Rating';
@@ -55,7 +54,7 @@ function ShowPage() {
 	const [seasonsResetKey, setSeasonsResetKey] = useState(0);
 
     const mediaTarget = showId ? {type: 'show', id: showId} as const : skipToken;
-    const {currentData: show, isLoading, refetch} = useMediaDetailQuery(mediaTarget);
+    const {currentData: show, isFetching: isLoading, refetch} = useMediaDetailQuery(mediaTarget);
 
     const {currentData: userInfoResponse, isLoading: userInfoIsLoading} = useMediaUserInfoQuery(user ? mediaTarget : skipToken);
 
@@ -211,7 +210,7 @@ function ShowPage() {
 
 	if (!show) {
 		return isLoading
-			? <Loader />
+			? <MediaSkeleton page='show-page' />
 			: <RequestState status='error'
 				message='Не удалось загрузить сериал'
 				onRetry={refetch} />;
@@ -312,9 +311,7 @@ function ShowPage() {
 					</div>
 				</div>
 				<div className={bem.element('tracking')}>
-					<LoadingOverlay active={userInfoIsLoading}
-						spinner
-						text='Загрузка…'>
+					<TrackingContent loading={userInfoIsLoading}>
 						<div className={bem.element('controls', {guest: !user})}>
 							<div className={bem.element('selection')}>
 								<div className={bem.element('actions')}>
@@ -371,7 +368,7 @@ function ShowPage() {
 								</section>
 							)}
 						</div>
-					</LoadingOverlay>
+					</TrackingContent>
 				</div>
 			</header>
 

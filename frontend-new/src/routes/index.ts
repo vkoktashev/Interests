@@ -1,7 +1,7 @@
 import {createElement} from 'react';
 import type {ComponentType} from 'react';
 import type {RouteObject} from 'react-router';
-import Loader from 'ui/Loader/Loader';
+import {PageSkeleton} from 'ui/Skeleton/Skeleton';
 import RequestState from 'ui/RequestState/RequestState';
 import {
     ROUTE_ROOT,
@@ -44,7 +44,7 @@ function PageLoadError() {
 function lazyPage(load: () => Promise<{default: ComponentType,}>): Pick<RouteObject, 'lazy' | 'HydrateFallback' | 'ErrorBoundary'> {
     return {
         lazy: async () => ({Component: (await load()).default}),
-        HydrateFallback: Loader,
+        HydrateFallback: PageSkeleton,
         ErrorBoundary: PageLoadError,
     };
 }

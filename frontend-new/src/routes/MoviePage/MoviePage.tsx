@@ -10,8 +10,7 @@ import useSerialUpdates from 'hooks/useSerialUpdates';
 import useUnsavedChanges, {STATUS_RESET_MESSAGE} from 'hooks/useUnsavedChanges';
 import {getUser} from 'reducers/auth';
 import {openModal} from 'reducers/dialogs';
-import Loader from 'ui/Loader/Loader';
-import LoadingOverlay from 'ui/LoadingOverlay/LoadingOverlay';
+import MediaSkeleton, {TrackingContent} from '../../shared/MediaDetails/MediaSkeleton';
 import RequestState from 'ui/RequestState/RequestState';
 import {TextField} from 'ui/form';
 
@@ -187,7 +186,7 @@ export function MoviePage() {
 
 	if (!movie) {
 		return isFetching
-			? <Loader />
+			? <MediaSkeleton page='movie-page' />
 			: <RequestState status='error'
 				message='Не удалось загрузить фильм'
 				onRetry={refetch} />;
@@ -301,9 +300,7 @@ export function MoviePage() {
 					</div>
 				</div>
 				<div className={bem.element('tracking')}>
-					<LoadingOverlay active={userInfoIsLoading}
-						spinner
-						text='Загрузка…'>
+					<TrackingContent loading={userInfoIsLoading}>
 						<div className={bem.element('controls', {guest: !user})}>
 							<div className={bem.element('selection')}>
 								<div className={bem.element('actions')}>
@@ -371,7 +368,7 @@ export function MoviePage() {
 								</section>
 							)}
 						</div>
-					</LoadingOverlay>
+					</TrackingContent>
 				</div>
 			</header>
 

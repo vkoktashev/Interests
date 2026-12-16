@@ -4,7 +4,7 @@ import {openModal} from 'reducers/dialogs';
 import {ROUTE_SHOW} from 'routing/paths';
 import {Link} from 'ui/Link';
 import {Button, TextField} from 'ui/form';
-import LoadingOverlay from 'ui/LoadingOverlay/LoadingOverlay';
+import {TrackingSkeleton} from '../MediaDetails/MediaSkeleton';
 import LoginForm from '../../modals/LoginForm';
 import Rating from '../Rating';
 import MediaReviews from '../MediaDetails/MediaReviews';
@@ -46,50 +46,52 @@ export default function ShowReviews({
 		);
 	}
 
+	if (loading) {
+		return <div className={bem.element('pending')}><TrackingSkeleton compact /></div>;
+	}
+
 	return (
-		<LoadingOverlay active={loading} spinner text='Загрузка…'>
-			<div className={bem.element('reviews')}>
-				<section>
-					<h2>Моя оценка и отзыв</h2>
-					{canReview ? (
-						<>
-							<div className={bem.element('rating-row')}>
-								<Rating
-									withEye={isEpisode}
-									readonly={disabled}
-									initialRating={score}
-									onChange={onScore}
-									className={bem.element('rating')}
-								/>
-								<span aria-live='polite'>
-									{score > 0 ? `${score} / 10` : !isEpisode ? 'Без оценки' : score === 0 ? 'Просмотрено' : 'Не просмотрено'}
-								</span>
-							</div>
-							<div className={bem.element('editor')}>
-								<TextField
-									value={review}
-									inputProps={{'aria-label': isEpisode ? 'Мой отзыв о серии' : 'Мой отзыв о сезоне'}}
-									placeholder={isEpisode ? 'Что вам запомнилось в этой серии?' : 'Что вам запомнилось в этом сезоне?'}
-									disabled={disabled}
-									onChange={onReview}
-								/>
-							</div>
-						</>
-					) : !loading && (
-						<p className={bem.element('hint')}>
-							Чтобы оценить {isEpisode ? 'серию' : 'сезон'} и оставить отзыв, выберите статус на{' '}
-							<Link toRoute={ROUTE_SHOW} toRouteParams={{showId}}>странице сериала</Link>.
-						</p>
-					)}
-				</section>
-				<section aria-label='Оценки и отзывы'>
-					<MediaReviews
-						mediaType={isEpisode ? 'episode' : 'season'}
-						friends={formatReviews(friends)}
-						users={formatReviews(users)}
-					/>
-				</section>
-			</div>
-		</LoadingOverlay>
+		<div className={bem.element('reviews')}>
+			<section>
+				<h2>Моя оценка и отзыв</h2>
+				{canReview ? (
+					<>
+						<div className={bem.element('rating-row')}>
+							<Rating
+								withEye={isEpisode}
+								readonly={disabled}
+								initialRating={score}
+								onChange={onScore}
+								className={bem.element('rating')}
+							/>
+							<span aria-live='polite'>
+								{score > 0 ? `${score} / 10` : !isEpisode ? 'Без оценки' : score === 0 ? 'Просмотрено' : 'Не просмотрено'}
+							</span>
+						</div>
+						<div className={bem.element('editor')}>
+							<TextField
+								value={review}
+								inputProps={{'aria-label': isEpisode ? 'Мой отзыв о серии' : 'Мой отзыв о сезоне'}}
+								placeholder={isEpisode ? 'Что вам запомнилось в этой серии?' : 'Что вам запомнилось в этом сезоне?'}
+								disabled={disabled}
+								onChange={onReview}
+							/>
+						</div>
+					</>
+				) : (
+					<p className={bem.element('hint')}>
+						Чтобы оценить {isEpisode ? 'серию' : 'сезон'} и оставить отзыв, выберите статус на{' '}
+						<Link toRoute={ROUTE_SHOW} toRouteParams={{showId}}>странице сериала</Link>.
+					</p>
+				)}
+			</section>
+			<section aria-label='Оценки и отзывы'>
+				<MediaReviews
+					mediaType={isEpisode ? 'episode' : 'season'}
+					friends={formatReviews(friends)}
+					users={formatReviews(users)}
+				/>
+			</section>
+		</div>
 	);
 }

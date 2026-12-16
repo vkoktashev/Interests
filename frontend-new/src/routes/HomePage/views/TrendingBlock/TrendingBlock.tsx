@@ -1,3 +1,4 @@
+import {Rows, Skeleton} from 'ui/Skeleton/Skeleton';
 import {useTrendingQuery} from 'api/discoveryApi';
 import {useBem} from 'application/hooks';
 
@@ -37,11 +38,13 @@ function TrendingBlock() {
 							<div className={bem.element('trending-group-head')}>
 								<h3 className={bem.element('trending-group-title')}>{title}</h3>
 								<span className={bem.element('section-note')}>{source}</span>
-								{query.isLoading && items.length === 0 && (
-									<span className={bem.element('trending-loading')}>Загрузка...</span>
-								)}
 							</div>
 							<div className={bem.element('trending-list')}>
+								{query.isLoading && !items.length && (
+									<Skeleton label={`Загрузка · ${title}`}>
+										<Rows variant='trending' count={6} />
+									</Skeleton>
+								)}
 								{items.slice(0, 6).map((item, index) => (
 									<TmdbMediaCard
 										key={item.id || index}

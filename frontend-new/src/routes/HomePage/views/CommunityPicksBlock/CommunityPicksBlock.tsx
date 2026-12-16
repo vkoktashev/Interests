@@ -1,3 +1,4 @@
+import {Rows, Skeleton} from 'ui/Skeleton/Skeleton';
 import {useCommunityPicksQuery} from 'api/discoveryApi';
 import type {ICommunityPick} from 'api/discoveryApi';
 import React from "react";
@@ -51,9 +52,13 @@ function CommunityPicksBlock() {
 			<div className={bem.element('trending-group')}>
 				<div className={bem.element('trending-group-head')}>
 					<h3 className={bem.element('trending-group-title')}>{title}</h3>
-					{query.isLoading && !items.length && <span className={bem.element('trending-loading')}>Загрузка...</span>}
 				</div>
 				<div className={bem.element('trending-list')}>
+					{query.isLoading && !items.length && (
+						<Skeleton label={`Загрузка · ${title}`}>
+							<Rows variant='trending' count={6} />
+						</Skeleton>
+					)}
 					{items.map(item => renderCard(item, type))}
 					{!query.isLoading && !items.length && (
 						<div className={bem.element('trending-empty')}>{query.isError ? 'Не удалось загрузить рейтинг' : 'Пока недостаточно оценок'}</div>

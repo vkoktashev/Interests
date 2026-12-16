@@ -14,8 +14,7 @@ import useUnsavedChanges, {STATUS_RESET_MESSAGE} from 'hooks/useUnsavedChanges';
 import {getUser} from 'reducers/auth';
 import {openModal} from 'reducers/dialogs';
 import {showNotification} from 'reducers/notifications';
-import Loader from 'ui/Loader/Loader';
-import LoadingOverlay from 'ui/LoadingOverlay/LoadingOverlay';
+import MediaSkeleton, {TrackingContent} from '../../shared/MediaDetails/MediaSkeleton';
 import RequestState from 'ui/RequestState/RequestState';
 import {TextField} from 'ui/form';
 
@@ -73,7 +72,7 @@ function GamePageContent() {
 			id: gameId
 		} as const
 		: skipToken;
-	const {currentData: game, isLoading, refetch} = useMediaDetailQuery(mediaTarget);
+	const {currentData: game, isFetching: isLoading, refetch} = useMediaDetailQuery(mediaTarget);
 
 	const isCurrentGameReleased = game?.slug === gameId && game?.is_released;
 	const shouldFetchCurrentGameTime = isCurrentGameReleased && shouldLoadHltb && hltbFetchGameId === gameId;
@@ -380,7 +379,7 @@ function GamePageContent() {
 
 	if (!game) {
 		return isLoading
-			? <Loader />
+			? <MediaSkeleton page='game-page' />
 			: <RequestState status='error'
 				message='Не удалось загрузить игру'
 				onRetry={refetch} />;
@@ -487,9 +486,7 @@ function GamePageContent() {
 								onClick={() => fetchUserInfo()}>Повторить</button>
 						</div>
 					)}
-					<LoadingOverlay active={userInfoIsLoading && !isUserInfoReady}
-						spinner
-						text='Загрузка…'>
+					<TrackingContent loading={userInfoIsLoading && !isUserInfoReady}>
 						<div className={bem.element('controls', {guest: !user})}>
 							<div className={bem.element('selection')}>
 								<div className={bem.element('actions')}>
@@ -555,7 +552,7 @@ function GamePageContent() {
 								</section>
 							)}
 						</div>
-					</LoadingOverlay>
+					</TrackingContent>
 				</div>
 			</header>
 			<MediaGalleryBlock

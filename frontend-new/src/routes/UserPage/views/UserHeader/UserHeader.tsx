@@ -1,5 +1,4 @@
 import {useBem} from 'application/hooks';
-import {ROUTE_SETTINGS} from 'routing/paths';
 import {Button} from 'ui/form';
 
 import {getDefaultAvatarUrl} from '../../../../shared/avatar';
@@ -90,11 +89,7 @@ export default function UserHeader({user, isCurrentUser, isFollowPending, onTogg
 					</div>
 				</div>
 
-				{user.is_available && (isCurrentUser ? (
-					<Button className={bem.element('action')} toRoute={ROUTE_SETTINGS} color='secondary'>
-						Настройки профиля
-					</Button>
-				) : (
+				{user.is_available && !isCurrentUser && (
 					<Button
 						type='button'
 						className={bem.element('action')}
@@ -104,7 +99,7 @@ export default function UserHeader({user, isCurrentUser, isFollowPending, onTogg
 					>
 						{user.is_followed ? 'Отписаться' : 'Подписаться'}
 					</Button>
-				))}
+				)}
 			</div>
 
 			{user.is_available && (

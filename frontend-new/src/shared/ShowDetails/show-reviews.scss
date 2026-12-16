@@ -14,7 +14,7 @@
         gap: 32px;
     }
 
-    &__reviews, &__login {
+    &__reviews, &__login, &__pending {
         border-top: 1px solid colors.alpha(colors.$ink, 0.12);
         padding: 24px 0;
     }
@@ -96,7 +96,7 @@
             gap: 20px;
         }
 
-        &__reviews, &__login {
+        &__reviews, &__login, &__pending {
             padding: 20px 0;
         }
 

@@ -1,3 +1,4 @@
+import {Lines, Skeleton} from 'ui/Skeleton/Skeleton';
 import {skipToken} from '@reduxjs/toolkit/query';
 import {useContainingCollectionsQuery} from 'api/collectionsApi';
 import React from 'react';
@@ -27,7 +28,7 @@ function ItemCollectionsBlock(props: IItemCollectionsBlockProps) {
 			<h4 className={bem.element('title')}>Входит в подборки</h4>
 
 			{isLoading && collections.length < 1 ? (
-				<div className={bem.element('message')}>Загружаем подборки...</div>
+				<Skeleton label='Загрузка подборок'><Lines count={2} /></Skeleton>
 			) : isError ? (
 				<div className={bem.element('message', {error: true})}>
 					Не удалось загрузить подборки

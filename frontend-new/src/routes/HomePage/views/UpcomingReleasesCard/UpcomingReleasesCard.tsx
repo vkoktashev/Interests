@@ -1,3 +1,4 @@
+import {Lines, Skeleton} from 'ui/Skeleton/Skeleton';
 import {useMemo} from 'react';
 import {LuArrowRight, LuCalendarDays, LuFilm, LuGamepad2} from 'react-icons/lu';
 import {MdLiveTv} from 'react-icons/md';
@@ -132,9 +133,11 @@ export default function UpcomingReleasesCard({loggedIn}: {loggedIn: boolean}) {
 						);
 					})}
 				</ul>
+			) : isFetching ? (
+				<Skeleton label='Загружаем календарь…'><Lines count={3} /></Skeleton>
 			) : (
 				<p className={bem.element('releases-message')} role='status'>
-					{isFetching ? 'Загружаем календарь…' : isError ? 'Не удалось загрузить календарь' : 'Ближайших релизов пока нет'}
+					{isError ? 'Не удалось загрузить календарь' : 'Ближайших релизов пока нет'}
 				</p>
 			)}
 		</section>

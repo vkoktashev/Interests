@@ -1,3 +1,4 @@
+import {CollectionCardsSkeleton} from 'ui/Skeleton/Skeleton';
 import {useForm, useWatch} from 'react-hook-form';
 import {Button, Form, InputField} from 'ui/form';
 import RequestState from 'ui/RequestState/RequestState';
@@ -68,7 +69,7 @@ function CollectionsBlock(props: ICollectionsBlockProps) {
 			</Form>
 
 			{isFetching && !data ? (
-				<RequestState status='loading' />
+				<CollectionCardsSkeleton className={bem.element('grid')} />
 			) : isError || !Array.isArray(data) ? (
 				<RequestState status='error' message='Не удалось загрузить подборки' onRetry={refetch} />
 			) : filteredCollections.length > 0 ? (

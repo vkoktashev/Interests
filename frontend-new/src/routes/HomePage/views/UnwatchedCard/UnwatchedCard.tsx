@@ -1,3 +1,4 @@
+import {Lines, Skeleton} from 'ui/Skeleton/Skeleton';
 import {useMemo} from 'react';
 import {LuArrowRight} from 'react-icons/lu';
 import {Link} from 'react-router';
@@ -55,9 +56,11 @@ function UnwatchedCard() {
 						</li>
 					))}
 				</ul>
+			) : isLoading ? (
+				<Skeleton label='Загружаем серии…'><Lines count={3} /></Skeleton>
 			) : (
 				<p className={bem.element('unwatched-message')} role='status'>
-					{isLoading ? 'Загружаем серии…' : isError ? 'Не удалось загрузить серии' : 'Все серии просмотрены'}
+					{isError ? 'Не удалось загрузить серии' : 'Все серии просмотрены'}
 				</p>
 			)}
 		</section>
