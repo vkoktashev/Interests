@@ -2,42 +2,30 @@
 @use "style/breakpoints";
 
 .Layout {
+    --navbar-height: 64px;
     background-color: colors.$newBackground1;
-    padding-top: 52px;
+    padding-top: var(--navbar-height);
     overflow-x: hidden;
     height: 100%;
-    //max-width: 100%;
-
     display: grid;
     grid-template-columns: min-content minmax(0, 1fr);
-    grid-template-rows: auto 1fr auto;
-    gap: 0 0;
+    grid-template-rows: 1fr auto;
     grid-template-areas:
-    "header header"
-    "sidebar content"
-    "footer footer";
+        "sidebar content"
+        "footer footer";
 
-    @media (max-width: breakpoints.$mobile-width) {
-        display: grid;
-        grid-template-columns: auto;
-        grid-template-rows: auto 1fr auto;
-        gap: 0 0;
-        grid-template-areas:
-            "header"
-            "content"
-            "footer";
+    &:has(.navbar_mobile) {
+        --navbar-height: 56px;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas: "content" "footer";
     }
 
-    &__header {
-        grid-area: header;
+    &:has(.sidebar_mobile.sidebar_open, .search-input__dialog[open]) {
+        overflow-y: hidden;
     }
 
     &__footer {
         grid-area: footer;
-    }
-
-    &__sidebar {
-        grid-area: sidebar;
     }
 
     &__connection-error {

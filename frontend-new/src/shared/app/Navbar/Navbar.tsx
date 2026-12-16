@@ -1,101 +1,90 @@
-import React, {useCallback} from 'react';
-import { FaBars, FaUserCircle, FaSignInAlt, FaMoon, FaSun } from 'react-icons/fa';
-
-import useWindowDimensions from '../../../hooks/useWindowDimensions';
-import SearchInput from './views/SearchInput';
+import type {RefObject} from 'react';
+import {LuLogIn, LuMenu, LuMoon, LuSun, LuX} from 'react-icons/lu';
+import {Link} from 'react-router';
 
 import {useBem, useDispatch, useSelector} from 'application/hooks';
 import {toggleTheme, useTheme} from 'application/theme';
 import {getUser} from 'reducers/auth';
-import {useGoToRoute} from 'routing/navigation';
 import {openModal} from 'reducers/dialogs';
-import {Button} from 'ui/form';
+import {getRouteHref} from 'routing/navigation';
+import {ROUTE_ROOT, ROUTE_USER, routePaths} from 'routing/paths';
 import LoginForm from '../../../modals/LoginForm';
-import {ROUTE_ROOT, ROUTE_USER} from 'routing/paths';
-import {toggleSidebar} from 'reducers/ui';
+import {getDefaultAvatarUrl} from '../../avatar';
+import SearchInput from './views/SearchInput';
+import useHideOnScroll from './useHideOnScroll';
 import './navbar.scss';
 
-const MOBILE_BREAKPOINT = 600;
+interface NavbarProps {
+	scrollRef: RefObject<HTMLElement | null>,
+	isMobile: boolean,
+	menuOpen: boolean,
+	onToggleMenu: () => void,
+	onDismissMenu: () => void,
+}
 
-export function Navbar(props: any) {
-	const dispatch = useDispatch();
-	const goToRoute = useGoToRoute();
+export function Navbar({scrollRef, isMobile, menuOpen, onToggleMenu, onDismissMenu}: NavbarProps) {
 	const bem = useBem('navbar');
-	const { width } = useWindowDimensions();
+	const dispatch = useDispatch();
 	const user = useSelector(getUser);
-	const theme = useTheme();
-	const themeAction = theme === 'dark' ? 'Включить светлую тему' : 'Включить тёмную тему';
-	const isMobile = width <= MOBILE_BREAKPOINT;
-
-	const toggleSidebarAction = useCallback(() => {
-		dispatch(toggleSidebar());
-	}, [dispatch]);
-
-	const openLogin = useCallback(() => {
-		dispatch(openModal(LoginForm, {}));
-	}, [dispatch]);
-
-	const onUserClick = useCallback(() => {
-		goToRoute(ROUTE_USER, {
-			userId: user?.id,
-		});
-	}, [goToRoute, user?.id]);
-
-	const onTitleClick = useCallback(() => {
-		goToRoute(ROUTE_ROOT);
-	}, [goToRoute]);
+	const dark = useTheme() === 'dark';
+	const themeAction = dark ? 'Включить светлую тему' : 'Включить тёмную тему';
+	const hidden = useHideOnScroll(scrollRef, isMobile && !menuOpen);
 
 	return (
-		<div className={bem(bem.block({mobile: isMobile}), props.className)}>
-			<div className={bem.element('left')}>
-				<button type='button' onClick={toggleSidebarAction} className={bem.element('sidebar-button')}>
-					<FaBars />
-				</button>
+		<header className={bem.block({mobile: isMobile, hidden})}>
+			<div className={bem.element('start')}>
 				<button
 					type='button'
-					onClick={onTitleClick}
-					className={bem.element('title')}
+					className={bem.element('icon')}
+					aria-label={menuOpen ? 'Закрыть меню' : 'Открыть меню'}
+					aria-expanded={menuOpen}
+					aria-controls='main-sidebar'
+					onClick={onToggleMenu}
 				>
-					Interests
+					{isMobile && menuOpen ? <LuX /> : <LuMenu />}
 				</button>
+				<Link to={routePaths[ROUTE_ROOT]} className={bem.element('brand')} onClick={onDismissMenu}>
+					Interests
+				</Link>
 			</div>
-
-			{!isMobile && (
-				<div className={bem.element('center')}>
-					<SearchInput isMobile={false} />
-				</div>
-			)}
-
-			<div className={bem.element('right')}>
+			<div className={bem.element('search')} onClickCapture={isMobile && menuOpen ? onDismissMenu : undefined}>
+				<SearchInput key={isMobile ? 'mobile' : 'desktop'} isMobile={isMobile} />
+			</div>
+			<div className={bem.element('actions')}>
 				<button
 					type='button'
-					className={bem.element('theme-toggle')}
+					className={bem.element('icon')}
 					aria-label={themeAction}
 					title={themeAction}
 					onClick={toggleTheme}
 				>
-					{theme === 'dark' ? <FaSun aria-hidden='true' /> : <FaMoon aria-hidden='true' />}
+					{dark ? <LuSun /> : <LuMoon />}
 				</button>
-
-				{isMobile && <SearchInput isMobile />}
-
-				{user && !isMobile && (
-					<button type='button' onClick={onUserClick} className={bem.element('user-button')}>
-						<FaUserCircle /> {user?.username}
+				{user ? (
+					<Link
+						to={getRouteHref(ROUTE_USER, {userId: user.id}) ?? routePaths[ROUTE_ROOT]}
+						className={bem.element('account')}
+						aria-label={`Профиль ${user.username}`}
+						onClick={onDismissMenu}
+					>
+						<img src={getDefaultAvatarUrl(user.username, user.gender)} alt='' />
+						<span>{user.username}</span>
+					</Link>
+				) : (
+					<button
+						type='button'
+						className={bem.element('login')}
+						onClick={() => {
+							onDismissMenu();
+							dispatch(openModal(LoginForm, {}));
+						}}
+					>
+						<LuLogIn aria-hidden='true' />
+						{__('Войти')}
 					</button>
 				)}
-
-				{!user && !isMobile && (
-					<Button
-						type='button'
-						onClick={openLogin}
-						className={bem.element('login-button')}
-					>
-						<FaSignInAlt /> {__('Войти')}
-					</Button>
-				)}
 			</div>
-		</div>
+		</header>
 	);
 }
 

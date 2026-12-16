@@ -14,8 +14,7 @@ import QueryAdapter from 'routing/QueryAdapter';
 import {ROUTE_SEARCH} from 'routing/paths';
 
 import Footer from '../app/Footer';
-import Navbar from '../app/Navbar';
-import Sidebar from '../app/Sidebar';
+import Navigation from '../app/Navigation';
 import './Layout.scss';
 
 const APP_TITLE = 'Interests';
@@ -81,8 +80,7 @@ export default function Layout() {
             ref={layoutRef}
             className={bem.block()}
         >
-            <Navbar className={bem.element('header')} />
-            <Sidebar className={bem.element('sidebar')} />
+            <Navigation scrollRef={layoutRef} />
             <QueryParamProvider adapter={QueryAdapter}>
                 <div className={bem.element('content')} aria-busy={navigation.state !== 'idle'}>
                     <Notifications />

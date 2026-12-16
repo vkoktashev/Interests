@@ -1,4 +1,4 @@
-import React, {useCallback} from 'react';
+import React, {useCallback, useState} from 'react';
 import {
 	FaSignInAlt,
 	FaUserCircle,
@@ -17,9 +17,7 @@ import {useGoToRoute} from 'routing/navigation';
 import {openModal} from 'reducers/dialogs';
 import {logout} from 'actions/auth';
 
-import useWindowDimensions from '../../../hooks/useWindowDimensions';
 import {getUser} from 'reducers/auth';
-import {collapseSidebar, getSidebarIsCollapsed, getSidebarIsOpen, toggleSidebar} from 'reducers/ui';
 import {
 	ROUTE_CALENDAR,
 	ROUTE_RANDOMIZER,
@@ -42,66 +40,55 @@ interface ISidebarAction {
 	external?: boolean;
 }
 
-const MOBILE_BREAKPOINT = 540;
 const DJANGO_ADMIN_URL = 'https://django-admin.your-interests.ru/admin/';
 
-export function Sidebar(props: {className?: string}) {
+interface SidebarProps {
+	isMobile: boolean,
+	sidebarIsOpen: boolean,
+	onClose: () => void,
+}
+
+export function Sidebar({isMobile, sidebarIsOpen, onClose}: SidebarProps) {
 	const bem = useBem('sidebar');
 	const dispatch = useDispatch();
 	const goToRoute = useGoToRoute();
-	const {width} = useWindowDimensions();
 	const user = useSelector(getUser);
-	const sidebarIsCollapsed = useSelector(getSidebarIsCollapsed);
-	const sidebarIsOpen = useSelector(getSidebarIsOpen);
-	const isMobile = width <= MOBILE_BREAKPOINT;
-
-	const closeSidebarOnMobile = useCallback(() => {
-		if (isMobile) {
-			dispatch(toggleSidebar());
-		}
-	}, [dispatch, isMobile]);
+	const [collapsed, setCollapsed] = useState(() => window.innerWidth < 1100);
+	const sidebarIsCollapsed = !isMobile && collapsed;
 
 	const openProfile = useCallback(() => {
 		goToRoute(ROUTE_USER, {userId: user?.id});
-		closeSidebarOnMobile();
-	}, [closeSidebarOnMobile, goToRoute, user?.id]);
+		onClose();
+	}, [onClose, goToRoute, user?.id]);
 
 	const openFriends = useCallback(() => {
 		goToRoute(ROUTE_USER, {
 			userId: user?.id,
 			tab: 'friends',
 		}, false, true);
-		closeSidebarOnMobile();
-	}, [closeSidebarOnMobile, goToRoute, user?.id]);
+		onClose();
+	}, [onClose, goToRoute, user?.id]);
 
 	const openRoute = useCallback((route: string) => {
 		goToRoute(route);
-		closeSidebarOnMobile();
-	}, [closeSidebarOnMobile, goToRoute]);
+		onClose();
+	}, [onClose, goToRoute]);
 
 	const logoutAction = useCallback(() => {
 		dispatch(logout());
 		goToRoute(ROUTE_ROOT);
-		closeSidebarOnMobile();
-	}, [closeSidebarOnMobile, dispatch, goToRoute]);
+		onClose();
+	}, [onClose, dispatch, goToRoute]);
 
 	const openLogin = useCallback(() => {
 		dispatch(openModal(LoginForm));
-		closeSidebarOnMobile();
-	}, [closeSidebarOnMobile, dispatch]);
+		onClose();
+	}, [onClose, dispatch]);
 
 	const openRegister = useCallback(() => {
 		dispatch(openModal(RegisterForm));
-		closeSidebarOnMobile();
-	}, [closeSidebarOnMobile, dispatch]);
-
-	const handleCollapseAction = useCallback(() => {
-		if (isMobile) {
-			dispatch(toggleSidebar());
-			return;
-		}
-		dispatch(collapseSidebar());
-	}, [dispatch, isMobile]);
+		onClose();
+	}, [onClose, dispatch]);
 
 	const authenticatedActions: ISidebarAction[] = [
 		{key: 'profile', title: 'Профиль', icon: <FaUserCircle />, onClick: openProfile, href: `/user/${user?.id || ''}`},
@@ -131,27 +118,21 @@ export function Sidebar(props: {className?: string}) {
 		{key: 'register', title: 'Зарегистрироваться', icon: <FaUserPlus />, onClick: openRegister},
 	];
 
-	const sidebarClassName = [
-		bem.block(),
-		props.className,
-		sidebarIsCollapsed ? 'sidebar_collapsed' : '',
-		sidebarIsOpen ? 'sidebar_open' : '',
-		isMobile ? 'sidebar_mobile' : '',
-	].filter(Boolean).join(' ');
-
 	return (
 		<>
 			{isMobile && sidebarIsOpen && (
 				<button
 					type='button'
 					className={bem.element('overlay')}
-					onClick={() => dispatch(toggleSidebar())}
+					onClick={onClose}
 					aria-label='Закрыть боковое меню'
 				/>
 			)}
 
 			<aside
-				className={sidebarClassName}
+				id='main-sidebar'
+				inert={!sidebarIsOpen}
+				className={bem.block({collapsed: sidebarIsCollapsed, open: sidebarIsOpen, mobile: isMobile})}
 			>
 				<div className={bem.element('panel')}>
 					<nav className={bem.element('menu')} aria-label='Основная навигация'>
@@ -198,7 +179,7 @@ export function Sidebar(props: {className?: string}) {
 						<button
 							type='button'
 							className={bem.element('collapse')}
-							onClick={handleCollapseAction}
+							onClick={isMobile ? onClose : () => setCollapsed(!collapsed)}
 							title={isMobile ? 'Закрыть меню' : (sidebarIsCollapsed ? 'Развернуть' : 'Свернуть')}
 						>
 							<span className={bem.element('item-icon')}>
