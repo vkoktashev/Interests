@@ -4,206 +4,222 @@
 
 .settings-page {
     @include mixins.default-page;
-    position: relative;
+    --line: 1px solid #{colors.alpha(colors.$ink, 0.1)};
+    container-type: inline-size;
+    max-width: 68rem;
+    min-width: 0;
+    padding: 0 clamp(20px, 3vw, 40px) 12px;
+    align-self: flex-start;
+
+    h1 {
+        font-size: 1.875rem;
+        line-height: 1.2;
+        letter-spacing: -0.025em;
+    }
 
     &__header {
-        margin: 0;
-        font-weight: 600;
-        font-size: 2.2rem;
-        letter-spacing: 0.01em;
-    }
-    &__subheader {
-        font-weight: 500;
-        font-size: 1.2rem;
-        margin-bottom: 0.75rem;
-    }
-    &__subtitle {
-        margin: 0.35rem 0 0;
-        color: colors.$newText2;
-        font-size: 1rem;
-    }
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px 20px;
+        padding: 28px 0;
 
-    &__section-text {
-        margin: 0 0 0.9rem;
-        color: colors.$newText2;
-        font-size: 0.95rem;
-        line-height: 1.4;
-
-        &_spaced {
-            margin-top: 1.25rem;
+        span {
+            overflow-wrap: anywhere;
+            font-size: 0.9375rem;
+            color: colors.$newText2;
         }
     }
 
-    &__hint {
-        margin: 0.5rem 0 0;
-        color: colors.$newText2;
-        font-size: 0.85rem;
-        line-height: 1.35;
-    }
+    &_guest {
+        display: grid;
+        gap: 16px;
+        justify-items: start;
+        padding-block: 28px;
 
-    &__dropdown {
-        max-width: 250px;
-    }
-
-    &__hero {
-        display: flex;
-        justify-content: space-between;
-        align-items: flex-end;
-        gap: 1rem;
-        padding: 1.5rem;
-        border-radius: 16px;
-        background: linear-gradient(135deg, colors.alpha(colors.$newBackground2, 0.95), colors.alpha(colors.$newBackground1, 0.85));
-        border: 1px solid colors.alpha(colors.$newBackground3, 0.9);
-        margin-bottom: 1.5rem;
+        p { color: colors.$newText2; }
     }
 
     &__fields {
         min-width: 0;
-        margin: 0;
-        padding: 0;
+        border: none;
+    }
+
+    &__section {
+        display: grid;
+        grid-template-columns: minmax(240px, 30%) minmax(0, 1fr);
+        gap: 24px;
+        padding: 24px 0;
+        border-top: var(--line);
+
+        h2 {
+            display: flex;
+            align-items: center;
+            align-self: start;
+            gap: 10px;
+            font-size: 1.125rem;
+            line-height: 1.4;
+
+            svg {
+                width: 21px;
+                height: 21px;
+                color: colors.$accentText;
+            }
+        }
+
+        h3 {
+            font-size: 0.875rem;
+            line-height: 24px;
+            color: colors.$newText2;
+
+            &:not(:first-child) {
+                border-top: var(--line);
+                margin-top: 16px;
+                padding-top: 18px;
+            }
+        }
+    }
+
+    &__options { min-width: 0; }
+
+    &__accounts {
+        min-width: 0;
         border: 0;
+        scroll-margin-block: 80px 160px;
+        &:focus { outline: none; }
+    }
 
-        &:disabled {
-            pointer-events: none;
-            opacity: 0.7;
+    &__row, &__integration {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 18px;
+        min-height: 46px;
+        padding: 8px 0;
+        font-size: 0.96875rem;
+        line-height: 1.4;
+
+        p, small {
+            display: block;
+            margin-top: 3px;
+            color: colors.$newText2;
+            font-size: 0.875rem;
+            line-height: 1.45;
+            overflow-wrap: anywhere;
         }
     }
 
-    &__grid {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 1.5rem;
+    &__row {
+        &_toggle { cursor: pointer; }
+        &_disabled { color: colors.$newText2; cursor: default; }
+        &_choice + &_choice { margin-top: 4px; }
 
-        @media (max-width: breakpoints.$tablet-width) {
-            grid-template-columns: 1fr;
+        &:has(small) { padding-block: 12px; }
+        &:has(small) + & { border-top: var(--line); padding-block: 14px; }
+    }
+
+    &__options > &__row:first-child, &__integration:first-child { padding-top: 0; }
+    &__options > &__row:last-child, &__integration:last-child { padding-bottom: 0; }
+
+    &__select.select__trigger {
+        width: 180px;
+        flex-shrink: 0;
+        padding-inline: 12px;
+    }
+
+    &__switch {
+        appearance: none;
+        flex: none;
+        width: 40px;
+        height: 24px;
+        padding: 3px;
+        background: colors.alpha(colors.$ink, 0.33);
+        border: none;
+        border-radius: 20px;
+        cursor: inherit;
+
+        &::before {
+            content: '';
+            display: block;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: white;
+            box-shadow: 0 1px 3px colors.alpha(colors.$shadow, 0.25);
         }
-    }
 
-    &__card {
-        padding: 1.25rem;
-        border-radius: 16px;
-        background: colors.alpha(colors.$newBackground1, 0.75);
-        border: 1px solid colors.alpha(colors.$newBackground3, 0.8);
-        box-shadow: 0 16px 32px colors.alpha(colors.$shadow, 0.25);
-    }
+        &:checked {
+            background: colors.$newAccent2;
+            &::before { transform: translateX(16px); }
+        }
 
-    &__option-list {
-        display: grid;
-        gap: 0.5rem;
-    }
+        &:focus-visible { outline: 2px solid colors.$accentText; outline-offset: 3px; }
+        &:disabled { opacity: 0.45; }
 
-    &__tooltip-option {
-        width: fit-content;
+        @media (prefers-reduced-motion: no-preference) {
+            transition: background-color 150ms ease;
+            &::before { transition: transform 150ms ease; }
+        }
     }
 
     &__warning {
-        margin-top: 0.75rem;
-        padding: 0.75rem 0.9rem;
-        border-radius: 12px;
-        background: colors.alpha(colors.$newAccent3, 0.35);
-        border: 1px solid colors.alpha(colors.$newAccent3, 0.6);
-        color: colors.$newText3;
-        font-size: 0.95rem;
+        margin-top: 8px;
+        color: colors.$warningText;
+        font-size: 0.875rem;
     }
 
-    &__integration-card {
-        margin-top: 0.25rem;
-        padding: 1rem;
-        border-radius: 14px;
-        border: 1px solid colors.alpha(colors.$ink, 0.06);
-        background: colors.alpha(colors.$surfaceDeep, 0.22);
-
-        &_linked {
-            border-color: rgba(64, 196, 142, 0.28);
-            background:
-                linear-gradient(180deg, rgba(64, 196, 142, 0.06), rgba(64, 196, 142, 0.02)),
-                colors.alpha(colors.$surfaceDeep, 0.22);
-        }
-
-        & + & {
-            margin-top: 0.75rem;
-        }
-    }
-
-    &__integration-header {
-        display: flex;
-        align-items: flex-start;
-        justify-content: space-between;
-        gap: 0.75rem;
-    }
-
-    &__integration-title {
-        font-weight: 600;
-        font-size: 1rem;
-        color: colors.$newText3;
-    }
-
-    &__integration-subtitle {
-        margin-top: 0.3rem;
-        color: colors.$newText2;
-        font-size: 0.9rem;
-        line-height: 1.35;
-    }
-
-    &__integration-badge {
-        flex-shrink: 0;
-        border-radius: 999px;
-        padding: 0.35rem 0.65rem;
-        font-size: 0.78rem;
-        line-height: 1;
-        border: 1px solid colors.alpha(colors.$ink, 0.08);
-        color: colors.$newText2;
-        background: colors.alpha(colors.$ink, 0.03);
-
-        &_linked {
-            border-color: rgba(64, 196, 142, 0.35);
-            color: colors.$successText;
-            background: rgba(64, 196, 142, 0.1);
-        }
-    }
-
-    &__google-link {
-        margin-top: 0.9rem;
-    }
-
-    &__integration-actions {
-        margin-top: 0.9rem;
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.5rem;
-        justify-content: flex-start;
-
-        &:empty {
-            display: none;
-        }
-    }
-
-    &__unlink-button {
+    &__jump {
         min-height: 40px;
+        border: none;
+        background: none;
+        color: colors.$accentText;
+        text-align: left;
+        font-size: 0.875rem;
+        &:hover { text-decoration: underline; }
     }
 
-    &__actions {
-        margin-top: 1.5rem;
-        display: flex;
-        justify-content: flex-start;
+    &__integration {
+        display: grid;
+        grid-template-columns: 24px minmax(0, 1fr) auto;
+        gap: 12px;
+        padding-block: 16px;
+
+        & + & { border-top: var(--line); }
+        > svg { font-size: 1.375rem; color: colors.$accentText; }
+        .google-sign-in-button { width: 240px; }
+        .google-sign-in-button__divider { display: none; }
     }
 
-    &__email {
-        margin: 0;
-        font-size: 0.95rem;
-        color: colors.$newText2;
+    &__integration-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    &__save.save-dock {
+        // The layout already reserves space for the mobile navigation and safe area.
+        bottom: 12px;
+        .save-dock__button { background: colors.$newAccent2; box-shadow: none; animation: none; }
+        .save-dock__label::before { display: none; }
     }
 
-    &__footer {
-        margin-top: 1.5rem;
-        padding-top: 1rem;
-        border-top: 1px solid colors.alpha(colors.$newBackground3, 0.7);
+    @container (max-width: 755px) {
+        &__section { grid-template-columns: minmax(0, 1fr); gap: 16px; padding-block: 20px; }
+        &__header { padding-block: 20px; }
+        h1 { font-size: 1.625rem; }
     }
 
-    @media (max-width: breakpoints.$tablet-width) {
-        &__integration-header {
-            flex-direction: column;
-            align-items: flex-start;
+    @container (max-width: 510px) {
+        &__row_choice { flex-direction: column; align-items: stretch; gap: 6px; }
+        &__select.select__trigger { width: 100%; min-height: 44px; }
+        &__integration {
+            grid-template-columns: 24px minmax(0, 1fr);
+            > :last-child { grid-column: 1 / -1; width: 100%; }
+            .AppButtonView { flex: 1; min-height: 44px; }
         }
+        &__header { flex-direction: column; align-items: start; }
+        &__header span { max-width: 100%; }
+        &__save.save-dock .save-dock__label { font-size: 0.8125rem; }
+    }
+
+    @media (max-width: breakpoints.$mobile-width) {
+        padding-inline: 16px;
     }
 }
