@@ -1,24 +1,73 @@
-.friends-block {
-    width: 100%;
-    display: flex;
-    flex-direction: row;
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: 10px;
+@use 'style/colors';
+@use 'style/project-fonts' as fonts;
 
-    .friends-block__friend {
-        margin: 0;
+.friends-block {
+    container-type: inline-size;
+
+    &:not(:last-child) {
+        margin-bottom: 24px;
     }
 
-    @media (max-width: 760px) {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(150px, 1fr));
-        justify-content: initial;
-        align-items: start;
+    &__header, &__title, &__search {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
 
-        .friends-block__friend {
-            width: 100%;
+    &__header {
+        flex-wrap: wrap;
+        justify-content: space-between;
+        margin-bottom: 14px;
+    }
+
+    &__title {
+        @include fonts.headline6;
+        font-weight: 700;
+    }
+
+    &__count {
+        @include fonts.subtitle2;
+        padding: 2px 9px;
+        border-radius: 12px;
+        background: colors.alpha(colors.$newAccent2, 0.16);
+        color: colors.$accentText;
+        font-variant-numeric: tabular-nums;
+    }
+
+    &__search {
+        width: 270px;
+        max-width: 100%;
+        padding-inline: 12px;
+        border: 1px solid colors.alpha(colors.$ink, 0.14);
+        border-radius: 10px;
+        background: colors.$surfaceInput;
+        color: colors.$newText2;
+
+        &:focus-within { border-color: colors.$accentText; }
+
+        input {
+            flex: 1;
             min-width: 0;
+            min-height: 40px;
+            padding: 0;
+            border: none;
+            background: transparent;
+            color: colors.$newText3;
+            font: inherit;
+            outline: none;
+
+            &::placeholder { color: colors.$newText2; }
         }
+    }
+
+    &__list {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 228px), 1fr));
+        gap: 10px;
+    }
+
+    @container (max-width: 465px) {
+        &__search { width: 100%; }
+        &__list { gap: 6px; }
     }
 }

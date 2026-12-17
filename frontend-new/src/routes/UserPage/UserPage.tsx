@@ -83,7 +83,7 @@ function ProfileList({userId, tab, table, showKnownFor}: ProfileListProps) {
 		case 'people':
 			return <PeopleBlock people={items as ComponentProps<typeof PeopleBlock>['people']} showKnownFor={showKnownFor} />;
 		case 'friends':
-			return <FriendBlock users={items} />;
+			return <FriendBlock users={items as ComponentProps<typeof FriendBlock>['users']} />;
 	}
 }
 
