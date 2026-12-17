@@ -65,7 +65,7 @@ export default function UserHeader({user, isCurrentUser, isFollowPending, onTogg
 		{label: 'Фильмы', count: user.movies_count, forms: {one: 'фильм', few: 'фильма', many: 'фильмов'}},
 		{label: 'Сериалы', count: user.shows_count, forms: {one: 'сериал', few: 'сериала', many: 'сериалов'}},
 		{label: 'Подборки', count: user.collections_count, forms: {one: 'подборка', few: 'подборки', many: 'подборок'}},
-		{label: 'Подписки', count: user.followed_users?.length, forms: {one: 'подписка', few: 'подписки', many: 'подписок'}},
+		{label: 'Подписки', count: user.followed_users_count, forms: {one: 'подписка', few: 'подписки', many: 'подписок'}},
 	];
 
 	return (

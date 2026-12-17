@@ -37,11 +37,6 @@
       "count": 1
     }
   },
-  "src/routes/UserPage/UserPage.tsx": {
-    "prefer-const": {
-      "count": 2
-    }
-  },
   "src/routes/UserPage/views/LogsBlock/LogRow/LogRow.tsx": {
     "@typescript-eslint/no-use-before-define": {
       "count": 11

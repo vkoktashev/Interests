@@ -13,6 +13,7 @@ from users.selectors import (
     get_random_partner_candidates,
     get_random_partners,
     get_release_calendar,
+    get_user_friends_list,
     get_user_games_list,
     get_user_movies_list,
     get_user_profile_payload,
@@ -152,6 +153,10 @@ class UserViewSet(GenericViewSet, mixins.RetrieveModelMixin):
         if error_response is not None:
             return error_response
         return Response(get_user_profile_payload(request, user))
+
+    @action(detail=True, methods=['get'])
+    def friends(self, request, **kwargs):
+        return _available_user_response(request, kwargs.get('pk'), get_user_friends_list)
 
     @action(detail=True, methods=['get'])
     def games(self, request, **kwargs):

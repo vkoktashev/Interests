@@ -29,7 +29,10 @@ export function ProfileTabSkeleton({tab, table}: TabProps) {
 			</Skeleton>
 		);
 	}
-	if (tab === 'feed' || tab === 'friends') {
+	if (tab === 'friends') {
+		return <Skeleton label='Загрузка подписок'><Rows count={1} /></Skeleton>;
+	}
+	if (tab === 'feed') {
 		return <Skeleton label='Загрузка ленты'><Rows /></Skeleton>;
 	}
 	const people = tab === 'people';
@@ -60,13 +63,11 @@ export function ProfileTabSkeleton({tab, table}: TabProps) {
 	);
 }
 
-export default function ProfileSkeleton({tab, table}: TabProps) {
-	const page = useBem('user-page');
+export function ProfileHeaderSkeleton() {
 	const header = useBem('user-header');
 	const bem = useBem('profile-skeleton');
 	return (
-		<Skeleton className={page.block()}
-			label='Загрузка профиля'>
+		<Skeleton label='Загрузка профиля'>
 			<div className={header.block()}>
 				<div className={header.element('identity')}>
 					<Block className={header.element('avatar')}
@@ -87,12 +88,6 @@ export default function ProfileSkeleton({tab, table}: TabProps) {
 					))}
 				</div>
 			</div>
-			<div className={bem.element('tabs')}>
-				{Array.from({length: 8}, (_, i) => <Block key={i}
-					height={32} />)}
-			</div>
-			<ProfileTabSkeleton tab={tab}
-				table={table} />
 		</Skeleton>
 	);
 }
