@@ -40,7 +40,7 @@ export default function RandomPage() {
 
     const onSubmit = async (values: IRandomizerValues) => {
         const categories = RANDOM_CATEGORIES.filter(category => values[category.id]);
-        if (!user || isBusy || !categories.length) {
+        if (!user || isBusy || !categories.length || (values.source === 'shared' && !values.otherUserId)) {
             return;
         }
 
@@ -50,8 +50,8 @@ export default function RandomPage() {
                 categories: categories.map(category => category.id),
                 ...Object.fromEntries(categories.map(({genreField}) => [genreField, values[genreField]])),
                 endedOnly: values.shows && values.endedOnly,
-                allFromDb: !values.otherUserId && values.allFromDb,
-                otherUserId: values.otherUserId ?? undefined,
+                allFromDb: values.source === 'catalog',
+                otherUserId: values.source === 'shared' ? values.otherUserId : undefined,
             }).unwrap();
             if (!Array.isArray(candidates)) {
                 throw new Error('Invalid randomizer response');
@@ -59,7 +59,7 @@ export default function RandomPage() {
             if (!candidates.length) {
                 setDraw({
                     phase: 'empty',
-                    message: values.otherUserId
+                    message: values.source === 'shared'
                         ? 'В общих планах нет вариантов с этими параметрами.'
                         : 'Подходящих вариантов нет. Попробуйте изменить параметры.',
                 });
@@ -84,13 +84,21 @@ export default function RandomPage() {
 
     return (
         <div className={bem.block()}>
-            <RandomizerForm userId={user?.id} isBusy={isBusy} onSubmit={onSubmit} />
-            <RandomizerResult
-                draw={draw}
-                mode={mode}
-                onModeChange={changeMode}
-                onSpinComplete={finishSpin}
-            />
+            <header className={bem.element('header')}>
+                <h1>Рандомайзер</h1>
+                <p>Можно выбрать сразу несколько категорий.</p>
+            </header>
+            <div className={bem.element('body')}>
+                <RandomizerForm
+                    userId={user?.id}
+                    isBusy={isBusy}
+                    hasResult={draw.phase === 'result'}
+                    mode={mode}
+                    onModeChange={changeMode}
+                    onSubmit={onSubmit}
+                />
+                <RandomizerResult draw={draw} mode={mode} onSpinComplete={finishSpin} />
+            </div>
         </div>
     );
 }

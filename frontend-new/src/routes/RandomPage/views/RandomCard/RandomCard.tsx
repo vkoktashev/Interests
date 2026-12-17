@@ -1,4 +1,5 @@
 import {type Ref, useState} from 'react';
+import {LuArrowUpRight, LuGamepad2, LuFilm, LuTvMinimal} from 'react-icons/lu';
 import {Link} from 'react-router';
 
 import {useBem} from 'application/hooks';
@@ -35,9 +36,12 @@ export default function RandomCard({winner, posterRef}: IRandomCardProps) {
     const href = getCandidateHref(winner);
     const releaseStatus = winner.type === 'game' ? getGameReleaseStatusBadge(winner.game_status) : null;
 
+    const category = {game: 'Игра', movie: 'Фильм', show: 'Сериал'}[winner.type];
+    const Icon = {game: LuGamepad2, movie: LuFilm, show: LuTvMinimal}[winner.type];
+
     return (
-        <div className={bem.block({'has-poster': Boolean(poster)})}>
-            {poster && (
+        <div className={bem.block()}>
+            {poster ? (
                 <img
                     ref={posterRef}
                     src={poster}
@@ -45,10 +49,11 @@ export default function RandomCard({winner, posterRef}: IRandomCardProps) {
                     alt=''
                     onError={() => setFailedPoster(poster)}
                 />
-            )}
+            ) : <Icon className={bem.element('fallback')} aria-hidden />}
             <div className={bem.element('content')}>
+                <span className={bem.element('category')}>{category}</span>
                 {href ? (
-                    <Link to={href} className={bem.element('title')}>{title}</Link>
+                    <Link to={href} className={bem.element('title')}>{title} <LuArrowUpRight aria-hidden /></Link>
                 ) : <span className={bem.element('title')}>{title}</span>}
                 {releaseStatus && (
                     <StatusBadge label={releaseStatus.label} tone={releaseStatus.tone} size='sm' />

@@ -1,298 +1,240 @@
 @use "style/colors";
 @use "style/mixins";
-@use "style/project-fonts" as fonts;
 @use "style/breakpoints";
 
 .RandomPage {
-  @include mixins.default-page;
-  --rp-ink: #{colors.$newText3};
-  --rp-muted: #{colors.$newText2};
-  --rp-line: #{colors.alpha(colors.$ink, 0.08)};
-  background: radial-gradient(circle at top left, colors.$newAccent3 0%, colors.$newBackground2 45%, colors.$newBackground1 100%);
-  color: var(--rp-ink);
-  padding: 2.5rem;
-  position: relative;
-  display: grid;
-  gap: 2.5rem;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  align-items: start;
-  box-sizing: border-box;
-  min-width: 0;
-  overflow-x: hidden;
-
-  @media(max-width: breakpoints.$tablet-width) {
-    grid-template-columns: 1fr;
-    padding: 1.5rem;
-    gap: 1.25rem;
-  }
-
-  @media(max-width: 480px) {
-    padding: 0.75rem;
-    gap: 0.9rem;
-  }
-
-  &__form {
-    display: grid;
-    gap: 1.6rem;
+    @include mixins.default-page;
+    container-type: inline-size;
+    align-self: flex-start;
     min-width: 0;
-  }
+    max-width: 72rem;
+    padding: clamp(20px, 3vw, 36px);
+    --line: 1px solid #{colors.alpha(colors.$ink, 0.12)};
 
-  &__header {
-    @include fonts.headline4;
-    margin: 0 0 0.4rem;
-  }
+    &__header {
+        margin-bottom: 26px;
 
-  &__subtitle {
-    @include fonts.body1;
-    margin: 0;
-    color: var(--rp-muted);
-  }
+        h1 {
+            font-size: 1.875rem;
+            letter-spacing: -0.025em;
+            line-height: 1.2;
+        }
 
-  &__panel {
-    background: colors.alpha(colors.$surfaceInset, 0.9);
-    border-radius: 24px;
-    padding: 1.6rem;
-    border: 1px solid var(--rp-line);
-    display: grid;
-    gap: 1rem;
-    box-shadow: 0 18px 40px colors.alpha(colors.$shadow, 0.45);
-    min-width: 0;
-
-    .FieldLayoutView {
-      margin-bottom: 0;
+        p {
+            margin-top: 6px;
+            font-size: 0.9375rem;
+            color: colors.$newText2;
+        }
     }
 
-    @media(max-width: 480px) {
-      border-radius: 18px;
-      padding: 1rem;
-      gap: 0.8rem;
+    &__body {
+        display: grid;
+        grid-template-columns: minmax(320px, 0.85fr) minmax(0, 1.15fr);
+        gap: clamp(24px, 4cqw, 48px);
     }
-  }
 
-  &__group {
-    display: grid;
-    min-width: 0;
-    gap: 0.55rem;
-    border: 0;
-  }
+    &__form, &__group {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        align-content: start;
+        min-width: 0;
+        gap: 20px;
+        border: none;
 
-  &__label {
-    @include fonts.overline;
-    margin-bottom: 0.55rem;
-    color: var(--rp-muted);
-    letter-spacing: 0.08em;
-  }
+        .FieldLayoutView { margin: 0; }
 
-  &__select-field {
-    width: 100%;
-    min-width: 0;
-  }
+        .select__trigger, .AppDropDownFieldView {
+            min-height: 44px;
+            border: var(--line);
+            border-radius: 9px;
+            background: colors.$surfaceInput;
+            font-size: 0.9375rem;
 
-  &__genre-status {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem;
-  }
+            &:hover { border-color: colors.$newAccent2; }
+        }
 
-  &__checkbox-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 0.4rem;
-
-    @media(max-width: 600px) {
-      grid-template-columns: 1fr;
+        .select__trigger { padding-inline: 12px; }
+        .AppDropDownFieldView__placeholder { text-align: left; }
+        .AppDropDownFieldView__icon-close svg path { stroke: colors.$newText2; }
     }
-  }
 
-  &__checkbox_category {
-    display: flex;
-    width: 100%;
+    &__group {
+        gap: 8px;
 
-    // Move the tile visual onto the label so the whole chip is a click target
-    .AppCheckboxFieldView__label {
-      flex: 1;
-      width: 100%;
-      border: 1px solid var(--rp-line);
-      border-radius: 14px;
-      padding: 0.6rem 0.7rem;
-      background: colors.alpha(colors.$ink, 0.02);
-      cursor: pointer;
-      transition: border-color 0.15s ease, background 0.15s ease;
+        legend, > span, .FieldLayoutView__label {
+            font-size: 0.9375rem;
+            font-weight: 600;
+            line-height: 1.4;
+        }
 
-      &:hover {
-        border-color: colors.alpha(colors.$newAccent1, 0.5);
-        background: colors.alpha(colors.$newAccent1, 0.08);
-      }
+        legend { margin-bottom: 10px; }
+        .AppCheckboxFieldView__label { min-height: 36px; }
     }
-  }
 
-  &__spin {
-    @include fonts.subtitle2;
-    padding: 0.8rem 1.5rem;
-    border-radius: 999px;
-    background: linear-gradient(120deg, colors.$newAccent1, colors.$newAccent2);
-    box-shadow: 0 12px 28px colors.alpha(colors.$newAccent1, 0.35);
+    &__categories {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+    }
 
-    :root[data-theme='light'] & {
-      color: #fff;
+    &__category {
+        position: relative;
+        display: grid;
+        justify-items: center;
+        align-content: center;
+        gap: 6px;
+        min-height: 84px;
+        border: var(--line);
+        border-radius: 12px;
+        font-size: 0.9375rem;
+        font-weight: 600;
+        cursor: pointer;
 
-      &:disabled {
-        opacity: 1;
+        input {
+            position: absolute;
+            opacity: 0;
+            width: 1px;
+            height: 1px;
+        }
+
+        > svg:first-of-type { font-size: 1.5rem; }
+
+        &:hover, &:has(:checked) {
+            border-color: colors.$newAccent2;
+            background: colors.alpha(colors.$newAccent2, 0.14);
+            color: colors.$accentText;
+        }
+
+        &:has(:focus-visible) { outline: 2px solid colors.$accentText; outline-offset: 2px; }
+        &:has(:disabled) { cursor: default; }
+    }
+
+    &__check {
+        position: absolute;
+        top: 7px;
+        right: 7px;
+        stroke-width: 3;
+    }
+
+    &__hint {
+        font-size: 0.875rem;
         color: colors.$newText2;
-        background: colors.$newBackground3;
-        border-color: colors.alpha(colors.$ink, 0.18);
+    }
+
+    &__animation {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        border-top: var(--line);
+        padding-top: 18px;
+        font-size: 0.9375rem;
+        font-weight: 600;
+
+        .select__trigger { font-weight: 400; }
+    }
+
+    & &__spin {
+        width: 100%;
+        min-height: 48px;
+        background: colors.$newAccent2;
+        color: white;
+        border: none;
+        border-radius: 10px;
         box-shadow: none;
-      }
-    }
-  }
 
-  &__hint {
-    @include fonts.caption;
-    color: var(--rp-muted);
-  }
-
-  &__result {
-    position: relative;
-    min-height: 420px;
-    border-radius: 28px;
-    border: 1px solid var(--rp-line);
-    background: colors.alpha(colors.$surfaceInset, 0.9);
-    padding: 2rem;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    align-items: center;
-    justify-items: center;
-    overflow: hidden;
-    box-shadow: 0 24px 50px colors.alpha(colors.$shadow, 0.5);
-    min-width: 0;
-
-    @media(max-width: breakpoints.$tablet-width) {
-      min-height: 360px;
-      padding: 1.25rem;
-      border-radius: 22px;
+        .AppButtonView__text { gap: 8px; }
+        svg { font-size: 1.125rem; }
+        &:disabled { opacity: 0.55; }
     }
 
-    @media(max-width: 480px) {
-      min-height: 320px;
-      padding: 0.9rem;
-      border-radius: 18px;
+    &__result-area {
+        display: grid;
+        min-width: 0;
     }
-  }
 
-  &__result_empty {
-    border-style: dashed;
-  }
+    &__result {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        place-items: center;
+        min-height: 380px;
+        border-radius: 16px;
+        overflow: hidden;
+        background:
+            radial-gradient(ellipse at 50% 40%, colors.alpha(colors.$newAccent2, 0.18), transparent 70%),
+            colors.$surfaceInset;
 
-  &__result-placeholder {
-    @include fonts.body2;
-    color: var(--rp-muted);
-    text-align: center;
-  }
-
-  &__result-area {
-    display: grid;
-    justify-items: center;
-    gap: 0.8rem;
-    min-width: 0;
-  }
-
-  &__result,
-  &__result-card {
-    width: 100%;
-  }
-
-  &__mode-switcher {
-    position: relative;
-    max-width: 100%;
-    display: flex;
-    align-items: center;
-    gap: 0.2rem;
-    padding: 0.12rem;
-    border: 1px solid colors.alpha(colors.$ink, 0.16);
-    border-radius: 999px;
-    background: colors.$surfacePanel;
-  }
-
-  &__mode-arrow,
-  &__mode-picker {
-    display: grid;
-    place-items: center;
-    min-height: 44px;
-    border: 0;
-    border-radius: 999px;
-    background: transparent;
-    color: var(--rp-ink);
-  }
-
-  &__mode-arrow {
-    flex: none;
-    width: 44px;
-    font-size: 0.76rem;
-  }
-
-  &__mode-picker {
-    @include fonts.body2;
-    position: relative;
-    display: flex;
-    justify-content: center;
-    gap: 0.4rem;
-    min-width: 0;
-    padding: 0 0.5rem;
-  }
-
-  &__mode-arrow:enabled:hover,
-  &__mode-picker:not(.RandomPage__mode-picker_disabled):hover {
-    background: colors.$newAccent3;
-  }
-
-  &__mode-arrow:focus-visible,
-  &__mode-picker:focus-within {
-    outline: 2px solid colors.$newAccent2;
-    outline-offset: -2px;
-  }
-
-  &__mode-arrow:disabled,
-  &__mode-picker_disabled {
-    color: var(--rp-muted);
-    cursor: default;
-  }
-
-  &__mode-count,
-  &__mode-chevron {
-    flex: none;
-    color: var(--rp-muted);
-  }
-
-  &__mode-chevron {
-    font-size: 0.7rem;
-  }
-
-  &__mode-name {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  &__mode-select {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    opacity: 0;
-    cursor: pointer;
-
-    &:disabled {
-      cursor: default;
+        .RandomizerAnimation { background: none; }
     }
-  }
 
-  &__mode-announcement {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
+    &__result-card { width: 100%; }
+
+    &__placeholder {
+        display: grid;
+        justify-items: center;
+        text-align: center;
+        padding: 28px 20px;
+        gap: 6px;
+
+        h2 { font-size: 1.25rem; }
+        p { max-width: 34ch; color: colors.$newText2; font-size: 0.9375rem; }
+        > svg { font-size: 2rem; margin-bottom: 12px; color: colors.$accentText; }
+    }
+
+    &__art {
+        display: grid;
+        place-items: center;
+        margin: 0 0 36px;
+        position: relative;
+        font-size: clamp(1.75rem, 4cqw, 2.5rem);
+
+        span {
+            grid-area: 1 / 1;
+            display: grid;
+            place-items: center;
+            width: 2.5em;
+            aspect-ratio: 3 / 4;
+            border-radius: 0.3em;
+            border: 1px solid colors.alpha(colors.$accentText, 0.36);
+            box-shadow: 0 12px 26px colors.alpha(colors.$shadow, 0.28);
+            background: linear-gradient(145deg, colors.$newAccent2, colors.$newAccent1);
+            color: white;
+        }
+
+        span:first-child, span:nth-child(2) {
+            background: linear-gradient(150deg, colors.$newAccent3, colors.$surfacePanel);
+            color: colors.$accentText;
+            transform: translate(-75%, 12%) rotate(-18deg);
+        }
+
+        span:nth-child(2) { transform: translate(75%, 12%) rotate(18deg); }
+        span:last-of-type { position: relative; }
+
+        > svg {
+            position: absolute;
+            bottom: 96%;
+            left: 122%;
+            font-size: 0.6em;
+            color: colors.$violetText;
+        }
+    }
+
+    @container (max-width: 700px) {
+        &__body { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+        &__header { margin-bottom: 20px; }
+        &__header h1 { font-size: 1.625rem; }
+        &__form { gap: 16px; }
+        &__category { min-height: 74px; }
+        &__result { min-height: 260px; }
+        &__result_empty { min-height: 0; }
+        &__placeholder h2 { font-size: 1.125rem; }
+    }
+
+    @container (max-width: 350px) {
+        &__categories { gap: 6px; }
+        &__category { font-size: 0.875rem; }
+        &__animation .select__trigger { padding-inline: 8px; font-size: 0.875rem; }
+    }
+
+    @media (max-width: breakpoints.$mobile-width) { padding: 18px 14px; }
 }
