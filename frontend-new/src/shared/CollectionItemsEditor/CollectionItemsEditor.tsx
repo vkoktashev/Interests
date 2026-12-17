@@ -1,6 +1,6 @@
 import React, {useCallback, useState} from 'react';
 import {DragDropContext, Draggable, Droppable, DropResult} from '@hello-pangea/dnd';
-import {FaGripVertical, FaTrash} from 'react-icons/fa';
+import {LuGripVertical, LuTrash2} from 'react-icons/lu';
 import {useBem} from 'application/hooks';
 import StatusBadge from '../StatusBadge';
 import {getGameReleaseStatusBadge} from '../mediaStatus';
@@ -56,6 +56,7 @@ function SortableItem(props: {
 }) {
 	const bem = useBem('collection-items-editor');
 	const {item} = props;
+	const [failedCover, setFailedCover] = useState<string>();
 	const [isCaptionOpen, setCaptionOpen] = useState(false);
 	const captionId = `collection-caption-${item.type}-${item.order_id}`;
 	const releaseStatusBadge = item.type === 'game'
@@ -81,11 +82,11 @@ function SortableItem(props: {
 						aria-label={`Изменить порядок: ${item.name}`}
 						{...dragProvided.dragHandleProps}
 					>
-						<FaGripVertical />
+						<LuGripVertical aria-hidden='true' />
 					</button>
 					<div className={bem.element('item-cover')}>
-						{item.cover_url ? (
-							<img src={item.cover_url} alt='' />
+						{item.cover_url && failedCover !== item.cover_url ? (
+							<img src={item.cover_url} alt='' loading='lazy' onError={() => setFailedCover(item.cover_url)} />
 						) : (
 							<div className={bem.element('item-placeholder')}>
 								{item.name?.charAt(0).toUpperCase() || '?'}
@@ -127,7 +128,7 @@ function SortableItem(props: {
 						disabled={props.isDisabled}
 						onClick={() => props.onRemove(item)}
 					>
-						<FaTrash />
+						<LuTrash2 aria-hidden='true' />
 					</button>
 					{isCaptionOpen && (
 						<label className={bem.element('caption-field')}>
@@ -234,7 +235,7 @@ function CollectionItemsEditor(props: ICollectionItemsEditorProps) {
 						const groupItems = props.items.filter(item => item.type === group.type);
 						return groupItems.length > 0 && (
 							<section className={bem.element('group')} key={group.type}>
-								<h3 className={bem.element('group-title')}>{group.title}</h3>
+								<h3 className={bem.element('group-title')}>{group.title} · {groupItems.length}</h3>
 								<SortableList
 									droppableId={group.type}
 									droppableType={`collection-${group.type}`}

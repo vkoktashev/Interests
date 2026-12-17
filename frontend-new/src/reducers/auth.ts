@@ -11,6 +11,7 @@ export interface IAuthUser {
     email: string,
     permissions: string[],
     is_staff: boolean,
+    can_manage_system_collections: boolean,
     steam_account_region?: string,
 }
 

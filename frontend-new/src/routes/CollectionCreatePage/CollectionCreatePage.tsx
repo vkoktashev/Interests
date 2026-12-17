@@ -2,8 +2,8 @@ import {getApiErrorMessage} from 'application/api';
 import {useCreateCollectionMutation} from 'api/collectionsApi';
 import useUnsavedChanges from 'hooks/useUnsavedChanges';
 import React, {useCallback, useEffect, useRef, useState} from 'react';
-import {useForm, useWatch} from 'react-hook-form';
-import {Button, DropDownField, Form, InputField, TextField} from 'ui/form';
+import {useForm} from 'react-hook-form';
+import {Button} from 'ui/form';
 import {useBem, useDispatch, useSelector} from 'application/hooks';
 import {getUser} from 'reducers/auth';
 import {useGoToRoute} from 'routing/navigation';
@@ -11,43 +11,24 @@ import {showNotification} from 'reducers/notifications';
 import {openModal} from 'reducers/dialogs';
 
 import LoginForm from '../../modals/LoginForm';
-import CollectionItemsEditor, {ICollectionEditableItem, TCollectionDisplayMode} from '../../shared/CollectionItemsEditor';
-import {ROUTE_USER} from 'routing/paths';
-import CollectionContentSearch from './CollectionContentSearch';
-import './collection-create-page.scss';
-
-const DISPLAY_MODE_ITEMS = [
-	{id: 'mixed', label: 'Смешанная'},
-	{id: 'grouped', label: 'Раздельная'},
-];
-const PRIVACY_ITEMS = [
-	{id: 'public', label: 'Публичная'},
-	{id: 'private', label: 'Приватная'},
-];
-
-interface ICollectionFormValues {
-	title: string,
-	description: string,
-	display_mode: TCollectionDisplayMode,
-	privacy: 'public' | 'private',
-}
+import CollectionEditor from 'shared/CollectionEditor/CollectionEditor';
+import type {ICollectionDraft} from 'api/collectionsApi';
+import type {ICollectionEditableItem} from 'shared/CollectionItemsEditor';
+import {ROUTE_COLLECTION, ROUTE_USER} from 'routing/paths';
 
 function CollectionCreatePage() {
-	const bem = useBem('collection-create-page');
+	const bem = useBem('collection-editor');
 	const dispatch = useDispatch();
 	const goToRoute = useGoToRoute();
 	const user = useSelector(getUser);
-	const form = useForm<ICollectionFormValues>({
-		defaultValues: {title: '', description: '', display_mode: 'mixed', privacy: 'public'},
+	const form = useForm<ICollectionDraft>({
+		defaultValues: {title: '', description: '', display_mode: 'mixed', privacy: 'public', is_system: false},
 	});
 	const {reset, formState: {isDirty}} = form;
-	const formValues = useWatch({control: form.control});
 	const [createCollection, {isLoading}] = useCreateCollectionMutation();
 	const [error, setError] = useState('');
 	const [items, setItems] = useState<ICollectionEditableItem[]>([]);
 	const draftOwner = useRef(user?.id);
-	const title = formValues?.title?.trim() || '';
-	const displayMode = formValues?.display_mode || 'mixed';
 
 	const clearUnsavedChanges = useUnsavedChanges(Boolean(user?.id) && (isDirty || items.length > 0));
 
@@ -74,15 +55,16 @@ function CollectionCreatePage() {
 		}, false, true);
 	}, [goToRoute, user?.id]);
 
-	const onSubmit = useCallback(async (values: ICollectionFormValues) => {
+	const onSubmit = useCallback(async (values: ICollectionDraft) => {
 		setError('');
 
 		try {
-			await createCollection({
+			const created = await createCollection({
 				title: values.title.trim(),
 				description: (values.description || '').trim(),
 				display_mode: values.display_mode,
 				privacy: values.privacy,
+				is_system: values.is_system,
 				items: items.map(item => ({
 					media_type: item.type,
 					object_id: item.order_id,
@@ -92,139 +74,49 @@ function CollectionCreatePage() {
 			clearUnsavedChanges();
 			reset();
 			dispatch(showNotification('Подборка создана!', 'success'));
-			openProfileCollections();
+			if (values.is_system) {
+				goToRoute(ROUTE_COLLECTION, {collectionId: created.id});
+			} else {
+				openProfileCollections();
+			}
 		} catch (requestError) {
 
 			const errorMessage = getApiErrorMessage(requestError, 'title', 'description', 'detail', 'error')
 				|| 'Не удалось создать подборку';
 			setError(errorMessage);
 		}
-	}, [clearUnsavedChanges, dispatch, createCollection, items, openProfileCollections, reset]);
+	}, [clearUnsavedChanges, dispatch, createCollection, goToRoute, items, openProfileCollections, reset]);
+
+	if (!user?.id) {
+		return (
+			<div className={bem.block()}>
+				<section className={bem.element('state')}>
+					<h1>Создать подборку</h1>
+					<p>Войдите в аккаунт, чтобы создавать подборки.</p>
+					<Button color='primary' onClick={() => dispatch(openModal(LoginForm))}>Войти</Button>
+				</section>
+			</div>
+		);
+	}
 
 	return (
-		<div className={bem.block()}>
-			<div className={bem.element('body')}>
-				<header className={bem.element('header')}>
-					<div className={bem.element('eyebrow')}>Подборки</div>
-					<h1 className={bem.element('title')}>Создать подборку</h1>
-				</header>
-
-				{!user?.id && (
-					<section className={bem.element('auth-card')}>
-						<p className={bem.element('auth-text')}>
-							Войдите в аккаунт, чтобы создавать подборки.
-						</p>
-						<Button
-							className={bem.element('login-button')}
-							color='primary'
-							onClick={() => dispatch(openModal(LoginForm))}
-						>
-							Войти
-						</Button>
-					</section>
-				)}
-
-				{!!user?.id && (
-					<Form
-						methods={form}
-						onSubmit={onSubmit}
-						className={bem.element('form')}
-					>
-						<div className={bem.element('field-group')}>
-							<div className={bem.element('wide-field')}>
-								<InputField
-									name='title'
-									label='Название'
-									placeholder='Например, Любимые фантастические истории'
-									className={bem.element('field')}
-									inputProps={{
-										autoComplete: 'off',
-										autoFocus: true,
-										maxLength: 200,
-									}}
-									required
-								/>
-							</div>
-							<div className={bem.element('wide-field')}>
-								<TextField
-									name='description'
-									label='Описание'
-									placeholder='О чём эта подборка'
-									className={bem.element('field')}
-									inputProps={{maxLength: 2000, rows: 3}}
-								/>
-							</div>
-							<DropDownField
-								name='display_mode'
-								label='Тип подборки'
-								items={DISPLAY_MODE_ITEMS}
-								className={bem.element('field')}
-							/>
-							<DropDownField
-								name='privacy'
-								label='Приватность'
-								items={PRIVACY_ITEMS}
-								className={bem.element('field')}
-							/>
-						</div>
-
-						<section className={bem.element('content-section')}>
-							<h2 className={bem.element('section-title')}>Контент</h2>
-							<CollectionContentSearch
-								selectedItems={items}
-								onAdd={item => setItems(currentItems => (
-									currentItems.some(currentItem => (
-										currentItem.type === item.type && currentItem.order_id === item.order_id
-									)) ? currentItems : [...currentItems, item]
-								))}
-							/>
-
-							{items.length > 0 ? (
-								<div className={bem.element('selected-items')}>
-									<CollectionItemsEditor
-										items={items}
-										displayMode={displayMode}
-										onChange={setItems}
-										onRemove={item => setItems(currentItems => currentItems.filter(currentItem => (
-											currentItem.type !== item.type || currentItem.order_id !== item.order_id
-										)))}
-									/>
-								</div>
-							) : (
-								<div className={bem.element('content-empty')}>
-									Добавленный контент появится здесь
-								</div>
-							)}
-						</section>
-
-						{!!error && (
-							<p className={bem.element('error')}>
-								{error}
-							</p>
-						)}
-
-						<div className={bem.element('actions')}>
-							<Button
-								type='button'
-								className={bem.element('cancel-button')}
-								color='secondary'
-								onClick={openProfileCollections}
-							>
-								Отмена
-							</Button>
-							<Button
-								type='submit'
-								className={bem.element('submit-button')}
-								color='primary'
-								disabled={!title || isLoading}
-							>
-								{isLoading ? 'Создаём...' : 'Создать подборку'}
-							</Button>
-						</div>
-					</Form>
-				)}
-			</div>
-		</div>
+		<CollectionEditor
+			mode='create'
+			canManageSystem={user.can_manage_system_collections}
+			form={form}
+			items={items}
+			error={error}
+			isSaving={isLoading}
+			onSubmit={onSubmit}
+			onCancel={openProfileCollections}
+			onChange={setItems}
+			onAdd={item => setItems(current => current.some(entry => (
+				entry.type === item.type && entry.order_id === item.order_id
+			)) ? current : [...current, item])}
+			onRemove={item => setItems(current => current.filter(entry => (
+				entry.type !== item.type || entry.order_id !== item.order_id
+			)))}
+		/>
 	);
 }
 

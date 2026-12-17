@@ -1,51 +1,5 @@
-@use "style/breakpoints";
-@use "style/colors";
+@use 'shared/CollectionCard/collection-grid';
 
 .home-page__collections-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
-    gap: 1rem;
-
-    .profile-collections__card {
-        border: 0;
-        border-radius: 0;
-        background: transparent;
-        transition: none;
-
-        &:hover {
-            background: transparent;
-            box-shadow: none;
-            transform: none;
-
-            .profile-collections__title {
-                color: colors.$accentText;
-            }
-        }
-    }
-
-    .profile-collections__covers {
-        gap: 3px;
-        padding: 0;
-        border-radius: 6px;
-        background: colors.$surfacePanel;
-    }
-
-    .profile-collections__cover {
-        border-radius: 0;
-        box-shadow: none;
-    }
-
-    .profile-collections__card-body {
-        padding: 0.55rem 0 0;
-    }
-
-    .profile-collections__title {
-        font-size: 1.05rem;
-        font-weight: 650;
-        line-height: 1.3;
-    }
-
-    @media (max-width: breakpoints.$mobile-width) {
-        grid-template-columns: minmax(0, 1fr);
-    }
+    @include collection-grid.grid;
 }

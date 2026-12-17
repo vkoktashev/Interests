@@ -93,7 +93,8 @@ interface ICollectionMedia {
     object_id: string | number,
 }
 
-interface ICollectionDraft {
+export interface ICollectionDraft {
+    is_system?: boolean,
     title: string,
     description: string,
     display_mode: TDisplayMode,
@@ -127,11 +128,11 @@ export const collectionsApi = appApi.injectEndpoints({
         }),
         createCollection: build.mutation<{id: number,}, ICollectionDraft & {items: TCollectionEntry[],}>({
             query: body => ({url: '/collections/', method: 'POST', body: {...body}}),
-            invalidatesTags: (_result, error) => error ? [] : ['CollectionLists'],
+            invalidatesTags: (_result, error) => error ? [] : ['CollectionLists', 'UserProfile'],
         }),
         collectionMetadata: build.mutation<unknown, {id: number, values: ICollectionDraft,}>({
             query: ({id, values}) => ({url: collectionPath(id), method: 'PATCH', body: {...values}}),
-            invalidatesTags: (_result, error, {id}) => error ? [] : [{type: 'Collection', id: String(id)}, 'CollectionLists'],
+            invalidatesTags: (_result, error, {id}) => error ? [] : [{type: 'Collection', id: String(id)}, 'CollectionLists', 'UserProfile'],
         }),
         collectionItems: build.mutation<unknown, {id: number, action: 'add_item' | 'remove_item', item: ICollectionMedia,}>({
             query: ({id, action, item}) => ({url: `${collectionPath(id)}${action}/`, method: 'POST', body: {...item}}),

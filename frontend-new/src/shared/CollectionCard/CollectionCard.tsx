@@ -1,6 +1,9 @@
-import React from 'react';
+import {useState} from 'react';
+import {LuCircleCheck, LuGamepad2, LuLayers, LuLockKeyhole} from 'react-icons/lu';
+import {Link} from 'react-router';
+
 import {useBem} from 'application/hooks';
-import {Link} from 'ui/Link';
+import {getRouteHref} from 'routing/navigation';
 import {ROUTE_COLLECTION} from 'routing/paths';
 import './collection-card.scss';
 
@@ -60,7 +63,7 @@ function getCountLabel(count: number, forms: string[]) {
 	return `${count} ${forms[formIndex]}`;
 }
 
-function getCollectionSummary(counts: ICollectionCounts) {
+export function getCollectionSummary(counts: ICollectionCounts) {
 	const parts = [
 		counts.movies ? getCountLabel(counts.movies, COUNT_LABELS.movies) : '',
 		counts.games ? getCountLabel(counts.games, COUNT_LABELS.games) : '',
@@ -70,79 +73,66 @@ function getCollectionSummary(counts: ICollectionCounts) {
 	return parts.length ? parts.join(', ') : 'Пока без контента';
 }
 
-function CollectionCard({collection, progressUserId}: {collection: ICollection; progressUserId?: number | string}) {
-	const bem = useBem('profile-collections');
+function Cover({cover}: {cover: ICollection['covers'][number]}) {
+	const bem = useBem('collection-preview');
+	const [failed, setFailed] = useState(false);
 
 	return (
-		<Link
-			className={bem.element('card')}
-			toRoute={ROUTE_COLLECTION}
-			toRouteParams={{
-				collectionId: collection.id,
-				...(progressUserId !== undefined ? {progressUserId} : {}),
-			}}
-			showQueryParams
-		>
-			<div className={bem.element('covers', {
-				single: collection.covers.length === 1,
-				pair: collection.covers.length === 2,
-				empty: collection.covers.length === 0,
-			})}>
-				{collection.covers.length > 0 ? collection.covers.map((cover, index) => (
-					<div className={bem.element('cover')} key={`${cover.type}-${index}`}>
-						{cover.url ? (
-							<img
-								className={bem.element('cover-image')}
-								src={cover.url}
-								alt={cover.name || collection.title}
-							/>
-						) : (
-							<div className={bem.element('cover-placeholder')}>
-								{cover.name?.charAt(0).toUpperCase() || '?'}
-							</div>
-						)}
-					</div>
-				)) : (
-					<div className={bem.element('covers-placeholder')}>Нет обложек</div>
-				)}
-			</div>
+		<div className={bem.element('poster')}>
+			{cover.url && !failed ? (
+				<img src={cover.url} loading='lazy' alt='' onError={() => setFailed(true)} />
+			) : (
+				<div className={bem.element('fallback')}>
+					{cover.type === 'game' ? <LuGamepad2 /> : <LuLayers />}
+					<span>{cover.name}</span>
+				</div>
+			)}
+		</div>
+	);
+}
 
-			<div className={bem.element('card-body')}>
-				<div className={bem.element('title-row')}>
-					<h3 className={bem.element('title')}>{collection.title}</h3>
-					{collection.privacy === 'private' && (
-						<span className={bem.element('privacy')}>Приватная</span>
-					)}
-				</div>
-				<div className={bem.element('author')}>
-					Автор: {collection.author.username}
-				</div>
-				<div className={bem.element('summary-row')}>
-					<div className={bem.element('summary')}>
-						{getCollectionSummary(collection.counts)}
-					</div>
-					{!!collection.progress?.total && collection.progress.percent !== null && (
-						<span className={bem.element('progress-value')}>
-							{collection.progress.percent}%
-						</span>
-					)}
-				</div>
-				{!!collection.progress?.total && collection.progress.percent !== null && (
+function CollectionArt({covers}: {covers: ICollection['covers']}) {
+	const bem = useBem('collection-preview');
+
+	return (
+		<div className={bem.element('art')} aria-hidden='true'>
+			{covers[0]?.url && <img className={bem.element('backdrop')} src={covers[0].url} loading='lazy' alt='' />}
+			{covers.length ? covers.map((cover, index) => (
+				<Cover key={`${index}-${cover.url}`} cover={cover} />
+			)) : <LuLayers size={40} />}
+		</div>
+	);
+}
+
+export default function CollectionCard({collection, progressUserId}: {collection: ICollection, progressUserId?: number | string}) {
+	const bem = useBem('collection-preview');
+	const {author, covers, description, id, privacy, progress, title} = collection;
+	const complete = !!progress?.total && progress.completed === progress.total;
+	const url = getRouteHref(ROUTE_COLLECTION, {collectionId: id, progressUserId}, true);
+
+	return (
+		<Link to={url} className={bem.block({complete})}>
+			<CollectionArt covers={covers} />
+			<div className={bem.element('body')}>
+				<h3 className={bem.element('title')}>
+					{privacy === 'private' && <LuLockKeyhole aria-label='Приватная подборка' />}
+					{title}
+				</h3>
+				<p className={bem.element('meta')}>
+					{getCollectionSummary(collection.counts)}
+					{progressUserId !== undefined && author.id !== progressUserId && ' · ' + author.username}
+				</p>
+				{description?.trim() && <p className={bem.element('description')}>{description}</p>}
+				{!!progress?.total && progress.percent !== null && (
 					<div className={bem.element('progress')}>
-						<div className={bem.element('progress-track')}>
-							<div
-								className={bem.element('progress-fill')}
-								style={{width: `${collection.progress.percent}%`}}
-							/>
+						<span>{progress.completed} из {progress.total}</span>
+						<strong>{complete && <LuCircleCheck aria-hidden='true' />}{progress.percent}%</strong>
+						<div className={bem.element('track')}>
+							<div style={{width: progress.percent + '%'}} />
 						</div>
 					</div>
-				)}
-				{!!collection.description?.trim() && (
-					<div className={bem.element('description')}>{collection.description}</div>
 				)}
 			</div>
 		</Link>
 	);
 }
-
-export default CollectionCard;

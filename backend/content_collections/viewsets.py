@@ -65,7 +65,6 @@ class CollectionViewSet(
         try:
             create_collection(
                 serializer,
-                request.user,
                 request.data.get('items', []),
             )
         except CollectionInputError as error:
