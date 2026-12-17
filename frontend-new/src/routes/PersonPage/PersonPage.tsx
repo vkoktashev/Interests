@@ -1,30 +1,18 @@
-import RequestState from 'ui/RequestState/RequestState';
 import {skipToken} from '@reduxjs/toolkit/query';
-import {useMediaDetailQuery, useUpdateMediaTrackingMutation} from 'api/mediaApi';
-import React, {useEffect, useMemo, useState} from 'react';
+import {useEffect, useMemo, useState} from 'react';
+import {LuCalendarDays, LuCheck, LuChevronDown, LuMapPin, LuPlus, LuUserRound} from 'react-icons/lu';
+import {useParams} from 'react-router';
 
-import './person-page.scss';
+import {useMediaDetailQuery, useUpdateMediaTrackingMutation} from 'api/mediaApi';
 import {useBem, useSelector} from 'application/hooks';
 import {getUser} from 'reducers/auth';
-import {useParams} from 'react-router';
-import {Block, Lines, Rows, Skeleton} from 'ui/Skeleton/Skeleton';
+import MediaTile from 'shared/MediaTile/MediaTile';
+import RequestState from 'ui/RequestState/RequestState';
+import {Block, Lines, Skeleton} from 'ui/Skeleton/Skeleton';
 
-import TmdbMediaCard from '../../shared/TmdbMediaCard/TmdbMediaCard';
-import {getMediaStatusBadgeByLabel} from '../../shared/mediaStatus';
+import './person-page.scss';
 
-type TPersonMovie = {
-	id: number;
-	name: string;
-	original_name: string;
-	poster_path: string;
-	release_date: string;
-	score: number | null;
-	roles: string[];
-	character?: string;
-	user_status?: string | null;
-	user_score?: number | null;
-};
-type TPersonShow = {
+type TWork = {
 	id: number;
 	name: string;
 	original_name: string;
@@ -38,8 +26,8 @@ type TPersonShow = {
 };
 
 const ROLE_LABELS: Record<string, string> = {
-	actor: 'Актер',
-	director: 'Режиссер',
+	actor: 'Актёр',
+	director: 'Режиссёр',
 	creator: 'Создатель',
 };
 
@@ -53,7 +41,7 @@ const SECONDARY_CHARACTER_PATTERNS = [
 	/\buncredited\b/i,
 ];
 
-function isPrimaryWork(item: TPersonMovie | TPersonShow): boolean {
+function isPrimaryWork(item: TWork): boolean {
 	if ((item.roles || []).some(role => role === 'director' || role === 'creator')) {
 		return true;
 	}
@@ -66,23 +54,36 @@ function isPrimaryWork(item: TPersonMovie | TPersonShow): boolean {
 	return !SECONDARY_CHARACTER_PATTERNS.some(pattern => pattern.test(character));
 }
 
-function getEmptyWorksText(
-	mediaLabel: 'фильмов' | 'сериалов',
-	isOnlyMine: boolean,
-	isPrimaryOnly: boolean,
-): string {
-	if (isOnlyMine && isPrimaryOnly) {
-		return `У вас пока нет отмеченных основных ${mediaLabel} с этим человеком.`;
-	}
-	if (isOnlyMine) {
-		return `У вас пока нет отмеченных ${mediaLabel} с этим человеком.`;
-	}
-	if (isPrimaryOnly) {
-		return `Основные работы в разделе ${mediaLabel} пока не найдены.`;
-	}
-	return `${mediaLabel === 'фильмов'
-		? 'Фильмы с этим человеком пока не найдены.'
-		: 'Сериалы с этим человеком пока не найдены.'}`;
+const TYPES = [
+	{key: 'all', label: 'Все'},
+	{key: 'movie', label: 'Фильмы'},
+	{key: 'show', label: 'Сериалы'},
+] as const;
+
+function withType(works: TWork[], type: 'movie' | 'show') {
+	return works.map(work => ({
+		...work,
+		type,
+		date: work.release_date?.split('.').reverse().join('') || '',
+	}));
+}
+
+function Biography({text}: {text: string}) {
+	const bem = useBem('person-page');
+	const [expanded, setExpanded] = useState(false);
+	const long = text.length > 360;
+	return (
+		<div className={bem.element('bio')}>
+			<h2>Биография</h2>
+			<p>{long && !expanded ? text.slice(0, 360).replace(/\s+\S*$/, '') + '…' : text}</p>
+			{long && (
+				<button type='button' aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
+					{expanded ? 'Свернуть' : 'Читать полностью'}
+					<LuChevronDown aria-hidden='true' />
+				</button>
+			)}
+		</div>
+	);
 }
 
 export function PersonPage() {
@@ -91,6 +92,8 @@ export function PersonPage() {
 	const user = useSelector(getUser);
 	const personId = useParams().personId;
 	const isAuthorized = Boolean(user?.id);
+	const [type, setType] = useState<typeof TYPES[number]['key']>('all');
+	const [failedPortrait, setFailedPortrait] = useState<string>();
 	const [isOnlyMine, setIsOnlyMine] = useState(false);
 	const [isPrimaryOnly, setIsPrimaryOnly] = useState(false);
 	const [isTracked, setIsTracked] = useState(false);
@@ -133,196 +136,137 @@ export function PersonPage() {
 		}
 	};
 
-	const alsoKnownAs = Array.isArray(person?.also_known_as) ? person.also_known_as : [];
-	const movies = Array.isArray(person?.movies) ? person.movies as TPersonMovie[] : [];
-	const shows = Array.isArray(person?.shows) ? person.shows as TPersonShow[] : [];
-	const visibleMovies = useMemo(
-		() => movies.filter(movie => (
-			(!isOnlyMine || Boolean(movie.user_status)) &&
-			(!isPrimaryOnly || isPrimaryWork(movie))
-		)),
-		[isOnlyMine, isPrimaryOnly, movies]
-	);
-	const visibleShows = useMemo(
-		() => shows.filter(show => (
-			(!isOnlyMine || Boolean(show.user_status)) &&
-			(!isPrimaryOnly || isPrimaryWork(show))
-		)),
-		[isOnlyMine, isPrimaryOnly, shows]
-	);
-	const infoRows = [
-		{label: 'Дата рождения', value: person?.birthday},
-		{label: 'Дата смерти', value: person?.deathday},
-		{label: 'Место рождения', value: person?.place_of_birth},
-		{label: 'Также известен как', value: alsoKnownAs.join(', ')},
-	].filter(item => Boolean(item.value));
+	const works = useMemo(() => [
+		...withType(person?.movies ?? [], 'movie'),
+		...withType(person?.shows ?? [], 'show'),
+	].sort((a, b) => b.date.localeCompare(a.date)), [person?.movies, person?.shows]);
+	const roles = [...new Set(works.flatMap(work => work.roles || []))];
+	const filtered = works.filter(work => (!isOnlyMine || work.user_status) && (!isPrimaryOnly || isPrimaryWork(work)));
+	const movieCount = filtered.filter(work => work.type === 'movie').length;
+	const counts = {all: filtered.length, movie: movieCount, show: filtered.length - movieCount};
+	const visible = type === 'all' ? filtered : filtered.filter(work => work.type === type);
 
 	if (!person) {
-		if (isLoading) {
-			return (
-				<Skeleton className={bem.block()} label='Загрузка страницы человека'>
-					<div className={bem.element('body')}>
-						<div className={bem.element('header')}>
-							<Block className={bem.element('poster')} />
-							<div className={bem.element('main')}>
-								<Block width='70%' height={32} />
-								<Lines count={5} />
-							</div>
-						</div>
-						<div className={bem.element('card')}>
-							<Block width={150} height={22} />
-							<Lines count={5} />
-						</div>
-						<div className={bem.element('credits-grid')}>
-							<Rows count={3} />
-							<Rows count={3} />
-						</div>
-					</div>
-				</Skeleton>
-			);
+		if (!isLoading) {
+			return <RequestState status='error' message='Не удалось загрузить страницу человека' onRetry={refetch} />;
 		}
-		return <RequestState status='error' message='Не удалось загрузить страницу человека' onRetry={refetch} />;
+		return (
+			<Skeleton className={bem.block()} label='Загрузка страницы человека'>
+				<div className={bem.element('header')}>
+					<Block className={bem.element('portrait')} ratio='2 / 3' />
+					<div className={bem.element('identity')}>
+						<Block width='70%' height={40} />
+						<Lines count={4} />
+					</div>
+				</div>
+				<Block height={36} width='45%' />
+				<div className={bem.element('grid')}>
+					{Array.from({length: 5}, (_, i) => <Block key={i} ratio='2 / 3' />)}
+				</div>
+			</Skeleton>
+		);
 	}
 
+	const aliases = (person.also_known_as || []).filter((name: string) => name !== person.name);
+	const dates = [person.birthday, person.deathday].filter(Boolean).join(' — ');
 	return (
-		<div className={bem.block()}>
-			<div
-				className={bem.element('background')}
-				style={{backgroundImage: person?.profile_path ? `url(${person.profile_path})` : 'none'}}
-			/>
-
-			<div className={bem.element('body')}>
-				<section className={bem.element('header')}>
-					<div className={bem.element('poster')}>
-						{person?.profile_path ? (
-							<img src={person.profile_path} alt={person.name} className={bem.element('poster-img')} />
-						) : (
-							<div className={bem.element('poster-placeholder')}>{person.name}</div>
+		<article className={bem.block()}>
+			<header className={bem.element('header')}>
+				<div className={bem.element('portrait')}>
+					{person.profile_path && person.profile_path !== failedPortrait ? (
+						<img src={person.profile_path} alt={person.name} onError={() => setFailedPortrait(person.profile_path)} />
+					) : <LuUserRound aria-hidden='true' />}
+				</div>
+				<div className={bem.element('identity')}>
+					<div>
+						{roles.length > 0 && (
+							<p className={bem.element('roles')}>{roles.map(role => ROLE_LABELS[role] || role).join(' · ')}</p>
 						)}
+						<h1>{person.name}</h1>
 					</div>
-
-					<div className={bem.element('main')}>
-						<div className={bem.element('title-row')}>
-							<h1 className={bem.element('title')}>{person.name}</h1>
-							{isAuthorized && (
-								<button
-									type='button'
-									className={bem.element('track-button', {active: isTracked})}
-									aria-pressed={isTracked}
-									disabled={isTrackUpdating}
-									onClick={toggleTracked}
-								>
-									{isTracked ? 'Не отслеживать' : 'Отслеживать'}
-								</button>
-							)}
-						</div>
-						<div className={bem.element('info-list')}>
-							{infoRows.map(item => (
-								<div key={item.label} className={bem.element('info-row')}>
-									<span className={bem.element('info-label')}>{item.label}</span>
-									<span className={bem.element('info-value')}>{item.value}</span>
-								</div>
-							))}
-						</div>
-					</div>
-				</section>
-
-				<section className={bem.element('card')}>
-					<h3 className={bem.element('card-title')}>Биография</h3>
-					<div className={bem.element('biography')}>
-						{person.biography || 'Биография пока отсутствует.'}
-					</div>
-				</section>
-
-				<section className={bem.element('filters')}>
 					{isAuthorized && (
 						<button
 							type='button'
-							className={bem.element('filter-button', {active: isOnlyMine})}
-							aria-pressed={isOnlyMine}
-							onClick={() => setIsOnlyMine(value => !value)}
+							className={bem.element('track')}
+							aria-pressed={isTracked}
+							disabled={isTrackUpdating}
+							onClick={toggleTracked}
 						>
-							Только моё
+							{isTracked ? <LuCheck aria-hidden='true' /> : <LuPlus aria-hidden='true' />}
+							{isTracked ? 'Отслеживаю' : 'Отслеживать'}
 						</button>
 					)}
-					<button
-						type='button'
-						className={bem.element('filter-button', {active: isPrimaryOnly})}
-						aria-pressed={isPrimaryOnly}
-						onClick={() => setIsPrimaryOnly(value => !value)}
-					>
-						Основные работы
-					</button>
-				</section>
-
-				<div className={bem.element('credits-grid')}>
-					<section className={bem.element('card')}>
-						<h3 className={bem.element('card-title')}>Фильмы</h3>
-						<div className={bem.element('movies')}>
-							{visibleMovies.length > 0 ? (
-								visibleMovies.map(movie => (
-									<TmdbMediaCard
-										key={movie.id}
-										itemType='movie'
-										className={bem.element('movie-card')}
-										item={{
-											id: movie.id,
-											name: movie.name,
-											original_name: movie.original_name,
-											poster_path: movie.poster_path,
-											release_date: movie.release_date,
-											vote_average: movie.score !== null ? movie.score / 10 : undefined,
-											user_score: movie.user_score,
-										}}
-										details={[
-											{label: 'Роль', value: (movie.roles || []).map(role => ROLE_LABELS[role] || role).join(', ')},
-											...(movie.character ? [{label: 'Персонаж', value: movie.character}] : []),
-										]}
-										statusBadge={getMediaStatusBadgeByLabel(movie.user_status) || undefined}
-									/>
-								))
-							) : (
-								<div className={bem.element('empty')}>
-									{getEmptyWorksText('фильмов', isOnlyMine, isPrimaryOnly)}
-								</div>
-							)}
-						</div>
-					</section>
-
-					<section className={bem.element('card')}>
-						<h3 className={bem.element('card-title')}>Сериалы</h3>
-						<div className={bem.element('movies')}>
-							{visibleShows.length > 0 ? (
-								visibleShows.map(show => (
-									<TmdbMediaCard
-										key={show.id}
-										itemType='show'
-										className={bem.element('movie-card')}
-										item={{
-											id: show.id,
-											name: show.name,
-											original_name: show.original_name,
-											poster_path: show.poster_path,
-											release_date: show.release_date,
-											vote_average: show.score !== null ? show.score / 10 : undefined,
-											user_score: show.user_score,
-										}}
-										details={[
-											{label: 'Роль', value: (show.roles || []).map(role => ROLE_LABELS[role] || role).join(', ')},
-											...(show.character ? [{label: 'Персонаж', value: show.character}] : []),
-										]}
-										statusBadge={getMediaStatusBadgeByLabel(show.user_status) || undefined}
-									/>
-								))
-							) : (
-								<div className={bem.element('empty')}>
-									{getEmptyWorksText('сериалов', isOnlyMine, isPrimaryOnly)}
-								</div>
-							)}
-						</div>
-					</section>
 				</div>
-			</div>
-		</div>
+				<div className={bem.element('about')}>
+					{(dates || person.place_of_birth) && (
+						<div className={bem.element('facts')}>
+							{dates && (
+								<span><LuCalendarDays aria-hidden='true' />{!person.birthday && 'Дата смерти '}{dates}</span>
+							)}
+							{person.place_of_birth && <span><LuMapPin aria-hidden='true' />{person.place_of_birth}</span>}
+						</div>
+					)}
+					{person.biography && <Biography key={person.id} text={person.biography} />}
+					{aliases.length > 0 && (
+						<details key={person.id}>
+							<summary>Другие имена ({aliases.length})</summary>
+							<p>{aliases.join(' · ')}</p>
+						</details>
+					)}
+				</div>
+			</header>
+
+			<section className={bem.element('filmography')}>
+				<h2>Фильмография</h2>
+				<div className={bem.element('toolbar')}>
+					<div className={bem.element('types')} role='group' aria-label='Тип работы'>
+						{TYPES.map(option => (
+							<button
+								type='button'
+								key={option.key}
+								aria-pressed={type === option.key}
+								onClick={() => setType(option.key)}
+							>
+								{option.label} <span>{counts[option.key]}</span>
+							</button>
+						))}
+					</div>
+					<div className={bem.element('filters')}>
+						{isAuthorized && (
+							<label><input type='checkbox' checked={isOnlyMine} onChange={() => setIsOnlyMine(!isOnlyMine)} />Только моё</label>
+						)}
+						<label>
+							<input type='checkbox' checked={isPrimaryOnly} onChange={() => setIsPrimaryOnly(!isPrimaryOnly)} />
+							Основные работы
+						</label>
+					</div>
+				</div>
+				{visible.length ? (
+					<ul className={bem.element('grid')}>
+						{visible.map(work => {
+							const role = work.roles.map(key => ROLE_LABELS[key] || key).join(', ');
+							const kind = work.type === 'movie' ? 'Фильм' : 'Сериал';
+							return (
+								<MediaTile
+									key={work.type + work.id}
+									to={`/${work.type}/${work.id}`}
+									title={work.name || work.original_name}
+									poster={work.poster_path}
+									score={work.score ? '★ ' + (work.score / 10).toFixed(1) : undefined}
+									status={work.user_status || undefined}
+									detail={work.user_score ? 'Моя оценка ' + work.user_score : undefined}
+									comment={[
+										[kind, work.release_date].filter(Boolean).join(' · '),
+										[role, work.character].filter(Boolean).join(' — '),
+									].join('\n')}
+								/>
+							);
+						})}
+					</ul>
+				) : (
+					<RequestState status='empty' message={works.length ? 'По выбранным фильтрам работ нет' : 'Фильмография пока пуста'} />
+				)}
+			</section>
+		</article>
 	);
 }
