@@ -2,7 +2,7 @@ import {useCallback, useEffect, useLayoutEffect, useRef} from 'react';
 
 import {useBem} from 'application/hooks';
 
-import RandomizerModeSwitcher from './RandomizerModeSwitcher';
+import {LuDices, LuFilm, LuGamepad2, LuSearchX, LuSparkles, LuTvMinimal} from 'react-icons/lu';
 import {TRandomDraw, TRandomizerMode} from './randomizer';
 import RandomCard from './views/RandomCard';
 import RandomizerAnimation from './views/RandomizerAnimation/RandomizerAnimation';
@@ -10,11 +10,10 @@ import RandomizerAnimation from './views/RandomizerAnimation/RandomizerAnimation
 interface IRandomizerResultProps {
     draw: TRandomDraw,
     mode: TRandomizerMode,
-    onModeChange: (mode: TRandomizerMode) => void,
     onSpinComplete: () => void,
 }
 
-export default function RandomizerResult({draw, mode, onModeChange, onSpinComplete}: IRandomizerResultProps) {
+export default function RandomizerResult({draw, mode, onSpinComplete}: IRandomizerResultProps) {
     const bem = useBem('RandomPage');
     const result = useRef<HTMLDivElement>(null);
     const card = useRef<HTMLDivElement>(null);
@@ -103,17 +102,26 @@ export default function RandomizerResult({draw, mode, onModeChange, onSpinComple
                         />
                     </div>
                 )}
-                {draw.phase === 'loading' && <p className={bem.element('result-placeholder')}>Собираем список…</p>}
-                {(draw.phase === 'empty' || draw.phase === 'error') && (
-                    <p className={bem.element('result-placeholder')}>{draw.message}</p>
+                {(draw.phase === 'idle' || draw.phase === 'loading') && (
+                    <div className={bem.element('placeholder')}>
+                        <div className={bem.element('art')} aria-hidden>
+                            <span><LuGamepad2 /></span>
+                            <span><LuTvMinimal /></span>
+                            <span><LuFilm /></span>
+                            <LuSparkles />
+                        </div>
+                        <h2>{isBusy ? 'Ищем варианты…' : 'Что на сегодня?'}</h2>
+                        {!isBusy && <p>Здесь появится игра, фильм или сериал.</p>}
+                    </div>
                 )}
-                {draw.phase === 'idle' && <p className={bem.element('result-placeholder')}>Здесь появится результат.</p>}
+                {(draw.phase === 'empty' || draw.phase === 'error') && (
+                    <div className={bem.element('placeholder')}>
+                        {draw.phase === 'empty' ? <LuSearchX aria-hidden /> : <LuDices aria-hidden />}
+                        <h2>{draw.phase === 'empty' ? 'Ничего не нашлось' : 'Не удалось выбрать'}</h2>
+                        <p>{draw.message}</p>
+                    </div>
+                )}
             </section>
-            <RandomizerModeSwitcher
-                mode={mode}
-                onChange={onModeChange}
-                disabled={isBusy}
-            />
         </div>
     );
 }

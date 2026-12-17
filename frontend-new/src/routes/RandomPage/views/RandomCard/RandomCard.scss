@@ -1,80 +1,54 @@
 @use "style/colors";
-@use "style/mixins";
-@use "style/project-fonts" as fonts;
-@use "style/breakpoints";
 
 .RandomCard {
-  display: grid;
-  gap: 1.5rem;
-  align-items: center;
-  width: 100%;
-  max-width: 100%;
-  min-width: 0;
-  box-sizing: border-box;
+    display: grid;
+    justify-items: center;
+    gap: 18px;
+    padding: 24px;
+    text-align: center;
+    position: relative;
 
-  &__poster {
-    width: 160px;
-    height: 240px;
-    object-fit: cover;
-    border-radius: 16px;
-    box-shadow: 0 18px 40px colors.alpha(colors.$shadow, 0.45);
-
-    @media(max-width: breakpoints.$tablet-width) {
-      width: 140px;
-      height: 210px;
+    &__fallback {
+        font-size: 3rem;
+        color: colors.$accentText;
     }
 
-    @media(max-width: 480px) {
-      width: 110px;
-      height: 165px;
-      border-radius: 12px;
-    }
-  }
-
-  &_has-poster {
-    grid-template-columns: 160px minmax(0, 1fr);
-
-    @media(max-width: breakpoints.$tablet-width) {
-      grid-template-columns: 140px minmax(0, 1fr);
+    &__poster {
+        width: min(52%, 190px);
+        aspect-ratio: 2 / 3;
+        object-fit: cover;
+        border-radius: 12px;
+        box-shadow: 0 14px 28px colors.alpha(colors.$shadow, 0.38);
     }
 
-    @media(max-width: 480px) {
-      grid-template-columns: 110px minmax(0, 1fr);
-      gap: 0.9rem;
+    &__content {
+        display: grid;
+        min-width: 0;
+        justify-items: center;
+        gap: 6px;
     }
 
-    @media(max-width: 420px) {
-      grid-template-columns: 1fr;
-      justify-items: center;
-      text-align: center;
-      gap: 0.75rem;
+    &__category {
+        color: colors.$newText2;
+        font-size: 0.875rem;
     }
-  }
 
-  &__title {
-    @include fonts.headline5;
-    color: colors.$newText3;
-    display: inline-flex;
-    line-height: 1.2;
-    min-width: 0;
-    max-width: 100%;
-    white-space: normal;
-    overflow-wrap: anywhere;
+    &__title {
+        max-width: 30ch;
+        font-weight: 700;
+        font-size: clamp(1.125rem, 2.25cqw, 1.5rem);
+        line-height: 1.25;
+        overflow-wrap: anywhere;
+        text-wrap: balance;
 
-    @media(max-width: 480px) {
-      font-size: 1.1rem;
+        svg { color: colors.$accentText; vertical-align: middle; font-size: 0.9em; }
     }
-  }
 
-  &__content {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 8px 10px;
-    min-width: 0;
-
-    @media(max-width: 420px) {
-      justify-content: center;
+    a::after {
+        content: '';
+        position: absolute;
+        inset: 0;
     }
-  }
+
+    &:hover a { color: colors.$accentText; }
 }

@@ -31,7 +31,7 @@ export interface IRandomizerValues {
     showGenreIds: number[],
     movieGenreIds: number[],
     endedOnly: boolean,
-    allFromDb: boolean,
+    source: 'plans' | 'shared' | 'catalog',
     skipAnimation: boolean,
     otherUserId: number | null,
 }

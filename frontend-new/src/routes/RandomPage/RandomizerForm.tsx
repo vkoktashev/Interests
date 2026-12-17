@@ -1,20 +1,30 @@
 import {useCallback, useEffect} from 'react';
-import {useForm, useWatch} from 'react-hook-form';
+import {useController, useForm, useWatch} from 'react-hook-form';
+import {LuCheck, LuFilm, LuGamepad2, LuShuffle, LuTvMinimal} from 'react-icons/lu';
 
-import {useBem} from 'application/hooks';
+import {useBem, useDispatch} from 'application/hooks';
+import LoginForm from 'modals/LoginForm';
+import {openModal} from 'reducers/dialogs';
+import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from 'ui/Select/Select';
 import {Button, CheckboxField, DropDownField, Form} from 'ui/form';
 import {useLazyRandomPartnersQuery, useRandomGenresQuery} from './randomizerApi';
+import RandomizerModeSwitcher from './RandomizerModeSwitcher';
+import {IRandomizerValues, RANDOM_CATEGORIES, TRandomizerMode} from './randomizer';
 
-import {IRandomizerValues, RANDOM_CATEGORIES} from './randomizer';
+const icons = {games: LuGamepad2, shows: LuTvMinimal, movies: LuFilm};
 
 interface IRandomizerFormProps {
     userId?: number,
     isBusy: boolean,
+    hasResult: boolean,
+    mode: TRandomizerMode,
+    onModeChange: (mode: TRandomizerMode) => void,
     onSubmit: (values: IRandomizerValues) => Promise<void>,
 }
 
-export default function RandomizerForm({userId, isBusy, onSubmit}: IRandomizerFormProps) {
+export default function RandomizerForm({userId, isBusy, hasResult, mode, onModeChange, onSubmit}: IRandomizerFormProps) {
     const bem = useBem('RandomPage');
+    const dispatch = useDispatch();
     const form = useForm<IRandomizerValues>({
         defaultValues: {
             games: false,
@@ -24,117 +34,130 @@ export default function RandomizerForm({userId, isBusy, onSubmit}: IRandomizerFo
             showGenreIds: [],
             movieGenreIds: [],
             endedOnly: false,
-            allFromDb: false,
+            source: 'plans',
             skipAnimation: false,
             otherUserId: null,
         },
     });
-    const {control, resetField} = form;
+    const {control, register, setValue} = form;
+    const {field: source} = useController({control, name: 'source'});
     const values = useWatch({control});
-    const selectedCategories = RANDOM_CATEGORIES.filter(category => values[category.id]);
+    useEffect(() => {
+        setValue('otherUserId', null);
+    }, [userId, setValue]);
+    const selected = RANDOM_CATEGORIES.filter(category => values[category.id]);
     const {currentData: genres, isError, isFetching, refetch} = useRandomGenresQuery();
     const [getPartners] = useLazyRandomPartnersQuery();
     const loadPartners = useCallback((query: string) => getPartners(query, true).unwrap(), [getPartners]);
-
-    useEffect(() => {
-        resetField('otherUserId');
-    }, [resetField, userId]);
+    const needsPartner = source.value === 'shared' && !values.otherUserId;
 
     return (
         <Form methods={form} onSubmit={onSubmit} className={bem.element('form')}>
-            <header>
-                <h1 className={bem.element('header')}>Рандомайзер</h1>
-                <p className={bem.element('subtitle')}>Выберите, во что сыграть или что посмотреть.</p>
-            </header>
-            <div className={bem.element('panel')}>
-                <fieldset className={bem.element('group')} disabled={isBusy}>
-                    <legend className={bem.element('label')}>Категории</legend>
-                    <div className={bem.element('checkbox-grid')}>
-                        {RANDOM_CATEGORIES.map(category => (
-                            <CheckboxField
-                                key={category.id}
-                                name={category.id}
-                                label={category.label}
-                                className={bem.element('checkbox', {category: true})}
-                                disabled={isBusy}
-                            />
-                        ))}
-                    </div>
-                </fieldset>
-                {selectedCategories.length > 0 && (
-                    <fieldset className={bem.element('group')} disabled={isBusy}>
-                        <legend className={bem.element('label')}>Жанры</legend>
-                        {genres ? (
-                            <>
-                                {selectedCategories.map(category => (
-                                    <DropDownField
-                                        key={category.id}
-                                        name={category.genreField}
-                                        label={category.genreLabel}
-                                        items={genres[category.id]}
-                                        placeholder={genres[category.id].length ? 'Все жанры' : 'Жанров пока нет'}
-                                        searchPlaceholder='Найти жанр'
-                                        fieldLayoutClassName={bem.element('select-field')}
-                                        maxHeight={280}
-                                        disabled={isBusy || !genres[category.id].length}
-                                        multiple
-                                        searchable
-                                        showReset
-                                    />
-                                ))}
-                                <p className={bem.element('hint')}>
-                                    Достаточно совпадения с одним выбранным жанром. Пустое поле оставляет все жанры этой категории.
-                                </p>
-                            </>
-                        ) : !isFetching && (isError || genres === null) ? (
-                            <div className={bem.element('genre-status')}>
-                                <span className={bem.element('hint')} role='status'>Не удалось загрузить жанры.</span>
-                                <Button type='button' color='secondary' size='sm' onClick={() => void refetch()}>Повторить</Button>
-                            </div>
-                        ) : <p className={bem.element('hint')} role='status'>Загрузка жанров…</p>}
-                    </fieldset>
+            <fieldset className={bem.element('group')} disabled={isBusy}>
+                <legend>Что выбрать?</legend>
+                <div className={bem.element('categories')}>
+                    {RANDOM_CATEGORIES.map(({id, label}) => {
+                        const Icon = icons[id];
+                        return (
+                            <label key={id} className={bem.element('category')}>
+                                <input type='checkbox' {...register(id)} />
+                                <Icon aria-hidden />
+                                {label}
+                                {values[id] && <LuCheck className={bem.element('check')} aria-hidden />}
+                            </label>
+                        );
+                    })}
+                </div>
+                {values.shows && (
+                    <CheckboxField name='endedOnly' label='Только завершённые сериалы' disabled={isBusy} />
                 )}
-                <fieldset className={bem.element('group')} disabled={isBusy}>
-                    <legend className={bem.element('label')}>Источник</legend>
-                    <DropDownField
-                        key={userId ?? 'guest'}
-                        name='otherUserId'
-                        label='Второй пользователь'
-                        placeholder='Выберите из подписок'
-                        searchPlaceholder='Найти в подписках'
-                        loadOptions={loadPartners}
-                        disabled={!userId || isBusy}
-                        showReset
-                        maxHeight={260}
-                        fieldLayoutClassName={bem.element('select-field')}
-                    />
-                    {values.otherUserId ? (
-                        <p className={bem.element('hint')}>Выберем из тайтлов, которые вы оба добавили в планы.</p>
-                    ) : (
-                        <CheckboxField
-                            name='allFromDb'
-                            label='Искать по всей базе (неигранные и непросмотренные)'
-                            disabled={isBusy}
+            </fieldset>
+
+            <div className={bem.element('group')}>
+                <span>Источник</span>
+                <Select
+                    value={source.value}
+                    disabled={isBusy}
+                    onValueChange={value => {
+                        source.onChange(value);
+                        setValue('otherUserId', null);
+                    }}
+                >
+                    <SelectTrigger aria-label='Источник'><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value='plans'>Мои планы</SelectItem>
+                        <SelectItem value='shared'>Общие планы</SelectItem>
+                        <SelectItem value='catalog'>Вся база Interests</SelectItem>
+                    </SelectContent>
+                </Select>
+                {source.value === 'shared' && (
+                    <>
+                        <DropDownField
+                            key={userId ?? 'guest'}
+                            name='otherUserId'
+                            placeholder='Выберите из подписок'
+                            searchPlaceholder='Найти в подписках'
+                            loadOptions={loadPartners}
+                            disabled={!userId || isBusy}
+                            showReset
+                            maxHeight={260}
+                            label='С кем выбираем'
                         />
-                    )}
-                </fieldset>
-                <fieldset className={bem.element('group')} disabled={isBusy}>
-                    <legend className={bem.element('label')}>Параметры</legend>
-                    {values.shows && (
-                        <CheckboxField name='endedOnly' label='Только завершённые сериалы' disabled={isBusy} />
-                    )}
-                    <CheckboxField name='skipAnimation' label='Пропустить анимацию' disabled={isBusy} />
-                </fieldset>
-                <Button
-                    type='submit'
-                    label={isBusy ? 'Крутим…' : 'Крутануть'}
-                    disabled={isBusy || !userId || !selectedCategories.length}
-                    className={bem.element('spin')}
-                />
-                {!userId && (
-                    <p className={bem.element('hint')}>Войдите, чтобы получить персональный результат.</p>
+                        <p className={bem.element('hint')}>Только то, что вы оба добавили в планы.</p>
+                    </>
                 )}
+                {source.value === 'catalog' && <p className={bem.element('hint')}>Только то, что вы ещё не смотрели или не проходили.</p>}
             </div>
+
+            {selected.length > 0 && (
+                <fieldset className={bem.element('group')} disabled={isBusy}>
+                    {genres ? (
+                        <>
+                            {selected.map(category => (
+                                <DropDownField
+                                    key={category.id}
+                                    name={category.genreField}
+                                    label={category.genreLabel}
+                                    items={genres[category.id]}
+                                    placeholder={genres[category.id].length ? 'Все жанры' : 'Жанров пока нет'}
+                                    searchPlaceholder='Найти жанр'
+                                    maxHeight={260}
+                                    disabled={isBusy || !genres[category.id].length}
+                                    multiple
+                                    searchable
+                                    showReset
+                                />
+                            ))}
+                            {selected.some(({genreField}) => values[genreField]?.length > 1) && (
+                                <p className={bem.element('hint')}>Достаточно совпадения хотя бы с одним жанром.</p>
+                            )}
+                        </>
+                    ) : !isFetching && (isError || genres === null) ? (
+                        <>
+                            <p className={bem.element('hint')} role='status'>Не удалось загрузить жанры.</p>
+                            <Button type='button' color='secondary' onClick={() => void refetch()}>Повторить</Button>
+                        </>
+                    ) : <p className={bem.element('hint')} role='status'>Загрузка жанров…</p>}
+                </fieldset>
+            )}
+
+            <RandomizerModeSwitcher
+                mode={mode}
+                onChange={onModeChange}
+                disabled={isBusy}
+                skip={values.skipAnimation}
+                onSkipChange={skip => setValue('skipAnimation', skip)}
+            />
+            {userId ? (
+                <Button type='submit' disabled={isBusy || needsPartner || !selected.length} className={bem.element('spin')}>
+                    <LuShuffle aria-hidden />
+                    {isBusy ? 'Выбираем…' : hasResult ? 'Выбрать ещё раз' : 'Выбрать случайно'}
+                </Button>
+            ) : (
+                <Button type='button' className={bem.element('spin')} onClick={() => dispatch(openModal(LoginForm))}>
+                    Войти и выбрать
+                </Button>
+            )}
         </Form>
     );
 }

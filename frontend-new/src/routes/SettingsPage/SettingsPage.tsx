@@ -5,18 +5,21 @@ import {getApiErrorMessage} from 'application/api';
 import RequestState from 'ui/RequestState/RequestState';
 import SaveDock from '../../shared/SaveDock';
 import useUnsavedChanges from 'hooks/useUnsavedChanges';
-import React, {useState, useCallback, useEffect, useRef} from 'react';
+import {useState, useCallback, useEffect, useRef} from 'react';
 import {useForm, useWatch} from 'react-hook-form';
 import {useBem, useComponents, useDispatch, useSelector} from 'application/hooks';
 import {getUser} from 'reducers/auth';
 import {showNotification} from 'reducers/notifications';
 import {openModal} from 'reducers/dialogs';
 import "./settings-page.scss";
-import {Block, Lines, Skeleton} from 'ui/Skeleton/Skeleton';
-import {Button, CheckboxField, DropDownField, Form, RadioListField} from 'ui/form';
+import {Block, Skeleton} from 'ui/Skeleton/Skeleton';
+import {Button, Form} from 'ui/form';
 import GoogleSignInButton from '../../shared/auth/GoogleSignInButton';
 import LoginForm from '../../modals/LoginForm';
 import {savedNotification} from '../../shared/saveNotifications';
+import {LuBell, LuLink2, LuSlidersHorizontal, LuUserRound} from 'react-icons/lu';
+import {FaGoogle} from 'react-icons/fa';
+import {Choice, Section, Toggle} from './views/SettingsControls';
 import TelegramIntegration from './views/TelegramIntegration';
 
 const privacyItems = [
@@ -67,9 +70,9 @@ function SettingsPage({user}: {user: {id?: number, email?: string} | null}) {
 
 	const accountQuery: typeof skipToken | undefined = isAuthorized ? undefined : skipToken;
 	const {currentData: settings, isLoading, isError, refetch} = useSettingsQuery(accountQuery);
-	const {currentData: googleLinkStatus, refetch: fetchGoogleLinkStatus, isLoading: isGoogleLinkStatusLoading} =
+	const {currentData: googleLinkStatus, refetch: fetchGoogleLinkStatus, isError: googleError} =
 		useGoogleLinkStatusQuery(accountQuery);
-	const {currentData: telegramLinkStatus, refetch: fetchTelegramLinkStatus} = useTelegramLinkStatusQuery(accountQuery);
+	const {currentData: telegramLinkStatus, refetch: fetchTelegramLinkStatus, isError: telegramError} = useTelegramLinkStatusQuery(accountQuery);
 	const [updateSettings] = useUpdateSettingsMutation();
 	const [unlinkGoogle] = useUnlinkGoogleMutation();
 	const [isGoogleActionLoading, setGoogleActionLoading] = useState(false);
@@ -140,28 +143,16 @@ function SettingsPage({user}: {user: {id?: number, email?: string} | null}) {
 		}
 	}, [dispatch, fetchGoogleLinkStatus, unlinkGoogle]);
 
+	const onGoogleError = useCallback((message: string) => {
+		dispatch(showNotification(message, 'error'));
+	}, [dispatch]);
+
 	if (!isAuthorized) {
 		return (
-			<div className={bem.block()}>
-				<div className={bem.element('body')}>
-					<div className={bem.element('hero')}>
-						<div>
-							<h1 className={bem.element('header')}>
-								Настройки
-							</h1>
-							<p className={bem.element('subtitle')}>
-								Войдите в аккаунт, чтобы управлять уведомлениями, приватностью и связанными аккаунтами.
-							</p>
-						</div>
-					</div>
-					<div className={bem.element('actions')}>
-						<Button
-							className={bem.element('save-button')}
-							label={__('Войти')}
-							onClick={() => dispatch(openModal(LoginForm))}
-						/>
-					</div>
-				</div>
+			<div className={bem.block({guest: true})}>
+				<h1>Настройки</h1>
+				<p>Войдите, чтобы настроить профиль, уведомления и связанные аккаунты.</p>
+				<Button onClick={() => dispatch(openModal(LoginForm))}>Войти</Button>
 			</div>
 		);
 	}
@@ -170,230 +161,113 @@ function SettingsPage({user}: {user: {id?: number, email?: string} | null}) {
 	if (isLoading || !settings) {
 		return (
 			<Skeleton className={bem.block()} label='Загрузка настроек'>
-				<div className={bem.element('hero')}>
-					<div>
-						<Block width={195} height={36} />
-						<Lines count={1} />
-					</div>
-				</div>
-				<div className={bem.element('grid')}>
-					{[1, 2, 3, 4].map(key => (
-						<div key={key} className={bem.element('card')}>
-							<Block width='50%' height={22} />
-							<Lines />
-							<Block height={44} />
-							<Lines count={2} />
+				<div className={bem.element('header')}><Block width={180} height={34} /></div>
+				{[2, 3, 6, 2].map((rows, index) => (
+					<div key={index} className={bem.element('section')}>
+						<Block width={150} height={22} />
+						<div>
+							{Array.from({length: rows}, (_, i) => (
+								<div key={i} className={bem.element('row')}>
+									<Block width='48%' height={16} />
+									<Block width={index ? 40 : 120} height={24} />
+								</div>
+							))}
 						</div>
-					))}
-				</div>
+					</div>
+				))}
 			</Skeleton>
 		);
 	}
 
 	return (
 		<div className={bem.block()}>
-			<div className={bem.element('body')}>
-				<div className={bem.element('hero')}>
-					<div>
-						<h1 className={bem.element('header')}>
-							Настройки
-						</h1>
-						<p className={bem.element('subtitle')}>
-							Управляйте уведомлениями и приватностью профиля.
-						</p>
-					</div>
-				</div>
-
-				<Form
-					methods={form}
-					onSubmit={patchSettings}
-				>
-					<fieldset className={bem.element('fields')} disabled={isSaving}>
-						<div className={bem.element('grid')}>
-							<section className={bem.element('card')}>
-								<h3 className={bem.element('subheader')}>
-									Профиль
-								</h3>
-								<RadioListField
-									name='gender'
-									items={genderItems}
-									label={__('Пол')}
-									fieldLayoutClassName={bem.element('dropdown')}
-								/>
-								<DropDownField
-									name='privacy'
-									items={privacyItems}
-									label={__('Кто может видеть мой профиль')}
-									fieldLayoutClassName={bem.element('dropdown')}
-								/>
-								{
-									defaultValues?.privacy !== formValues?.privacy && formValues?.privacy === 'Никто' && (
-										<div className={bem.element('warning')}>
-											{__('Внимание! Полное закрытие профиля удалит вас из подписок других пользователей!')}
-										</div>
-									)
-								}
-							</section>
-							<section className={bem.element('card')}>
-								<h3 className={bem.element('subheader')}>
-									Уведомления о релизах
-								</h3>
-								{isTelegramAvailable && (
-									<>
-										<p className={bem.element('section-text')}>
-											Куда присылать
-										</p>
-										<div className={bem.element('option-list')}>
-											<CheckboxField
-												name="notify_by_email"
-												label={__('на почту')}
-											/>
-											<CheckboxField
-												name="notify_by_telegram"
-												label={__('в Telegram')}
-												disabled={!isTelegramLinked}
-											/>
-										</div>
-										{!isTelegramLinked && (
-											<p className={bem.element('hint')}>
-												Чтобы получать уведомления в Telegram, подключите его в разделе «Связанные аккаунты».
-											</p>
-										)}
-										{hasNoChannels && (
-											<div className={bem.element('warning')}>
-												Не выбран ни один канал, уведомления приходить не будут.
-											</div>
-										)}
-										<p className={bem.element('section-text', {spaced: true})}>
-											О чём уведомлять
-										</p>
-									</>
-								)}
-								<div className={bem.element('option-list')}>
-									<CheckboxField
-										name="receive_games_releases"
-										label={__('релиз новых игр')}
-									/>
-									<CheckboxField
-										name="receive_movies_releases"
-										label={__('релиз новых фильмов')}
-									/>
-									<CheckboxField
-										name="receive_movies_digital_releases"
-										label={__('цифровой релиз фильмов')}
-									/>
-									<CheckboxField
-										name="receive_episodes_releases"
-										label={__('релиз новых серий сериалов')}
-									/>
-									<CheckboxField
-										name="receive_people_releases"
-										label={__('релизы работ отслеживаемых людей')}
-									/>
-									<CheckboxField
-										name="receive_show_status_changes"
-										label={__('изменения статуса сериалов')}
-									/>
-								</div>
-							</section>
-							<section className={bem.element('card')}>
-								<h3 className={bem.element('subheader')}>
-									Изображения
-								</h3>
-								<div className={bem.element('option-list')}>
-									<CheckboxField
-										name="use_image_proxy"
-										label={__('Прокси для картинок с TMDB')}
-									/>
-								</div>
-							</section>
-							<section className={bem.element('card')}>
-								<h3 className={bem.element('subheader')}>
-									Лента
-								</h3>
-								<div className={bem.element('option-list')}>
-									<div
-										className={bem.element('tooltip-option')}
-										title='Показывает записи без обложек в более плотном виде. В ленте друзей автор указан прямо в строке записи.'
+			<header className={bem.element('header')}>
+				<h1>Настройки</h1>
+				{email && <span>{email}</span>}
+			</header>
+			<Form methods={form} onSubmit={patchSettings}>
+				<fieldset className={bem.element('fields')} disabled={isSaving}>
+					<Section icon={LuUserRound} title='Профиль'>
+						<Choice name='gender' label='Пол' items={genderItems} disabled={isSaving} />
+						<Choice name='privacy' label='Кто видит профиль' items={privacyItems} disabled={isSaving} />
+						{defaultValues?.privacy !== formValues.privacy && formValues.privacy === 'Никто' && (
+							<p className={bem.element('warning')} role='alert'>
+								После сохранения вы исчезнете из подписок других пользователей.
+							</p>
+						)}
+					</Section>
+					<Section icon={LuSlidersHorizontal} title='Отображение'>
+						<Toggle name='compact_feed' label='Компактная лента' hint='Скрыть обложки и показывать имя автора в строке записи.' />
+						<Toggle name='use_image_proxy' label='Загружать изображения TMDB через прокси' hint='Включите, если постеры и кадры не загружаются.' />
+						<Choice
+							name='steam_account_region'
+							label='Регион Steam'
+							hint='Показывать цены на игры для выбранного региона.'
+							items={steamRegionItems}
+							disabled={isSaving}
+						/>
+					</Section>
+					<Section icon={LuBell} title='Уведомления'>
+						{isTelegramAvailable && (
+							<>
+								<h3>Куда отправлять</h3>
+								<Toggle name='notify_by_email' label='Электронная почта' />
+								<Toggle name='notify_by_telegram' label='Telegram' disabled={!isTelegramLinked} />
+								{!isTelegramLinked && (
+									<button
+										type='button'
+										className={bem.element('jump')}
+										onClick={() => document.getElementById('settings-accounts')?.focus()}
 									>
-										<CheckboxField
-											name="compact_feed"
-											label={__('Компактный вид ленты')}
-										/>
-									</div>
-								</div>
-							</section>
-							<section className={bem.element('card')}>
-								<h3 className={bem.element('subheader')}>
-									Steam
-								</h3>
-								<p className={bem.element('section-text')}>
-									Регион нужен, чтобы показывать цену Steam для вашего аккаунта.
-								</p>
-								<DropDownField
-									name='steam_account_region'
-									items={steamRegionItems}
-									label={__('Регион Steam аккаунта')}
-									fieldLayoutClassName={bem.element('dropdown')}
-								/>
-							</section>
-							<section className={bem.element('card')}>
-								<h3 className={bem.element('subheader')}>
-									Связанные аккаунты
-								</h3>
-								<div className={bem.element('integration-card', {linked: !!googleLinkStatus?.is_linked})}>
-									<div className={bem.element('integration-header')}>
-										<div>
-											<div className={bem.element('integration-title')}>Google</div>
-											<div className={bem.element('integration-subtitle')}>
-												{googleLinkStatus?.is_linked
-													? `Привязан: ${googleLinkStatus?.google_email || 'Google аккаунт'}`
-													: 'Подключите Google, чтобы входить в аккаунт без пароля'}
-											</div>
-										</div>
-										<div className={bem.element('integration-badge', {linked: !!googleLinkStatus?.is_linked})}>
-											{googleLinkStatus?.is_linked ? 'Подключен' : 'Не подключен'}
-										</div>
-									</div>
-
-									{!googleLinkStatus?.is_linked && (
-										<GoogleSignInButton
-											className={bem.element('google-link')}
-											disabled={isGoogleActionLoading || isGoogleLinkStatusLoading}
-											onCredential={onGoogleLink}
-											onError={(message) => dispatch(showNotification(message, 'error'))}
-										/>
-									)}
-
-									{googleLinkStatus?.is_linked && (
-										<div className={bem.element('integration-actions')}>
-											<Button
-												type='button'
-												outline
-												color='danger'
-												className={bem.element('unlink-button')}
-												disabled={isGoogleActionLoading}
-												label={isGoogleActionLoading ? 'Отвязка...' : 'Отвязать Google'}
-												onClick={onGoogleUnlink}
-											/>
-										</div>
-									)}
-								</div>
-								<TelegramIntegration
-									status={telegramLinkStatus}
-									onStatusRefresh={fetchTelegramLinkStatus}
-								/>
-							</section>
+										Подключить Telegram в связанных аккаунтах
+									</button>
+								)}
+								{hasNoChannels && (
+									<p className={bem.element('warning')} role='status'>
+										Выберите хотя бы один канал, чтобы получать уведомления.
+									</p>
+								)}
+							</>
+						)}
+						<h3>О чём сообщать</h3>
+						<Toggle name='receive_games_releases' label='Выход игр' />
+						<Toggle name='receive_movies_releases' label='Премьеры фильмов' />
+						<Toggle name='receive_movies_digital_releases' label='Цифровые релизы фильмов' />
+						<Toggle name='receive_episodes_releases' label='Новые серии' />
+						<Toggle name='receive_show_status_changes' label='Изменения статуса сериалов' />
+						<Toggle name='receive_people_releases' label='Новые работы людей, за которыми вы следите' />
+					</Section>
+				</fieldset>
+			</Form>
+			<fieldset id='settings-accounts' className={bem.element('accounts')} tabIndex={-1} disabled={isSaving}>
+				<Section icon={LuLink2} title='Связанные аккаунты'>
+					{googleError && !googleLinkStatus ? (
+						<Button onClick={() => fetchGoogleLinkStatus()}>Повторить загрузку Google</Button>
+					) : !googleLinkStatus ? <Block height={56} /> : (
+						<div className={bem.element('integration')}>
+							<FaGoogle aria-hidden />
+							<div>
+								<strong>Google</strong>
+								<p>{googleLinkStatus.is_linked ? googleLinkStatus.google_email || 'Подключён' : 'Вход в Interests без пароля'}</p>
+							</div>
+							{googleLinkStatus.is_linked ? (
+								<Button type='button' outline color='danger' disabled={isGoogleActionLoading} onClick={onGoogleUnlink}>
+									{isGoogleActionLoading ? 'Отключаем…' : 'Отвязать Google'}
+								</Button>
+							) : (
+								<GoogleSignInButton disabled={isSaving || isGoogleActionLoading} onCredential={onGoogleLink} onError={onGoogleError} />
+							)}
 						</div>
-					</fieldset>
-				</Form>
-				<div className={bem.element('footer')}>
-					<p className={bem.element('email')}>
-						Ваша почта: {email}
-					</p>
-				</div>
-			</div>
+					)}
+					{telegramError && !telegramLinkStatus ? (
+						<Button onClick={() => fetchTelegramLinkStatus()}>Повторить загрузку Telegram</Button>
+					) : (
+						<TelegramIntegration status={telegramLinkStatus} onStatusRefresh={fetchTelegramLinkStatus} />
+					)}
+				</Section>
+			</fieldset>
 			<SaveDock
+				className={bem.element('save')}
 				visible={hasChanges || isSaving}
 				isSaving={isSaving}
 				error={saveError}

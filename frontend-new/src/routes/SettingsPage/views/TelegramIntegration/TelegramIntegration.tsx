@@ -1,7 +1,8 @@
 import {useUnlinkTelegramMutation} from 'api/settingsApi';
 import type {ITelegramLinkStatus} from 'api/settingsApi';
 import {getApiErrorMessage} from 'application/api';
-import React, {useCallback, useEffect, useState} from 'react';
+import {FaTelegramPlane} from 'react-icons/fa';
+import {useCallback, useEffect, useState} from 'react';
 import {useBem, useComponents, useDispatch} from 'application/hooks';
 import {showNotification} from 'reducers/notifications';
 import {Button} from 'ui/form';
@@ -89,34 +90,26 @@ function TelegramIntegration(props: ITelegramIntegrationProps) {
 		return null;
 	}
 
-	let subtitle = 'Подключите Telegram, чтобы получать уведомления о релизах в боте';
+	let subtitle = 'Уведомления о релизах в боте';
 	if (isLinked) {
-		subtitle = `Привязан: ${props.status.telegram_username ? `@${props.status.telegram_username}` : 'Telegram аккаунт'}`;
+		subtitle = props.status.telegram_username ? `@${props.status.telegram_username}` : 'Подключён';
 	} else if (pendingLink) {
 		subtitle = 'Откройте бота и нажмите «Запустить». Ссылка действует 10 минут.';
 	}
 
 	return (
-		<div className={bem.element('integration-card', {linked: isLinked})}>
-			<div className={bem.element('integration-header')}>
-				<div>
-					<div className={bem.element('integration-title')}>Telegram</div>
-					<div className={bem.element('integration-subtitle')}>
-						{subtitle}
-					</div>
-				</div>
-				<div className={bem.element('integration-badge', {linked: isLinked})}>
-					{isLinked ? 'Подключен' : 'Не подключен'}
-				</div>
+		<div className={bem.element('integration')}>
+			<FaTelegramPlane aria-hidden />
+			<div>
+				<strong>Telegram</strong>
+				<p>{subtitle}</p>
 			</div>
-
 			<div className={bem.element('integration-actions')}>
 				{isLinked && (
 					<Button
 						type='button'
 						outline
 						color='danger'
-						className={bem.element('unlink-button')}
 						disabled={isActionLoading}
 						label={isActionLoading ? 'Отвязка...' : 'Отвязать Telegram'}
 						onClick={onUnlink}
