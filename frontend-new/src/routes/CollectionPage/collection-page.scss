@@ -1,156 +1,168 @@
-@use "style/colors";
-@use "style/project-fonts" as fonts;
-@use "style/mixins";
-@use "style/breakpoints";
-@use "shared/MediaTile/tile-grid";
+@use 'style/colors';
+@use 'style/project-fonts' as fonts;
+@use 'style/mixins';
+@use 'shared/MediaTile/tile-grid';
 
 .collection-page {
     @include mixins.default-page;
     container-type: inline-size;
+    background: colors.$newBackground1;
+    min-width: 0;
 
     &__back {
-        @include fonts.body2;
+        @include fonts.subtitle2;
         display: inline-flex;
         align-items: center;
-        gap: 0.4rem;
-        min-height: 40px;
-        margin-bottom: 0.75rem;
-        padding: 0;
+        gap: 8px;
+        min-height: 42px;
+        margin-bottom: 8px;
         border: 0;
         background: transparent;
         color: colors.$newText2;
         cursor: pointer;
 
-        &:hover,
-        &:focus-visible {
-            color: colors.$newText3;
-        }
+        &:hover, &:focus-visible { color: colors.$accentText; }
     }
 
     &__header {
         display: flex;
-        align-items: flex-end;
-        justify-content: space-between;
-        gap: 1.5rem;
-        margin-bottom: 1.5rem;
-        padding-bottom: 1.25rem;
-        border-bottom: 1px solid colors.alpha(colors.$newBackground3, 0.55);
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 14px 24px;
+        margin-bottom: 20px;
+        padding: 18px 24px;
+        border: 1px solid colors.alpha(colors.$ink, 0.1);
+        border-radius: 14px;
+        background: colors.$newBackground2;
     }
 
     &__heading {
+        flex: 1 1 360px;
+        display: grid;
+        gap: 6px;
         min-width: 0;
-    }
-
-    &__description {
-        @include fonts.body1;
-        margin-bottom: 1.5rem;
-        color: colors.$newText2;
-        line-height: 1.6;
-        white-space: pre-wrap;
         overflow-wrap: anywhere;
     }
 
-    &__eyebrow {
-        @include fonts.subtitle2;
-        margin-bottom: 0.35rem;
-        color: colors.$newAccent2;
+    &__meta, &__author, &__meta span, &__actions, &__toolbar, &__section-title, &__group-title, &__search {
+        display: flex;
+        align-items: center;
+        gap: 10px;
     }
 
-    &__title {
-        @include fonts.headline5;
-        margin: 0;
-        overflow-wrap: anywhere;
-        color: colors.$newText3;
+    &__meta, &__actions, &__toolbar {
+        flex-wrap: wrap;
     }
 
     &__meta {
-        @include fonts.body2;
-        display: flex;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 0.45rem 0.8rem;
-        margin-top: 0.55rem;
-        color: colors.$newText2;
+        @include fonts.subtitle2;
+        gap: 8px 18px;
+        color: colors.$accentText;
+
+        span { gap: 6px; }
+        span:last-child { color: colors.$newText2; }
     }
 
     &__author {
-        display: inline-flex;
-        align-items: center;
-        color: colors.$newText3;
-        text-decoration: none;
+        min-width: 0;
 
-        &:hover {
-            color: colors.$newAccent2;
-        }
-
-        &_static:hover {
-            color: colors.$newText3;
+        img {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
         }
     }
 
-    &__author-avatar {
-        width: 24px;
-        height: 24px;
-        flex-shrink: 0;
-        margin-right: 0.4rem;
-        border-radius: 50%;
-        object-fit: cover;
+    &__title {
+        @include fonts.headline4;
+        font-size: clamp(1.5rem, 3.5cqi, 2.25rem);
+        font-weight: 800;
+        line-height: 1.1;
+        letter-spacing: -0.025em;
+        text-wrap: balance;
     }
 
-    &__header-actions,
-    &__settings-badges {
-        display: flex;
-        align-items: center;
-        gap: 0.75rem;
-        flex-shrink: 0;
+    &__summary {
+        @include fonts.subtitle1;
+        color: colors.$newText2;
     }
 
-    &__header-actions {
-        flex-direction: column;
-        align-items: flex-end;
-    }
-
-    &__owner-actions,
-    &__foreign-actions {
-        display: flex;
-        align-items: center;
-        gap: 0.75rem;
-    }
-
-    &__setting-badge {
-        @include fonts.body2;
-        flex-shrink: 0;
-        padding: 0.55rem 0.8rem;
-        border: 1px solid colors.alpha(colors.$newAccent2, 0.35);
-        border-radius: 999px;
-        background-color: colors.alpha(colors.$newAccent2, 0.12);
-        color: colors.$newText3;
+    &__description {
+        line-height: 1.6;
+        white-space: pre-wrap;
+        max-width: 70ch;
     }
 
     &__progress {
-        display: flex;
-        flex-direction: column;
-        gap: 0.3rem;
-        margin-bottom: 1.5rem;
+        flex-basis: 100%;
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        align-items: center;
+        gap: 8px 12px;
+        font-size: 0.9375rem;
+        font-variant-numeric: tabular-nums;
+
+        span:nth-child(2) { color: colors.$newText2; }
+        strong { color: colors.$accentText; }
+        &_complete strong { color: colors.$successText; }
     }
 
-    &__progress-value {
-        @include fonts.caption;
+    &__track {
+        grid-column: 1 / -1;
+        height: 7px;
+        border-radius: 8px;
+        background: colors.alpha(colors.$ink, 0.16);
+
+        div {
+            height: 100%;
+            border-radius: inherit;
+            background: colors.$newAccent2;
+        }
+    }
+
+    &__progress_complete &__track div { background: colors.$successText; }
+
+    &__toolbar {
+        justify-content: space-between;
+        margin-bottom: 16px;
+    }
+
+    &__section-title {
+        @include fonts.headline5;
+        font-weight: 700;
+    }
+
+    &__count {
+        @include fonts.subtitle2;
+        padding: 2px 9px;
+        border-radius: 12px;
+        color: colors.$accentText;
+        background: colors.alpha(colors.$newAccent2, 0.18);
+    }
+
+    &__search {
+        width: min(100%, 320px);
+        padding-inline: 12px;
+        border: 1px solid colors.alpha(colors.$ink, 0.16);
+        border-radius: 10px;
+        background: colors.$surfaceInput;
         color: colors.$newText2;
-        text-align: right;
-    }
 
-    &__progress-track {
-        height: 5px;
-        overflow: hidden;
-        border-radius: 999px;
-        background-color: colors.alpha(colors.$newBackground3, 0.6);
-    }
+        &:focus-within { border-color: colors.$accentText; }
 
-    &__progress-fill {
-        height: 100%;
-        border-radius: inherit;
-        background-color: colors.$newAccent2;
+        input {
+            flex: 1;
+            min-width: 0;
+            min-height: 42px;
+            padding: 0;
+            border: 0;
+            outline: none;
+            background: transparent;
+            color: colors.$newText3;
+            font: inherit;
+
+            &::placeholder { color: colors.$newText2; }
+        }
     }
 
     &__items {
@@ -159,71 +171,26 @@
     }
 
     &__groups {
-        display: flex;
-        flex-direction: column;
-        gap: 1.75rem;
-    }
-
-    &__group-header {
-        display: flex;
-        align-items: center;
-        gap: 0.6rem;
-        margin-bottom: 0.8rem;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 28px;
     }
 
     &__group-title {
         @include fonts.headline6;
-        margin: 0;
-        color: colors.$newText3;
+        margin-bottom: 12px;
     }
 
-    &__group-count {
-        @include fonts.caption;
-        min-width: 1.5rem;
-        padding: 0.25rem 0.45rem;
-        border-radius: 999px;
-        background-color: colors.alpha(colors.$newAccent2, 0.14);
-        color: colors.$newText2;
-        text-align: center;
-    }
-
-    &__state {
-        min-height: 180px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 1rem;
-        border: 1px dashed colors.alpha(colors.$newBackground3, 0.75);
-        border-radius: 0.8rem;
-        color: colors.$newText2;
-        text-align: center;
-    }
-
-    @media (max-width: breakpoints.$mobile-width) {
+    @container (max-width: 680px) {
         &__header {
-            align-items: stretch;
-            flex-direction: column;
-            gap: 1rem;
+            padding: 14px 16px;
+            gap: 12px;
+            margin-bottom: 16px;
         }
 
-        &__header-actions,
-        &__settings-badges {
-            align-items: stretch;
-            flex-direction: column;
-        }
-
-        &__owner-actions,
-        &__foreign-actions {
-            flex-direction: column;
-        }
-
-        &__owner-actions,
-        &__foreign-actions,
-        &__edit-button,
-        &__delete-button,
-        &__clone-button,
-        &__subscribe-button {
-            width: 100%;
-        }
+        &__actions { width: 100%; }
+        &__summary { font-size: 0.9375rem; }
+        &__actions > * { flex: 1 1 auto; }
+        &__search { width: 100%; }
     }
 }

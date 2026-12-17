@@ -1,4 +1,5 @@
 from rest_framework import serializers
+from rest_framework.exceptions import PermissionDenied
 
 from games.models import UserGame
 from movies.models import UserMovie
@@ -95,12 +96,23 @@ def get_user_media_progress(content, user):
 
 
 class CollectionSerializer(serializers.ModelSerializer):
+    is_system = serializers.BooleanField(write_only=True, required=False)
     author = serializers.SerializerMethodField()
     contains_item = serializers.SerializerMethodField()
     counts = serializers.SerializerMethodField()
     covers = serializers.SerializerMethodField()
     is_subscribed = serializers.SerializerMethodField()
     progress = serializers.SerializerMethodField()
+
+    def validate(self, attrs):
+        user = self.context['request'].user
+        if attrs.pop('is_system', False):
+            if not user.is_authenticated or not user.can_manage_system_collections:
+                raise PermissionDenied('Только администраторы могут создавать системные подборки.')
+            attrs['author'] = None
+        elif self.instance is None:
+            attrs['author'] = user
+        return attrs
 
     @staticmethod
     def get_author(collection):
@@ -119,7 +131,7 @@ class CollectionSerializer(serializers.ModelSerializer):
 
     def get_covers(self, collection):
         covers = []
-        for media_type, _, item in get_ordered_content(collection)[:3]:
+        for media_type, _, item in get_ordered_content(collection)[:5]:
             if media_type == 'game':
                 name = item.igdb_name
                 url = item.igdb_cover_url
@@ -165,6 +177,7 @@ class CollectionSerializer(serializers.ModelSerializer):
             'title',
             'description',
             'author',
+            'is_system',
             'display_mode',
             'privacy',
             'created_at',

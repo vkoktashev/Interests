@@ -18,10 +18,10 @@ class CollectionItemNotFoundError(Exception):
 
 
 @transaction.atomic
-def create_collection(serializer, author, requested_items):
+def create_collection(serializer, requested_items):
     resolved_items = _resolve_requested_content(requested_items)
     captions = [_validate_caption(item.get('caption', '')) for item in requested_items]
-    collection = serializer.save(author=author)
+    collection = serializer.save()
 
     relation_items = {'games': [], 'movies': [], 'shows': []}
     for _, _, relation_name, item in resolved_items:

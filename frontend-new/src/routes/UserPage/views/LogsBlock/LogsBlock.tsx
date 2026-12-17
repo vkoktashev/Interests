@@ -1,5 +1,5 @@
 import {ProfileTabSkeleton} from '../../ProfileSkeleton';
-import React, {useEffect, useMemo, useRef, useState} from 'react';
+import React, {useMemo, useRef, useState} from 'react';
 import {useForm, useWatch} from 'react-hook-form';
 import {getApiErrorStatus, isCancelledApiError} from 'application/api';
 import {useBem, useDispatch} from 'application/hooks';
@@ -29,10 +29,9 @@ const getLogKey = (logType: string, logId: number) => `${logType}_${logId}`;
 interface ILogsBlockProps {
 	userId: number,
 	showUsername?: boolean,
-	onLoad?: () => void,
 }
 
-function LogsBlock({userId, showUsername = false, onLoad}: ILogsBlockProps) {
+function LogsBlock({userId, showUsername = false}: ILogsBlockProps) {
 	const bem = useBem('LogsBlock');
 	const dispatch = useDispatch();
 	const form = useForm<ILogFilters>({
@@ -69,12 +68,6 @@ function LogsBlock({userId, showUsername = false, onLoad}: ILogsBlockProps) {
 		const hiddenCount = logs.log.length - log.length;
 		return hiddenCount ? {...logs, log, count: Math.max(0, logs.count - hiddenCount)} : logs;
 	}, [deletedLogKeys, logs]);
-
-	useEffect(() => {
-		if (visibleLogs && !error) {
-			onLoad?.();
-		}
-	}, [error, onLoad, visibleLogs]);
 
 	const onDeleteLog = async (logType: string, logId: number) => {
 		const key = getLogKey(logType, logId);

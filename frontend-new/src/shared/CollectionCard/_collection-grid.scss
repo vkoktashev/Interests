@@ -1,0 +1,6 @@
+@mixin grid {
+    display: grid;
+    gap: 1rem;
+    --collection-width: max(280px, (100% - 2rem) / 3);
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--collection-width)), 1fr));
+}

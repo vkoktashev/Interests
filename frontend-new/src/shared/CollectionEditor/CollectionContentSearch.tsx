@@ -3,17 +3,18 @@ import {useCollectionContentSearchQuery} from 'api/collectionsApi';
 import type {ICollectionSearchItem, ICollectionSearchResults} from 'api/collectionsApi';
 import useDebouncedValue from 'hooks/useDebouncedValue';
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
-import {FaSearch, FaTimes} from 'react-icons/fa';
+import {LuPlus, LuSearch, LuX} from 'react-icons/lu';
 import {MdLiveTv, MdLocalMovies, MdVideogameAsset} from 'react-icons/md';
 import {useBem} from 'application/hooks';
-import StatusBadge from '../../shared/StatusBadge';
-import {getGameReleaseStatusBadge} from '../../shared/mediaStatus';
+import StatusBadge from '../StatusBadge';
+import {getGameReleaseStatusBadge} from '../mediaStatus';
 
-import {ICollectionEditableItem} from '../../shared/CollectionItemsEditor';
+import type {ICollectionEditableItem} from '../CollectionItemsEditor';
 import './collection-content-search.scss';
 
 interface ICollectionContentSearchProps {
 	selectedItems: ICollectionEditableItem[];
+	disabled?: boolean;
 	onAdd: (item: ICollectionEditableItem) => void | Promise<void>;
 }
 
@@ -61,7 +62,7 @@ function CollectionContentSearch(props: ICollectionContentSearchProps) {
 	useEffect(() => setActiveIndex(-1), [normalizedQuery, results]);
 
 	const addItem = useCallback(async (item: ICollectionSearchItem) => {
-		if (addingItemKey) {
+		if (addingItemKey || props.disabled) {
 			return;
 		}
 
@@ -83,7 +84,7 @@ function CollectionContentSearch(props: ICollectionContentSearchProps) {
 		} finally {
 			setAddingItemKey('');
 		}
-	}, [addingItemKey, props.onAdd]);
+	}, [addingItemKey, props.disabled, props.onAdd]);
 
 	const onKeyDown = useCallback((event: React.KeyboardEvent<HTMLInputElement>) => {
 		if (event.key === 'ArrowDown' && selectableItems.length > 0) {
@@ -92,9 +93,11 @@ function CollectionContentSearch(props: ICollectionContentSearchProps) {
 		} else if (event.key === 'ArrowUp' && selectableItems.length > 0) {
 			event.preventDefault();
 			setActiveIndex(index => (index <= 0 ? selectableItems.length - 1 : index - 1));
-		} else if (event.key === 'Enter' && activeIndex >= 0 && selectableItems[activeIndex]) {
+		} else if (event.key === 'Enter') {
 			event.preventDefault();
-			void addItem(selectableItems[activeIndex]);
+			if (selectableItems[activeIndex]) {
+				void addItem(selectableItems[activeIndex]);
+			}
 		} else if (event.key === 'Escape') {
 			setFocused(false);
 			setActiveIndex(-1);
@@ -107,15 +110,19 @@ function CollectionContentSearch(props: ICollectionContentSearchProps) {
 	return (
 		<div className={bem.block()}>
 			<div className={bem.element('control')}>
-				<FaSearch className={bem.element('search-icon')} />
+				<LuSearch className={bem.element('search-icon')} />
 				<input
 					type='text'
+					disabled={props.disabled}
 					value={query}
-					placeholder='Найти игру, фильм или сериал'
+					placeholder='Игра, фильм или сериал'
 					aria-label='Поиск контента для подборки'
 					autoComplete='off'
 					className={bem.element('input')}
-					onChange={event => setQuery(event.target.value)}
+					onChange={event => {
+						setFocused(true);
+						setQuery(event.target.value);
+					}}
 					onKeyDown={onKeyDown}
 					onFocus={() => {
 						if (blurTimeoutRef.current) {
@@ -135,7 +142,7 @@ function CollectionContentSearch(props: ICollectionContentSearchProps) {
 						onMouseDown={event => event.preventDefault()}
 						onClick={() => setQuery('')}
 					>
-						<FaTimes />
+						<LuX />
 					</button>
 				)}
 			</div>
@@ -163,7 +170,7 @@ function CollectionContentSearch(props: ICollectionContentSearchProps) {
 										type='button'
 										key={`${item.type}-${item.object_id}`}
 										className={bem.element('result', {active: activeIndex === itemIndex})}
-										disabled={!!addingItemKey}
+										disabled={props.disabled || !!addingItemKey}
 										onMouseDown={event => event.preventDefault()}
 										onMouseEnter={() => setActiveIndex(itemIndex)}
 										onClick={() => void addItem(item)}
@@ -182,6 +189,7 @@ function CollectionContentSearch(props: ICollectionContentSearchProps) {
 											)}
 										</span>
 										<span className={bem.element('result-year')}>{item.release_year || ''}</span>
+										<LuPlus aria-hidden='true' />
 									</button>
 								);
 							})}

@@ -1,0 +1,214 @@
+@use 'style/colors';
+@use 'style/project-fonts' as fonts;
+@use 'style/mixins';
+
+.collection-editor {
+    @include mixins.default-page;
+    container-type: inline-size;
+    background: colors.$newBackground1;
+    min-width: 0;
+
+    h1 {
+        @include fonts.headline5;
+        font-size: clamp(1.45rem, 3cqi, 2rem);
+        font-weight: 800;
+        line-height: 1.2;
+    }
+
+    &__header, &__actions, h2 {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    &__header {
+        position: sticky;
+        top: 0;
+        z-index: 6;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        padding-block: 12px 16px;
+        background: colors.$newBackground1;
+    }
+
+    &__columns {
+        display: grid;
+        grid-template-columns: minmax(355px, 38%) minmax(0, 1fr);
+        align-items: start;
+        gap: 18px;
+    }
+
+    &__panel, &__state {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+        padding: clamp(14px, 2cqi, 24px);
+        border-radius: 16px;
+        background: colors.$newBackground2;
+        border: 1px solid colors.alpha(colors.$ink, 0.1);
+    }
+
+    @container (width > 790px) {
+        &__panel_settings {
+            --panel-top: var(--editor-header-height, 70px);
+            position: sticky;
+            top: var(--panel-top);
+            max-height: calc(100dvh - var(--navbar-height, 0px) - var(--panel-top) - 16px);
+            overflow-y: auto;
+            scrollbar-width: thin;
+
+            @media (max-height: 800px) {
+                gap: 10px;
+                padding: 14px;
+
+                .AppTextFieldView { --textarea-min-height: 80px; }
+                .FieldLayoutView__label, legend { margin-bottom: 4px; }
+            }
+        }
+    }
+
+    &__system {
+        padding-top: 16px;
+        border-top: 1px solid colors.alpha(colors.$ink, 0.12);
+
+        strong { @include fonts.subtitle2; }
+        p {
+            @include fonts.body2;
+            margin-top: 6px;
+            color: colors.$newText2;
+        }
+    }
+
+    &__state {
+        max-width: 540px;
+        margin: 8vh auto;
+        justify-items: center;
+        text-align: center;
+        padding-block: 32px;
+    }
+
+    h2 {
+        @include fonts.headline6;
+        font-weight: 700;
+    }
+
+    &__count {
+        @include fonts.subtitle2;
+        padding: 2px 9px;
+        border-radius: 12px;
+        color: colors.$accentText;
+        background: colors.alpha(colors.$newAccent2, 0.16);
+    }
+
+    .FieldLayoutView { margin: 0; }
+    .AppTextFieldView__textarea { font-family: inherit; }
+    input, textarea { scroll-margin-top: 120px; }
+    .AppInputFieldView__input-wrapper, .AppTextFieldView__textarea {
+        background: colors.$surfaceInput;
+        border-radius: 10px;
+    }
+
+    &__setting {
+        border: 0;
+        min-width: 0;
+
+        legend {
+            font-size: 0.875rem;
+            margin-bottom: 8px;
+        }
+    }
+
+    &__options {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        padding: 4px;
+        gap: 4px;
+        border-radius: 12px;
+        background: colors.$surfaceInput;
+    }
+
+    &__option {
+        position: relative;
+        display: grid;
+        cursor: pointer;
+
+        input {
+            position: absolute;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+
+        span {
+            @include fonts.subtitle2;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 6px;
+            padding: 6px;
+            min-height: 42px;
+            font-size: 0.875rem;
+            border-radius: 9px;
+            text-align: center;
+            color: colors.$newText2;
+        }
+
+        svg { flex: none; font-size: 1rem; }
+        &:hover span { color: colors.$newText3; }
+        input:checked + span {
+            background: colors.alpha(colors.$newAccent2, 0.21);
+            color: colors.$accentText;
+        }
+        input:focus-visible + span { outline: 2px solid colors.$accentText; }
+    }
+
+    &__empty, &__notice {
+        @include fonts.body2;
+        color: colors.$newText2;
+        line-height: 1.5;
+    }
+
+    &__notice { margin-top: -8px; }
+    &__empty {
+        display: grid;
+        justify-items: center;
+        gap: 6px;
+        padding: 44px 16px;
+        text-align: center;
+        border-radius: 12px;
+        border: 1px dashed colors.alpha(colors.$ink, 0.18);
+
+        svg {
+            width: 38px;
+            height: 38px;
+            color: colors.$accentText;
+            margin-bottom: 8px;
+        }
+
+        strong { color: colors.$newText3; font-size: 1rem; }
+    }
+
+    &__error {
+        flex-basis: 100%;
+        color: colors.$dangerText;
+        overflow-wrap: anywhere;
+    }
+
+    @container (max-width: 790px) {
+        &__columns { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+        &__panel { gap: 12px; }
+        &__empty { padding-block: 24px; }
+    }
+
+    @container (max-width: 590px) {
+        &__header { padding: 10px 4px; }
+        &__actions { width: 100%; }
+        &__actions > * { flex: 1 1 auto; }
+        &__option span { font-size: 0.8125rem; gap: 4px; }
+    }
+
+    @container (max-width: 340px) {
+        &__option svg { display: none; }
+    }
+}

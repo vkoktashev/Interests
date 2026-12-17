@@ -3,7 +3,7 @@ import type {ICollection} from 'shared/CollectionCard/CollectionCard';
 
 import type {IPersonalityScoreStat, IUserStats} from './views/StatisticsBlock/types';
 
-export type TProfileListTab = 'games' | 'movies' | 'shows' | 'people';
+export type TProfileListTab = 'games' | 'movies' | 'shows' | 'people' | 'friends';
 export type TPersonalityTopType = 'actors' | 'directors' | 'studios';
 
 export interface ILogReaction {
@@ -39,7 +39,7 @@ export interface IUserProfile {
     activity_count_30d?: number,
     collections_count?: number,
     last_activity?: string | null,
-    followed_users?: unknown[],
+    followed_users_count?: number,
 }
 
 export interface ILogFilters {
@@ -105,7 +105,7 @@ const profileApi = appApi.injectEndpoints({
             invalidatesTags: (_result, error, {userId, viewerId}) => error ? [] : [
                 {type: 'UserProfile', id: userId},
                 ...(viewerId ? [{type: 'UserProfile' as const, id: viewerId}, {type: 'UserFeed' as const, id: viewerId}] : []),
-                'FriendsFeed', 'RandomPartners',
+                {type: 'ProfileList', id: 'friends'}, 'FriendsFeed', 'RandomPartners',
             ],
         }),
         deleteProfileLog: build.mutation<unknown, {userId: number, logId: number, logType: string,}>({

@@ -84,6 +84,10 @@ class User(AbstractBaseUser, PermissionsMixin):
 
     objects = UserManager()
 
+    @property
+    def can_manage_system_collections(self):
+        return self.is_active and (self.is_staff or self.is_superuser)
+
     def __str__(self):
         return self.username
 

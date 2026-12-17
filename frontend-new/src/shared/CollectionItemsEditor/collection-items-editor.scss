@@ -31,7 +31,7 @@
         padding: 0.5rem 0.7rem 0.5rem 0.35rem;
         border: 1px solid colors.alpha(colors.$newBackground3, 0.65);
         border-radius: 0.7rem;
-        background-color: colors.$newBackground1;
+        background-color: colors.$surfaceInset;
 
         &_dragging {
             border-color: colors.alpha(colors.$newAccent2, 0.75);
@@ -44,6 +44,7 @@
         display: flex;
         align-items: center;
         justify-content: center;
+        font-size: 1.125rem;
         width: 42px;
         height: 42px;
         padding: 0;
@@ -73,8 +74,8 @@
 
         &:hover,
         &:focus-visible {
-            background-color: colors.alpha(colors.$newAccent1, 0.16);
-            color: colors.$newAccent1;
+            background-color: colors.alpha(colors.$dangerText, 0.12);
+            color: colors.$dangerText;
         }
 
         &:disabled {
@@ -85,7 +86,7 @@
 
     &__item-cover {
         width: 46px;
-        height: 54px;
+        height: 69px;
         overflow: hidden;
         border-radius: 0.45rem;
         background-color: colors.$newBackground3;
@@ -122,26 +123,25 @@
 
     &__item-type {
         @include fonts.caption;
-        color: colors.$newAccent2;
+        color: colors.$newText2;
     }
 
     &__item-name {
-        @include fonts.body1;
+        @include fonts.subtitle1;
+        font-weight: 700;
         overflow-wrap: anywhere;
         color: colors.$newText3;
     }
-}
 
-.collection-items-editor {
     &__caption-toggle {
-        @include fonts.caption;
+        @include fonts.body2;
         display: block;
         max-width: 100%;
         margin-top: 0.2rem;
         padding: 0.2rem 0;
         border: 0;
         background: transparent;
-        color: colors.$newText2;
+        color: colors.$accentText;
         text-align: left;
         white-space: nowrap;
         overflow: hidden;
@@ -191,5 +191,17 @@
         &::placeholder {
             color: colors.$newText2;
         }
+    }
+
+    @container (max-width: 500px) {
+        &__item {
+            grid-template-columns: 32px 38px minmax(0, 1fr) 36px;
+            gap: 6px;
+            padding: 8px 4px;
+        }
+        &__item-cover { width: 38px; height: 57px; }
+        &__drag-handle, &__remove-button { width: 100%; }
+        &__item-name { font-size: 0.9375rem; }
+        &__caption-toggle { font-size: 0.8125rem; }
     }
 }

@@ -1,3 +1,4 @@
+@use 'shared/CollectionCard/collection-grid';
 @use "style/breakpoints";
 @use "style/mixins";
 @use "../profile-toolbar";
@@ -33,9 +34,7 @@
     }
 
     &__grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-        gap: 1rem;
+        @include collection-grid.grid;
     }
 
     @media (max-width: breakpoints.$mobile-width) {
@@ -46,10 +45,6 @@
 
         &__create-button {
             margin-left: 0;
-        }
-
-        &__grid {
-            grid-template-columns: 1fr;
         }
     }
 }

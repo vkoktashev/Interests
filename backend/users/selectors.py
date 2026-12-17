@@ -57,13 +57,17 @@ def get_user_profile_payload(request, user):
         'shows_count': shows_count,
         'activity_count_30d': count_user_log_entries(user, now - timedelta(days=30), now),
         'collections_count': collections.order_by().values('pk').count(),
-        'followed_users': User.objects.filter(
-            id__in=UserFollow.objects.filter(user=user, is_following=True).values('followed_user')
-        ).values('id', 'username', 'gender'),
+        'followed_users_count': UserFollow.objects.filter(user=user, is_following=True).count(),
         'items_count': games_count + movies_count + shows_count,
     }
     payload.update(UserInfoSerializer(user).data)
     return payload
+
+
+def get_user_friends_list(user):
+    return User.objects.filter(
+        id__in=UserFollow.objects.filter(user=user, is_following=True).values('followed_user')
+    ).values('id', 'username', 'gender')
 
 
 def get_user_games_list(user):

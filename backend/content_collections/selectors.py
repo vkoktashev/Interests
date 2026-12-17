@@ -37,17 +37,23 @@ def get_collection_queryset(action, request_user, author=None, progress_user=Non
             .prefetch_related('games', 'movies', 'shows', 'item_orders')
         )
         if request_user.is_authenticated:
-            queryset = queryset.filter(
-                Q(privacy=Collection.PRIVACY_PUBLIC) | Q(author=request_user)
-            )
+            visible = Q(privacy=Collection.PRIVACY_PUBLIC) | Q(author=request_user)
+            if action == 'retrieve' and request_user.can_manage_system_collections:
+                visible |= Q(author__isnull=True)
+            queryset = queryset.filter(visible)
         else:
             queryset = queryset.filter(privacy=Collection.PRIVACY_PUBLIC)
         return _annotate_progress(queryset, progress_user) if progress_user else queryset
 
     if action in ('update', 'partial_update', 'destroy', 'add_item', 'remove_item', 'reorder'):
+        if not request_user.is_authenticated:
+            return Collection.objects.none()
+        editable = Q(author=request_user)
+        if action != 'destroy' and request_user.can_manage_system_collections:
+            editable |= Q(author__isnull=True)
         return (
             Collection.objects
-            .filter(author=request_user)
+            .filter(editable)
             .select_related('author')
             .prefetch_related('games', 'movies', 'shows', 'item_orders')
         )

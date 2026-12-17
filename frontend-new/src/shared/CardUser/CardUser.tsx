@@ -1,48 +1,38 @@
-import React from "react";
-import "./card-user.scss";
-import {Link} from 'ui/Link';
-import {ROUTE_USER} from 'routing/paths';
+import {useState} from 'react';
+import {LuChevronRight} from 'react-icons/lu';
+import {Link} from 'react-router';
+
 import {useBem} from 'application/hooks';
+import {getRouteHref} from 'routing/navigation';
+import {ROUTE_USER} from 'routing/paths';
+
 import {getDefaultAvatarUrl} from '../avatar';
 
-interface IUserCard {
-	id: number | string;
-	username?: string;
-	gender?: 'male' | 'female';
-	avatar?: string;
-	image?: string;
+import './card-user.scss';
+
+export interface IUserCard {
+	id: number | string,
+	username: string,
+	gender?: 'male' | 'female' | null,
+	avatar?: string,
+	image?: string,
 }
 
-interface ICardUserProps {
-	user: IUserCard;
-	className?: string;
-}
-
-function CardUser({ user, className }: ICardUserProps) {
+export default function CardUser({user}: {user: IUserCard}) {
 	const bem = useBem('card-user');
-	const username = user?.username || 'Пользователь';
-	const avatarUrl = user?.avatar || user?.image || getDefaultAvatarUrl(username || user?.id || 'user', user?.gender);
+	const [failedUrl, setFailedUrl] = useState<string>();
+	const username = user.username || 'Пользователь';
+	const avatar = user.avatar || user.image || getDefaultAvatarUrl(username, user.gender);
 
 	return (
-		<Link
-			toRoute={ROUTE_USER}
-			toRouteParams={{
-				userId: user.id,
-			}}
-			className={bem(bem.block(), className)}>
-			<img
-				className={bem.element('image')}
-				src={avatarUrl}
-				alt={username}
-				loading='lazy'
-			/>
-			<div className={bem.element('body')}>
-				<div className={bem.element('text')}>
-					{username}
-				</div>
-			</div>
+		<Link className={bem.block()} to={getRouteHref(ROUTE_USER, {userId: user.id})}>
+			<span className={bem.element('avatar')} aria-hidden='true'>
+				{failedUrl === avatar ? username.charAt(0).toUpperCase() : (
+					<img src={avatar} alt='' loading='lazy' onError={() => setFailedUrl(avatar)} />
+				)}
+			</span>
+			<span className={bem.element('name')}>{username}</span>
+			<LuChevronRight className={bem.element('arrow')} aria-hidden='true' />
 		</Link>
 	);
 }
-
-export default CardUser;

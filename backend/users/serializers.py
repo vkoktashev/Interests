@@ -166,7 +166,7 @@ class CurrentUserInfoSerializer(UserInfoSerializer):
         return sorted(user.get_all_permissions())
 
     class Meta(UserInfoSerializer.Meta):
-        fields = UserInfoSerializer.Meta.fields + ('email', 'permissions', 'is_staff')
+        fields = UserInfoSerializer.Meta.fields + ('email', 'permissions', 'is_staff', 'can_manage_system_collections')
 
 
 class MyTokenObtainPairSerializer(TokenObtainPairSerializer):
