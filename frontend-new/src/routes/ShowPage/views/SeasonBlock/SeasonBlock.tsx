@@ -6,7 +6,8 @@ import useSerialUpdates from 'hooks/useSerialUpdates';
 
 import DetailEpisodeRow from '../../../../shared/DetailEpisodeRow';
 import pluralizeRu from '../../../../shared/pluralizeRu';
-import Rating from '../../../../shared/Rating';
+import ResponsiveRating from '../../../../shared/Rating/ResponsiveRating';
+import formatDuration from '../../../../shared/formatDuration';
 
 import ShowReviewButton from '../../../../shared/ShowDetails/ShowReviewButton';
 import './season-block.scss';
@@ -20,6 +21,7 @@ import {saveFailedNotification, savedNotification} from '../../../../shared/save
 function SeasonBlock({
 	showID,
 	seasonNumber,
+	fallbackRuntime,
 	userWatchedShow,
 	className,
 	onSeasonLoad,
@@ -145,6 +147,11 @@ function SeasonBlock({
 		);
 	}
 
+	const estimated = showSeason.episodes.some(episode => !(episode.runtime > 0));
+	const seasonMinutes = estimated && !fallbackRuntime ? 0 : showSeason.episodes.reduce(
+		(sum, episode) => sum + (episode.runtime > 0 ? Number(episode.runtime) : fallbackRuntime), 0,
+	);
+
 	return (
 		<div key={showSeason?.id} className={bem(bem.block(), className)}>
 			<div className={bem.element('header')}>
@@ -167,13 +174,17 @@ function SeasonBlock({
 								</>
 							)
 							: <span>{totalEpisodesCount} {pluralizeRu(totalEpisodesCount, 'серия', 'серии', 'серий')}</span>}
+						{seasonMinutes > 0 && (
+							<span title='Продолжительность сезона'>{estimated && '≈ '}{formatDuration(seasonMinutes)}</span>
+						)}
 					</div>
 				</div>
 
 				<div hidden={!user}
 					className={bem.element('rate')}>
-					<Rating
-						initialRating={userRate}
+					<ResponsiveRating
+						label={`Оценить сезон · ${showSeason.name}`}
+						score={userRate}
 						readonly={disabled}
 						disabled={!userWatchedShow}
 						onChange={(score) => {
@@ -204,7 +215,7 @@ function SeasonBlock({
 					aria-label={`${expanded ? 'Свернуть' : 'Показать'} серии · ${showSeason?.name}`}
 					onClick={() => setExpanded(current => !current)}
 				>
-					{expanded ? 'Свернуть' : 'Серии'}
+					<span>{expanded ? 'Свернуть' : 'Серии'}</span>
 				</button>
 			</div>
 			<div id={`episodes-${showID}-${seasonNumber}`}
@@ -230,6 +241,7 @@ function SeasonBlock({
 								key={episode.id}>
 								<DetailEpisodeRow
 									episode={episode}
+									fallbackRuntime={fallbackRuntime}
 									showID={showID}
 									loggedIn={!!user}
 									userInfo={episodeInfo.get(String(episode.id))}

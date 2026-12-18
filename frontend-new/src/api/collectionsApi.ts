@@ -120,7 +120,7 @@ export const collectionsApi = appApi.injectEndpoints({
             providesTags: ['CollectionLists'],
         }),
         editableCollections: build.query<ICollectionListItem[], ICollectionMedia>({
-            query: params => ({url: '/collections/', params: {...params}}),
+            query: params => ({url: '/collections/editable/', params: {...params}}),
             providesTags: ['CollectionLists'],
         }),
         collectionContentSearch: build.query<ICollectionSearchResults, string>({

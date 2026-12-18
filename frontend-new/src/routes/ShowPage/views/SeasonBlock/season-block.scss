@@ -21,6 +21,9 @@
     &__link:hover { color: colors.$accentText; }
     &__name { font-weight: 600; font-size: 1.05rem; }
     &__meta {
+        flex-wrap: wrap;
+        white-space: nowrap;
+        row-gap: 4px;
         font-size: 0.875rem;
         color: colors.$newText2;
         font-variant-numeric: tabular-nums;
@@ -116,7 +119,7 @@
 
     @container (min-width: 761px) {
         .detail-episode-row:has(.detail-episode-row__checkbox[hidden]) {
-            grid-template-columns: 92px minmax(0, 1fr);
+            grid-template-columns: 186px minmax(0, 1fr);
         }
     }
 
@@ -138,11 +141,38 @@
         }
     }
 
-    @container (max-width: 380px) {
-        .detail-episode-row:has(.detail-episode-row__checkbox:not([hidden])) {
+    @container (max-width: 500px) {
+        &__header {
+            grid-template-columns: minmax(0, 1fr) auto auto;
+            gap: 2px;
+            padding: 8px 0;
+        }
+        &__title-col { display: contents; }
+        &__link { grid-column: 1; grid-row: 1; justify-self: start; }
+        &__meta { grid-column: 1 / -1; grid-row: 2; font-size: 0.8rem; }
+        &__rate:not([hidden]) { grid-column: 2; grid-row: 1; gap: 2px; }
+        &__summary {
+            grid-column: 3;
+            grid-row: 1;
+            min-width: 40px;
+            min-height: 44px;
+            justify-content: center;
+            span { display: none; }
+        }
+
+        .detail-episode-row {
             grid-template-columns: auto minmax(0, 1fr) auto;
-            grid-template-areas: 'check name date' 'rate rate rate';
-            .detail-episode-row__rate { justify-self: stretch; justify-content: space-between; font-size: 1.125rem; }
+            grid-template-areas: 'check name rate' 'check date rate';
+            gap: 2px 8px;
+            padding-block: 8px;
+
+            &__checkbox { align-self: center; }
+            &__date { text-align: left; font-size: 0.75rem; }
+            &__rate:not([hidden]) { gap: 2px; }
+            &:has(.detail-episode-row__checkbox[hidden]) {
+                grid-template-columns: minmax(0, 1fr);
+                grid-template-areas: 'name' 'date';
+            }
         }
     }
 }

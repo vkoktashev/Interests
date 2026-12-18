@@ -1,5 +1,5 @@
 from django.contrib.postgres.search import TrigramSimilarity
-from django.db.models import Count, Q
+from django.db.models import Count, Exists, OuterRef, Q
 from django.db.models.functions import Greatest
 
 from games.models import Game, UserGame
@@ -27,6 +27,17 @@ def get_collection_author(request_user, author_id):
     if author_id is None and request_user.is_authenticated:
         return request_user
     return get_user(author_id)
+
+
+def get_collection_choices(user, item):
+    if not user.is_authenticated:
+        return Collection.objects.none()
+    return (
+        Collection.objects.filter(author=user)
+        .annotate(contains_item=Exists(item.collections.filter(pk=OuterRef('pk'))))
+        .values('id', 'title', 'contains_item')
+        .order_by('title', 'id')
+    )
 
 
 def get_collection_queryset(action, request_user, author=None, progress_user=None, ordering=None):

@@ -15,7 +15,7 @@ export function DropdownMenuTrigger({className, ...props}: ComponentProps<typeof
 	return (
 		<MenuPrimitive.Trigger
 			data-slot='dropdown-menu-trigger'
-			className={bem(bem.element('trigger'), className)}
+			className={props.asChild ? className : bem(bem.element('trigger'), className)}
 			{...props}
 		/>
 	);

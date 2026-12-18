@@ -2,7 +2,7 @@
 
 .detail-episode-row {
     display: grid;
-    grid-template-columns: auto 92px minmax(0, 1fr) auto;
+    grid-template-columns: auto 186px minmax(0, 1fr) auto;
     gap: 10px;
     align-items: center;
     padding: 10px 12px;
@@ -20,6 +20,9 @@
     }
 
     &__date {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 2px 12px;
         margin: 0;
         color: colors.$newText2;
         font-size: 0.86rem;

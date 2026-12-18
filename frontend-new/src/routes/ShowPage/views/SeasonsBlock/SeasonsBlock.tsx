@@ -224,6 +224,7 @@ function SeasonsBlock({
 					className={bem.element('season-block')}
 					showID={showId}
 					seasonNumber={season.season_number}
+					fallbackRuntime={runtimeInfo?.episodeRuntime || Number(defaultEpisodeRuntime) || 0}
 					key={season.season_number}
 					userWatchedShow={userWatchedShow}
 					onSeasonLoad={addSeason}
