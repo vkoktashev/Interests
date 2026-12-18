@@ -1,13 +1,13 @@
 from asgiref.sync import sync_to_async
-from django.contrib.postgres.search import TrigramSimilarity
 from django.core.paginator import Paginator
 from django.db.models import Avg, Count, F, IntegerField, Q, TextField, Value
-from django.db.models.functions import Coalesce, Greatest, NullIf
+from django.db.models.functions import Coalesce, NullIf
 
 from games.models import Game, GameGenre, UserGame
 from games.serializers import FollowedUserGameSerializer, GameSerializer, UserGameSerializer
 from users.functions import get_public_non_followed_user_ids
 from users.models import UserFollow
+from utils.quick_search import search_titles
 from utils.rating import get_imdb_weighted_score_annotation
 
 
@@ -53,30 +53,11 @@ def get_database_search_results(user, query, page, page_size):
     if not query:
         return []
 
-    games = Game.objects.annotate(
-        search_name=Coalesce(
-            NullIf('igdb_name', Value('')),
-            NullIf('rawg_slug', Value('')),
-            Value(''),
-        ),
-        search_slug=Coalesce(
-            NullIf('igdb_slug', Value('')),
-            NullIf('rawg_slug', Value('')),
-            Value(''),
-        ),
-    ).annotate(
-        similarity_name=TrigramSimilarity('search_name', query),
-        similarity_slug=TrigramSimilarity('search_slug', query),
-    ).annotate(
-        similarity=Greatest('similarity_name', 'similarity_slug'),
-    ).filter(
-        Q(search_name__icontains=query)
-        | Q(search_slug__icontains=query)
-        | Q(similarity__gt=0.1)
-    ).order_by('-similarity')
-
-    paginator_page = Paginator(games, page_size).get_page(page)
-    results = GameSerializer(paginator_page.object_list, many=True).data
+    games = search_titles(
+        Game.objects.all(), query, page, page_size,
+        fields=('igdb_name', 'igdb_slug', 'rawg_slug', 'hltb_name'),
+    )
+    results = GameSerializer(games, many=True).data
     attach_games_user_status(user, results, ids_are_internal=True)
     return results
 
