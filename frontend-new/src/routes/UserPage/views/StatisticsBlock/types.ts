@@ -3,6 +3,21 @@ export interface IGenreStat {
 	spent_time_percent: number;
 }
 
+export interface IGenreScore {
+	name: string;
+	count: number;
+	average: number;
+}
+
+export interface IMediaRecord {
+	kind: 'game_hours' | 'movie_minutes' | 'show_minutes' | 'oldest' | 'movie_views';
+	type: 'game' | 'movie' | 'show';
+	id: string | number;
+	title: string;
+	poster: string;
+	value: number;
+}
+
 export interface IYearStat {
 	year: number | null;
 	count: number;
@@ -12,6 +27,7 @@ export interface ICategoryStats {
 	count: number;
 	total_spent_time: number;
 	genres: IGenreStat[];
+	genre_scores?: IGenreScore[];
 	years: IYearStat[];
 	season_years?: IYearStat[];
 }
@@ -35,6 +51,14 @@ export interface IStatusFunnel {
 	shows: IStatusFunnelCategory;
 }
 
+export interface IScoreComparison {
+	type: 'game' | 'movie' | 'show';
+	id: string | number;
+	title: string;
+	score: number;
+	public_score: number;
+}
+
 export interface IScoreDistributionItem {
 	score: number;
 	count: number;
@@ -50,12 +74,6 @@ export interface IScoresStats {
 	games: IScoreCategoryStats;
 	movies: IScoreCategoryStats;
 	shows: IScoreCategoryStats;
-}
-
-export interface ITimeDistribution {
-	games: number;
-	movies: number;
-	episodes: number;
 }
 
 export interface IActivityDay {
@@ -105,6 +123,8 @@ export interface IBacklogStats {
 }
 
 export interface IUserStats {
+	genre_minimum?: number;
+	records?: IMediaRecord[];
 	games?: ICategoryStats;
 	movies?: ICategoryStats;
 	episodes?: ICategoryStats;
@@ -114,6 +134,5 @@ export interface IUserStats {
 	status_funnel?: IStatusFunnel;
 	scores?: IScoresStats;
 	backlog?: IBacklogStats;
-	time_distribution_last_year?: ITimeDistribution;
 	activity?: IActivityStats;
 }

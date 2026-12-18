@@ -5,7 +5,12 @@
 
     &__name { min-width: 0; flex: 1; max-width: 24rem; }
     &__tiles { @include tile-grid.grid; }
-    &__charts, &__people {
+    &__charts {
+        display: grid;
+        gap: 16px;
+        margin-top: 16px;
+    }
+    &__chart-pair, &__people {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
         gap: 16px;

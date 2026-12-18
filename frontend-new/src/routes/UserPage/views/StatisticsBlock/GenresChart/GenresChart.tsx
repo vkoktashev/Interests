@@ -1,72 +1,55 @@
-import React, {useMemo} from "react";
-import {ResponsiveBar} from '@nivo/bar';
-import {CHART_COLORS, nivoTheme} from "../chartConfig";
-import {IGenreStat} from "../types";
+import {useBem} from 'application/hooks';
+import pluralizeRu from 'shared/pluralizeRu';
+import {formatNumber} from '../chartConfig';
+import type {ICategoryStats} from '../types';
 
-interface IGenresChartProps {
-	chartData: IGenreStat[];
-	hidden?: boolean;
+interface GenresChartProps {
+	category: ICategoryStats,
+	byScore: boolean,
+	minimum?: number,
 }
 
-function GenresChart({ chartData, hidden }: IGenresChartProps) {
-	const preparedData = useMemo(() => {
-		return (chartData || [])
-			.filter(entry => !!entry?.name)
-			.map(entry => ({
-				name: entry.name as string,
-				percent: Number(entry.spent_time_percent || 0),
-			}))
-			.sort((a, b) => b.percent - a.percent)
-			.slice(0, 10);
-	}, [chartData]);
-
-	if (hidden || preparedData.length < 1) {
+export default function GenresChart({category, byScore, minimum}: GenresChartProps) {
+	const bem = useBem('stats-block');
+	if (byScore) {
+		const scores = category.genre_scores || [];
 		return (
-			<div className='stats-block__empty'>
-				Нет данных по жанрам
+			<div className={bem.element('genres')}>
+				<p className={bem.element('genre-note')}>
+					Средняя оценка из 10{minimum && ` · от ${minimum} ${pluralizeRu(minimum, 'оценки', 'оценок', 'оценок')}`}
+				</p>
+				{!scores.length && <div className={bem.element('empty')}>Пока недостаточно оценок</div>}
+				{scores.map(({name, average, count}) => (
+					<div className={bem.element('genre-score')} key={name}>
+						<div>
+							<span>{name}</span>
+							<small>{formatNumber(count)} {pluralizeRu(count, 'оценка', 'оценки', 'оценок')}</small>
+							<strong>{formatNumber(average)}</strong>
+						</div>
+						<div className={bem.element('track')} aria-hidden>
+							<span style={{width: `${average * 10}%`}} />
+						</div>
+					</div>
+				))}
 			</div>
 		);
 	}
 
+	const genres = category.genres.filter(item => item.name)
+		.sort((a, b) => b.spent_time_percent - a.spent_time_percent).slice(0, 10);
+	if (!genres.length) return <div className={bem.element('empty')}>Нет данных по жанрам</div>;
 	return (
-		<div className='stats-block__genres-chart' style={{height: Math.max(260, preparedData.length * 34)}}>
-			<ResponsiveBar
-				data={preparedData}
-				keys={['percent']}
-				indexBy='name'
-				layout='horizontal'
-				theme={nivoTheme}
-				margin={{top: 8, right: 18, bottom: 24, left: 120}}
-				padding={0.26}
-				valueScale={{type: 'linear'}}
-				indexScale={{type: 'band', round: true}}
-				colors={({index}) => CHART_COLORS[index % CHART_COLORS.length]}
-				borderRadius={6}
-				enableGridX
-				enableGridY={false}
-				axisTop={null}
-				axisRight={null}
-				axisBottom={{
-					tickSize: 0,
-					tickPadding: 8,
-					legend: 'Доля времени, %',
-					legendPosition: 'middle',
-					legendOffset: 34,
-				}}
-				axisLeft={{
-					tickSize: 0,
-					tickPadding: 10,
-				}}
-				enableLabel={false}
-				tooltip={({value, indexValue}) => (
-					<div className='stats-block__tooltip'>
-						<div>{indexValue}</div>
-						<strong>{value}%</strong>
+		<div className={bem.element('genres')}>
+			<p className={bem.element('genre-note')}>Доля времени по жанрам</p>
+			{genres.map(({name, spent_time_percent: share}) => (
+				<div className={bem.element('genre')} key={name}>
+					<span>{name}</span>
+					<div className={bem.element('track')} aria-hidden>
+						<span style={{width: `${Math.min(share, 100)}%`}} />
 					</div>
-				)}
-			/>
+					<strong>{formatNumber(share)} %</strong>
+				</div>
+			))}
 		</div>
 	);
 }
-
-export default GenresChart;

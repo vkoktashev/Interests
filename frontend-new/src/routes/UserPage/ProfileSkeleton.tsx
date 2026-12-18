@@ -18,14 +18,12 @@ export function ProfileTabSkeleton({tab, table}: TabProps) {
 		return (
 			<Skeleton className={bem.element('charts')}
 				label='Загрузка статистики'>
-				{[1, 2, 3, 4].map(key => (
-					<div key={key}>
-						<Block height={24}
-							width='45%' />
-						<Lines count={2} />
-						<Block height={210} />
-					</div>
-				))}
+				<Block height={260} />
+				<Block height={320} />
+				<div className={bem.element('chart-pair')}>
+					<Block height={300} />
+					<Block height={300} />
+				</div>
 			</Skeleton>
 		);
 	}
