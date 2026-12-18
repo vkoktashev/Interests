@@ -1,7 +1,6 @@
-from django.contrib.postgres.search import TrigramSimilarity
 from django.core.paginator import Paginator
-from django.db.models import Avg, Count, IntegerField, Q, Value
-from django.db.models.functions import Coalesce, Greatest
+from django.db.models import Avg, Count, IntegerField, Value
+from django.db.models.functions import Coalesce
 
 from movies.models import Movie, MoviePerson, UserMovie
 from movies.serializers import (
@@ -14,6 +13,7 @@ from users.functions import get_public_non_followed_user_ids
 from users.models import UserFollow
 from utils.constants import TMDB_BACKDROP_PATH_PREFIX, TMDB_POSTER_PATH_PREFIX
 from utils.functions import resolve_display_name
+from utils.quick_search import search_titles
 from utils.rating import get_imdb_weighted_score_annotation
 
 
@@ -104,20 +104,8 @@ def get_database_movie_search_results(user, query, page, page_size):
     if not query:
         return []
 
-    movies = Movie.objects.annotate(
-        similarity=Greatest(
-            TrigramSimilarity('tmdb_name', query),
-            TrigramSimilarity('tmdb_original_name', query),
-            TrigramSimilarity('tmdb_name_en', query),
-        )
-    ).filter(
-        Q(tmdb_name__icontains=query)
-        | Q(tmdb_original_name__icontains=query)
-        | Q(tmdb_name_en__icontains=query)
-        | Q(similarity__gt=0.1)
-    ).order_by('-similarity', 'tmdb_name')
-    paginator_page = Paginator(movies, page_size).get_page(page)
-    results = MovieSerializer(paginator_page.object_list, many=True).data
+    movies = search_titles(Movie.objects.all(), query, page, page_size)
+    results = MovieSerializer(movies, many=True).data
     attach_movies_user_status(user, results)
     return results
 

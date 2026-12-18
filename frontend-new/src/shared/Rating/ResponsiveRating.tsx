@@ -1,0 +1,51 @@
+import {LuEye, LuStar} from 'react-icons/lu';
+
+import {useBem} from 'application/hooks';
+import {DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger} from 'ui/DropdownMenu/DropdownMenu';
+import Rating from './index';
+
+import './responsive-rating.scss';
+
+interface ResponsiveRatingProps {
+	className?: string,
+	label: string,
+	score?: number,
+	disabled: boolean,
+	readonly?: boolean,
+	withEye?: boolean,
+	onChange: (score: number) => void,
+}
+
+export default function ResponsiveRating({className, label, withEye = false, score = withEye ? -1 : 0, disabled, readonly, onChange}: ResponsiveRatingProps) {
+	const bem = useBem('responsive-rating');
+	return (
+		<div className={bem(bem.block(), className)}>
+			<div className={bem.element('stars')}>
+				<Rating withEye={withEye} initialRating={score} disabled={disabled} readonly={readonly} onChange={onChange} />
+			</div>
+			<DropdownMenu>
+				<DropdownMenuTrigger
+					className={bem.element('rate', {rated: score > 0})}
+					aria-label={score > 0 ? `${label}, текущая оценка ${score} из 10` : label}
+					title={withEye ? 'Отметить просмотр и поставить оценку' : 'Оценить сезон'}
+					disabled={disabled || readonly}
+				>
+					<LuStar aria-hidden />
+					{score > 0 && score}
+				</DropdownMenuTrigger>
+				<DropdownMenuContent align='end' className={bem.element('scores')}>
+					{(withEye || score > 0) && (
+						<DropdownMenuItem className={bem.element('reset')} onSelect={() => onChange(0)} aria-current={score === 0}>
+							{withEye ? <><LuEye aria-hidden /> Просмотрено без оценки</> : 'Снять оценку'}
+						</DropdownMenuItem>
+					)}
+					{Array.from({length: 10}, (_, index) => (
+						<DropdownMenuItem key={index} onSelect={() => onChange(index + 1)} aria-current={score === index + 1}>
+							{index + 1}
+						</DropdownMenuItem>
+					))}
+				</DropdownMenuContent>
+			</DropdownMenu>
+		</div>
+	);
+}

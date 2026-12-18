@@ -1,520 +1,275 @@
-@use "style/colors";
-@use "style/breakpoints";
+@use 'shared/MediaTile/tile-grid';
+@use 'style/colors';
 
 .stats-block {
-    display: flex;
-    flex-direction: column;
+    --line: #{colors.alpha(colors.$ink, 0.09)};
+    container-type: inline-size;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 16px;
+    margin-top: 16px;
+    font-variant-numeric: tabular-nums;
 
-    &__overview,
-    &__section {
-        background:
-            linear-gradient(120deg, colors.alpha(colors.$newAccent2, 0.14), transparent 45%),
-            colors.$newBackground2;
-        border: 1px solid colors.alpha(colors.$ink, 0.08);
-        border-radius: 12px;
-        padding: 14px;
-    }
-
-    &__title,
-    &__section-title {
-        margin: 0;
-        font-size: 1.05rem;
-        font-weight: 600;
-        color: colors.$newText3;
-    }
-
-    &__overview-chart {
-        height: 280px;
-    }
-
-    &__overview-grid {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 10px;
-    }
-
-    &__sections {
-        display: flex;
-        flex-direction: column;
-        gap: 14px;
-    }
-
-    &__section-head {
-        display: flex;
-        justify-content: space-between;
-        gap: 10px;
-        align-items: center;
-        flex-wrap: wrap;
-        margin-bottom: 10px;
-    }
-
-    &__metrics {
-        display: flex;
-        gap: 8px;
-        flex-wrap: wrap;
-    }
-
-    &__metric {
-        display: inline-flex;
-        align-items: baseline;
-        gap: 6px;
-        padding: 5px 9px;
-        border-radius: 8px;
-        background: colors.alpha(colors.$ink, 0.05);
-        border: 1px solid colors.alpha(colors.$ink, 0.08);
-    }
-
-    &__metric-label {
-        color: colors.$newText2;
-        font-size: 0.78rem;
-    }
-
-    &__metric-value {
-        color: colors.$newText3;
-        font-size: 0.92rem;
-        font-weight: 600;
-    }
-
-    &__charts {
-        --charts-gap: 10px;
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-        gap: var(--charts-gap);
-    }
-
-    &__chart-card_seasons {
-        grid-column: 1 / -1;
-        width: calc((100% - var(--charts-gap)) / 2);
-    }
-
-    &__chart-card {
-        background-color: colors.alpha(colors.$newBackground1, 0.45);
-        border: 1px solid colors.alpha(colors.$ink, 0.06);
-        border-radius: 10px;
-        padding: 10px;
-        transition: transform 0.18s ease, border-color 0.18s ease;
-
-        &:hover {
-            transform: translateY(-1px);
-            border-color: colors.alpha(colors.$newAccent2, 0.45);
+    @each $key in games, movies, episodes {
+        &__segment_#{$key}, &__category_#{$key}, &__details_#{$key} {
+            --category-color: var(--stats-#{$key});
         }
     }
 
-    &__panel-card {
-        background-color: colors.alpha(colors.$newBackground1, 0.45);
-        border: 1px solid colors.alpha(colors.$ink, 0.06);
-        border-radius: 10px;
-        padding: 10px;
-    }
-
-    &__extra-sections {
+    &__panel {
         display: flex;
         flex-direction: column;
-        gap: 10px;
-    }
-
-    &__top-personalities {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 10px;
-    }
-
-    &__personalities {
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-    }
-
-    &__personalities-all {
-        width: 100%;
-        margin-top: 9px;
-        border: 0;
-        border-radius: 8px;
-        background: colors.alpha(colors.$newAccent2, 0.11);
-        padding: 8px 10px;
-        color: colors.$newText2;
-        font: inherit;
-        font-size: 0.86rem;
-        cursor: pointer;
-        transition: background-color 0.16s ease, color 0.16s ease;
-
-        &:hover {
-            background: colors.alpha(colors.$newAccent2, 0.2);
-            color: colors.$newText3;
-        }
-    }
-
-    &__person-row {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 10px;
-        border: 1px solid colors.alpha(colors.$ink, 0.06);
-        border-radius: 8px;
-        background: colors.alpha(colors.$ink, 0.03);
-        padding: 7px 9px;
-    }
-
-    &__person-main {
-        display: flex;
-        flex-direction: column;
-        gap: 2px;
         min-width: 0;
-    }
+        gap: 20px;
+        padding: clamp(16px, 2.2cqi, 28px);
+        background: colors.$surfacePanel;
+        border: 1px solid var(--line);
+        border-radius: 16px;
 
-    &__person-name {
-        color: colors.$newText3;
-        font-size: 0.9rem;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-    }
-
-    &__person-count {
-        color: colors.$newText3;
-        font-size: 0.88rem;
-        font-weight: 600;
-        min-width: 24px;
-        text-align: right;
-    }
-
-    &__status-funnel-grid {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 8px;
-    }
-
-    &__funnel-pie-card {
-        border: 1px solid colors.alpha(colors.$ink, 0.06);
-        border-radius: 8px;
-        background: colors.alpha(colors.$ink, 0.03);
-        padding: 8px;
-    }
-
-    &__funnel-pie-title {
-        margin: 0 0 6px;
-        color: colors.$newText2;
-        font-size: 0.82rem;
-        font-weight: 500;
-        text-align: center;
-    }
-
-    &__funnel-pie {
-        height: 240px;
-    }
-
-    &__scores {
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-    }
-
-    &__scores-overall {
-        color: colors.$newText3;
-        font-size: 0.9rem;
-    }
-
-    &__scores-metrics {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 8px;
-    }
-
-    &__scores-metric {
-        border: 1px solid colors.alpha(colors.$ink, 0.06);
-        border-radius: 8px;
-        background: colors.alpha(colors.$ink, 0.03);
-        padding: 8px;
-        color: colors.$newText2;
-        font-size: 0.82rem;
-    }
-
-    &__score-distribution-chart {
-        height: 320px;
-    }
-
-    &__backlog {
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-    }
-
-    &__backlog-metrics {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 8px;
-    }
-
-    &__backlog-metric {
-        border: 1px solid colors.alpha(colors.$ink, 0.06);
-        border-radius: 8px;
-        background: colors.alpha(colors.$ink, 0.03);
-        padding: 8px;
-        display: flex;
-        flex-direction: column;
-        gap: 3px;
-    }
-
-    &__backlog-metric-label {
-        color: colors.$newText2;
-        font-size: 0.74rem;
-    }
-
-    &__backlog-metric-value {
-        color: colors.$newText3;
-        font-size: 0.92rem;
-        font-weight: 600;
-    }
-
-    &__backlog-grid {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 8px;
-    }
-
-    &__backlog-card {
-        border: 1px solid colors.alpha(colors.$ink, 0.06);
-        border-radius: 8px;
-        background: colors.alpha(colors.$ink, 0.03);
-        padding: 8px;
-    }
-
-    &__backlog-card-title {
-        margin: 0 0 8px;
-        color: colors.$newText2;
-        font-size: 0.8rem;
-        font-weight: 500;
-    }
-
-    &__backlog-counts-chart {
-        height: 180px;
-    }
-
-    &__backlog-age-list {
-        display: flex;
-        flex-direction: column;
-        gap: 6px;
-    }
-
-    &__backlog-age-item {
-        display: flex;
-        justify-content: space-between;
-        gap: 8px;
-        color: colors.$newText2;
-        font-size: 0.82rem;
-
-        strong {
-            color: colors.$newText3;
-            font-weight: 600;
+        &_overview {
+            background: linear-gradient(110deg, colors.alpha(colors.$newAccent2, 0.17), transparent 70%), colors.$newBackground2;
         }
+
+        h3 { font-size: 1.15rem; line-height: 1.3; font-weight: 700; }
+        h4 { font-size: 0.9375rem; font-weight: 600; margin-bottom: 16px; }
     }
 
-    &__activity {
+    &__head, &__scores-metrics, &__activity-legend, &__category span, &__person-row {
         display: flex;
-        flex-direction: column;
-        gap: 10px;
-    }
-
-    &__activity-metrics {
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
+        align-items: center;
         gap: 8px;
     }
-
-    &__activity-metric {
-        border: 1px solid colors.alpha(colors.$ink, 0.06);
-        border-radius: 8px;
-        background: colors.alpha(colors.$ink, 0.03);
-        padding: 7px 8px;
+    &__head { justify-content: space-between; flex-wrap: wrap; gap: 16px; }
+    &__switch {
         display: flex;
-        flex-direction: column;
-        gap: 3px;
-    }
-
-    &__activity-metric-label {
-        color: colors.$newText2;
-        font-size: 0.74rem;
-    }
-
-    &__activity-metric-value {
-        color: colors.$newText3;
-        font-size: 0.9rem;
-        font-weight: 600;
-    }
-
-    &__activity-calendar {
-        border: 1px solid colors.alpha(colors.$ink, 0.06);
+        padding: 4px;
+        gap: 2px;
+        background: colors.$surfaceInset;
         border-radius: 10px;
-        background: colors.alpha(colors.$newBackground1, 0.36);
-        padding: 10px;
-    }
 
-    &__activity-calendar-scroll {
-        overflow: visible;
-        overscroll-behavior-inline: contain;
-        scrollbar-color: colors.alpha(colors.$newText2, 0.4) transparent;
-        scrollbar-width: thin;
-
-        &::-webkit-scrollbar {
-            height: 6px;
-        }
-
-        &::-webkit-scrollbar-track {
+        button {
+            flex: 1;
+            padding: 0 14px;
+            white-space: nowrap;
+            min-height: 36px;
+            border: 0;
+            border-radius: 7px;
             background: transparent;
-        }
-
-        &::-webkit-scrollbar-thumb {
-            border-radius: 10px;
-            background: colors.alpha(colors.$newText2, 0.32);
+            color: colors.$newText2;
+            font: inherit;
+            font-size: 0.875rem;
+            cursor: pointer;
+            &:hover { color: colors.$newText3; }
+            &[aria-pressed='true'] {
+                color: colors.$accentText;
+                background: colors.$newAccent3;
+                font-weight: 700;
+            }
         }
     }
 
+    &__total {
+        margin-top: 8px;
+        font-size: clamp(2.1rem, 5cqi, 3.25rem);
+        letter-spacing: -0.035em;
+        font-weight: 750;
+        line-height: 1.1;
+        span { font-size: 0.65em; color: colors.$newText2; }
+    }
+    &__bar, &__track {
+        display: flex;
+        gap: 3px;
+        border-radius: 6px;
+        overflow: hidden;
+        height: 12px;
+        background: var(--line);
+        span { background: var(--category-color); border-radius: 2px; }
+    }
+    &__track { height: 5px; }
+    &__breakdown, &__rankings, &__details, &__pair, &__activity-metrics {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+    }
+    &__category {
+        display: grid;
+        gap: 4px;
+        padding-left: 8%;
+        border-left: 1px solid var(--line);
+        &:first-child { padding-left: 0; border: 0; }
+        span { font-weight: 600; }
+        svg { color: var(--category-color); font-size: 1.25rem; }
+        strong { font-size: 1.45rem; }
+        small { font-size: 0.875rem; color: colors.$newText2; }
+    }
+    &__activity-metrics {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        margin-bottom: 16px;
+    }
+    &__activity-metric { display: grid; gap: 4px; }
+    &__activity-metric-label { font-size: 0.875rem; color: colors.$newText2; }
+    &__activity-metric-value { font-size: 1.4rem; font-weight: 700; }
+    &__activity-calendar { container-type: inline-size; }
+    @container (max-width: 720px) {
+        &__activity-calendar-scroll {
+            direction: rtl;
+            overflow-x: auto;
+            // Keep the tooltip above the first row inside the scrollable area.
+            padding-top: 4rem;
+            margin-top: -4rem;
+            scrollbar-width: thin;
+            scrollbar-color: colors.$newBackground3 transparent;
+        }
+    }
     &__activity-calendar-chart {
-        width: 100%;
+        direction: ltr;
         min-width: 720px;
         min-height: 120px;
-        aspect-ratio: 6.7 / 1;
-
-        svg {
-            display: block;
-        }
+        aspect-ratio: 6.7;
+        svg { display: block; }
     }
-
     &__activity-legend {
-        display: flex;
-        align-items: center;
         justify-content: flex-end;
-        gap: 4px;
-        margin-top: 2px;
         color: colors.$newText2;
-        font-size: 0.68rem;
+        gap: 4px;
+        font-size: 0.75rem;
     }
-
     &__activity-legend-swatch {
-        display: block;
         width: 11px;
         height: 11px;
-        border: 1px solid colors.alpha(colors.$ink, 0.04);
         border-radius: 2px;
-
-        &_empty {
-            background: colors.alpha(colors.$newText2, 0.08);
+        background: var(--line);
+    }
+    &__pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    &__details {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+        gap: 24px;
+        &_episodes > :first-child { grid-row: span 2; }
+        &_episodes .stats-block__years-chart { height: 160px; }
+    }
+    &__records {
+        @include tile-grid.grid;
+        .media-tile { display: flex; flex-direction: column; }
+        .media-tile__comment { flex: 1; font-size: 0.8125rem; }
+        .media-tile__chip { font-size: 0.9375rem; font-weight: 700; }
+    }
+    &__switch_genres {
+        margin-bottom: 12px;
+        button { padding: 0 4px; font-size: 0.8125rem; }
+    }
+    &__genres { display: grid; gap: 12px; }
+    &__comparison-note, &__genre-note { color: colors.$newText2; font-size: 0.8125rem; }
+    &__genre-score {
+        display: grid;
+        gap: 6px;
+        font-size: 0.875rem;
+        > div:first-child {
+            display: flex;
+            align-items: baseline;
+            gap: 6px;
+            overflow-wrap: anywhere;
         }
+        small { margin-left: auto; color: colors.$newText2; white-space: nowrap; }
+        strong { min-width: 2.6rem; text-align: right; }
     }
-
-    &__chart-title {
-        margin: 0 0 8px;
-        color: colors.$newText2;
-        font-size: 0.84rem;
-        font-weight: 500;
-        letter-spacing: 0.01em;
-    }
-
-    &__genres-chart,
-    &__years-chart {
-        height: 260px;
-    }
-
-    &__empty {
-        min-height: 100px;
-        display: flex;
+    &__genre {
+        display: grid;
+        grid-template-columns: minmax(0, 40%) 1fr 62px;
+        gap: 10px;
         align-items: center;
-        justify-content: center;
-        text-align: center;
+        font-size: 0.875rem;
+        overflow-wrap: anywhere;
+        strong { text-align: right; }
+    }
+    &__years-chart { height: 280px; }
+    &__scores-metrics {
+        flex-wrap: wrap;
+        gap: 6px 16px;
+        font-size: 0.875rem;
         color: colors.$newText2;
-        font-size: 0.88rem;
-        border-radius: 10px;
-        border: 1px dashed colors.alpha(colors.$ink, 0.16);
-        background: colors.alpha(colors.$newBackground1, 0.25);
-        padding: 12px;
+        strong { color: colors.$newText3; }
+        i {
+            display: inline-block;
+            border-radius: 50%;
+            background: var(--category-color);
+            width: 9px;
+            height: 9px;
+            margin-right: 5px;
+        }
     }
-
+    &__score-distribution-chart { height: 230px; margin-top: 12px; }
+    &__table {
+        width: 100%;
+        flex: 1;
+        border-collapse: collapse;
+        font-size: 0.9375rem;
+        th, td {
+            padding: 12px 8px;
+            text-align: right;
+            border-bottom: 1px solid var(--line);
+        }
+        th { font-weight: 500; }
+        th:first-child { text-align: left; padding-left: 0; }
+        thead { color: colors.$newText2; font-size: 0.8125rem; }
+        thead th { padding-top: 0; }
+        tfoot th, tfoot td { font-weight: 700; border: 0; padding-bottom: 0; }
+        .stats-block__track { margin-top: 6px; }
+    }
+    &__personalities { display: grid; }
+    &__person-row { border-bottom: 1px solid var(--line); padding-block: 10px; font-size: 0.9rem; }
+    &__rank, &__person-count { color: colors.$newText2; font-size: 0.8125rem; }
+    &__rank { min-width: 1.2rem; }
+    &__person-row:first-child &__rank { color: colors.$warningText; font-weight: 700; }
+    &__person-main { min-width: 0; overflow-wrap: anywhere; }
+    &__person-count { margin-left: auto; white-space: nowrap; }
+    &__personalities-all {
+        margin-top: auto;
+        padding: 10px;
+        border: 0;
+        border-radius: 9px;
+        background: colors.alpha(colors.$newAccent2, 0.12);
+        color: colors.$accentText;
+        font: inherit;
+        font-size: 0.875rem;
+        cursor: pointer;
+        &:hover { background: colors.alpha(colors.$newAccent2, 0.22); }
+    }
     &__tooltip {
-        display: flex;
-        flex-direction: column;
-        gap: 4px;
+        &_activity { white-space: nowrap; }
+        padding: 8px 12px;
+        background: colors.$surfaceModal;
         color: colors.$newText3;
-        background: colors.alpha(colors.$newBackground2, 0.95);
-        border: 1px solid colors.alpha(colors.$ink, 0.14);
-        border-radius: 10px;
-        padding: 8px 10px;
-        box-shadow: 0 8px 22px colors.alpha(colors.$shadow, 0.32);
-        backdrop-filter: blur(2px);
-
-        &_activity {
-            min-width: max-content;
-            white-space: nowrap;
-        }
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        font-size: 0.875rem;
+        box-shadow: 0 6px 24px colors.alpha(colors.$shadow, 0.3);
     }
+    &__empty { padding: 20px 0; text-align: center; color: colors.$newText2; }
 
-    @media (max-width: 1200px) {
-        &__top-personalities {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
+    @container (max-width: 920px) {
+        &__rankings, &__pair { grid-template-columns: minmax(0, 1fr); }
     }
-
-    @media (max-width: breakpoints.$tablet-width) {
-        &__overview-chart {
-            height: 250px;
+    @container (max-width: 700px) {
+        &__details, &__breakdown { grid-template-columns: minmax(0, 1fr); }
+        &__details_episodes .stats-block__years-chart { height: 210px; }
+        &__activity-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        &__category {
+            grid-template-columns: 1fr auto;
+            padding: 0;
+            border: 0;
+            align-items: center;
+            strong { font-size: 1.125rem; }
+            small { grid-column: 1 / -1; padding-left: 28px; font-size: 0.8125rem; }
         }
-
-        &__overview-grid {
-            grid-template-columns: 1fr;
-        }
-
-        &__charts {
-            grid-template-columns: 1fr;
-        }
-
-        &__chart-card_seasons {
+        &__switch {
             width: 100%;
+            button { min-height: 40px; padding: 0 4px; font-size: 0.8125rem; }
         }
-
-        &__top-personalities {
-            grid-template-columns: 1fr;
-        }
-
-        &__status-funnel-grid {
-            grid-template-columns: 1fr;
-        }
-
-        &__scores-metrics {
-            grid-template-columns: 1fr;
-        }
-
-        &__backlog-metrics {
-            grid-template-columns: 1fr;
-        }
-
-        &__backlog-grid {
-            grid-template-columns: 1fr;
-        }
-
-        &__activity-metrics {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
-    }
-
-    @media (max-width: breakpoints.$mobile-width) {
-        gap: 12px;
-
-        &__activity-calendar-scroll {
-            overflow-x: auto;
-            overflow-y: hidden;
-        }
-
-        &__overview,
-        &__section {
-            padding: 10px;
-        }
-
-        &__section-head {
-            margin-bottom: 8px;
-        }
-
-        &__metric {
-            padding: 4px 8px;
+        &__panel { padding: 14px; gap: 16px; }
+        &__table {
+            font-size: 0.8125rem;
+            th, td { padding: 12px 3px; }
+            thead { font-size: 0.75rem; }
         }
     }
 }

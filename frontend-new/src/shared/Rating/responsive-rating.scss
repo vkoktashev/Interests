@@ -1,0 +1,53 @@
+@use "style/colors";
+
+.responsive-rating {
+    & &__rate {
+        display: none;
+        background: transparent;
+        border-color: transparent;
+        color: colors.$newText2;
+        min-width: 44px;
+        justify-content: center;
+        font-size: 0.8125rem;
+
+        svg {
+            font-size: 1rem;
+            color: inherit;
+        }
+
+        &:disabled { opacity: 0.4; cursor: default; }
+        &_rated { color: colors.$warningText; }
+        &:enabled:hover, &[data-state='open'] {
+            color: colors.$accentText;
+            background: colors.alpha(colors.$newAccent2, 0.1);
+        }
+    }
+
+    &__scores[data-slot] {
+        display: grid;
+        grid-template-columns: repeat(5, 44px);
+
+        [role='menuitem'] {
+            justify-content: center;
+            gap: 6px;
+            min-height: 44px;
+        }
+
+        [aria-current='true'] {
+            background: colors.$newAccent3;
+            color: colors.$accentText;
+        }
+    }
+
+    &__reset { grid-column: 1 / -1; }
+
+    @container (max-width: 500px) {
+        &__stars {
+            display: none;
+        }
+
+        & &__rate {
+            display: inline-flex;
+        }
+    }
+}

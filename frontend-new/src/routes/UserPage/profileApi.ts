@@ -1,7 +1,7 @@
 import {appApi} from 'application/api';
 import type {ICollection} from 'shared/CollectionCard/CollectionCard';
 
-import type {IPersonalityScoreStat, IUserStats} from './views/StatisticsBlock/types';
+import type {IPersonalityScoreStat, IScoreComparison, IUserStats} from './views/StatisticsBlock/types';
 
 export type TProfileListTab = 'games' | 'movies' | 'shows' | 'people' | 'friends';
 export type TPersonalityTopType = 'actors' | 'directors' | 'studios';
@@ -82,6 +82,10 @@ const profileApi = appApi.injectEndpoints({
                 params: {tz: timezone},
             }),
         }),
+        scoreComparison: build.query<IScoreComparison[], number>({
+            providesTags: ['ProfileStatistics'],
+            query: userId => ({url: `/analytics/users/${userId}/score-comparison/`}),
+        }),
         personalityTop: build.query<{results: IPersonalityScoreStat[],}, {userId: number, type: TPersonalityTopType,}>({
             query: ({userId, type}) => ({
                 url: `/analytics/users/${userId}/top-personalities/`,
@@ -146,6 +150,7 @@ export const {
     useProfileListQuery,
     useProfileCollectionsQuery,
     useProfileStatisticsQuery,
+    useScoreComparisonQuery,
     useProfileFeedQuery,
     usePersonalityTopQuery,
     useFollowProfileMutation,

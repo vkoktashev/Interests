@@ -1,177 +1,126 @@
-import {ProfileTabSkeleton} from '../../ProfileSkeleton';
-import React from "react";
+import {type CSSProperties, useState} from 'react';
 import {useBem, useDispatch} from 'application/hooks';
 import {openModal} from 'reducers/dialogs';
 import RequestState from 'ui/RequestState/RequestState';
 import PersonalityTopModal from '../../../../modals/PersonalityTopModal';
+import {ProfileTabSkeleton} from '../../ProfileSkeleton';
 import {useProfileStatisticsQuery} from '../../profileApi';
-import GenresChart from "./GenresChart/GenresChart";
-import YearsChart from "./YearsChart/YearsChart";
-import ChartBlock from "./ChartBlock/ChartBlock";
-import TopPersonalities from "./TopPersonalities/TopPersonalities";
-import StatusFunnel from "./StatusFunnel/StatusFunnel";
-import ScoreStats from "./ScoreStats/ScoreStats";
-import ActivityStats from "./ActivityStats/ActivityStats";
-import BacklogStats from "./BacklogStats/BacklogStats";
-import "./statistics-block.scss";
+import ScoreComparison from './ScoreComparison';
+import PersonalRecords from './PersonalRecords';
+import GenresChart from './GenresChart/GenresChart';
+import YearsChart from './YearsChart/YearsChart';
+import ChartBlock from './ChartBlock/ChartBlock';
+import TopPersonalities from './TopPersonalities/TopPersonalities';
+import StatusFunnel from './StatusFunnel/StatusFunnel';
+import ScoreStats from './ScoreStats/ScoreStats';
+import ActivityStats from './ActivityStats/ActivityStats';
+import BacklogStats from './BacklogStats/BacklogStats';
+import {categories, formatNumber} from './chartConfig';
+import type {IUserStats} from './types';
+import './statistics-block.scss';
 
-interface IStatisticsBlockProps {
-	userId: number;
+const palette = Object.fromEntries(categories.map(({key, color}) => [`--stats-${key}`, color])) as CSSProperties;
+
+function CategoryDetails({stats}: {stats: IUserStats}) {
+	const bem = useBem('stats-block');
+	const available = categories.filter(item => stats[item.key]);
+	const [byScore, setByScore] = useState(true);
+	const [selected, setSelected] = useState(available[0]?.key);
+	const current = available.find(item => item.key === selected) || available[0];
+	const data = current && stats[current.key];
+	if (!data) return null;
+	return (
+		<section className={bem.element('panel')}>
+			<div className={bem.element('head')}>
+				<h3>Жанры и годы выхода</h3>
+				<div className={bem.element('switch')} role='group' aria-label='Категория'>
+					{available.map(item => (
+						<button key={item.key} type='button' aria-pressed={item === current}
+							onClick={() => setSelected(item.key)}>{item.title}</button>
+					))}
+				</div>
+			</div>
+			<div className={bem.element('details', {[current.key]: true})}>
+				<div>
+					<h4>Любимые жанры</h4>
+					<div className={bem.element('switch', {genres: true})} role='group' aria-label='Рейтинг жанров'>
+						<button type='button' aria-pressed={byScore} onClick={() => setByScore(true)}>По оценке</button>
+						<button type='button' aria-pressed={!byScore} onClick={() => setByScore(false)}>По времени</button>
+					</div>
+					<GenresChart category={data} byScore={byScore} minimum={stats.genre_minimum} />
+				</div>
+				<div>
+					<h4>{current.title} по годам выхода</h4>
+					<YearsChart color={current.color} chartData={data.years || []} />
+				</div>
+				{current.key === 'episodes' && (
+					<div>
+						<h4>Сезоны по годам выхода</h4>
+						<YearsChart color={current.color} chartData={data.season_years || []} />
+					</div>
+				)}
+			</div>
+		</section>
+	);
 }
 
-function StatisticsBlock({ userId }: IStatisticsBlockProps) {
+export default function StatisticsBlock({userId}: {userId: number}) {
 	const bem = useBem('stats-block');
 	const dispatch = useDispatch();
-	const userTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+	const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
 	const {currentData: stats, isFetching, isError, refetch} = useProfileStatisticsQuery(
-		{userId, timezone: userTimezone},
-		{refetchOnMountOrArgChange: true},
+		{userId, timezone}, {refetchOnMountOrArgChange: true},
 	);
 
-	if (isFetching && !stats) {
-		return <ProfileTabSkeleton tab='stats' />;
-	}
-	if (isError) {
-		return <RequestState status='error' message='Не удалось загрузить статистику' onRetry={refetch} />;
-	}
-	if (!stats || !Object.keys(stats).length) {
-		return <RequestState status='empty' message='Статистики пока нет' />;
-	}
-	const safeStats = stats;
+	if (isFetching && !stats) return <ProfileTabSkeleton tab='stats' />;
+	if (isError) return <RequestState status='error' message='Не удалось загрузить статистику' onRetry={refetch} />;
+	if (!stats || !Object.keys(stats).length) return <RequestState status='empty' message='Статистики пока нет' />;
 
-	const categories = [
-		{key: 'games', title: 'Игры', stats: safeStats?.games, countLabel: 'Сыграно'},
-		{key: 'movies', title: 'Фильмы', stats: safeStats?.movies, countLabel: 'Просмотрено'},
-		{key: 'episodes', title: 'Сериалы', stats: safeStats?.episodes, countLabel: 'Серий просмотрено'},
-	];
+	const rankings = [
+		{topType: 'actors', title: 'Актёры', subject: 'актёров', emptyLabel: 'Нет данных по актёрам', items: stats.top_actors},
+		{topType: 'directors', title: 'Режиссёры', subject: 'режиссёров', emptyLabel: 'Нет данных по режиссёрам', items: stats.top_directors},
+		{topType: 'studios', title: 'Студии', subject: 'студий', emptyLabel: 'Нет данных по студиям', items: stats.top_developers},
+	] as const;
 
 	return (
-		<div className={bem.block()}>
-			<div className={bem.element('overview')}>
-				<h3 className={bem.element('title')}>Распределение времени</h3>
-				<ChartBlock stats={safeStats} />
-			</div>
-
-			<div className={bem.element('sections')}>
-				<section className={bem.element('section')}>
-					<div className={bem.element('section-head')}>
-						<h3 className={bem.element('section-title')}>
-							Дополнительная статистика
-						</h3>
-					</div>
-					<div className={bem.element('extra-sections')}>
-						<div className={bem.element('panel-card')}>
-							<h4 className={bem.element('chart-title')}>Backlog-метрики</h4>
-							<BacklogStats data={safeStats?.backlog}/>
-						</div>
-						<div className={bem.element('panel-card')}>
-							<h4 className={bem.element('chart-title')}>Активность за год</h4>
-							<ActivityStats data={safeStats?.activity}/>
-						</div>
-						<div className={bem.element('panel-card')}>
-							<h4 className={bem.element('chart-title')}>Оценки и распределение (1-10)</h4>
-							<ScoreStats data={safeStats?.scores}/>
-						</div>
-						<div className={bem.element('panel-card')}>
-							<h4 className={bem.element('chart-title')}>Воронка статусов</h4>
-							<StatusFunnel data={safeStats?.status_funnel}/>
-						</div>
-						<div className={bem.element('top-personalities')}>
-							<div className={bem.element('panel-card')}>
-								<h4 className={bem.element('chart-title')}>Топ актёров</h4>
-								<TopPersonalities
-									chartData={safeStats?.top_actors || []}
-									emptyLabel="Нет данных по актёрам"
-									withPersonLinks
-									onOpenFull={() => dispatch(openModal(PersonalityTopModal, {
-										userId,
-										topType: 'actors',
-										title: 'Полный топ актёров',
-										emptyLabel: 'Нет данных по актёрам',
-										withPersonLinks: true,
-									}))}
-								/>
-							</div>
-							<div className={bem.element('panel-card')}>
-								<h4 className={bem.element('chart-title')}>Топ режиссёров</h4>
-								<TopPersonalities
-									chartData={safeStats?.top_directors || []}
-									emptyLabel="Нет данных по режиссёрам"
-									withPersonLinks
-									onOpenFull={() => dispatch(openModal(PersonalityTopModal, {
-										userId,
-										topType: 'directors',
-										title: 'Полный топ режиссёров',
-										emptyLabel: 'Нет данных по режиссёрам',
-										withPersonLinks: true,
-									}))}
-								/>
-							</div>
-							<div className={bem.element('panel-card')}>
-								<h4 className={bem.element('chart-title')}>Топ студий</h4>
-								<TopPersonalities
-									chartData={safeStats?.top_developers || []}
-									emptyLabel="Нет данных по студиям"
-									onOpenFull={() => dispatch(openModal(PersonalityTopModal, {
-										userId,
-										topType: 'studios',
-										title: 'Полный топ студий',
-										emptyLabel: 'Нет данных по студиям',
-									}))}
-								/>
-							</div>
-						</div>
-					</div>
+		<div className={bem.block()} key={userId} style={palette}>
+			<ChartBlock stats={stats} />
+			<PersonalRecords stats={stats} />
+			<section className={bem.element('panel')}>
+				<h3>Активность за год</h3>
+				<ActivityStats data={stats.activity} />
+			</section>
+			<div className={bem.element('pair')}>
+				<section className={bem.element('panel')}>
+					<h3>Оценки</h3>
+					<ScoreStats data={stats.scores} />
 				</section>
-				{categories
-					.filter(category => !!category.stats)
-					.map(category => (
-						<section className={bem.element('section')} key={category.key}>
-							<div className={bem.element('section-head')}>
-								<h3 className={bem.element('section-title')}>
-									{category.title}
-								</h3>
-								<div className={bem.element('metrics')}>
-									<div className={bem.element('metric')}>
-										<span className={bem.element('metric-label')}>
-											{category.countLabel}
-										</span>
-										<span className={bem.element('metric-value')}>
-											{category.stats?.count || 0}
-										</span>
-									</div>
-									<div className={bem.element('metric')}>
-										<span className={bem.element('metric-label')}>
-											Часов
-										</span>
-										<span className={bem.element('metric-value')}>
-											{category.stats?.total_spent_time || 0}
-										</span>
-									</div>
-								</div>
-							</div>
-
-							<div className={bem.element('charts')}>
-								<div className={bem.element('chart-card')}>
-									<h4 className={bem.element('chart-title')}>Популярные жанры</h4>
-									<GenresChart chartData={category.stats?.genres || []} />
-								</div>
-								<div className={bem.element('chart-card')}>
-									<h4 className={bem.element('chart-title')}>Динамика по годам</h4>
-									<YearsChart chartData={category.stats?.years || []} />
-								</div>
-								{category.key === 'episodes' ? (
-									<div className={bem.element('chart-card', {seasons: true})}>
-										<h4 className={bem.element('chart-title')}>Динамика сезонов по годам</h4>
-										<YearsChart chartData={category.stats?.season_years || []} />
-									</div>
-								) : null}
-							</div>
-						</section>
-					))}
+				<section className={bem.element('panel')}>
+					<h3>Статусы</h3>
+					<StatusFunnel data={stats.status_funnel} />
+				</section>
+			</div>
+			<ScoreComparison userId={userId} />
+			<section className={bem.element('panel')}>
+				<h3>В планах · {formatNumber(stats.backlog?.counts.total || 0)}</h3>
+				<BacklogStats data={stats.backlog} />
+			</section>
+			<CategoryDetails stats={stats} />
+			<div className={bem.element('rankings')}>
+				{rankings.map(({topType, title, subject, emptyLabel, items}) => (
+					<section className={bem.element('panel')} key={topType}>
+						<h3>{title}</h3>
+						<TopPersonalities
+							chartData={items || []}
+							emptyLabel={emptyLabel}
+							withPersonLinks={topType !== 'studios'}
+							onOpenFull={() => dispatch(openModal(PersonalityTopModal, {
+								userId, topType, title: `Полный топ ${subject}`, emptyLabel, withPersonLinks: topType !== 'studios',
+							}))}
+						/>
+					</section>
+				))}
 			</div>
 		</div>
 	);
 }
-
-export default StatisticsBlock;

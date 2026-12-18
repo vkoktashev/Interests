@@ -1,19 +1,13 @@
-export const CHART_COLORS = [
-	'#4f5dea',
-	'#651fff',
-	'#4fd1c5',
-	'#f59e0b',
-	'#fb7185',
-	'#22c55e',
-	'#60a5fa',
-	'#a78bfa',
-	'#f97316',
-	'#14b8a6',
-];
+import {LuFilm, LuGamepad2, LuTv} from 'react-icons/lu';
 
-export function getArcLabelColor({color}: {color: string,}) {
-	return color === CHART_COLORS[0] || color === CHART_COLORS[1] ? '#fff' : '#192237';
-}
+export const categories = [
+	{key: 'games', color: '#818cf8', group: 'games', title: 'Игры', Icon: LuGamepad2, countLabel: 'Сыграно'},
+	{key: 'movies', color: '#f4b76f', group: 'movies', title: 'Фильмы', Icon: LuFilm, countLabel: 'Просмотрено'},
+	{key: 'episodes', color: '#52c8ac', group: 'shows', title: 'Сериалы', Icon: LuTv, countLabel: 'Серий просмотрено'},
+] as const;
+
+const formatter = new Intl.NumberFormat('ru-RU', {maximumFractionDigits: 2});
+export const formatNumber = (value: number) => formatter.format(value);
 
 export const nivoTheme = {
 	text: {

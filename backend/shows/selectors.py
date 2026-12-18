@@ -1,10 +1,9 @@
 from datetime import datetime
 from itertools import chain
 
-from django.contrib.postgres.search import TrigramSimilarity
 from django.core.paginator import Paginator
 from django.db.models import Avg, Count, IntegerField, Max, Q, Value
-from django.db.models.functions import Coalesce, Greatest
+from django.db.models.functions import Coalesce
 
 from proxy.functions import get_proxy_url
 from shows.models import Episode, EpisodeLog, Show, ShowLog, ShowPerson, UserEpisode, UserShow
@@ -23,6 +22,7 @@ from utils.constants import (
     TMDB_POSTER_PATH_PREFIX,
 )
 from utils.functions import resolve_display_name
+from utils.quick_search import search_titles
 from utils.rating import get_imdb_weighted_score_annotation
 
 
@@ -146,20 +146,8 @@ def get_database_show_search_results(user, query, page, page_size):
     if not query:
         return []
 
-    shows = Show.objects.annotate(
-        similarity=Greatest(
-            TrigramSimilarity('tmdb_name', query),
-            TrigramSimilarity('tmdb_original_name', query),
-            TrigramSimilarity('tmdb_name_en', query),
-        )
-    ).filter(
-        Q(tmdb_name__icontains=query)
-        | Q(tmdb_original_name__icontains=query)
-        | Q(tmdb_name_en__icontains=query)
-        | Q(similarity__gt=0.1)
-    ).order_by('-similarity', 'tmdb_name')
-    paginator_page = Paginator(shows, page_size).get_page(page)
-    results = ShowSerializer(paginator_page.object_list, many=True).data
+    shows = search_titles(Show.objects.all(), query, page, page_size)
+    results = ShowSerializer(shows, many=True).data
     attach_shows_user_status(user, results)
     return results
 

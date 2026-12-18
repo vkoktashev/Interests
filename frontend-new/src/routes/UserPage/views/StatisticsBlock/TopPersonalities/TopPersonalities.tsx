@@ -1,6 +1,7 @@
 import React, {useMemo} from "react";
 import {useBem} from 'application/hooks';
 import {IPersonalityScoreStat} from "../types";
+import pluralizeRu from '../../../../../shared/pluralizeRu';
 import PersonLink from '../../../../../shared/PersonLink';
 
 interface ITopPersonalitiesProps {
@@ -33,6 +34,7 @@ function TopPersonalities({ chartData, emptyLabel, withPersonLinks, onOpenFull }
 			<div className={bem.element('personalities')}>
 				{data.map((item, index) => (
 					<div className={bem.element('person-row')} key={`${item.name}-${index}`}>
+						<span className={bem.element('rank')}>{index + 1}</span>
 						<div className={bem.element('person-main')}>
 							{withPersonLinks && item.id ? (
 								<PersonLink id={item.id} name={item.name} className={bem.element('person-name')} />
@@ -40,7 +42,7 @@ function TopPersonalities({ chartData, emptyLabel, withPersonLinks, onOpenFull }
 								<span className={bem.element('person-name')}>{item.name}</span>
 							)}
 						</div>
-						<div className={bem.element('person-count')}>{item.points} баллов</div>
+						<div className={bem.element('person-count')}>{item.points} {pluralizeRu(item.points, 'балл', 'балла', 'баллов')}</div>
 					</div>
 				))}
 			</div>

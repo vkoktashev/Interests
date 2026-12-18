@@ -10,6 +10,7 @@ from .media import get_media_item
 from .models import Collection
 from .selectors import (
     get_collection_author,
+    get_collection_choices,
     get_collection_queryset,
     get_contained_collection_ids,
     get_content_search_payload,
@@ -137,6 +138,19 @@ class CollectionViewSet(
             .order_by('-updated_at', '-id')
         )
         return Response(self.get_serializer(collections, many=True).data)
+
+    @action(detail=False, methods=['get'])
+    def editable(self, request):
+        item, _, error = get_media_item(
+            request.query_params.get('media_type'),
+            request.query_params.get('object_id'),
+        )
+        if error:
+            response_status = (
+                status.HTTP_404_NOT_FOUND if error == 'Контент не найден.' else status.HTTP_400_BAD_REQUEST
+            )
+            return Response({'error': error}, status=response_status)
+        return Response(get_collection_choices(request.user, item))
 
     @action(detail=False, methods=['get'])
     def containing(self, request, *args, **kwargs):

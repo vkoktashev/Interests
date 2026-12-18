@@ -2,19 +2,14 @@ import React, {useMemo} from "react";
 import {ResponsiveTimeRange} from '@nivo/calendar';
 import type {TimeRangeTooltipProps} from '@nivo/calendar';
 import {useBem} from 'application/hooks';
-import {nivoTheme} from "../chartConfig";
+import {formatNumber, nivoTheme} from "../chartConfig";
 import {IActivityStats} from "../types";
 
 interface IActivityStatsProps {
 	data?: IActivityStats;
 }
 
-const ACTIVITY_COLORS = [
-	'rgba(79, 93, 234, 0.32)',
-	'rgba(79, 93, 234, 0.58)',
-	'rgba(101, 31, 255, 0.76)',
-	'#651fff',
-];
+const ACTIVITY_COLORS = ['#4f5dea55', '#4f5dea99', '#4f5dea', '#818cf8'];
 
 function parseDate(date: string) {
 	return new Date(`${date}T00:00:00`);
@@ -95,11 +90,11 @@ function ActivityStats({ data }: IActivityStatsProps) {
 		<div className={bem.element('activity')}>
 			<div className={bem.element('activity-metrics')}>
 				<div className={bem.element('activity-metric')}>
-					<span className={bem.element('activity-metric-label')}>Текущий streak</span>
+					<span className={bem.element('activity-metric-label')}>Текущая серия</span>
 					<span className={bem.element('activity-metric-value')}>{data.streak.current} дн.</span>
 				</div>
 				<div className={bem.element('activity-metric')}>
-					<span className={bem.element('activity-metric-label')}>Лучший streak</span>
+					<span className={bem.element('activity-metric-label')}>Лучшая серия</span>
 					<span className={bem.element('activity-metric-value')}>{data.streak.longest} дн.</span>
 				</div>
 				<div className={bem.element('activity-metric')}>
@@ -108,7 +103,7 @@ function ActivityStats({ data }: IActivityStatsProps) {
 				</div>
 				<div className={bem.element('activity-metric')}>
 					<span className={bem.element('activity-metric-label')}>Событий за год</span>
-					<span className={bem.element('activity-metric-value')}>{data.total_events}</span>
+					<span className={bem.element('activity-metric-value')}>{formatNumber(data.total_events)}</span>
 				</div>
 			</div>
 

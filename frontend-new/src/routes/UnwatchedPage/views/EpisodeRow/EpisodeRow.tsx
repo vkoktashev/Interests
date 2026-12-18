@@ -2,9 +2,7 @@ import React, {useState} from 'react';
 import {Link} from 'ui/Link';
 import {useBem} from 'application/hooks';
 import {useController, type Control} from 'react-hook-form';
-import {LuStar, LuEye} from 'react-icons/lu';
-import {DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger} from 'ui/DropdownMenu/DropdownMenu';
-import Rating from '../../../../shared/Rating';
+import ResponsiveRating from '../../../../shared/Rating/ResponsiveRating';
 import formatDuration from '../../../../shared/formatDuration';
 import {ROUTE_SHOW_EPISODE} from 'routing/paths';
 import {ISetEpisodesPayload, IUnwatchedEpisode} from '../types';
@@ -62,14 +60,12 @@ function EpisodeRow({
 
 	return (
 		<div className={bem.block({selected: field.value})}>
-			<label
-				className={bem.element('select')}
-				onMouseDown={event => {
-					if (event.shiftKey) event.preventDefault();
-				}}
-			>
+			<label className={bem.element('select')}>
 				<input
 					type='checkbox'
+					onMouseDown={event => {
+						if (event.shiftKey) event.preventDefault();
+					}}
 					data-episode
 					title='Shift + клик — выбрать диапазон серий'
 					aria-label={`Выбрать ${code} — ${name}`}
@@ -100,29 +96,12 @@ function EpisodeRow({
 					<>{!(Number(episode.tmdb_runtime) > 0) && '≈ '}{formatDuration(durationMinutes)}</>
 				)}
 			</span>
-			<div className={bem.element('stars')}>
-				<Rating withEye initialRating={-1} disabled={rating} onChange={onRateChange} />
-			</div>
-			<DropdownMenu>
-				<DropdownMenuTrigger
-					className={bem.element('rate')}
-					aria-label={`Оценить ${code} — ${name}`}
-					title='Отметить просмотр и поставить оценку'
-					disabled={rating}
-				>
-					<LuStar aria-hidden />
-				</DropdownMenuTrigger>
-				<DropdownMenuContent align='end' className={bem.element('scores')}>
-					<DropdownMenuItem onSelect={() => onRateChange(0)}>
-						<LuEye aria-hidden /> Просмотрено без оценки
-					</DropdownMenuItem>
-					{Array.from({length: 10}, (_, index) => (
-						<DropdownMenuItem key={index} onSelect={() => onRateChange(index + 1)}>
-							{index + 1}
-						</DropdownMenuItem>
-					))}
-				</DropdownMenuContent>
-			</DropdownMenu>
+			<ResponsiveRating withEye
+				className={bem.element('stars')}
+				label={`Оценить ${code} — ${name}`}
+				disabled={rating}
+				onChange={onRateChange}
+			/>
 		</div>
 	);
 }

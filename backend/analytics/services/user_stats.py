@@ -1,30 +1,32 @@
 import collections
 import math
 from datetime import datetime, timedelta
-from itertools import chain
 from typing import Optional
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from django.db.models import (
+    Avg,
     Case,
     Count,
     ExpressionWrapper,
     F,
     FloatField,
+    Max,
     QuerySet,
     Sum,
     Value,
     When,
 )
-from django.db.models.functions import ExtractYear
+from django.db.models.functions import ExtractYear, TruncDate
 from django.utils import timezone
 
+from analytics.services.records import media_records
 from games.models import GameBeatTime, GameDeveloper, GameLog, UserGame
 from movies.models import MovieLog, MoviePerson, UserMovie
 from people.models import PersonLog
 from shows.models import Episode, EpisodeLog, SeasonLog, ShowLog, ShowPerson, UserEpisode, UserShow
 from users.models import User, UserLog
-from utils.constants import MINUTES_IN_HOUR
+from utils.constants import EPISODE_NOT_WATCHED_SCORE, MINUTES_IN_HOUR
 
 
 class InvalidPersonalityTypeError(Exception):
@@ -36,22 +38,47 @@ def resolve_user_timezone(tz_name: Optional[str]):
         return timezone.get_current_timezone()
     try:
         return ZoneInfo(tz_name)
-    except ZoneInfoNotFoundError:
+    except (ZoneInfoNotFoundError, ValueError):
         return timezone.get_current_timezone()
 
 
-def get_user_stats(user, timezone_name=None):
+GENRE_MINIMUM = 3
+
+
+def genre_scores(items, genre_field):
+    genres = (
+        items.filter(score__gt=0).values(name=F(genre_field))
+        .exclude(name__isnull=True).exclude(name='')
+        .annotate(count=Count('pk', distinct=True), average=Avg('score'))
+        .filter(count__gte=GENRE_MINIMUM)
+        .order_by('-average', '-count', 'name')[:10]
+    )
+    return [{**row, 'average': round(row['average'], 2)} for row in genres]
+
+
+def get_user_stats(user, timezone_name=None, request=None):
     stats = {}
+    user_timezone = resolve_user_timezone(timezone_name)
     user_games = UserGame.objects.exclude(status=UserGame.STATUS_NOT_PLAYED).filter(user=user)
-    stats.update(calculate_games_stats(user_games, user))
+    stats.update(calculate_games_stats(user_games))
     stats.update(calculate_movies_stats(user))
     stats.update(calculate_shows_stats(user))
+    stats['records'] = media_records(user, request)
+    stats['genre_minimum'] = GENRE_MINIMUM
+    stats['games']['genre_scores'] = genre_scores(user_games, 'game__gamegenre__genre__igdb_name')
+    stats['movies']['genre_scores'] = genre_scores(
+        UserMovie.objects.filter(user=user).exclude(status=UserMovie.STATUS_NOT_WATCHED),
+        'movie__moviegenre__genre__tmdb_name',
+    )
+    stats['episodes']['genre_scores'] = genre_scores(
+        UserShow.objects.filter(user=user).exclude(status=UserShow.STATUS_NOT_WATCHED),
+        'show__showgenre__genre__tmdb_name',
+    )
     stats.update(calculate_top_personality_points(user))
     stats.update(calculate_status_funnel(user))
     stats.update(calculate_scores_stats(user))
-    stats.update(calculate_backlog_metrics(user))
-    stats.update(calculate_time_distribution_last_year(user))
-    stats.update(calculate_activity_stats(user, resolve_user_timezone(timezone_name)))
+    stats.update(calculate_backlog_metrics(user, user_timezone))
+    stats.update(calculate_activity_stats(user, user_timezone))
     return stats
 
 
@@ -67,12 +94,12 @@ def get_top_personalities(user, personality_type):
     return calculator(user)
 
 
-def calculate_games_stats(user_games: QuerySet, user: User) -> dict:
+def calculate_games_stats(user_games: QuerySet) -> dict:
+    played_games = user_games.exclude(status=UserGame.STATUS_GOING)
     if user_games.exists():
         games_total_spent_time = user_games.aggregate(total_spent_time=Sum('spent_time'))['total_spent_time']
 
-        games_genres_spent_time = UserGame.objects.exclude(status=UserGame.STATUS_NOT_PLAYED) \
-            .filter(user=user) \
+        games_genres_spent_time = user_games \
             .values(name=F('game__gamegenre__genre__igdb_name')) \
             .annotate(spent_time_percent=Sum('spent_time'))
 
@@ -80,19 +107,19 @@ def calculate_games_stats(user_games: QuerySet, user: User) -> dict:
             for genre in games_genres_spent_time:
                 genre['spent_time_percent'] = round(genre['spent_time_percent'] * 100 / games_total_spent_time, 1)
 
-        completed_games_by_years = user_games.exclude(status=UserGame.STATUS_GOING) \
+        played_games_by_years = played_games \
             .annotate(year=ExtractYear(F('game__igdb_release_date'))).values('year') \
             .annotate(count=Count('id')).exclude(year=None).order_by()
     else:
         games_total_spent_time = 0
         games_genres_spent_time = []
-        completed_games_by_years = []
+        played_games_by_years = []
 
     result = {'games': {
-        'count': user_games.count(),
+        'count': played_games.count(),
         'total_spent_time': games_total_spent_time,
         'genres': games_genres_spent_time,
-        'years': completed_games_by_years
+        'years': played_games_by_years
     }}
 
     return result
@@ -134,7 +161,7 @@ def calculate_movies_stats(user: User) -> dict:
 
 
 def calculate_shows_stats(user: User) -> dict:
-    watched_episodes = UserEpisode.objects.exclude(score=-1).filter(user=user)
+    watched_episodes = UserEpisode.objects.filter(user=user, score__gt=EPISODE_NOT_WATCHED_SCORE)
     if watched_episodes.exists():
         shows_total_spent_time = watched_episodes.aggregate(
             total_spent_time=Sum(
@@ -153,11 +180,6 @@ def calculate_shows_stats(user: User) -> dict:
 
         shows_total_spent_time = round(shows_total_spent_time / MINUTES_IN_HOUR, 1)
 
-        watched_shows_by_years = UserShow.objects.filter(user=user) \
-            .exclude(status__in=[UserShow.STATUS_NOT_WATCHED, UserShow.STATUS_GOING]) \
-            .annotate(year=ExtractYear('show__tmdb_release_date')) \
-            .values('year').annotate(count=Count('id')).exclude(year=None).order_by()
-
         watched_seasons_by_years = watched_episodes \
             .exclude(episode__tmdb_season__tmdb_season_number=0) \
             .annotate(year=ExtractYear('episode__tmdb_season__tmdb_air_date')) \
@@ -167,8 +189,12 @@ def calculate_shows_stats(user: User) -> dict:
     else:
         shows_total_spent_time = 0
         shows_genres_spent_time = []
-        watched_shows_by_years = []
         watched_seasons_by_years = []
+
+    watched_shows_by_years = UserShow.objects.filter(user=user) \
+        .exclude(status__in=[UserShow.STATUS_NOT_WATCHED, UserShow.STATUS_GOING]) \
+        .annotate(year=ExtractYear('show__tmdb_release_date')) \
+        .values('year').annotate(count=Count('id')).exclude(year=None).order_by()
 
     result = {'episodes': {
         'count': watched_episodes.count(),
@@ -188,7 +214,7 @@ def calculate_top_actor_points(user: User, limit: Optional[int] = None) -> list:
         for item in UserEpisode.objects
         .filter(
             user=user,
-            score__gt=-1,
+            score__gt=EPISODE_NOT_WATCHED_SCORE,
             episode__tmdb_season__tmdb_season_number__gt=0,
         )
         .values('episode__tmdb_season__tmdb_show_id')
@@ -329,7 +355,7 @@ def calculate_top_director_points(user: User, limit: Optional[int] = None) -> li
         for item in UserEpisode.objects
         .filter(
             user=user,
-            score__gt=-1,
+            score__gt=EPISODE_NOT_WATCHED_SCORE,
             episode__tmdb_season__tmdb_season_number__gt=0,
         )
         .values('episode__tmdb_season__tmdb_show_id')
@@ -536,9 +562,27 @@ def calculate_scores_stats(user: User) -> dict:
     }
 
 
-def calculate_backlog_metrics(user: User) -> dict:
+def _plan_dates(planned, log_model, media, release_field, user):
+    # Every edit updates updated_at, but only status changes restart the time in plans.
+    going = planned.model.STATUS_GOING
+    transitions = log_model.objects.filter(
+        user=user,
+        action_type=log_model.ACTION_TYPE_STATUS,
+        action_result__in=(going, dict(planned.model.STATUS_CHOICES)[going]),
+    ).values(f'{media}_id').annotate(entered=Max('created'))
+    entered = {row[f'{media}_id']: row['entered'] for row in transitions}
+    return [
+        (entered.get(media_id, updated_at), release_date)
+        for media_id, updated_at, release_date in planned.values_list(
+            f'{media}_id', 'updated_at', f'{media}__{release_field}',
+        )
+    ]
+
+
+def calculate_backlog_metrics(user: User, user_timezone=None) -> dict:
+    effective_timezone = user_timezone or timezone.get_current_timezone()
     now = timezone.now()
-    today = timezone.localdate(now)
+    today = timezone.localdate(now, timezone=effective_timezone)
 
     planned_games = UserGame.objects.filter(
         user=user,
@@ -570,7 +614,7 @@ def calculate_backlog_metrics(user: User) -> dict:
 
             release_datetime = timezone.make_aware(
                 datetime.combine(release_date, datetime.min.time()),
-                timezone.get_current_timezone(),
+                effective_timezone,
             )
             # min(time since addition, time since release) starts at the later timestamp.
             age_started_at = max(added_at, release_datetime)
@@ -580,14 +624,14 @@ def calculate_backlog_metrics(user: User) -> dict:
             return 0
         return round(sum(age_seconds) / len(age_seconds) / 86400, 1)
 
-    games_age_values = list(planned_games.values_list('updated_at', 'game__igdb_release_date'))
-    movies_age_values = list(planned_movies.values_list('updated_at', 'movie__tmdb_release_date'))
-    shows_age_values = list(planned_shows.values_list('updated_at', 'show__tmdb_release_date'))
+    games_age_values = _plan_dates(planned_games, GameLog, 'game', 'igdb_release_date', user)
+    movies_age_values = _plan_dates(planned_movies, MovieLog, 'movie', 'tmdb_release_date', user)
+    shows_age_values = _plan_dates(planned_shows, ShowLog, 'show', 'tmdb_release_date', user)
     all_age_values = games_age_values + movies_age_values + shows_age_values
 
     movies_minutes = planned_movies.aggregate(total=Sum('movie__tmdb_runtime')).get('total') or 0
 
-    planned_game_ids = list(planned_games.values_list('game_id', flat=True))
+    planned_game_ids = planned_games.values('game_id')
     beat_times = GameBeatTime.objects.filter(
         game_id__in=planned_game_ids,
         type__in=[GameBeatTime.TYPE_EXTRA, GameBeatTime.TYPE_MAIN],
@@ -613,7 +657,7 @@ def calculate_backlog_metrics(user: User) -> dict:
 
     games_hours = round(sum(h for h, _, _ in game_hours_by_id.values()), 1)
 
-    eligible_show_ids = list(eligible_shows.values_list('show_id', flat=True))
+    eligible_show_ids = eligible_shows.values('show_id')
 
     eligible_episodes = Episode.objects.filter(
         tmdb_season__tmdb_show_id__in=eligible_show_ids,
@@ -621,12 +665,9 @@ def calculate_backlog_metrics(user: User) -> dict:
         tmdb_release_date__lte=today,
     )
 
-    watched_episode_ids = set(
-        UserEpisode.objects.filter(
-            user=user,
-            episode__in=eligible_episodes,
-        ).values_list('episode_id', flat=True)
-    )
+    watched_episode_ids = UserEpisode.objects.filter(
+        user=user, score__gt=EPISODE_NOT_WATCHED_SCORE,
+    ).values('episode_id')
 
     shows_minutes = eligible_episodes.exclude(id__in=watched_episode_ids).aggregate(
         total=Sum(
@@ -641,9 +682,9 @@ def calculate_backlog_metrics(user: User) -> dict:
     shows_hours = round(shows_minutes / MINUTES_IN_HOUR, 1)
 
     counts = {
-        'games': planned_games.count(),
-        'movies': planned_movies.count(),
-        'shows': planned_shows.count(),
+        'games': len(games_age_values),
+        'movies': len(movies_age_values),
+        'shows': len(shows_age_values),
     }
 
     return {
@@ -668,80 +709,6 @@ def calculate_backlog_metrics(user: User) -> dict:
     }
 
 
-def calculate_time_distribution_last_year(user: User) -> dict:
-    cutoff = timezone.now() - timedelta(days=365)
-
-    completed_game_statuses = (
-        UserGame.STATUS_COMPLETED,
-        dict(UserGame.STATUS_CHOICES)[UserGame.STATUS_COMPLETED],
-    )
-    completed_game_ids_last_year = GameLog.objects.filter(
-        user=user,
-        action_type=GameLog.ACTION_TYPE_STATUS,
-        action_result__in=completed_game_statuses,
-        created__gte=cutoff,
-    ).values_list('game_id', flat=True).distinct()
-    games_time = UserGame.objects.filter(
-        user=user,
-        game_id__in=completed_game_ids_last_year,
-    ) \
-        .aggregate(total_spent_time=Sum('spent_time'))['total_spent_time'] or 0
-
-    watched_movie_statuses = (
-        UserMovie.STATUS_WATCHED,
-        dict(UserMovie.STATUS_CHOICES)[UserMovie.STATUS_WATCHED],
-    )
-    watched_movie_ids_last_year = MovieLog.objects.filter(
-        user=user,
-        action_type=MovieLog.ACTION_TYPE_STATUS,
-        action_result__in=watched_movie_statuses,
-        created__gte=cutoff,
-    ).values_list('movie_id', flat=True).distinct()
-    movies_minutes = UserMovie.objects.filter(
-        user=user,
-        movie_id__in=watched_movie_ids_last_year,
-    ) \
-        .exclude(status=UserMovie.STATUS_NOT_WATCHED) \
-        .aggregate(total_time_spent=Sum(F('movie__tmdb_runtime') * F('watch_count'))) \
-        .get('total_time_spent') or 0
-
-    watched_episode_ids_last_year = EpisodeLog.objects \
-        .filter(user=user, action_type=EpisodeLog.ACTION_TYPE_SCORE, created__gte=cutoff) \
-        .exclude(action_result='-1') \
-        .values_list('episode_id', flat=True) \
-        .distinct()
-
-    episodes_minutes = UserEpisode.objects.exclude(score=-1) \
-        .filter(user=user, episode_id__in=watched_episode_ids_last_year) \
-        .aggregate(total_spent_time=Sum(
-        Case(When(episode__tmdb_runtime=0, then='episode__tmdb_season__tmdb_show__tmdb_episode_runtime'),
-             default='episode__tmdb_runtime')))['total_spent_time'] or 0
-
-    bulk_episodes_minutes = 0
-    bulk_episode_logs = ShowLog.objects.filter(
-        user=user,
-        action_type=ShowLog.ACTION_TYPE_EPISODES,
-        created__gte=cutoff,
-    ).values_list('action_result', 'show__tmdb_episode_runtime')
-    for episodes_count_value, episode_runtime in bulk_episode_logs:
-        try:
-            episodes_count = int(episodes_count_value)
-        except (TypeError, ValueError):
-            continue
-        if episodes_count > 0:
-            bulk_episodes_minutes += episodes_count * max(episode_runtime or 0, 0)
-
-    episodes_minutes += bulk_episodes_minutes
-
-    return {
-        'time_distribution_last_year': {
-            'games': float(games_time),
-            'movies': round(movies_minutes / MINUTES_IN_HOUR, 1),
-            'episodes': round(episodes_minutes / MINUTES_IN_HOUR, 1),
-        }
-    }
-
-
 def calculate_activity_stats(user: User, user_timezone=None) -> dict:
     effective_timezone = user_timezone or timezone.get_current_timezone()
     today = timezone.localdate(timezone=effective_timezone)
@@ -756,36 +723,12 @@ def calculate_activity_stats(user: User, user_timezone=None) -> dict:
         timezone=effective_timezone,
     )
     events_by_date = collections.Counter()
-
-    log_datetimes = chain(
-        GameLog.objects.filter(
+    for model in (GameLog, MovieLog, ShowLog, SeasonLog, EpisodeLog, UserLog, PersonLog):
+        daily = model.objects.filter(
             user=user, created__gte=period_start_dt, created__lt=period_end_dt,
-        ).values_list('created', flat=True),
-        MovieLog.objects.filter(
-            user=user, created__gte=period_start_dt, created__lt=period_end_dt,
-        ).values_list('created', flat=True),
-        ShowLog.objects.filter(
-            user=user, created__gte=period_start_dt, created__lt=period_end_dt,
-        ).values_list('created', flat=True),
-        SeasonLog.objects.filter(
-            user=user, created__gte=period_start_dt, created__lt=period_end_dt,
-        ).values_list('created', flat=True),
-        EpisodeLog.objects.filter(
-            user=user, created__gte=period_start_dt, created__lt=period_end_dt,
-        ).values_list('created', flat=True),
-        UserLog.objects.filter(
-            user=user, created__gte=period_start_dt, created__lt=period_end_dt,
-        ).values_list('created', flat=True),
-        PersonLog.objects.filter(
-            user=user, created__gte=period_start_dt, created__lt=period_end_dt,
-        ).values_list('created', flat=True),
-    )
-
-    for dt in log_datetimes:
-        if dt is None:
-            continue
-        local_dt = timezone.localtime(dt, timezone=effective_timezone)
-        events_by_date[local_dt.date()] += 1
+        ).order_by().values(day=TruncDate('created', tzinfo=effective_timezone)).annotate(events=Count('pk'))
+        for row in daily:
+            events_by_date[row['day']] += row['events']
 
     active_dates = set(events_by_date)
     sorted_dates = sorted(active_dates)
