@@ -1,3 +1,6 @@
+@use "style/breakpoints";
+@use "style/colors";
+@use "style/mixins";
 @use "../profile-toolbar";
 
 .LogsBlock {
@@ -11,6 +14,48 @@
 
     & &__search-input {
         @include profile-toolbar.search;
+    }
+
+    &__compact {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 44px;
+        margin-left: auto;
+        font-size: 14px;
+        color: colors.$newText2;
+        cursor: pointer;
+
+        &:hover, &:has(:checked) {
+            color: colors.$newText3;
+        }
+    }
+
+    &__switch {
+        @include mixins.toggle-switch;
+    }
+
+    @media (max-width: breakpoints.$mobile-width) {
+        &__header {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            gap: 8px;
+        }
+
+        & &__search-input {
+            min-width: 0;
+        }
+
+        &__compact {
+            grid-area: 1 / 2;
+            gap: 6px;
+            font-size: 13px;
+        }
+
+        &__header .list-filter-menu {
+            min-width: 0;
+            justify-content: center;
+        }
     }
 
     &__logs {

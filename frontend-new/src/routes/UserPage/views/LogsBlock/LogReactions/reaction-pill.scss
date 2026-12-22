@@ -6,10 +6,10 @@
     align-items: stretch;
     flex-shrink: 0;
     min-height: 30px;
-    border: 1px solid transparent;
+    border: 1px solid colors.alpha(colors.$newText2, 0.16);
     border-radius: 999px;
-    background-color: colors.alpha(colors.$newBackground3, 0.45);
-    color: colors.$newText2;
+    background-color: colors.alpha(colors.$newBackground3, 0.55);
+    color: colors.$newText3;
     transition: background-color 0.15s ease, border-color 0.15s ease;
 
     &:hover {
@@ -19,9 +19,9 @@
 
     &_selected,
     &_selected:hover {
-        border-color: colors.alpha(colors.$newAccent2, 0.8);
-        background-color: colors.alpha(colors.$newAccent2, 0.24);
-        color: colors.$newText3;
+        border-color: colors.alpha(colors.$newAccent2, 0.7);
+        background-color: colors.alpha(colors.$newAccent2, 0.18);
+        color: colors.$accentText;
     }
 
     &__button,
@@ -60,9 +60,19 @@
         line-height: 1;
     }
 
+    @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+        &__emoji {
+            transition: transform 150ms ease;
+        }
+
+        &:hover &__emoji {
+            transform: scale(1.13) rotate(-6deg);
+        }
+    }
+
     &__count {
         font-size: 12px;
-        font-weight: 600;
+        font-weight: 700;
         line-height: 1;
         font-variant-numeric: tabular-nums;
     }
@@ -189,7 +199,7 @@
 }
 
 @media (min-width: 541px) and (hover: hover) and (pointer: fine) {
-    .log-row_compact .reaction-pill {
+    .activity-card_compact .reaction-pill {
         min-height: 24px;
 
         &__button {
@@ -201,7 +211,17 @@
             font-size: 15px;
         }
 
-        &__count {
+        @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+        &__emoji {
+            transition: transform 150ms ease;
+        }
+
+        &:hover &__emoji {
+            transform: scale(1.13) rotate(-6deg);
+        }
+    }
+
+    &__count {
             font-size: 11px;
         }
     }

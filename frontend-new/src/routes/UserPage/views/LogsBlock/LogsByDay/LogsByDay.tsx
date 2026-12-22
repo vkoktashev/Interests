@@ -1,18 +1,19 @@
-import React, { useEffect, useState } from "react";
 import {useBem} from 'application/hooks';
-import {useGoToRoute} from 'routing/navigation';
-import LogRow from "../LogRow/LogRow";
-import {ROUTE_USER} from 'routing/paths';
-import {getDefaultAvatarUrl} from '../../../../../shared/avatar';
-import "./logs-by-day.scss";
 
-function isSameDay(firstDate, secondDate) {
-	return firstDate.getDate() === secondDate.getDate()
-		&& firstDate.getMonth() === secondDate.getMonth()
-		&& firstDate.getFullYear() === secondDate.getFullYear();
+import ActivityCard from '../ActivityCard/ActivityCard';
+import './logs-by-day.scss';
+
+import type {IActivityEvent} from '../../../profileApi';
+
+function isSameDay(firstDate: Date, secondDate: Date) {
+	return (
+		firstDate.getDate() === secondDate.getDate() &&
+		firstDate.getMonth() === secondDate.getMonth() &&
+		firstDate.getFullYear() === secondDate.getFullYear()
+	);
 }
 
-function formatDay(date) {
+function formatDay(date: Date) {
 	const today = new Date();
 	const yesterday = new Date(today);
 	yesterday.setDate(today.getDate() - 1);
@@ -33,160 +34,50 @@ function formatDay(date) {
 	return formattedDate;
 }
 
-function getDayKey(date) {
-	return `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
+interface IProps {
+	logs: IActivityEvent[],
+	showUsername: boolean,
+	compactFeed: boolean,
+	mobile: boolean,
+	onDeleteLog: (type: string, id: number) => void,
 }
 
-function groupLogsByAuthor(logs) {
-	const groups = new Map();
-
-	logs.forEach(log => {
-		const authorKey = log.user_id ?? log.user;
-
-		if (!groups.has(authorKey)) {
-			groups.set(authorKey, {
-				userId: log.user_id,
-				username: log.user,
-				gender: log.user_gender,
-				logs: [],
+export default function LogsByDay({logs, showUsername, compactFeed, mobile, onDeleteLog}: IProps) {
+	const bem = useBem('logs-by-day');
+	const days: {date: Date, events: IActivityEvent[]}[] = [];
+	for (const event of logs) {
+		const date = new Date(event.updated_at);
+		const last = days[days.length - 1];
+		if (last && isSameDay(last.date, date)) {
+			last.events.push(event);
+		} else {
+			days.push({
+				date,
+				events: [event],
 			});
 		}
-
-		groups.get(authorKey).logs.push(log);
-	});
-
-	return Array.from(groups.values());
-}
-
-function formatEventsCount(count) {
-	const lastTwoDigits = count % 100;
-	const lastDigit = count % 10;
-
-	if (lastTwoDigits >= 11 && lastTwoDigits <= 14) {
-		return `${count} событий`;
-	}
-	if (lastDigit === 1) {
-		return `${count} событие`;
-	}
-	if (lastDigit >= 2 && lastDigit <= 4) {
-		return `${count} события`;
-	}
-
-	return `${count} событий`;
-}
-
-function UserLogs({ logs, showUsername, compactFeed, onDeleteLog }) {
-	const bem = useBem('logs-by-day');
-
-	const goToRoute = useGoToRoute();
-	const [logsByDay, setLogsByDay] = useState([]);
-
-	useEffect(
-		() => {
-			setLogsByDay(groupLogsByDay(logs.log));
-		},
-		// eslint-disable-next-line react-hooks/exhaustive-deps
-		[logs]
-	);
-
-	function groupLogsByDay(logs) {
-		let newLogs = [];
-
-		for (const i in logs) {
-			let date = new Date(logs[i].created);
-
-			if (newLogs.length === 0) {
-				newLogs.push({
-					date: date,
-					logs: [logs[i]],
-				});
-			} else {
-				if (
-					date.getDate() === newLogs[newLogs.length - 1].date.getDate()
-					&& date.getMonth() === newLogs[newLogs.length - 1].date.getMonth()
-					&& date.getFullYear() === newLogs[newLogs.length - 1].date.getFullYear()
-				) {
-					newLogs[newLogs.length - 1].logs.push(logs[i]);
-				} else {
-					newLogs.push({
-						date: date,
-						logs: [logs[i]],
-					});
-				}
-			}
-
-		}
-		return newLogs;
 	}
 
 	return (
-		<div className={bem.block({grouped: showUsername && !compactFeed, compact: compactFeed})}>
-			{logsByDay.map(dayLog => (
-				<div key={getDayKey(dayLog.date)} className={bem.element('day')}>
-					<div className={bem.element('date')}>
-						{formatDay(dayLog.date)}
-					</div>
-					{showUsername && !compactFeed ? (
-						<div className={bem.element('author-groups')}>
-							{groupLogsByAuthor(dayLog.logs).map(authorGroup => (
-								<div key={authorGroup.userId ?? authorGroup.username} className={bem.element('author-group')}>
-									<a
-										href={`/user/${authorGroup.userId}`}
-										className={bem.element('author')}
-										onClick={(event) => {
-											event.preventDefault();
-											goToRoute(ROUTE_USER, {userId: authorGroup.userId});
-										}}
-									>
-										<img
-											className={bem.element('author-avatar')}
-											src={getDefaultAvatarUrl(
-												authorGroup.username || authorGroup.userId || 'user',
-												authorGroup.gender,
-											)}
-											alt={authorGroup.username}
-											loading='lazy'
-										/>
-										<span className={bem.element('author-info')}>
-											<span className={bem.element('author-name')}>{authorGroup.username}</span>
-											<span className={bem.element('author-count')}>
-												{formatEventsCount(authorGroup.logs.length)}
-											</span>
-										</span>
-									</a>
-									<div className={bem.element('author-logs')}>
-										{authorGroup.logs.map(log => (
-											<LogRow
-												log={log}
-												grouped
-												compact={compactFeed}
-												key={`${log.type}:${log.id}:${log.created}`}
-												onDeleteLog={onDeleteLog}
-												className={bem.element('author-log')}
-											/>
-										))}
-									</div>
-								</div>
-							))}
-						</div>
-					) : (
-						<div className={bem.element('logs')}>
-							{dayLog.logs.map(log => (
-								<LogRow
-									log={log}
-									compact={compactFeed}
-									showUsername={showUsername}
-									key={`${log.type}:${log.id}:${log.created}`}
-									onDeleteLog={onDeleteLog}
-									className={bem.element('log')}
-								/>
-							))}
-						</div>
-					)}
-				</div>
+		<div className={bem.block({compact: compactFeed})}>
+			{days.map(({date, events}) => (
+				<section key={date.toDateString()}
+					className={bem.element('day')}>
+					<h3 className={bem.element('date')}>{formatDay(date)}</h3>
+					{events.map((event, index) => (
+						<ActivityCard
+							key={event.id}
+							event={event}
+							showAuthor={
+								showUsername && (compactFeed || events[index - 1]?.user.id !== event.user.id)
+							}
+							compact={compactFeed}
+							mobile={mobile}
+							onDelete={showUsername ? undefined : onDeleteLog}
+						/>
+					))}
+				</section>
 			))}
 		</div>
 	);
 }
-
-export default UserLogs;

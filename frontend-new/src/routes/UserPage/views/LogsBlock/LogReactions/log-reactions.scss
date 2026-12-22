@@ -2,18 +2,19 @@
 @use "style/breakpoints";
 
 .log-reactions {
-    margin-top: 7px;
+    min-width: 0;
+    max-width: 100%;
 
     &__list {
         display: flex;
         align-items: center;
         flex-wrap: wrap;
+        justify-content: flex-end;
         gap: 5px;
     }
 
     &__add,
-    &__option,
-    &__quick-option {
+    &__option {
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -39,13 +40,15 @@
         height: 30px;
         padding: 0;
         border-radius: 50%;
-        background-color: transparent;
-        font-size: 19px;
+        border-color: colors.alpha(colors.$newText2, 0.2);
+        background-color: colors.alpha(colors.$newBackground3, 0.35);
+        font-size: 17px;
 
         &:hover,
         &_open {
-            background-color: colors.$newBackground3;
-            color: colors.$newText3;
+            background-color: colors.alpha(colors.$newAccent2, 0.16);
+            border-color: colors.alpha(colors.$newAccent2, 0.6);
+            color: colors.$accentText;
         }
     }
 
@@ -60,13 +63,9 @@
         box-sizing: border-box;
         padding: 8px;
         border: 1px solid colors.$newBackground3;
-        border-radius: 18px;
+        border-radius: 16px;
         background-color: colors.$newBackground2;
         box-shadow: 0 8px 28px colors.alpha(colors.$shadow, 0.6);
-    }
-
-    &__quick-picker {
-        display: none;
     }
 
     &__option {
@@ -88,26 +87,6 @@
         }
     }
 
-    &__quick-option {
-        width: 34px;
-        height: 34px;
-        padding: 0;
-        border-radius: 9px;
-        background-color: transparent;
-        font-size: 22px;
-        line-height: 1;
-
-        &:hover {
-            background-color: colors.$newBackground3;
-            transform: translateY(-2px);
-        }
-
-        &_selected {
-            border-color: colors.$newAccent2;
-            background-color: colors.alpha(colors.$newAccent2, 0.24);
-        }
-    }
-
     &__error {
         margin-top: 5px;
         color: colors.$newText2;
@@ -115,60 +94,9 @@
         line-height: 1.4;
     }
 
-    @media (min-width: 541px) and (hover: hover) and (pointer: fine) {
-        display: inline-flex;
-        margin: 0 0 0 6px;
-        vertical-align: middle;
-
-        &_empty {
-            margin-left: 0;
-        }
-
-        &__list {
-            display: inline-flex;
-            vertical-align: middle;
-        }
-
-        &__add {
-            .log-row_compact & {
-                opacity: 0;
-                visibility: hidden;
-                pointer-events: none;
-                transform: scale(0.85);
-                transition: opacity 0.15s ease, transform 0.15s ease, visibility 0s linear 0.15s;
-            }
-        }
-
-        &__quick-picker {
-            position: absolute;
-            right: 10px;
-            bottom: calc(100% - 4px);
-            z-index: 20;
-            display: flex;
-            gap: 2px;
-            padding: 6px;
-            border: 1px solid colors.$newBackground3;
-            border-radius: 14px;
-            background-color: colors.$newBackground2;
-            box-shadow: 0 8px 28px colors.alpha(colors.$shadow, 0.6);
-            opacity: 0;
-            visibility: hidden;
-            pointer-events: none;
-            transform: translateY(4px);
-            transition: opacity 0.15s ease, transform 0.15s ease, visibility 0.15s ease;
-        }
-
-        .log-row &__quick-picker {
-            display: none;
-        }
-    }
-
     @media (max-width: breakpoints.$mobile-width) {
         &__add {
             min-height: 36px;
-        }
-
-        &__add {
             width: 36px;
         }
 
@@ -183,28 +111,13 @@
         }
     }
 
-    @media (min-width: 541px) and (hover: hover) and (pointer: fine) {
-        .log-row_compact:hover &__add,
-        .log-row_compact:has(:focus-visible) &__add,
-        .log-row_compact &__add_open {
-            opacity: 1;
-            visibility: visible;
-            pointer-events: auto;
-            transform: scale(1);
-            transition-delay: 0.35s;
-        }
-    }
-
     @media (prefers-reduced-motion: reduce) {
         &__add,
-        &__option,
-        &__quick-option,
-        &__quick-picker {
+        &__option {
             transition: none;
         }
 
-        &__option:hover,
-        &__quick-option:hover {
+        &__option:hover {
             transform: none;
         }
     }

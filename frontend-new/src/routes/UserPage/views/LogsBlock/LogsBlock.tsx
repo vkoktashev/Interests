@@ -1,28 +1,66 @@
-import {ProfileTabSkeleton} from '../../ProfileSkeleton';
 import React, {useMemo, useRef, useState} from 'react';
 import {useForm, useWatch} from 'react-hook-form';
+
+import {useUpdateCompactFeedMutation} from 'api/settingsApi';
 import {getApiErrorStatus, isCancelledApiError} from 'application/api';
-import {useBem, useDispatch} from 'application/hooks';
+import {useBem, useDispatch, useSelector} from 'application/hooks';
+import {getUser} from 'reducers/auth';
 import {showNotification} from 'reducers/notifications';
-import {Form, InputField} from 'ui/form';
 import RequestState from 'ui/RequestState/RequestState';
-import LogsByDay from "./LogsByDay/LogsByDay";
+import {Form, InputField} from 'ui/form';
+
 import useWindowDimensions from '../../../../hooks/useWindowDimensions';
 import {savedNotification} from '../../../../shared/saveNotifications';
+import {ProfileTabSkeleton} from '../../ProfileSkeleton';
 import {useDeleteProfileLogMutation, useProfileFeedQuery} from '../../profileApi';
-import type {ILogFilters} from '../../profileApi';
 import ItemListFooter from '../ItemsBlock/ItemListFooter/ItemListFooter';
 import {DEFAULT_PAGE_SIZE} from '../ItemsBlock/listQuery';
 import ListFilterMenu from '../ListFilterMenu';
-import "./LogsBlock.scss";
+import './LogsBlock.scss';
+import LogsByDay from './LogsByDay/LogsByDay';
+
+import type {ILogFilters} from '../../profileApi';
 
 const EMPTY_FILTERS: string[] = [];
+const ACTIONS = [
+	{
+		id: 'review',
+		label: 'Отзывы',
+	},
+	{
+		id: 'score',
+		label: 'Оценки',
+	},
+	{
+		id: 'finished',
+		label: 'Завершённое',
+	},
+	{
+		id: 'plans',
+		label: 'В планах',
+	},
+];
 const LOG_TYPES = [
-	{id: 'game', label: 'Игры'},
-	{id: 'movie', label: 'Фильмы'},
-	{id: 'show', label: 'Сериалы'},
-	{id: 'person', label: 'Люди'},
-	{id: 'user', label: 'Пользователи'},
+	{
+		id: 'game',
+		label: 'Игры',
+	},
+	{
+		id: 'movie',
+		label: 'Фильмы',
+	},
+	{
+		id: 'show',
+		label: 'Сериалы',
+	},
+	{
+		id: 'person',
+		label: 'Люди',
+	},
+	{
+		id: 'user',
+		label: 'Пользователи',
+	},
 ];
 const getLogKey = (logType: string, logId: number) => `${logType}_${logId}`;
 
@@ -35,19 +73,64 @@ function LogsBlock({userId, showUsername = false}: ILogsBlockProps) {
 	const bem = useBem('LogsBlock');
 	const dispatch = useDispatch();
 	const form = useForm<ILogFilters>({
-		defaultValues: {page: 1, page_size: DEFAULT_PAGE_SIZE, query: '', filters: []},
+		defaultValues: {
+			page: 1,
+			page_size: DEFAULT_PAGE_SIZE,
+			query: '',
+			filters: [],
+			actions: [],
+		},
 	});
 	const {setValue} = form;
-	const {page = 1, page_size: pageSize = DEFAULT_PAGE_SIZE, query = '', filters = EMPTY_FILTERS} = useWatch({control: form.control});
+	const {
+		page = 1,
+		page_size: pageSize = DEFAULT_PAGE_SIZE,
+		query = '',
+		filters = EMPTY_FILTERS,
+		actions = EMPTY_FILTERS,
+	} = useWatch({control: form.control});
 	const logsRef = useRef<HTMLDivElement | null>(null);
 	const [deletedLogKeys, setDeletedLogKeys] = useState<Set<string>>(() => new Set());
 	const deletedLogKeysRef = useRef(deletedLogKeys);
-	const { width } = useWindowDimensions();
-	const {currentData: logs, error, isFetching, refetch} = useProfileFeedQuery({
-		userId,
-		friends: showUsername,
-		filters: {page, page_size: pageSize, query, filters},
-	}, {refetchOnMountOrArgChange: true});
+	const {width} = useWindowDimensions();
+	const {
+		currentData: logs,
+		data: lastFeed,
+		error,
+		isFetching,
+		refetch,
+	} = useProfileFeedQuery(
+		{
+			userId,
+			friends: showUsername,
+			filters: {
+				page,
+				page_size: pageSize,
+				query,
+				filters,
+				actions,
+			},
+		},
+		{refetchOnMountOrArgChange: true},
+	);
+	const viewerId = useSelector(state => getUser(state)?.id);
+	const [guestCompact, setGuestCompact] = useState(false);
+	const [saveCompact, {
+		isLoading: isSaving,
+		isSuccess: saved,
+		originalArgs: pendingCompact,
+	}] = useUpdateCompactFeedMutation();
+	const compact = viewerId ? Boolean(lastFeed?.compact_feed) : guestCompact;
+	const changeCompact = async (checked: boolean) => {
+		if (!viewerId) {
+			setGuestCompact(checked);
+			return;
+		}
+		const result = await saveCompact(checked);
+		if (result.error && !isCancelledApiError(result.error)) {
+			dispatch(showNotification('Не удалось сохранить вид ленты', 'error'));
+		}
+	};
 	const [deleteProfileLog] = useDeleteProfileLogMutation();
 
 	const changeFilters = (nextFilters: string[]) => {
@@ -66,7 +149,13 @@ function LogsBlock({userId, showUsername = false}: ILogsBlockProps) {
 		}
 		const log = logs.log.filter(item => !deletedLogKeys.has(getLogKey(item.type, item.id)));
 		const hiddenCount = logs.log.length - log.length;
-		return hiddenCount ? {...logs, log, count: Math.max(0, logs.count - hiddenCount)} : logs;
+		return hiddenCount
+			? {
+					...logs,
+					log,
+					count: Math.max(0, logs.count - hiddenCount),
+				}
+			: logs;
 	}, [deletedLogKeys, logs]);
 
 	const onDeleteLog = async (logType: string, logId: number) => {
@@ -74,18 +163,26 @@ function LogsBlock({userId, showUsername = false}: ILogsBlockProps) {
 		if (showUsername || deletedLogKeysRef.current.has(key)) {
 			return;
 		}
-		const hiddenKeys = new Set(deletedLogKeysRef.current).add(key);
+		if (!window.confirm('Скрыть эту запись из ленты? История действий и статистика сохранятся.')) {
+			return;
+		}
+		const hiddenKeys = new Set(deletedLogKeysRef.current)
+			.add(key);
 		deletedLogKeysRef.current = hiddenKeys;
 		setDeletedLogKeys(hiddenKeys);
 
-		const result = await deleteProfileLog({userId, logId, logType});
+		const result = await deleteProfileLog({
+			userId,
+			logId,
+			logType,
+		});
 		if (result.error) {
 			const restoredKeys = new Set(deletedLogKeysRef.current);
 			restoredKeys.delete(key);
 			deletedLogKeysRef.current = restoredKeys;
 			setDeletedLogKeys(restoredKeys);
 			if (!isCancelledApiError(result.error)) {
-				dispatch(showNotification('Не удалось удалить лог', 'error'));
+				dispatch(showNotification('Не удалось скрыть событие', 'error'));
 			}
 		} else {
 			dispatch(savedNotification());
@@ -97,20 +194,28 @@ function LogsBlock({userId, showUsername = false}: ILogsBlockProps) {
 			return <ProfileTabSkeleton tab='feed' />;
 		}
 		if (getApiErrorStatus(error) === 403) {
-			return <RequestState status='empty' message='Лента недоступна' />;
+			return <RequestState status='empty'
+				message='Лента недоступна' />;
 		}
 		if (error || !visibleLogs) {
-			return <RequestState status='error' message='Не удалось загрузить ленту' onRetry={refetch} />;
+			return <RequestState status='error'
+				message='Не удалось загрузить ленту'
+				onRetry={refetch} />;
 		}
 		if (!visibleLogs.log.length) {
-			const message = query.trim() || filters.length ? 'По выбранным фильтрам событий нет' : 'Событий пока нет';
-			return <RequestState status='empty' message={message} />;
+			const message =
+				query.trim() || filters.length || actions.length
+					? 'По выбранным фильтрам событий нет'
+					: 'Событий пока нет';
+			return <RequestState status='empty'
+				message={message} />;
 		}
 		return (
 			<LogsByDay
-				logs={visibleLogs}
+				logs={visibleLogs.log}
 				showUsername={showUsername}
-				compactFeed={Boolean(visibleLogs.compact_feed)}
+				compactFeed={compact}
+				mobile={width <= 540}
 				onDeleteLog={onDeleteLog}
 			/>
 		);
@@ -118,7 +223,8 @@ function LogsBlock({userId, showUsername = false}: ILogsBlockProps) {
 
 	return (
 		<div className={bem.block()}>
-			<Form methods={form} className={bem.element('header')}>
+			<Form methods={form}
+				className={bem.element('header')}>
 				<InputField
 					name='query'
 					placeholder='Поиск'
@@ -127,15 +233,44 @@ function LogsBlock({userId, showUsername = false}: ILogsBlockProps) {
 					onChange={() => setValue('page', 1)}
 				/>
 				<ListFilterMenu
-					label='Тип события'
+					label='Контент'
 					resetLabel='Сбросить фильтр'
 					options={LOG_TYPES}
 					selectedIds={filters}
 					onToggle={toggleFilter}
 					onReset={() => changeFilters(EMPTY_FILTERS)}
 				/>
+				<ListFilterMenu
+					label='Действия'
+					resetLabel='Сбросить фильтр'
+					options={ACTIONS}
+					selectedIds={actions}
+					onToggle={id => {
+						setValue('page', 1);
+						setValue(
+							'actions',
+							actions.includes(id) ? actions.filter(value => value !== id) : [...actions, id],
+						);
+					}}
+					onReset={() => {
+						setValue('page', 1);
+						setValue('actions', []);
+					}}
+				/>
+				<label className={bem.element('compact')}>
+					Компактно
+					<input
+						type='checkbox'
+						role='switch'
+						className={bem.element('switch')}
+						checked={isSaving || (saved && isFetching) ? pendingCompact : compact}
+						disabled={isSaving || (Boolean(viewerId) && (!logs || isFetching))}
+						onChange={event => void changeCompact(event.target.checked)}
+					/>
+				</label>
 			</Form>
-			<div ref={logsRef} className={bem.element('logs')}>
+			<div ref={logsRef}
+				className={bem.element('logs')}>
 				{renderLogs()}
 			</div>
 			<ItemListFooter

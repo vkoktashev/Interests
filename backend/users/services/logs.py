@@ -1,31 +1,17 @@
 from collections import defaultdict
-from itertools import chain
 
 from django.core.paginator import Paginator
-from django.db import transaction
-from django.db.models import IntegerField, Q, Value
+from django.db.models import OuterRef, Prefetch, Q, Subquery
 
-from games.models import GameLog
-from games.serializers import GameLogSerializer
-from movies.models import MovieLog
-from movies.serializers import MovieLogSerializer
-from people.models import PersonLog
-from people.serializers import PersonLogSerializer
+from games.integrations.igdb import format_igdb_image_url
+from games.models import Game, GameLog, GameScreenshot
+from movies.models import Movie, MovieLog
+from people.models import Person, PersonLog
 from proxy.functions import get_proxy_url
-from shows.models import EpisodeLog, SeasonLog, ShowLog
-from shows.serializers import EpisodeLogSerializer, SeasonLogSerializer, ShowLogSerializer
-from users.models import User, UserLog
-from users.serializers import UserLogSerializer
+from shows.models import Episode, EpisodeLog, Season, SeasonLog, Show, ShowLog
+from users.models import ActivityEvent, ActivityItem, User, UserLog
 from users.services.reactions import get_log_reactions
-from utils.constants import (
-    TYPE_EPISODE,
-    TYPE_GAME,
-    TYPE_MOVIE,
-    TYPE_PERSON,
-    TYPE_SEASON,
-    TYPE_SHOW,
-    TYPE_USER,
-)
+from utils.constants import TMDB_BACKDROP_PATH_PREFIX
 from utils.functions import get_page_size
 
 
@@ -38,146 +24,150 @@ class LogNotFoundError(Exception):
 
 
 def get_log_model(log_type):
-    model = {
-        TYPE_GAME: GameLog,
-        TYPE_MOVIE: MovieLog,
-        TYPE_SHOW: ShowLog,
-        TYPE_SEASON: SeasonLog,
-        TYPE_EPISODE: EpisodeLog,
-        TYPE_USER: UserLog,
-        TYPE_PERSON: PersonLog,
-    }.get(log_type)
-    if model is None:
+    if log_type != 'activity':
         raise InvalidLogTypeError
-    return model
+    return ActivityEvent
 
 
-@transaction.atomic
 def delete_user_log(user, log_id, log_type):
     model = get_log_model(log_type)
-    try:
-        entry = model.objects.select_for_update().get(id=log_id, user=user)
-    except model.DoesNotExist as error:
-        raise LogNotFoundError from error
-    entry.delete()
-
-
-def serialize_logs(logs, request=None):
-    logs = list(logs)
-    reactions = get_log_reactions(logs, current_user=getattr(request, 'user', None))
-    compact_feed = bool(getattr(getattr(request, 'user', None), 'compact_feed', False))
-    results = []
-    for entry in logs:
-        if isinstance(entry, GameLog):
-            serializer = GameLogSerializer(entry)
-        elif isinstance(entry, MovieLog):
-            serializer = MovieLogSerializer(entry)
-        elif isinstance(entry, ShowLog):
-            serializer = ShowLogSerializer(entry)
-        elif isinstance(entry, SeasonLog):
-            serializer = SeasonLogSerializer(entry)
-        elif isinstance(entry, EpisodeLog):
-            serializer = EpisodeLogSerializer(entry)
-        elif isinstance(entry, PersonLog):
-            serializer = PersonLogSerializer(entry)
-        else:
-            serializer = UserLogSerializer(entry)
-        data = serializer.data
-        data['cover_url'] = '' if compact_feed else get_log_cover_url(entry, request)
-        data['reactions'] = reactions[(type(entry), entry.pk)]
-        results.append(data)
-    return results
-
-
-def get_log_cover_url(entry, request=None):
-    if isinstance(entry, GameLog):
-        return entry.game.igdb_cover_url
-    if isinstance(entry, MovieLog):
-        path = entry.movie.tmdb_poster_path
-    elif isinstance(entry, ShowLog):
-        path = entry.show.tmdb_poster_path
-    elif isinstance(entry, SeasonLog):
-        path = entry.season.tmdb_poster_path or entry.season.tmdb_show.tmdb_poster_path
-    elif isinstance(entry, EpisodeLog):
-        season = entry.episode.tmdb_season
-        path = season.tmdb_poster_path or season.tmdb_show.tmdb_poster_path
-    elif isinstance(entry, PersonLog):
-        path = entry.person.tmdb_profile_path
-    else:
-        return ''
-
-    return get_proxy_url(request, path) if request is not None else path
-
-
-# (model, select_related, fields matched by the search query)
-FEED_LOG_SOURCES = {
-    TYPE_GAME: (
-        (GameLog, ('user', 'game'), ('game__igdb_name',)),
-    ),
-    TYPE_MOVIE: (
-        (MovieLog, ('user', 'movie'), ('movie__tmdb_name', 'movie__tmdb_original_name', 'movie__tmdb_name_en')),
-    ),
-    TYPE_SHOW: (
-        (ShowLog, ('user', 'show'), ('show__tmdb_name', 'show__tmdb_original_name', 'show__tmdb_name_en')),
-        (SeasonLog, ('user', 'season__tmdb_show'),
-         ('season__tmdb_show__tmdb_name', 'season__tmdb_show__tmdb_original_name', 'season__tmdb_show__tmdb_name_en')),
-        (EpisodeLog, ('user', 'episode__tmdb_season__tmdb_show'),
-         ('episode__tmdb_season__tmdb_show__tmdb_name', 'episode__tmdb_season__tmdb_show__tmdb_original_name',
-          'episode__tmdb_season__tmdb_show__tmdb_name_en')),
-    ),
-    TYPE_USER: (
-        (UserLog, ('user', 'followed_user'), ('followed_user__username',)),
-    ),
-    TYPE_PERSON: (
-        (PersonLog, ('user', 'person'), ('person__name',)),
-    ),
-}
+    if not model.objects.filter(pk=log_id, user=user, hidden=False).update(hidden=True):
+        raise LogNotFoundError
 
 
 def count_user_log_entries(user, start, end):
+    sources = (GameLog, MovieLog, ShowLog, SeasonLog, EpisodeLog, UserLog, PersonLog)
     log_ids = [
         model.objects.filter(user=user, created__gte=start, created__lt=end).order_by().values_list('pk', flat=True)
-        for model, _, _ in chain.from_iterable(FEED_LOG_SOURCES.values())
+        for model in sources
     ]
     return log_ids[0].union(*log_ids[1:], all=True).count()
 
 
-def get_logs(user_query, page_size, page_number, search_query, filters, request=None):
-    page_size = get_page_size(page_size)
+# Target model, relations used by the card, searchable fields.
+NAMES = ('tmdb_name', 'tmdb_original_name', 'tmdb_name_en')
+TARGETS = {
+    'game': (Game, (), ('igdb_name',)),
+    'movie': (Movie, (), NAMES),
+    'show': (Show, (), NAMES),
+    'season': (Season, ('tmdb_show',), tuple('tmdb_show__' + name for name in NAMES)),
+    'episode': (Episode, ('tmdb_season__tmdb_show',), tuple('tmdb_season__tmdb_show__' + name for name in NAMES)),
+    'person': (Person, (), ('name',)),
+    'user': (User, (), ('username',)),
+}
 
-    sources = list(chain.from_iterable(FEED_LOG_SOURCES[key] for key in FEED_LOG_SOURCES if key in filters))
-    if not sources:
-        return [], 0
 
-    # Sort and paginate lightweight (source, id, created) rows in the database,
-    # then load full objects only for the requested page.
-    keys_querysets = []
-    for index, (model, _, search_fields) in enumerate(sources):
-        queryset = model.objects.filter(user__in=user_query)
-        if search_query:
-            search = Q()
-            for field in search_fields:
-                search |= Q(**{f'{field}__icontains': search_query})
-            queryset = queryset.filter(search)
-        keys_querysets.append(
-            queryset.annotate(source=Value(index, output_field=IntegerField())).values_list('id', 'created', 'source')
+def serialize_target(kind, obj, request, compact):
+    if kind == 'game':
+        return {
+            'id': obj.igdb_slug, 'name': str(obj), 'cover_url': '' if compact else obj.igdb_cover_url,
+            'backdrop_url': '' if compact else format_igdb_image_url(obj.feed_screenshot, 'screenshot_big'),
+            'year': obj.igdb_release_date.year if obj.igdb_release_date else None,
+        }
+    if kind == 'user':
+        return {'id': obj.pk, 'name': obj.username, 'cover_url': ''}
+    if kind == 'person':
+        target = {'id': obj.pk, 'name': obj.name}
+        path = obj.tmdb_profile_path
+    else:
+        season = obj.tmdb_season if kind == 'episode' else obj if kind == 'season' else None
+        media = season.tmdb_show if season else obj
+        target = {
+            'id': media.tmdb_id, 'name': media.display_name, 'original_name': media.tmdb_original_name,
+            'year': media.tmdb_release_date.year if media.tmdb_release_date else None,
+        }
+        if not compact and media.tmdb_backdrop_path:
+            backdrop = media.tmdb_backdrop_path.replace(TMDB_BACKDROP_PATH_PREFIX, 'https://image.tmdb.org/t/p/w780')
+            target['backdrop_url'] = get_proxy_url(request, backdrop) if request else backdrop
+        path = media.tmdb_poster_path
+        if season:
+            target['season_number'] = season.tmdb_season_number
+            path = season.tmdb_poster_path or path
+        if kind == 'episode':
+            target['episode_number'] = obj.tmdb_episode_number
+    target['cover_url'] = '' if compact else get_proxy_url(request, path) if request else path
+    return target
+
+
+def serialize_events(events, request):
+    viewer = getattr(request, 'user', None)
+    compact = getattr(viewer, 'compact_feed', False)
+    reactions = get_log_reactions(events, current_user=viewer)
+    ids = defaultdict(set)
+    for event in events:
+        ids[event.target_type].update(item.target_id for item in event.items.all())
+    targets = {}
+    for kind, keys in ids.items():
+        model, relations, _ = TARGETS[kind]
+        queryset = model.objects.all()
+        if kind == 'game' and not compact:
+            screenshot = GameScreenshot.objects.filter(game_id=OuterRef('pk')).exclude(image='').order_by('sort_order', 'pk')
+            queryset = queryset.annotate(feed_screenshot=Subquery(screenshot.values('image')[:1]))
+        if relations:
+            queryset = queryset.select_related(*relations)
+        if kind == 'user':
+            queryset = queryset.only('id', 'username')
+        for obj in queryset.filter(pk__in=keys):
+            targets[kind, obj.pk] = serialize_target(kind, obj, request, compact)
+
+    results = []
+    for event in events:
+        items = []
+        for item in event.items.all():
+            target = targets.get((event.target_type, item.target_id))
+            if target:
+                items.append({'target': target, 'changes': item.changes})
+        if items:
+            results.append({
+                'id': event.pk, 'type': 'activity', 'kind': event.kind, 'target_type': event.target_type,
+                'created_at': event.created_at, 'updated_at': event.updated_at,
+                'user': {'id': event.user_id, 'username': event.user.username, 'gender': event.user.gender},
+                'items': items, 'reactions': reactions[ActivityEvent, event.pk],
+            })
+    return results
+
+
+def get_logs(user_query, page_size, page_number, search_query, filters, request=None, actions=()):
+    kinds = set(filters).intersection(TARGETS)
+    if 'show' in kinds:
+        kinds.update(('season', 'episode'))
+    events = ActivityEvent.objects.filter(user__in=user_query, hidden=False, target_type__in=kinds)
+    if 'user' in kinds:
+        # A followed account can be deleted, unlike PROTECT-ed media targets.
+        missing_users = ActivityItem.objects.filter(event__target_type='user').exclude(
+            target_id__in=User.objects.values('pk'),
         )
-    union_keys = keys_querysets[0].union(*keys_querysets[1:], all=True).order_by('-created', 'source', '-id')
+        events = events.exclude(pk__in=missing_users.values('event_id'))
+    if search_query and kinds:
+        matches = []
+        for kind in kinds:
+            model, _, fields = TARGETS[kind]
+            search = Q()
+            for field in fields:
+                search |= Q(**{f'{field}__icontains': search_query})
+            ids = model.objects.filter(search).values('pk')
+            matches.append(events.filter(target_type=kind, items__target_id__in=ids).values('pk'))
+        events = events.filter(pk__in=matches[0].union(*matches[1:], all=True))
+    if actions:
+        conditions = {
+            'review': Q(changes__review__to__gt=''),
+            'score': Q(changes__score__to__gt=0),
+            'finished': Q(changes__status__to__in=['watched', 'completed']) | Q(changes__episodes__to__gt=0)
+                        | Q(event__target_type='episode', changes__score__to__gte=0),
+            'plans': Q(changes__status__to='going'),
+        }
+        selected = Q(pk__in=[])
+        for action in actions:
+            if action in conditions:
+                selected |= conditions[action]
+        events = events.filter(pk__in=ActivityItem.objects.filter(selected).values('event_id'))
 
-    paginator = Paginator(union_keys, page_size)
-    page_keys = list(paginator.get_page(page_number).object_list)
-
-    ids_by_source = defaultdict(list)
-    for log_id, _, source in page_keys:
-        ids_by_source[source].append(log_id)
-    entries = {}
-    for source, ids in ids_by_source.items():
-        model, select_related, _ = sources[source]
-        for log_id, entry in model.objects.select_related(*select_related).in_bulk(ids).items():
-            entries[(source, log_id)] = entry
-    logs = [entries[(source, log_id)] for log_id, _, source in page_keys if (source, log_id) in entries]
-
-    return serialize_logs(logs, request=request), paginator.count
+    events = events.order_by('-updated_at', '-id').select_related('user').prefetch_related(
+        Prefetch('items', queryset=ActivityItem.objects.order_by('pk')),
+    )
+    paginator = Paginator(events, get_page_size(page_size))
+    page = paginator.get_page(page_number)
+    return serialize_events(list(page.object_list), request), paginator.count
 
 
 def get_user_by_id(user_id, current_user):

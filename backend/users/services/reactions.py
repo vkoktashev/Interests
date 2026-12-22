@@ -13,7 +13,7 @@ from users.models import LogReaction
 
 
 def get_log_reaction_users(model, log_id, current_user, emoji, page):
-    entry = get_object_or_404(model.objects.select_related('user'), pk=log_id)
+    entry = get_object_or_404(model.objects.select_related('user'), pk=log_id, hidden=False)
     if not is_user_available(current_user, entry.user):
         raise PermissionDenied('Профиль пользователя недоступен')
 
@@ -78,7 +78,7 @@ def get_log_reactions(logs, current_user=None):
 @transaction.atomic
 def set_log_reaction(model, log_id, user, emoji):
     # Serialize changes on the target, including concurrent first reactions.
-    entry = get_object_or_404(model.objects.select_for_update(of=('self',)).select_related('user'), pk=log_id)
+    entry = get_object_or_404(model.objects.select_for_update(of=('self',)).select_related('user'), pk=log_id, hidden=False)
     if not is_user_available(user, entry.user):
         raise PermissionDenied('Профиль пользователя недоступен')
 

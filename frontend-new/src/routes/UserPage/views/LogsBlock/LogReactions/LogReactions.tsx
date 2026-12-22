@@ -1,14 +1,17 @@
 import React, {useEffect, useId, useLayoutEffect, useRef, useState} from 'react';
 import {createPortal} from 'react-dom';
+import {LuSmilePlus} from 'react-icons/lu';
+
 import {useBem, useDispatch, useSelector} from 'application/hooks';
 import {getUser} from 'reducers/auth';
 import {openModal} from 'reducers/dialogs';
-import {MdAddReaction} from 'react-icons/md';
+
 import LoginForm from '../../../../../modals/LoginForm';
-import ReactionPill from './ReactionPill';
 import {useSetLogReactionMutation} from '../../../profileApi';
-import type {ILogReaction} from '../../../profileApi';
+import ReactionPill from './ReactionPill';
 import './log-reactions.scss';
+
+import type {ILogReaction} from '../../../profileApi';
 
 const REACTIONS = [
     {
@@ -94,7 +97,7 @@ function LogReactions({log}: ILogReactionsProps) {
     const [usersEmoji, setUsersEmoji] = useState<string | null>(null);
     const [isSaving, setSaving] = useState(false);
     const [error, setError] = useState('');
-    const [position, setPosition] = useState<{left: number, top: number,} | null>(null);
+    const [position, setPosition] = useState<{left: number, top: number} | null>(null);
 
     useEffect(() => {
         if (!savingRef.current) {
@@ -112,7 +115,7 @@ function LogReactions({log}: ILogReactionsProps) {
             ? anchor.top - picker.height - 8
             : anchor.bottom + 8;
         setPosition({
-            left: Math.max(12, Math.min(anchor.left, window.innerWidth - picker.width - 12)),
+            left: Math.max(12, Math.min(anchor.right - picker.width, window.innerWidth - picker.width - 12)),
             top: Math.max(12, Math.min(top, window.innerHeight - picker.height - 12)),
         });
         if (!isPickerOpenedByHover) {
@@ -178,7 +181,8 @@ function LogReactions({log}: ILogReactionsProps) {
                 count: (current?.count || 0) - Number(!!current?.selected) + Number(selected),
                 selected,
             };
-        }).filter(reaction => reaction.count > 0);
+        })
+            .filter(reaction => reaction.count > 0);
         savingRef.current = true;
         setSaving(true);
         setError('');
@@ -193,7 +197,8 @@ function LogReactions({log}: ILogReactionsProps) {
                 type: log.type,
                 id: log.id,
                 emoji: nextEmoji,
-            }).unwrap();
+            })
+                .unwrap();
             setReactions(response.reactions);
         } catch (e) {
             setReactions(previous);
@@ -296,31 +301,8 @@ function LogReactions({log}: ILogReactionsProps) {
                         setOpen(!isOpen);
                     }}
                 >
-                    <MdAddReaction aria-hidden='true' />
+                    <LuSmilePlus aria-hidden='true' />
                 </button>
-            </div>
-            <div
-                className={bem.element('quick-picker')}
-                role='group'
-                aria-label='Выбрать реакцию'
-                aria-busy={isSaving}
-            >
-                {REACTIONS.map(option => (
-                    <button
-                        key={option.emoji}
-                        type='button'
-                        className={bem.element('quick-option', {
-                            selected: reactions.some(reaction => reaction.emoji === option.emoji && reaction.selected),
-                        })}
-                        aria-label={option.label}
-                        aria-pressed={reactions.some(reaction => reaction.emoji === option.emoji && reaction.selected)}
-                        title={option.label}
-                        disabled={isSaving}
-                        onClick={() => onReact(option.emoji)}
-                    >
-                        <span aria-hidden='true'>{option.emoji}</span>
-                    </button>
-                ))}
             </div>
             {error && (
                 <div

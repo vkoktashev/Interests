@@ -37,22 +37,6 @@
       "count": 1
     }
   },
-  "src/routes/UserPage/views/LogsBlock/LogRow/LogRow.tsx": {
-    "@typescript-eslint/no-use-before-define": {
-      "count": 11
-    }
-  },
-  "src/routes/UserPage/views/LogsBlock/LogsByDay/LogsByDay.tsx": {
-    "@typescript-eslint/no-shadow": {
-      "count": 1
-    },
-    "@typescript-eslint/no-use-before-define": {
-      "count": 1
-    },
-    "prefer-const": {
-      "count": 2
-    }
-  },
   "src/shared/CollectionItemsEditor/CollectionItemsEditor.tsx": {
     "jsx-a11y/no-autofocus": {
       "count": 1

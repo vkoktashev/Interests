@@ -228,3 +228,32 @@ class UserPasswordToken(models.Model):
     class Meta:
         verbose_name = 'токен сброса пароля'
         verbose_name_plural = 'токены сброса пароля'
+
+
+class ActivityEvent(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    target_type = models.CharField(max_length=16)
+    kind = models.CharField(max_length=24)
+    created_at = models.DateTimeField()
+    updated_at = models.DateTimeField()
+    hidden = models.BooleanField(default=False)
+    reactions = GenericRelation('users.LogReaction')
+
+    class Meta:
+        indexes = (
+            models.Index(fields=('user', '-updated_at', '-id'), name='activity_feed_idx'),
+            models.Index(fields=('user', 'target_type', '-created_at'), name='activity_merge_idx'),
+        )
+
+
+class ActivityItem(models.Model):
+    """One target in a card. Target and log IDs are local to the event's target_type."""
+    event = models.ForeignKey(ActivityEvent, related_name='items', on_delete=models.CASCADE)
+    target_id = models.PositiveBigIntegerField()
+    changes = models.JSONField()
+    source_ids = models.JSONField()
+
+    class Meta:
+        constraints = (
+            models.UniqueConstraint(fields=('event', 'target_id'), name='activity_unique_target'),
+        )
