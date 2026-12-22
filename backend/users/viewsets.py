@@ -1,3 +1,4 @@
+from django.db.models import Q
 from rest_framework import mixins, status
 from rest_framework.decorators import action
 from rest_framework.permissions import AllowAny, IsAuthenticated
@@ -97,6 +98,7 @@ class UserViewSet(GenericViewSet, mixins.RetrieveModelMixin):
                 request.GET.get('page'),
                 request.GET.get('query', ''),
                 request.query_params.getlist('filters[]', DEFAULT_LOG_FILTERS),
+                actions=request.query_params.getlist('actions[]'),
                 request=request,
             )
             return Response({
@@ -122,6 +124,11 @@ class UserViewSet(GenericViewSet, mixins.RetrieveModelMixin):
         followed_user_ids = UserFollow.objects.filter(
             user=request.user,
             is_following=True,
+        ).filter(
+            Q(followed_user__privacy=User.PRIVACY_ALL)
+            | Q(followed_user__privacy=User.PRIVACY_FOLLOWED, followed_user_id__in=UserFollow.objects.filter(
+                followed_user=request.user, is_following=True,
+            ).values('user_id'))
         ).values('followed_user')
         results, count = get_logs(
             followed_user_ids,
@@ -129,6 +136,7 @@ class UserViewSet(GenericViewSet, mixins.RetrieveModelMixin):
             request.GET.get('page'),
             request.GET.get('query', ''),
             request.query_params.getlist('filters[]', DEFAULT_LOG_FILTERS),
+            actions=request.query_params.getlist('actions[]'),
             request=request,
         )
         return Response({

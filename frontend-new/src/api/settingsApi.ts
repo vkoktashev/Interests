@@ -40,6 +40,14 @@ const settingsApi = appApi.injectEndpoints({
                 'Settings', 'GamePrices', 'UserProfile', 'UserFeed', 'FriendsFeed', 'ProfileList', 'RandomPartners',
             ],
         }),
+        updateCompactFeed: build.mutation<ISettingsValues, boolean>({
+            query: compact => ({
+                url: '/users/user/user_settings/',
+                method: 'PATCH',
+                body: {compact_feed: compact},
+            }),
+            invalidatesTags: (_result, error) => error ? [] : ['Settings', 'UserFeed', 'FriendsFeed'],
+        }),
         googleLinkStatus: build.query<IGoogleLinkStatus, void>({
             query: () => ({url: '/users/auth/google_link_status/'}),
             providesTags: ['GoogleLink'],
@@ -62,6 +70,7 @@ const settingsApi = appApi.injectEndpoints({
 export const {
     useSettingsQuery,
     useUpdateSettingsMutation,
+    useUpdateCompactFeedMutation,
     useGoogleLinkStatusQuery,
     useUnlinkGoogleMutation,
     useTelegramLinkStatusQuery,

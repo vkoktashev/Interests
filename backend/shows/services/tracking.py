@@ -1,4 +1,5 @@
 from django.db import transaction
+from django.db.models import Count, Q
 from django.utils import timezone
 
 from shows.models import (
@@ -13,6 +14,7 @@ from shows.models import (
     UserShow,
 )
 from shows.serializers import UserEpisodeSerializer, UserSeasonSerializer, UserShowWriteSerializer
+from users.services.activity import lock_activity_user, record_activity
 from utils.constants import EPISODE_NOT_WATCHED_SCORE, EPISODE_WATCHED_SCORE
 from utils.tracking_logs import capture_tracking_state, create_tracking_logs
 
@@ -38,6 +40,7 @@ def update_user_show(user, tmdb_id, data):
 
     serializer_data = data.copy()
     serializer_data.update({'user': user.pk, 'show': show.pk})
+    lock_activity_user(user)
     user_show = UserShow.objects.filter(user=user, show=show).first()
     previous_state = capture_tracking_state(user_show, ShowLog)
     serializer = UserShowWriteSerializer(user_show, data=serializer_data) \
@@ -60,6 +63,7 @@ def update_user_season(user, show_tmdb_id, season_number, data):
 
     serializer_data = data.copy()
     serializer_data.update({'user': user.pk, 'season': season.pk})
+    lock_activity_user(user)
     user_season = UserSeason.objects.filter(user=user, season=season).first()
     previous_state = capture_tracking_state(user_season, SeasonLog)
     serializer = UserSeasonSerializer(user_season, data=serializer_data) \
@@ -100,7 +104,7 @@ def update_user_episodes(user, show_tmdb_id, episode_payloads):
     serializer = UserEpisodeSerializer(data=normalized_payloads, many=True)
     serializer.is_valid(raise_exception=True)
 
-    episodes = list(Episode.objects.filter(
+    episodes = list(Episode.objects.select_related('tmdb_season').filter(
         tmdb_id__in=episode_ids,
         tmdb_season__tmdb_show=show,
     ))
@@ -108,6 +112,7 @@ def update_user_episodes(user, show_tmdb_id, episode_payloads):
         raise InvalidEpisodesError
 
     episodes_by_tmdb_id = {episode.tmdb_id: episode for episode in episodes}
+    lock_activity_user(user)
     user_episodes_by_episode_id = {
         user_episode.episode_id: user_episode
         for user_episode in UserEpisode.objects.filter(
@@ -143,12 +148,13 @@ def update_user_episodes(user, show_tmdb_id, episode_payloads):
             existing_to_update.append(user_episode)
 
         if old_review != new_review:
-            EpisodeLog.objects.create(
+            log = EpisodeLog.objects.create(
                 user=user,
                 episode=episode,
                 action_type=EpisodeLog.ACTION_TYPE_REVIEW,
                 action_result=new_review,
             )
+            record_activity('episode', episode.pk, [log], {'review': {'to': new_review}})
 
         if old_score == EPISODE_NOT_WATCHED_SCORE and new_score == EPISODE_WATCHED_SCORE:
             watched_logs.append(EpisodeLog(
@@ -165,18 +171,19 @@ def update_user_episodes(user, show_tmdb_id, episode_payloads):
                 action_result=new_score,
             ))
         elif old_score != new_score:
-            EpisodeLog.objects.create(
+            log = EpisodeLog.objects.create(
                 user=user,
                 episode=episode,
                 action_type=EpisodeLog.ACTION_TYPE_SCORE,
                 action_result=new_score,
             )
+            _record_episode(log, old_score)
 
-    _save_score_logs(user, show, watched_logs, not_watched_logs)
     if existing_to_update:
         UserEpisode.objects.bulk_update(existing_to_update, fields=('review', 'score'))
     if new_to_create:
         UserEpisode.objects.bulk_create(new_to_create)
+    _save_score_logs(user, show, watched_logs, not_watched_logs)
 
 
 @transaction.atomic
@@ -188,9 +195,11 @@ def complete_show(user, show_tmdb_id):
 
     episodes = list(
         Episode.objects
+        .select_related('tmdb_season')
         .filter(tmdb_season__tmdb_show=show)
         .exclude(tmdb_season__tmdb_season_number=0)
     )
+    lock_activity_user(user)
     user_episodes_by_episode_id = {
         user_episode.episode_id: user_episode
         for user_episode in UserEpisode.objects.filter(user=user, episode__in=episodes)
@@ -222,30 +231,47 @@ def complete_show(user, show_tmdb_id):
                 action_result=EPISODE_WATCHED_SCORE,
             ))
 
-    _save_score_logs(user, show, watched_logs, [])
     if existing_to_update:
         UserEpisode.objects.bulk_update(existing_to_update, fields=('score',))
     if new_to_create:
         UserEpisode.objects.bulk_create(new_to_create)
+    _save_score_logs(user, show, watched_logs, [])
+
+
+def _season_progress(user, logs):
+    season_ids = {log.episode.tmdb_season_id for log in logs}
+    if len(season_ids) != 1:
+        return None
+    # Snapshot at write time. Do not display today's progress on historical events.
+    season_id = season_ids.pop()
+    episodes = Episode.objects.filter(tmdb_season_id=season_id)
+    watched = UserEpisode.objects.filter(user=user, score__gt=EPISODE_NOT_WATCHED_SCORE).values('episode_id')
+    counts = episodes.aggregate(total=Count('pk'), watched=Count('pk', filter=Q(pk__in=watched)))
+    return {**counts, 'season': logs[0].episode.tmdb_season.tmdb_season_number}
+
+
+def _record_episode(log, old_score=None, progress=None):
+    change = {'to': log.action_result, 'season_id': log.episode.tmdb_season_id}
+    if progress:
+        change['progress'] = progress
+    if old_score is not None:
+        change['from'] = old_score
+    record_activity('episode', log.episode_id, [log], {'score': change})
 
 
 def _save_score_logs(user, show, watched_logs, not_watched_logs):
-    if len(watched_logs) > 1:
-        ShowLog.objects.create(
-            user=user,
-            show=show,
-            action_type=ShowLog.ACTION_TYPE_EPISODES,
-            action_result=len(watched_logs),
-        )
-    elif watched_logs:
-        watched_logs[0].save()
-
-    if len(not_watched_logs) > 1:
-        ShowLog.objects.create(
-            user=user,
-            show=show,
-            action_type=ShowLog.ACTION_TYPE_EPISODES,
-            action_result=-len(not_watched_logs),
-        )
-    elif not_watched_logs:
-        not_watched_logs[0].save()
+    for logs, direction in ((watched_logs, 1), (not_watched_logs, -1)):
+        if len(logs) > 1:
+            log = ShowLog.objects.create(
+                user=user,
+                show=show,
+                action_type=ShowLog.ACTION_TYPE_EPISODES,
+                action_result=direction * len(logs),
+            )
+            numbers = [[row.episode.tmdb_season.tmdb_season_number, row.episode.tmdb_episode_number]
+                       for row in logs]
+            change = {'to': log.action_result, 'numbers': numbers, 'progress': _season_progress(user, logs)}
+            record_activity('show', show.pk, [log], {'episodes': change})
+        elif logs:
+            logs[0].save()
+            _record_episode(logs[0], progress=_season_progress(user, logs))

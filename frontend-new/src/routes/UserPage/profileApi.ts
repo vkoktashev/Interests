@@ -47,11 +47,59 @@ export interface ILogFilters {
     page_size: number,
     query: string,
     filters: string[],
+    actions: string[],
+}
+
+export interface IActivityTarget {
+    id: number | string,
+    name: string,
+    original_name?: string,
+    year?: number,
+    cover_url: string,
+    backdrop_url?: string,
+    season_number?: number,
+    episode_number?: number,
+}
+
+interface IChange<T> {
+    from?: T,
+    to: T,
+}
+
+interface ISeasonProgress {
+    season: number,
+    watched: number,
+    total: number,
+}
+
+export interface IActivityItem {
+    target: IActivityTarget,
+    changes: {
+        status?: IChange<string>,
+        review?: IChange<string>,
+        score?: IChange<number> & {progress?: ISeasonProgress},
+        spent_time?: IChange<number>,
+        episodes?: IChange<number> & {numbers?: [number, number][], progress?: ISeasonProgress | null},
+        is_following?: IChange<boolean>,
+        is_tracking?: IChange<boolean>,
+    },
+}
+
+export interface IActivityEvent {
+    id: number,
+    type: 'activity',
+    kind: 'media_update' | 'plans' | 'follow' | 'episodes' | 'episode_progress',
+    target_type: 'game' | 'movie' | 'show' | 'season' | 'episode' | 'person' | 'user',
+    user: {id: number, username: string, gender: IUserProfile['gender']},
+    created_at: string,
+    updated_at: string,
+    items: IActivityItem[],
+    reactions: ILogReaction[],
 }
 
 interface IProfileFeed {
     count: number,
-    log: {type: string, id: number,}[],
+    log: IActivityEvent[],
     compact_feed?: boolean,
 }
 
