@@ -7,8 +7,9 @@ import {ROUTE_USER} from 'routing/paths';
 
 import {getDefaultAvatarUrl} from '../avatar';
 import formatHours from '../formatHours';
+import MovieCreditLikes, {type IMovieCreditLikes} from './MovieCreditLikes';
 
-export interface MediaReviewInfo {
+export interface MediaReviewInfo extends IMovieCreditLikes {
 	user: {
 		id: number | string,
 		username: string,
@@ -93,6 +94,11 @@ export default function MediaReview({info, onRead, onClose}: MediaReviewProps) {
 						: <p>{onRead ? compact : review}</p>}
 				</div>
 			)}
+			<MovieCreditLikes
+				likes={info}
+				className={bem.element('likes')}
+				onNavigate={onClose}
+			/>
 		</li>
 	);
 }

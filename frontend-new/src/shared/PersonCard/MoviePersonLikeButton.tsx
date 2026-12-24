@@ -12,42 +12,41 @@ import LoginForm from '../../modals/LoginForm';
 import type {TMovieRole} from 'api/mediaApi';
 import type {IPersonCardItem} from './PersonCard';
 
-interface IProps {
+interface ILikeProps {
 	movieId: string;
-	person: IPersonCardItem;
+	personId: number;
 	role: TMovieRole;
+	labelTarget: string;
+	liked: boolean;
+	pending: boolean;
+	onRetry?: () => void;
+	showRole?: boolean;
+	className: string;
 }
 
-export default function MoviePersonLikeButton({movieId, person, role}: IProps) {
-	const bem = useBem('person-card');
+export default function MoviePersonLikeButton({
+	movieId, personId, role, labelTarget, liked, pending, onRetry, showRole, className,
+}: ILikeProps) {
 	const dispatch = useDispatch();
 	const user = useSelector(getUser);
-	const target = user
-		? {
-			type: 'movie',
-			id: movieId,
-		} as const
-		: skipToken;
-	const {currentData, isFetching, isError, refetch} = useMediaUserInfoQuery(target);
 	const [setLike, {isLoading}] = useSetMoviePersonLikeMutation();
-	const liked = Boolean(currentData?.[`liked_${role}_ids`]?.includes(person.id));
 	const work = role === 'director' ? 'режиссуру' : 'игру';
-	const label = isError
+	const label = onRetry
 		? 'Загрузить отметки повторно'
-		: (liked ? 'Снять отметку за ' : 'Отметить ') + work + ' — ' + person.name;
+		: (liked ? 'Снять отметку за ' : 'Отметить ') + work + ' — ' + labelTarget;
 
 	async function toggle() {
 		if (!user) {
 			dispatch(openModal(LoginForm));
 			return;
 		}
-		if (isError) {
-			refetch();
+		if (onRetry) {
+			onRetry();
 			return;
 		}
 		const result = await setLike({
 			movieId,
-			personId: person.id,
+			personId,
 			role,
 			liked: !liked,
 		});
@@ -58,14 +57,45 @@ export default function MoviePersonLikeButton({movieId, person, role}: IProps) {
 
 	return (
 		<button type='button'
-			className={bem.element('like')}
+			className={className}
 			aria-pressed={liked}
 			aria-label={label}
 			title={label}
-			disabled={isFetching || isLoading}
+			disabled={pending || isLoading}
 			onClick={toggle}>
 			<LuHeart aria-hidden
 				fill={liked ? 'currentColor' : 'none'} />
+			{showRole && (role === 'director' ? 'Режиссура' : 'Игра')}
 		</button>
+	);
+}
+
+interface ICardProps {
+	movieId: string;
+	person: IPersonCardItem;
+	role: TMovieRole;
+}
+
+export function PersonCardLikeButton({movieId, person, role}: ICardProps) {
+	const bem = useBem('person-card');
+	const user = useSelector(getUser);
+	const target = user
+		? {
+			type: 'movie',
+			id: movieId,
+		} as const
+		: skipToken;
+	const {currentData, isFetching, isError, refetch} = useMediaUserInfoQuery(target);
+	return (
+		<MoviePersonLikeButton
+			className={bem.element('like')}
+			movieId={movieId}
+			personId={person.id}
+			labelTarget={person.name}
+			role={role}
+			liked={Boolean(currentData?.[`liked_${role}_ids`]?.includes(person.id))}
+			pending={isFetching}
+			onRetry={isError ? refetch : undefined}
+		/>
 	);
 }

@@ -100,7 +100,15 @@
         }
     }
 
+    &__likes {
+        grid-column: 1 / -1;
+        margin-top: 6px;
+        font-size: 0.8125rem;
+        line-height: 1.5;
+    }
+
     @container (max-width: 480px) {
+        &__likes { margin-left: -46px; }
         &__body { margin-left: -46px; margin-top: 10px; }
     }
 }

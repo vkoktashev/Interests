@@ -6,6 +6,19 @@ import type {IPersonalityScoreStat, IScoreComparison, IUserStats} from './views/
 export type TProfileListTab = 'games' | 'movies' | 'shows' | 'people' | 'friends';
 export type TPersonalityTopType = 'actors' | 'directors' | 'studios';
 
+interface IPersonalityPage {
+    results: IPersonalityScoreStat[],
+    page: number,
+    page_size: number,
+    total: number,
+}
+
+interface ILikedMovie {
+    id: number,
+    name: string,
+    year: number | null,
+}
+
 export interface ILogReaction {
     emoji: string,
     count: number,
@@ -136,9 +149,20 @@ const profileApi = appApi.injectEndpoints({
             providesTags: ['ProfileStatistics'],
             query: userId => ({url: `/analytics/users/${userId}/score-comparison/`}),
         }),
-        personalityTop: build.query<{results: IPersonalityScoreStat[],}, {userId: number, type: TPersonalityTopType,}>({
-            query: ({userId, type}) => ({
+        personalityTop: build.query<IPersonalityPage, {userId: number, type: TPersonalityTopType, page: number}>({
+            query: ({userId, type, page}) => ({
                 url: `/analytics/users/${userId}/top-personalities/`,
+                params: {type, page},
+            }),
+            providesTags: ['ProfileStatistics'],
+        }),
+        likedMovies: build.query<ILikedMovie[], {
+            userId: number,
+            type: Exclude<TPersonalityTopType, 'studios'>,
+            personId: number,
+        }>({
+            query: ({userId, type, personId}) => ({
+                url: `/analytics/users/${userId}/top-personalities/${personId}/movies/`,
                 params: {type},
             }),
             providesTags: ['ProfileStatistics'],
@@ -203,6 +227,7 @@ export const {
     useScoreComparisonQuery,
     useProfileFeedQuery,
     usePersonalityTopQuery,
+    useLikedMoviesQuery,
     useFollowProfileMutation,
     useDeleteProfileLogMutation,
     useReactionUsersInfiniteQuery,

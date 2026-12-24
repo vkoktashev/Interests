@@ -9,14 +9,6 @@
       "count": 2
     }
   },
-  "src/modals/PersonalityTopModal/PersonalityTopModal.tsx": {
-    "jsx-a11y/click-events-have-key-events": {
-      "count": 1
-    },
-    "jsx-a11y/no-static-element-interactions": {
-      "count": 1
-    }
-  },
   "src/modals/RegisterForm/RegisterForm.tsx": {
     "@typescript-eslint/no-shadow": {
       "count": 2

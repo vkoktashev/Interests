@@ -1,6 +1,6 @@
 from django.db.models import F
 
-from movies.models import Movie, UserMovie
+from movies.models import Movie, MoviePersonLike, UserMovie
 from people.functions import get_tmdb_person_movie_credits, get_tmdb_person_tv_credits
 from people.models import Person, UserPerson
 from proxy.functions import get_proxy_url
@@ -16,6 +16,14 @@ SHOW_CREW_ROLES_BY_JOB = {
     'Director': 'director',
     'Creator': 'creator',
 }
+
+
+def get_liked_movie_roles(user, person_id):
+    roles = {}
+    likes = MoviePersonLike.objects.filter(user=user, person_id=person_id)
+    for movie_id, role in likes.values_list('movie__tmdb_id', 'role'):
+        roles.setdefault(movie_id, []).append(role)
+    return roles
 
 
 def get_person_payload(person, request):

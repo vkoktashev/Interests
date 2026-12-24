@@ -32,11 +32,9 @@ export interface ICategoryStats {
 	season_years?: IYearStat[];
 }
 
-export interface IPersonalityScoreStat {
-	id?: number;
-	name: string;
-	points: number;
-}
+export type IPersonalityScoreStat =
+	| {id: number, name: string, likes: number}
+	| {name: string, points: number};
 
 export interface IStatusFunnelCategory {
 	planned: number;

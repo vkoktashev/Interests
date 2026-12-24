@@ -34,7 +34,7 @@
         h4 { font-size: 0.9375rem; font-weight: 600; margin-bottom: 16px; }
     }
 
-    &__head, &__scores-metrics, &__activity-legend, &__category span, &__person-row {
+    &__head, &__scores-metrics, &__activity-legend, &__category span {
         display: flex;
         align-items: center;
         gap: 8px;
@@ -215,13 +215,6 @@
         tfoot th, tfoot td { font-weight: 700; border: 0; padding-bottom: 0; }
         .stats-block__track { margin-top: 6px; }
     }
-    &__personalities { display: grid; }
-    &__person-row { border-bottom: 1px solid var(--line); padding-block: 10px; font-size: 0.9rem; }
-    &__rank, &__person-count { color: colors.$newText2; font-size: 0.8125rem; }
-    &__rank { min-width: 1.2rem; }
-    &__person-row:first-child &__rank { color: colors.$warningText; font-weight: 700; }
-    &__person-main { min-width: 0; overflow-wrap: anywhere; }
-    &__person-count { margin-left: auto; white-space: nowrap; }
     &__personalities-all {
         margin-top: auto;
         padding: 10px;

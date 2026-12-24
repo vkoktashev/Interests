@@ -95,7 +95,12 @@ class MovieViewSet(GenericViewSet, mixins.RetrieveModelMixin):
     def _person_like(self, request, tmdb_id, role):
         serializer = MoviePersonLikeSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        set_person_like(request.user, tmdb_id, role, **serializer.validated_data)
+        try:
+            set_person_like(request.user, tmdb_id, role, **serializer.validated_data)
+        except CatalogMovieNotFoundError:
+            return Response({ERROR: MOVIE_NOT_FOUND}, status=status.HTTP_404_NOT_FOUND)
+        except TmdbUnavailableError:
+            return Response({ERROR: TMDB_UNAVAILABLE}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
         return Response(serializer.data)
 
     @swagger_auto_schema(
