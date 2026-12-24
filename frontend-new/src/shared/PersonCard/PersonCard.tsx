@@ -5,7 +5,10 @@ import {getRouteHref} from 'routing/navigation';
 import {ROUTE_PERSON} from 'routing/paths';
 
 import {getDefaultAvatarUrl} from '../avatar';
+import MoviePersonLikeButton from './MoviePersonLikeButton';
 import './person-card.scss';
+
+import type {TMovieRole} from 'api/mediaApi';
 
 export interface IPersonCardItem {
 	id: number;
@@ -18,6 +21,8 @@ export interface IPersonCardItem {
 
 interface IPersonCardProps {
 	person: IPersonCardItem;
+	movieId?: string;
+	movieRole?: TMovieRole;
 	subtitle?: string;
 	compact?: boolean;
 	className?: string;
@@ -29,9 +34,9 @@ export default function PersonCard(props: IPersonCardProps) {
 	const subtitle = getPersonSubtitle(props.person, props.subtitle);
 	const avatarUrl = props.person.profile_path || getDefaultAvatarUrl(props.person.name || props.person.id);
 
-	return (
+	const card = (
 		<Link
-			className={bem(bem.block({compact: props.compact}), props.className)}
+			className={bem(bem.block({compact: props.compact}), !props.movieId && props.className)}
 			to={getRouteHref(ROUTE_PERSON, {personId: props.person.id})}
 			onClick={props.onClick}
 		>
@@ -48,6 +53,17 @@ export default function PersonCard(props: IPersonCardProps) {
 				{subtitle && <span className={bem.element('subtitle')}>{subtitle}</span>}
 			</span>
 		</Link>
+	);
+	if (!props.movieId) {
+		return card;
+	}
+	return (
+		<div className={bem(bem.element('credit', {compact: props.compact}), props.className)}>
+			{card}
+			<MoviePersonLikeButton movieId={props.movieId}
+				role={props.movieRole || 'actor'}
+				person={props.person} />
+		</div>
 	);
 }
 

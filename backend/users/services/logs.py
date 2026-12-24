@@ -154,6 +154,8 @@ def get_logs(user_query, page_size, page_number, search_query, filters, request=
             'score': Q(changes__score__to__gt=0),
             'finished': Q(changes__status__to__in=['watched', 'completed']) | Q(changes__episodes__to__gt=0)
                         | Q(event__target_type='episode', changes__score__to__gte=0),
+            'actor_likes': Q(changes__has_key='actor_likes'),
+            'director_likes': Q(changes__has_key='director_likes'),
             'plans': Q(changes__status__to='going'),
         }
         selected = Q(pk__in=[])

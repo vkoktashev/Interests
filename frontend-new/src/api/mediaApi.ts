@@ -11,6 +11,15 @@ const MEDIA_PATHS = {
 
 const PROFILE_TABS = {game: 'games', movie: 'movies', show: 'shows', person: 'people'};
 
+export type TMovieRole = 'actor' | 'director';
+
+interface IMoviePersonLike {
+    movieId: string,
+    personId: number,
+    role: TMovieRole,
+    liked: boolean,
+}
+
 export interface IMediaTarget {
     type: keyof typeof MEDIA_PATHS,
     id: string | number,
@@ -55,6 +64,16 @@ export const mediaApi = appApi.injectEndpoints({
             serializeQueryArgs: ({queryArgs}) => getMediaPath(queryArgs) + 'user_info/',
             providesTags: (_result, _error, {type, id}) => [{type: 'MediaTracking', id: `${type}:${id}`}],
         }),
+        setMoviePersonLike: build.mutation<void, IMoviePersonLike>({
+            query: ({movieId, personId, role, liked}) => ({
+                url: getMediaPath({type: 'movie', id: movieId}) + role + '_like/',
+                method: 'PUT',
+                body: {person_id: personId, liked},
+            }),
+            invalidatesTags: (_result, error, {movieId}) => error ? [] : [
+                {type: 'MediaTracking', id: 'movie:' + movieId}, 'UserFeed', 'FriendsFeed',
+            ],
+        }),
         gameTime: build.query<any, string>({
             query: id => ({url: `${getMediaPath({type: 'game', id})}hltb/`}),
         }),
@@ -95,6 +114,7 @@ export const mediaApi = appApi.injectEndpoints({
 export const {
     useMediaDetailQuery,
     useMediaUserInfoQuery,
+    useSetMoviePersonLikeMutation,
     useGameTimeQuery,
     useGamePricesQuery,
     useTrailersQuery,

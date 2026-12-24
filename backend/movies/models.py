@@ -83,6 +83,13 @@ class UserMovie(UserScore):
 
 
 class MovieLog(UserLogAbstract):
+    ACTION_TYPE_ACTOR_LIKE = 'actor_like'
+    ACTION_TYPE_DIRECTOR_LIKE = 'director_like'
+    ACTION_TYPE_CHOICES = UserLogAbstract.ACTION_TYPE_CHOICES + (
+        (ACTION_TYPE_ACTOR_LIKE, 'Actor performance like changed'),
+        (ACTION_TYPE_DIRECTOR_LIKE, 'Direction like changed'),
+    )
+    action_type = models.CharField(max_length=30, choices=ACTION_TYPE_CHOICES)
     movie = models.ForeignKey(Movie, on_delete=models.PROTECT)
 
     class Meta:
@@ -138,3 +145,17 @@ class MoviePerson(models.Model):
 
     class Meta:
         unique_together = (("movie", "person", "role"),)
+
+
+class MoviePersonLike(models.Model):
+    # Cast rows are replaced during catalog refreshes.
+    user = models.ForeignKey('users.User', on_delete=models.CASCADE)
+    movie = models.ForeignKey(Movie, on_delete=models.CASCADE)
+    person = models.ForeignKey('people.Person', on_delete=models.CASCADE)
+    role = models.CharField(max_length=20, choices=MoviePerson.ROLE_CHOICES)
+    activity_item = models.ForeignKey('users.ActivityItem', null=True, on_delete=models.SET_NULL)
+
+    class Meta:
+        constraints = (
+            models.UniqueConstraint(fields=('user', 'movie', 'person', 'role'), name='unique_movie_person_like'),
+        )

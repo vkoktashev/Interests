@@ -9,6 +9,7 @@ import './cast-modal.scss';
 
 interface ICastModalProps extends IModalProps {
 	people: IPersonCardItem[];
+	movieId?: string;
 	mediaName?: string;
 	pageWidth?: number;
 }
@@ -74,6 +75,7 @@ export default function CastModal(props: ICastModalProps) {
 							<PersonCard
 								key={person.id}
 								person={person}
+								movieId={props.movieId}
 								className={bem.element('card')}
 								onClick={props.onClose}
 								compact

@@ -7,6 +7,11 @@ from utils.constants import TYPE_MOVIE
 from utils.serializers import ChoicesField
 
 
+class MoviePersonLikeSerializer(serializers.Serializer):
+    person_id = serializers.IntegerField(min_value=1)
+    liked = serializers.BooleanField()
+
+
 class UserMovieReadSerializer(serializers.ModelSerializer):
     status = ChoicesField(choices=UserMovie.STATUS_CHOICES, required=False)
     movie = serializers.SerializerMethodField('get_movie')

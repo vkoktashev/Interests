@@ -30,7 +30,8 @@ def record_activity(target_type, target_id, logs, changes):
             event.kind = event_kind(target_type, {**item.changes, **changes})
         event.save(update_fields=('updated_at', 'kind'))
     if item is None:
-        ActivityItem.objects.create(event=event, target_id=target_id, changes=changes, source_ids=source_ids)
+        item = ActivityItem.objects.create(event=event, target_id=target_id, changes=changes, source_ids=source_ids)
     else:
         merge_changes(item, changes, source_ids)
         item.save(update_fields=('changes', 'source_ids'))
+    return item

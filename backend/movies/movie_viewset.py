@@ -5,13 +5,13 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.viewsets import GenericViewSet
 
-from movies.models import UserMovie
+from movies.models import MoviePerson, UserMovie
 from movies.selectors import (
     get_movie_payload,
     get_movie_social_payload,
     get_recommendations_payload,
 )
-from movies.serializers import FollowedUserMovieSerializer, UserMovieReadSerializer
+from movies.serializers import FollowedUserMovieSerializer, MoviePersonLikeSerializer, UserMovieReadSerializer
 from movies.services.catalog import (
     MovieNotFoundError as CatalogMovieNotFoundError,
     TmdbUnavailableError,
@@ -23,6 +23,7 @@ from movies.services.catalog import (
 )
 from movies.services.tracking import (
     MovieNotFoundError as TrackingMovieNotFoundError,
+    set_person_like,
     update_user_movie,
 )
 from utils.constants import ERROR, MOVIE_NOT_FOUND, TMDB_UNAVAILABLE
@@ -80,6 +81,22 @@ class MovieViewSet(GenericViewSet, mixins.RetrieveModelMixin):
             request.user,
             request,
         ))
+
+    @swagger_auto_schema(request_body=MoviePersonLikeSerializer, responses={200: MoviePersonLikeSerializer})
+    @action(detail=True, methods=['put'], permission_classes=[IsAuthenticated])
+    def actor_like(self, request, tmdb_id=None):
+        return self._person_like(request, tmdb_id, MoviePerson.ROLE_ACTOR)
+
+    @swagger_auto_schema(request_body=MoviePersonLikeSerializer, responses={200: MoviePersonLikeSerializer})
+    @action(detail=True, methods=['put'], permission_classes=[IsAuthenticated])
+    def director_like(self, request, tmdb_id=None):
+        return self._person_like(request, tmdb_id, MoviePerson.ROLE_DIRECTOR)
+
+    def _person_like(self, request, tmdb_id, role):
+        serializer = MoviePersonLikeSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        set_person_like(request.user, tmdb_id, role, **serializer.validated_data)
+        return Response(serializer.data)
 
     @swagger_auto_schema(
         manual_parameters=[
