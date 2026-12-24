@@ -60,6 +60,8 @@ def merge_changes(item, changes, source_ids):
         previous = item.changes.get(field)
         if previous is None:
             item.changes[field] = change
+        elif field in ('actor_likes', 'director_likes'):
+            previous.update(change)
         elif field == 'episodes':
             previous['to'] += change['to']
             if 'progress' in change:

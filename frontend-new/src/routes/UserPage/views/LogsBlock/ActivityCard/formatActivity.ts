@@ -112,5 +112,5 @@ export function describeActivity(event: IActivityEvent, changes: IActivityItem['
 	if (changes.spent_time) {
 		return verb('Обновил') + ' время игры';
 	}
-	return verb('Обновил') + ' статус';
+	return changes.actor_likes || changes.director_likes ? '' : verb('Обновил') + ' статус';
 }

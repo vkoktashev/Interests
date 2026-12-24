@@ -2,7 +2,7 @@ from django.core.paginator import Paginator
 from django.db.models import Avg, Count, IntegerField, Value
 from django.db.models.functions import Coalesce
 
-from movies.models import Movie, MoviePerson, UserMovie
+from movies.models import Movie, MoviePerson, MoviePersonLike, UserMovie
 from movies.serializers import (
     FollowedUserMovieSerializer,
     MovieSerializer,
@@ -53,7 +53,7 @@ def get_movie_social_payload(tmdb_id, user, request):
     try:
         movie = Movie.objects.get(tmdb_id=tmdb_id)
     except (Movie.DoesNotExist, TypeError, ValueError):
-        return {'user_info': None, 'friends_info': (), 'users_info': ()}
+        return {'user_info': None, 'liked_actor_ids': [], 'liked_director_ids': [], 'friends_info': (), 'users_info': ()}
 
     user_movie = UserMovie.objects.filter(user=user, movie=movie).first()
     user_info = UserMovieReadSerializer(user_movie, context={'request': request}).data \
@@ -73,8 +73,13 @@ def get_movie_social_payload(tmdb_id, user, request):
         .exclude(status=UserMovie.STATUS_NOT_WATCHED) \
         .order_by('-updated_at')[:20]
     users_info = FollowedUserMovieSerializer(public_user_movies, many=True).data
+    likes = {role: [] for role, _ in MoviePerson.ROLE_CHOICES}
+    for role, person_id in MoviePersonLike.objects.filter(user=user, movie=movie).values_list('role', 'person_id'):
+        likes[role].append(person_id)
     return {
         'user_info': user_info,
+        'liked_actor_ids': likes[MoviePerson.ROLE_ACTOR],
+        'liked_director_ids': likes[MoviePerson.ROLE_DIRECTOR],
         'friends_info': friends_info,
         'users_info': users_info,
     }

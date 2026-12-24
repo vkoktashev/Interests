@@ -380,6 +380,7 @@ export function MoviePage() {
 							<button type='button'
 								onClick={() => dispatch(openModal(CastModal, {
 									people: castPeople,
+									movieId,
 									mediaName: title,
 									pageWidth: pageRef.current?.getBoundingClientRect().width,
 								}))}>
@@ -390,8 +391,11 @@ export function MoviePage() {
 					<div className={bem.element('people')}>
 						{directorsPeople.map(person => <PersonCard key={`director-${person.id}`}
 							person={person}
+							movieId={movieId}
+							movieRole='director'
 							subtitle='Режиссёр' />)}
 						{visibleCast.map(person => <PersonCard key={person.id}
+							movieId={movieId}
 							person={person} />)}
 					</div>
 				</section>

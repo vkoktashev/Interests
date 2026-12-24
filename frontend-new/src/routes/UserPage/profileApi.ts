@@ -75,6 +75,8 @@ interface ISeasonProgress {
 export interface IActivityItem {
     target: IActivityTarget,
     changes: {
+        actor_likes?: Record<string, string>,
+        director_likes?: Record<string, string>,
         status?: IChange<string>,
         review?: IChange<string>,
         score?: IChange<number> & {progress?: ISeasonProgress},

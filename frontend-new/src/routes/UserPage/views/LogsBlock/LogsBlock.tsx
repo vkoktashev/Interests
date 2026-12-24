@@ -32,6 +32,14 @@ const ACTIONS = [
 		label: 'Оценки',
 	},
 	{
+		id: 'actor_likes',
+		label: 'Игра актёров',
+	},
+	{
+		id: 'director_likes',
+		label: 'Режиссура',
+	},
+	{
 		id: 'finished',
 		label: 'Завершённое',
 	},
