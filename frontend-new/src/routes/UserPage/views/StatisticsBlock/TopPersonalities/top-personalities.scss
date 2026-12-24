@@ -1,0 +1,79 @@
+@use 'style/colors';
+
+.top-personalities {
+    list-style: none;
+    font-size: 0.9rem;
+    font-variant-numeric: tabular-nums;
+
+    &__row {
+        display: grid;
+        grid-template-columns: minmax(1.25rem, max-content) minmax(0, 1fr) auto;
+        align-items: center;
+        column-gap: 8px;
+        min-height: 46px;
+        padding-block: 3px;
+        overflow-wrap: anywhere;
+        border-bottom: 1px solid colors.alpha(colors.$ink, 0.09);
+    }
+
+    &__rank, &__points, &__year {
+        color: colors.$newText2;
+        font-size: 0.8125rem;
+        white-space: nowrap;
+    }
+
+    &__rank_first { color: colors.$warningText; font-weight: 700; }
+    &__name, &__movies a {
+        color: colors.$newText3;
+        &:hover, &:focus-visible { color: colors.$accentText; text-decoration: underline; }
+    }
+
+    &__likes {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-height: 40px;
+        min-width: 64px;
+        padding-inline: 8px;
+        border: 0;
+        border-radius: 10px;
+        background: transparent;
+        font: inherit;
+        font-weight: 650;
+        color: colors.$newText3;
+        cursor: pointer;
+
+        svg:first-child { color: colors.$dangerText; }
+        svg:last-child { color: colors.$newText2; }
+        &:hover, &[aria-expanded='true'] { background: colors.alpha(colors.$ink, 0.065); }
+        &[aria-expanded='true'] svg:last-child { transform: rotate(180deg); }
+    }
+
+    &__details {
+        grid-column: 2 / -1;
+        margin-block: 2px 10px;
+        padding: 3px 12px;
+        background: colors.$surfaceInset;
+        border-radius: 10px;
+        font-size: 0.85rem;
+        color: colors.$newText2;
+    }
+
+    &__movies {
+        list-style: none;
+        li + li { border-top: 1px solid colors.alpha(colors.$ink, 0.07); }
+        a {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 12px;
+            padding-block: 9px;
+        }
+    }
+
+    @media (pointer: coarse) {
+        &__likes { min-height: 44px; }
+        &__movies a { padding-block: 12px; }
+    }
+}

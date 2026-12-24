@@ -1,0 +1,19 @@
+@use 'style/colors';
+
+.movie-credit-likes {
+    overflow-wrap: anywhere;
+    color: var(--activity-muted, colors.$newText2);
+
+    svg {
+        vertical-align: -2px;
+        margin-right: 5px;
+        color: colors.$dangerText;
+    }
+
+    a {
+        color: colors.$newText3;
+        font-weight: 650;
+
+        &:hover { text-decoration: underline; }
+    }
+}

@@ -1,5 +1,5 @@
 from django.core.paginator import Paginator
-from django.db.models import Avg, Count, IntegerField, Value
+from django.db.models import Avg, Count, IntegerField, Q, Value
 from django.db.models.functions import Coalesce
 
 from movies.models import Movie, MoviePerson, MoviePersonLike, UserMovie
@@ -10,7 +10,7 @@ from movies.serializers import (
 )
 from proxy.functions import get_proxy_url
 from users.functions import get_public_non_followed_user_ids
-from users.models import UserFollow
+from users.models import User, UserFollow
 from utils.constants import TMDB_BACKDROP_PATH_PREFIX, TMDB_POSTER_PATH_PREFIX
 from utils.functions import resolve_display_name
 from utils.quick_search import search_titles
@@ -66,23 +66,37 @@ def get_movie_social_payload(tmdb_id, user, request):
     followed_user_movies = UserMovie.objects.select_related('user') \
         .filter(user__in=followed_user_ids, movie=movie) \
         .exclude(status=UserMovie.STATUS_NOT_WATCHED)
-    friends_info = FollowedUserMovieSerializer(followed_user_movies, many=True).data
 
     public_user_movies = UserMovie.objects.select_related('user') \
         .filter(user__in=get_public_non_followed_user_ids(user), movie=movie) \
         .exclude(status=UserMovie.STATUS_NOT_WATCHED) \
         .order_by('-updated_at')[:20]
-    users_info = FollowedUserMovieSerializer(public_user_movies, many=True).data
-    likes = {role: [] for role, _ in MoviePerson.ROLE_CHOICES}
-    for role, person_id in MoviePersonLike.objects.filter(user=user, movie=movie).values_list('role', 'person_id'):
-        likes[role].append(person_id)
+    reviewers = {row.user_id for row in followed_user_movies}
+    reviewers.update(row.user_id for row in public_user_movies)
+    likes = _movie_likes_by_author(movie, user, reviewers)
+    context = {'likes': likes}
     return {
         'user_info': user_info,
-        'liked_actor_ids': likes[MoviePerson.ROLE_ACTOR],
-        'liked_director_ids': likes[MoviePerson.ROLE_DIRECTOR],
-        'friends_info': friends_info,
-        'users_info': users_info,
+        'liked_actor_ids': list(likes.get((user.pk, MoviePerson.ROLE_ACTOR), {})),
+        'liked_director_ids': list(likes.get((user.pk, MoviePerson.ROLE_DIRECTOR), {})),
+        'friends_info': FollowedUserMovieSerializer(followed_user_movies, many=True, context=context).data,
+        'users_info': FollowedUserMovieSerializer(public_user_movies, many=True, context=context).data,
     }
+
+
+def _movie_likes_by_author(movie, viewer, reviewers):
+    followers = UserFollow.objects.filter(followed_user=viewer, is_following=True).values('user_id')
+    visible = Q(user__privacy=User.PRIVACY_ALL) | Q(user__privacy=User.PRIVACY_FOLLOWED, user_id__in=followers)
+    rows = (
+        MoviePersonLike.objects.filter(movie=movie)
+        .filter(Q(user=viewer) | (Q(user_id__in=reviewers) & visible))
+        .values_list('user_id', 'role', 'person_id', 'person__name')
+        .order_by('id')
+    )
+    likes = {}
+    for author_id, role, person_id, name in rows:
+        likes.setdefault((author_id, role), {})[person_id] = name
+    return likes
 
 
 def get_recommendations_payload(payload, page, request):

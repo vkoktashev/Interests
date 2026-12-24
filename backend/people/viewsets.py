@@ -5,7 +5,7 @@ from rest_framework.response import Response
 from rest_framework.viewsets import GenericViewSet
 
 from people.models import Person
-from people.selectors import get_person_payload
+from people.selectors import get_liked_movie_roles, get_person_payload
 from people.services.catalog import (
     PersonNotFoundError as CatalogPersonNotFoundError,
     TmdbUnavailableError,
@@ -58,6 +58,10 @@ class PersonViewSet(GenericViewSet, mixins.RetrieveModelMixin):
     @action(detail=False, methods=['get'], url_path=r'tmdb/(?P<tmdb_id>\d+)')
     def tmdb(self, request, tmdb_id=None):
         return self._get_person_response(request, get_person_by_tmdb_id, tmdb_id)
+
+    @action(detail=True, methods=['get'], permission_classes=[IsAuthenticated])
+    def user_info(self, request, pk=None):
+        return Response({'liked_movie_roles': get_liked_movie_roles(request.user, pk)})
 
     @action(detail=True, methods=['put'], permission_classes=[IsAuthenticated])
     def track(self, request, *args, **kwargs):

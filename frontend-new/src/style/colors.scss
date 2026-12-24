@@ -27,6 +27,10 @@ $violetText: var(--color-violet-text);
 $bronzeText: var(--color-bronze-text);
 $shadow: var(--color-shadow);
 
+// Controls over photos keep the same contrast in both themes.
+$photoControlText: #fff;
+$photoControlLiked: #fa315e;
+
 @function alpha($color, $opacity) {
     @return color-mix(in srgb, $color math.percentage($opacity), transparent);
 }

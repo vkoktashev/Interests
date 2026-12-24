@@ -12,11 +12,11 @@
     color: colors.$newText3;
     overflow-wrap: anywhere;
 
-    button, summary, label {
+    summary, label {
         cursor: pointer;
     }
 
-    button {
+    &__track, &__bio button, &__types button {
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -30,7 +30,7 @@
         font-weight: 600;
     }
 
-    button:focus-visible, summary:focus-visible {
+    :where(button, summary):focus-visible {
         outline: 2px solid colors.$accentText;
         outline-offset: 3px;
     }
@@ -196,6 +196,48 @@
     &__filters {
         label { min-height: 40px; }
         input { width: 17px; height: 17px; accent-color: colors.$newAccent2; cursor: pointer; }
+    }
+
+    &__likes {
+        display: grid;
+        justify-items: end;
+        margin: -4px;
+    }
+
+    &__like {
+        display: inline-flex;
+        flex-direction: row-reverse;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-width: 44px;
+        min-height: 44px;
+        padding-inline: 9px;
+        border: 0;
+        background: none;
+        color: colors.$photoControlText;
+        font-size: 0.8125rem;
+        font-weight: 600;
+
+        svg {
+            font-size: 22px;
+            stroke-width: 1.65;
+        }
+
+        &[aria-pressed='true'] svg {
+            color: colors.$photoControlLiked;
+            fill: currentColor;
+        }
+        &:disabled { cursor: progress; }
+
+        &:focus-visible {
+            outline: 1px solid colors.$photoControlText;
+            outline-offset: -3px;
+        }
+
+        @media (hover: hover) {
+            &:hover:not(:disabled) svg { transform: scale(1.06); }
+        }
     }
 
     &__grid { @include tile-grid.grid; }

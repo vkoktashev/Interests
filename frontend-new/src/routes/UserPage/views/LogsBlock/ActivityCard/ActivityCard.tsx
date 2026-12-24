@@ -1,12 +1,13 @@
 import {useLayoutEffect, useRef, useState} from 'react';
-import {LuClock, LuHeart, LuStar} from 'react-icons/lu';
+import {LuClock, LuStar} from 'react-icons/lu';
 import {MdClose, MdLocalMovies, MdLiveTv, MdPerson, MdVideogameAsset} from 'react-icons/md';
 import {Link} from 'react-router';
 
 import {useBem, useSelector} from 'application/hooks';
 import {getUser} from 'reducers/auth';
 import {getRouteHref} from 'routing/navigation';
-import {ROUTE_PERSON, ROUTE_USER} from 'routing/paths';
+import {ROUTE_USER} from 'routing/paths';
+import MovieCreditLikes from 'shared/MediaDetails/MovieCreditLikes';
 import {getDefaultAvatarUrl} from 'shared/avatar';
 import formatHours from 'shared/formatHours';
 
@@ -122,26 +123,6 @@ function episodeDetails(item: IActivityItem, group: IActivityItem[]) {
 		.join(' / ');
 }
 
-function CreditLikes({people, label}: {people?: Record<string, string>, label: string}) {
-	const bem = useBem('activity-card');
-	if (!people) {
-		return null;
-	}
-	return (
-		<span className={bem.element('credits')}>
-			<LuHeart aria-hidden
-				fill='currentColor' />
-			{label} ·{' '}
-			{Object.entries(people).map(([personId, name], index) => (
-				<span key={personId}>
-					{index > 0 && ', '}
-					<Link to={getRouteHref(ROUTE_PERSON, {personId})}>{name}</Link>
-				</span>
-			))}
-		</span>
-	);
-}
-
 function ActivityMedia({
 	event,
 	group,
@@ -181,10 +162,7 @@ function ActivityMedia({
 				{info && <div className={bem.element('info')}>{info}</div>}
 				<div className={bem.element('facts')}>
 					{description && <span>{description}</span>}
-					<CreditLikes people={changes.director_likes}
-						label='За режиссуру' />
-					<CreditLikes people={changes.actor_likes}
-						label='За актёрскую игру' />
+					<MovieCreditLikes likes={changes} />
 					{changes.spent_time && (
 						<span className={bem.element('hours')}>
 							<LuClock aria-hidden />

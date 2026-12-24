@@ -3,10 +3,11 @@ import {useEffect, useMemo, useState} from 'react';
 import {LuCalendarDays, LuCheck, LuChevronDown, LuMapPin, LuPlus, LuUserRound} from 'react-icons/lu';
 import {useParams} from 'react-router';
 
-import {useMediaDetailQuery, useUpdateMediaTrackingMutation} from 'api/mediaApi';
+import {type TMovieRole, useMediaDetailQuery, useMediaUserInfoQuery, useUpdateMediaTrackingMutation} from 'api/mediaApi';
 import {useBem, useSelector} from 'application/hooks';
 import {getUser} from 'reducers/auth';
 import MediaTile from 'shared/MediaTile/MediaTile';
+import MoviePersonLikeButton from 'shared/PersonCard/MoviePersonLikeButton';
 import RequestState from 'ui/RequestState/RequestState';
 import {Block, Lines, Skeleton} from 'ui/Skeleton/Skeleton';
 
@@ -101,6 +102,7 @@ export function PersonPage() {
 
 	const mediaTarget = personId ? {type: 'person', id: personId} as const : skipToken;
 	const {currentData: person, isFetching: isLoading, refetch} = useMediaDetailQuery(mediaTarget);
+	const likes = useMediaUserInfoQuery(isAuthorized ? mediaTarget : skipToken);
 
 	useEffect(() => {
 		if (person?.name) {
@@ -245,6 +247,9 @@ export function PersonPage() {
 					<ul className={bem.element('grid')}>
 						{visible.map(work => {
 							const role = work.roles.map(key => ROLE_LABELS[key] || key).join(', ');
+							const movieRoles = work.type === 'movie'
+								? work.roles.filter((key): key is TMovieRole => key === 'actor' || key === 'director')
+								: [];
 							const kind = work.type === 'movie' ? 'Фильм' : 'Сериал';
 							return (
 								<MediaTile
@@ -252,6 +257,24 @@ export function PersonPage() {
 									to={`/${work.type}/${work.id}`}
 									title={work.name || work.original_name}
 									poster={work.poster_path}
+									coverAction={movieRoles.length > 0 && (
+										<div className={bem.element('likes')}>
+											{movieRoles.map(movieRole => (
+												<MoviePersonLikeButton
+													key={movieRole}
+													className={bem.element('like')}
+													movieId={String(work.id)}
+													personId={person.id}
+													labelTarget={work.name || work.original_name}
+													role={movieRole}
+													showRole={movieRoles.length > 1}
+													liked={Boolean(likes.currentData?.liked_movie_roles?.[work.id]?.includes(movieRole))}
+													pending={likes.isFetching}
+													onRetry={likes.isError ? likes.refetch : undefined}
+												/>
+											))}
+										</div>
+									)}
 									score={work.score ? '★ ' + (work.score / 10).toFixed(1) : undefined}
 									status={work.user_status || undefined}
 									detail={work.user_score ? 'Моя оценка ' + work.user_score : undefined}

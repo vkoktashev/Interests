@@ -5,7 +5,7 @@ import {getRouteHref} from 'routing/navigation';
 import {ROUTE_PERSON} from 'routing/paths';
 
 import {getDefaultAvatarUrl} from '../avatar';
-import MoviePersonLikeButton from './MoviePersonLikeButton';
+import {PersonCardLikeButton} from './MoviePersonLikeButton';
 import './person-card.scss';
 
 import type {TMovieRole} from 'api/mediaApi';
@@ -60,7 +60,7 @@ export default function PersonCard(props: IPersonCardProps) {
 	return (
 		<div className={bem(bem.element('credit', {compact: props.compact}), props.className)}>
 			{card}
-			<MoviePersonLikeButton movieId={props.movieId}
+			<PersonCardLikeButton movieId={props.movieId}
 				role={props.movieRole || 'actor'}
 				person={props.person} />
 		</div>

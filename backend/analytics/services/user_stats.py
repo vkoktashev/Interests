@@ -1,20 +1,17 @@
 import collections
-import math
 from datetime import datetime, timedelta
 from typing import Optional
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
+from django.core.paginator import Paginator
 from django.db.models import (
     Avg,
     Case,
     Count,
-    ExpressionWrapper,
     F,
-    FloatField,
     Max,
     QuerySet,
     Sum,
-    Value,
     When,
 )
 from django.db.models.functions import ExtractYear, TruncDate
@@ -22,9 +19,9 @@ from django.utils import timezone
 
 from analytics.services.records import media_records
 from games.models import GameBeatTime, GameDeveloper, GameLog, UserGame
-from movies.models import MovieLog, MoviePerson, UserMovie
-from people.models import PersonLog
-from shows.models import Episode, EpisodeLog, SeasonLog, ShowLog, ShowPerson, UserEpisode, UserShow
+from movies.models import Movie, MovieLog, MoviePerson, UserMovie
+from people.models import Person, PersonLog
+from shows.models import Episode, EpisodeLog, SeasonLog, ShowLog, UserEpisode, UserShow
 from users.models import User, UserLog
 from utils.constants import EPISODE_NOT_WATCHED_SCORE, MINUTES_IN_HOUR
 
@@ -74,24 +71,12 @@ def get_user_stats(user, timezone_name=None, request=None):
         UserShow.objects.filter(user=user).exclude(status=UserShow.STATUS_NOT_WATCHED),
         'show__showgenre__genre__tmdb_name',
     )
-    stats.update(calculate_top_personality_points(user))
+    stats.update(calculate_personality_tops(user))
     stats.update(calculate_status_funnel(user))
     stats.update(calculate_scores_stats(user))
     stats.update(calculate_backlog_metrics(user, user_timezone))
     stats.update(calculate_activity_stats(user, user_timezone))
     return stats
-
-
-def get_top_personalities(user, personality_type):
-    calculators = {
-        'actors': calculate_top_actor_points,
-        'directors': calculate_top_director_points,
-        'studios': calculate_top_developer_points,
-    }
-    calculator = calculators.get(personality_type)
-    if calculator is None:
-        raise InvalidPersonalityTypeError
-    return calculator(user)
 
 
 def calculate_games_stats(user_games: QuerySet) -> dict:
@@ -206,255 +191,54 @@ def calculate_shows_stats(user: User) -> dict:
     return result
 
 
-def calculate_top_actor_points(user: User, limit: Optional[int] = None) -> list:
-    actors_points = {}
+MOVIE_ROLES = {
+    'actors': MoviePerson.ROLE_ACTOR,
+    'directors': MoviePerson.ROLE_DIRECTOR,
+}
 
-    watched_episode_counts = {
-        item['episode__tmdb_season__tmdb_show_id']: item['count']
-        for item in UserEpisode.objects
-        .filter(
-            user=user,
-            score__gt=EPISODE_NOT_WATCHED_SCORE,
-            episode__tmdb_season__tmdb_season_number__gt=0,
-        )
-        .values('episode__tmdb_season__tmdb_show_id')
-        .annotate(count=Count('id'))
+
+def _movie_role(personality_type):
+    try:
+        return MOVIE_ROLES[personality_type]
+    except KeyError as error:
+        raise InvalidPersonalityTypeError from error
+
+
+def _person_ranking(user, personality_type):
+    # A user can like each person only once per film and role.
+    return (
+        Person.objects.filter(moviepersonlike__user=user, moviepersonlike__role=_movie_role(personality_type))
+        .values('id', 'name')
+        .annotate(likes=Count('moviepersonlike'))
+        .order_by('-likes', 'name', 'id')
+    )
+
+
+def get_top_personalities(user, personality_type, page_number=1):
+    ranking = (calculate_top_developer_points(user) if personality_type == 'studios'
+               else _person_ranking(user, personality_type))
+    paginator = Paginator(ranking, 20)
+    page = paginator.get_page(page_number)
+    return {
+        'results': list(page.object_list),
+        'page': page.number,
+        'page_size': paginator.per_page,
+        'total': paginator.count,
     }
 
-    movie_actor_weight = Case(
-        When(sort_order__lte=2, then=Value(1.0)),
-        When(sort_order__lte=5, then=Value(0.9)),
-        When(sort_order__lte=9, then=Value(0.8)),
-        When(sort_order__lte=14, then=Value(0.65)),
-        When(sort_order__lte=19, then=Value(0.5)),
-        When(sort_order__lte=29, then=Value(0.25)),
-        default=Value(0.0),
-        output_field=FloatField(),
+
+def get_liked_movies(user, personality_type, person_id):
+    movies = (
+        Movie.objects.filter(moviepersonlike__user=user, moviepersonlike__person_id=person_id,
+                             moviepersonlike__role=_movie_role(personality_type))
+        .only('tmdb_id', 'tmdb_name', 'tmdb_original_name', 'tmdb_name_en',
+              'tmdb_original_language', 'tmdb_release_date')
+        .order_by(F('tmdb_release_date').desc(nulls_last=True), 'tmdb_id')
     )
-    weighted_movie_score = ExpressionWrapper(
-        F('movie__usermovie__score') * movie_actor_weight,
-        output_field=FloatField(),
-    )
-
-    movies_actors = MoviePerson.objects \
-        .filter(movie__usermovie__user=user,
-                movie__usermovie__status__in=[UserMovie.STATUS_WATCHED, UserMovie.STATUS_STOPPED],
-                movie__usermovie__score__gt=0,
-                role=MoviePerson.ROLE_ACTOR,
-                sort_order__lt=30) \
-        .exclude(character__icontains='uncredited') \
-        .values('person__id', 'person__tmdb_id', 'person__name') \
-        .annotate(points=Sum(weighted_movie_score))
-
-    shows_actors = ShowPerson.objects \
-        .filter(show__usershow__user=user,
-                show__usershow__score__gt=0,
-                role=ShowPerson.ROLE_ACTOR,
-                sort_order__lt=50,
-                show__usershow__status__in=[
-                    UserShow.STATUS_WATCHING,
-                    UserShow.STATUS_WATCHED,
-                    UserShow.STATUS_STOPPED,
-                ]) \
-        .exclude(character__icontains='uncredited') \
-        .values(
-            'person__id',
-            'person__tmdb_id',
-            'person__name',
-            'show_id',
-            'show__usershow__score',
-            'show__usershow__status',
-            'show__tmdb_number_of_episodes',
-            'episode_count',
-            'sort_order',
-        )
-
-    for item in movies_actors:
-        person_tmdb_id = item.get('person__tmdb_id')
-        person_id = item.get('person__id')
-        name = item.get('person__name')
-        points = float(item.get('points') or 0)
-        if person_tmdb_id is None or person_id is None or not name:
-            continue
-
-        actors_points[person_tmdb_id] = {'id': person_id, 'name': name, 'points': points}
-
-    for item in shows_actors:
-        person_tmdb_id = item.get('person__tmdb_id')
-        person_id = item.get('person__id')
-        name = item.get('person__name')
-        if person_tmdb_id is None or person_id is None or not name:
-            continue
-
-        score = float(item.get('show__usershow__score') or 0)
-        show_id = item.get('show_id')
-        show_status = item.get('show__usershow__status')
-        episode_count = int(item.get('episode_count') or 0)
-        total_episode_count = int(item.get('show__tmdb_number_of_episodes') or 0)
-        sort_order = int(item.get('sort_order') or 0)
-
-        if sort_order <= 4:
-            cast_weight = 1.0
-        elif sort_order <= 9:
-            cast_weight = 0.9
-        elif sort_order <= 19:
-            cast_weight = 0.75
-        elif sort_order <= 29:
-            cast_weight = 0.6
-        elif sort_order <= 39:
-            cast_weight = 0.4
-        else:
-            cast_weight = 0.25
-
-        coverage = 1.0
-        if episode_count > 0 and total_episode_count > 0:
-            coverage = math.sqrt(min(1.0, episode_count / total_episode_count))
-
-        if show_status == UserShow.STATUS_WATCHED:
-            watch_progress = 1.0
-        elif total_episode_count > 0:
-            watched_episode_count = watched_episode_counts.get(show_id, 0)
-            watch_progress = min(1.0, watched_episode_count / total_episode_count)
-        else:
-            watch_progress = 1.0
-
-        watched_actor_episode_count = episode_count * watch_progress
-        volume_bonus = 1.0
-        if watched_actor_episode_count > 3:
-            volume_bonus += 4 * (
-                math.sqrt(watched_actor_episode_count) - math.sqrt(3)
-            ) / (math.sqrt(200) - math.sqrt(3))
-            volume_bonus = min(5.0, volume_bonus)
-
-        points = score * cast_weight * coverage * math.sqrt(watch_progress) * volume_bonus
-
-        current = actors_points.get(person_tmdb_id)
-        if current is None:
-            actors_points[person_tmdb_id] = {'id': person_id, 'name': name, 'points': points}
-        else:
-            current['points'] += points
-
-    top_actors_by_points = sorted(
-        actors_points.values(),
-        key=lambda entry: (-entry['points'], entry['name']),
-    )
-    if limit is not None:
-        top_actors_by_points = top_actors_by_points[:limit]
-
     return [
-        {'id': item['id'], 'name': item['name'], 'points': round(item['points'], 1)}
-        for item in top_actors_by_points
+        {'id': movie.tmdb_id, 'name': str(movie), 'year': movie.tmdb_release_date.year if movie.tmdb_release_date else None}
+        for movie in movies
     ]
-
-
-def calculate_top_director_points(user: User, limit: Optional[int] = None) -> list:
-    directors_points = {}
-
-    watched_episode_counts = {
-        item['episode__tmdb_season__tmdb_show_id']: item['count']
-        for item in UserEpisode.objects
-        .filter(
-            user=user,
-            score__gt=EPISODE_NOT_WATCHED_SCORE,
-            episode__tmdb_season__tmdb_season_number__gt=0,
-        )
-        .values('episode__tmdb_season__tmdb_show_id')
-        .annotate(count=Count('id'))
-    }
-
-    movies_directors = MoviePerson.objects \
-        .filter(movie__usermovie__user=user,
-                movie__usermovie__status__in=[UserMovie.STATUS_WATCHED, UserMovie.STATUS_STOPPED],
-                movie__usermovie__score__gt=0,
-                role=MoviePerson.ROLE_DIRECTOR) \
-        .values('person__id', 'person__tmdb_id', 'person__name') \
-        .annotate(points=Sum('movie__usermovie__score'))
-
-    shows_directors = ShowPerson.objects \
-        .filter(show__usershow__user=user,
-                show__usershow__score__gt=0,
-                role=ShowPerson.ROLE_DIRECTOR,
-                show__usershow__status__in=[
-                    UserShow.STATUS_WATCHING,
-                    UserShow.STATUS_WATCHED,
-                    UserShow.STATUS_STOPPED,
-                ]) \
-        .values(
-            'person__id',
-            'person__tmdb_id',
-            'person__name',
-            'show_id',
-            'show__usershow__score',
-            'show__usershow__status',
-            'show__tmdb_number_of_episodes',
-            'episode_count',
-        )
-
-    for item in movies_directors:
-        person_tmdb_id = item.get('person__tmdb_id')
-        person_id = item.get('person__id')
-        name = item.get('person__name')
-        points = float(item.get('points') or 0)
-        if person_tmdb_id is None or person_id is None or not name:
-            continue
-
-        directors_points[person_tmdb_id] = {'id': person_id, 'name': name, 'points': points}
-
-    shows_directors = list(shows_directors)
-    show_director_episode_totals = collections.defaultdict(int)
-    show_director_counts = collections.defaultdict(int)
-    for item in shows_directors:
-        show_id = item.get('show_id')
-        show_director_episode_totals[show_id] += int(item.get('episode_count') or 0)
-        show_director_counts[show_id] += 1
-
-    for item in shows_directors:
-        person_tmdb_id = item.get('person__tmdb_id')
-        person_id = item.get('person__id')
-        name = item.get('person__name')
-        if person_tmdb_id is None or person_id is None or not name:
-            continue
-
-        show_id = item.get('show_id')
-        score = float(item.get('show__usershow__score') or 0)
-        show_status = item.get('show__usershow__status')
-        total_episode_count = int(item.get('show__tmdb_number_of_episodes') or 0)
-        director_episode_count = int(item.get('episode_count') or 0)
-        total_director_episode_count = show_director_episode_totals[show_id]
-
-        if show_status == UserShow.STATUS_WATCHED:
-            watch_progress = 1.0
-        elif total_episode_count > 0:
-            watched_episode_count = watched_episode_counts.get(show_id, 0)
-            watch_progress = min(1.0, watched_episode_count / total_episode_count)
-        else:
-            watch_progress = 1.0
-
-        show_length_factor = 1.0
-        if total_episode_count > 0:
-            show_length_factor = min(3.0, max(1.0, math.sqrt(total_episode_count / 8)))
-
-        if total_director_episode_count > 0:
-            director_share = director_episode_count / total_director_episode_count
-        else:
-            director_share = 1 / show_director_counts[show_id]
-
-        points = score * show_length_factor * math.sqrt(watch_progress) * director_share
-        current = directors_points.get(person_tmdb_id)
-        if current is None:
-            directors_points[person_tmdb_id] = {'id': person_id, 'name': name, 'points': points}
-        else:
-            current['points'] += points
-
-    top_directors = [
-        {'id': item['id'], 'name': item['name'], 'points': round(item['points'], 1)}
-        for item in directors_points.values()
-    ]
-    top_directors.sort(key=lambda entry: (-entry['points'], entry['name']))
-    if limit is not None:
-        top_directors = top_directors[:limit]
-
-    return top_directors
 
 
 def calculate_top_developer_points(user: User, limit: Optional[int] = None) -> list:
@@ -487,9 +271,9 @@ def calculate_top_developer_points(user: User, limit: Optional[int] = None) -> l
     return top_developers
 
 
-def calculate_top_personality_points(user: User) -> dict:
-    top_actors = calculate_top_actor_points(user, limit=10)
-    top_directors = calculate_top_director_points(user, limit=10)
+def calculate_personality_tops(user: User) -> dict:
+    top_actors = list(_person_ranking(user, 'actors')[:10])
+    top_directors = list(_person_ranking(user, 'directors')[:10])
     top_developers = calculate_top_developer_points(user, limit=10)
 
     return {'top_actors': top_actors, 'top_directors': top_directors, 'top_developers': top_developers}

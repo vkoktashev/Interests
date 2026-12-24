@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from movies.models import UserMovie, MovieLog, Movie
+from movies.models import Movie, MovieLog, MoviePerson, UserMovie
 from proxy.functions import get_proxy_url
 from users.serializers import FollowedUserSerializer
 from utils.constants import TYPE_MOVIE
@@ -55,6 +55,15 @@ class FollowedUserMovieSerializer(UserMovieReadSerializer):
     user = FollowedUserSerializer()
     movie = None
     last_updated = serializers.DateTimeField(source='updated_at', read_only=True)
+
+    actor_likes = serializers.SerializerMethodField()
+    director_likes = serializers.SerializerMethodField()
+
+    def get_actor_likes(self, obj):
+        return self.context.get('likes', {}).get((obj.user_id, MoviePerson.ROLE_ACTOR))
+
+    def get_director_likes(self, obj):
+        return self.context.get('likes', {}).get((obj.user_id, MoviePerson.ROLE_DIRECTOR))
 
     class Meta:
         model = UserMovie
