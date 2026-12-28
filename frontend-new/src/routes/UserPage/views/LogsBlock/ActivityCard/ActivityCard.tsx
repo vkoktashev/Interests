@@ -254,12 +254,15 @@ export default function ActivityCard({event, showAuthor, compact, mobile, onDele
 	const plans =
 		items.length > 1 &&
 		event.kind === 'plans' &&
-		items.every(item => Object.keys(item.changes).length === 1);
+		items.every(({changes}) => changes.status?.to === 'going' && Object.keys(changes).length === 1);
 	const groups: IActivityItem[][] = [];
 	for (const item of items) {
 		const last = groups[groups.length - 1];
-		if (event.kind === 'episode_progress' && last && Object.keys(last[0].changes).length === 1
-			&& Object.keys(item.changes).length === 1 && item.changes.score?.to === last[0].changes.score?.to) {
+		const score = item.changes.score?.to;
+		if (event.kind === 'episode_progress' && last && (score === 0 || score === -1)
+			&& last[0].target.season_number === item.target.season_number
+			&& Object.keys(last[0].changes).length === 1 && Object.keys(item.changes).length === 1
+			&& score === last[0].changes.score?.to) {
 			last.push(item);
 		} else {
 			groups.push([item]);

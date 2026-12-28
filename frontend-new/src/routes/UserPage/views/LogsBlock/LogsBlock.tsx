@@ -101,6 +101,8 @@ function LogsBlock({userId, showUsername = false}: ILogsBlockProps) {
 	const [deletedLogKeys, setDeletedLogKeys] = useState<Set<string>>(() => new Set());
 	const deletedLogKeysRef = useRef(deletedLogKeys);
 	const {width} = useWindowDimensions();
+	const viewerId = useSelector(state => getUser(state)?.id);
+	const [guestCompact, setGuestCompact] = useState(false);
 	const {
 		currentData: logs,
 		data: lastFeed,
@@ -111,6 +113,7 @@ function LogsBlock({userId, showUsername = false}: ILogsBlockProps) {
 		{
 			userId,
 			friends: showUsername,
+			guestCompact: !viewerId && guestCompact,
 			filters: {
 				page,
 				page_size: pageSize,
@@ -121,8 +124,6 @@ function LogsBlock({userId, showUsername = false}: ILogsBlockProps) {
 		},
 		{refetchOnMountOrArgChange: true},
 	);
-	const viewerId = useSelector(state => getUser(state)?.id);
-	const [guestCompact, setGuestCompact] = useState(false);
 	const [saveCompact, {
 		isLoading: isSaving,
 		isSuccess: saved,
@@ -131,10 +132,14 @@ function LogsBlock({userId, showUsername = false}: ILogsBlockProps) {
 	const compact = viewerId ? Boolean(lastFeed?.compact_feed) : guestCompact;
 	const changeCompact = async (checked: boolean) => {
 		if (!viewerId) {
+			setValue('page', 1);
 			setGuestCompact(checked);
 			return;
 		}
 		const result = await saveCompact(checked);
+		if (!result.error) {
+			setValue('page', 1);
+		}
 		if (result.error && !isCancelledApiError(result.error)) {
 			dispatch(showNotification('Не удалось сохранить вид ленты', 'error'));
 		}
@@ -171,7 +176,10 @@ function LogsBlock({userId, showUsername = false}: ILogsBlockProps) {
 		if (showUsername || deletedLogKeysRef.current.has(key)) {
 			return;
 		}
-		if (!window.confirm('Скрыть эту запись из ленты? История действий и статистика сохранятся.')) {
+		const message = logType.startsWith('source_')
+			? 'Убрать это действие из обеих лент? История и статистика сохранятся.'
+			: 'Скрыть эту запись из ленты? История действий и статистика сохранятся.';
+		if (!window.confirm(message)) {
 			return;
 		}
 		const hiddenKeys = new Set(deletedLogKeysRef.current)

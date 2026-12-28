@@ -7,8 +7,10 @@ from django.utils import timezone
 from movies.models import Movie, MovieLog, MoviePerson, MoviePersonLike, UserMovie
 from movies.serializers import UserMovieWriteSerializer
 from movies.services.catalog import get_movie_for_detail
-from users.activity_v1 import event_kind
-from users.services.activity import lock_activity_user, record_activity
+from users.models import ActivityItem
+from users.services.activity import (
+    CREDIT_HISTORY, keep_credit_history, lock_activity_user, record_activity, refresh_after_removal,
+)
 from utils.tracking_logs import capture_tracking_state, create_tracking_logs
 
 
@@ -88,8 +90,13 @@ def _save_person_like(user, movie, role, person_id, liked):
 
 
 def _remove_person_from_activity(like, log):
-    item = like.activity_item
-    if item is None:
+    if like.activity_item_id is None:
+        keep_credit_history(log, [log.pk])
+        return
+    item = ActivityItem.objects.select_for_update().select_related('event').get(pk=like.activity_item_id)
+    event = item.event
+    if event.hidden:
+        keep_credit_history(log, [log.pk])
         return
     field = f'{log.action_type}s'
     people = item.changes[field]
@@ -99,11 +106,13 @@ def _remove_person_from_activity(like, log):
     item.source_ids.append(log.pk)
     item.save(update_fields=('changes', 'source_ids'))
 
-    event = item.event
     if not item.changes:
-        # Only plans can span multiple films, and they always retain their status.
-        event.hidden = True
-        event.save(update_fields=('hidden',))
-    elif not people:
-        event.kind = event_kind('movie', item.changes)
-        event.save(update_fields=('kind',))
+        if event.items.exclude(pk=item.pk).exists():
+            keep_credit_history(log, item.source_ids)
+            item.delete()
+        else:
+            event.hidden = True
+            event.kind = CREDIT_HISTORY
+            event.save(update_fields=('hidden', 'kind'))
+            return
+    refresh_after_removal(event, MovieLog)

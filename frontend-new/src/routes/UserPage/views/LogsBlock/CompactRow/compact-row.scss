@@ -1,0 +1,100 @@
+@use 'style/colors';
+@use 'style/breakpoints';
+
+.compact-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    color: colors.$newText2;
+    font-size: 16px;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+
+    &:hover {
+        background: colors.alpha(colors.$newBackground3, 0.22);
+    }
+
+    &__time {
+        flex: none;
+        padding: 4px 8px;
+        border-radius: 999px;
+        background: colors.$newBackground3;
+        color: colors.$newText3;
+        font-size: 12px;
+        font-variant-numeric: tabular-nums;
+        line-height: 1.2;
+    }
+
+    &__content {
+        min-width: 0;
+    }
+
+    &__content a {
+        color: colors.$newText3;
+        font-weight: 600;
+        text-decoration: none;
+
+        &:hover {
+            text-decoration: underline;
+        }
+    }
+
+    &__score {
+        display: inline-block;
+        padding: 2px 7px;
+        border-radius: 999px;
+        background: colors.alpha(colors.$metacriticYellow, 0.14);
+        color: colors.$metacriticYellow;
+        font-size: 12px;
+        font-weight: 600;
+        line-height: 1.35;
+        white-space: nowrap;
+    }
+
+    &__review {
+        color: colors.$newText3;
+        white-space: pre-wrap;
+    }
+
+    &__hide {
+        flex: none;
+        display: grid;
+        place-items: center;
+        width: 32px;
+        height: 32px;
+        border: 0;
+        border-radius: 8px;
+        background: transparent;
+        color: colors.$newText2;
+        font-size: 18px;
+        cursor: pointer;
+
+        &:hover {
+            background: colors.$newBackground3;
+        }
+    }
+
+    @media (hover: hover) and (pointer: fine) and (min-width: 541px) {
+        &:not(:hover):not(:focus-within) &__hide {
+            opacity: 0;
+        }
+    }
+
+    @media (max-width: breakpoints.$mobile-width) {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        align-items: start;
+        padding: 6px 0;
+        row-gap: 4px;
+
+        &__content {
+            grid-column: 2;
+        }
+
+        &__hide {
+            grid-area: 1 / 3;
+        }
+    }
+}

@@ -90,6 +90,7 @@ export interface IActivityItem {
     changes: {
         actor_likes?: Record<string, string>,
         director_likes?: Record<string, string>,
+        liked?: boolean,
         status?: IChange<string>,
         review?: IChange<string>,
         score?: IChange<number> & {progress?: ISeasonProgress},
@@ -102,7 +103,7 @@ export interface IActivityItem {
 
 export interface IActivityEvent {
     id: number,
-    type: 'activity',
+    type: 'activity' | `source_${string}`,
     kind: 'media_update' | 'plans' | 'follow' | 'episodes' | 'episode_progress',
     target_type: 'game' | 'movie' | 'show' | 'season' | 'episode' | 'person' | 'user',
     user: {id: number, username: string, gender: IUserProfile['gender']},
@@ -167,10 +168,10 @@ const profileApi = appApi.injectEndpoints({
             }),
             providesTags: ['ProfileStatistics'],
         }),
-        profileFeed: build.query<IProfileFeed, {userId: number, friends: boolean, filters: ILogFilters,}>({
-            query: ({userId, friends, filters}) => ({
+        profileFeed: build.query<IProfileFeed, {userId: number, friends: boolean, filters: ILogFilters, guestCompact?: boolean,}>({
+            query: ({userId, friends, filters, guestCompact}) => ({
                 url: friends ? '/users/user/friends_log/' : profileLogPath(userId),
-                params: {...filters},
+                params: {...filters, feed: guestCompact ? 'compact' : 'auto'},
             }),
             providesTags: (_result, _error, {friends, userId}) => friends ? ['FriendsFeed'] : [{type: 'UserFeed', id: userId}],
         }),
