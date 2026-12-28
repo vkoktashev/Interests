@@ -1,6 +1,7 @@
 import {useBem} from 'application/hooks';
 
 import ActivityCard from '../ActivityCard/ActivityCard';
+import CompactRow from '../CompactRow/CompactRow';
 import './logs-by-day.scss';
 
 import type {IActivityEvent} from '../../../profileApi';
@@ -46,7 +47,7 @@ export default function LogsByDay({logs, showUsername, compactFeed, mobile, onDe
 	const bem = useBem('logs-by-day');
 	const days: {date: Date, events: IActivityEvent[]}[] = [];
 	for (const event of logs) {
-		const date = new Date(event.updated_at);
+		const date = new Date(event.type === 'activity' ? event.updated_at : event.created_at);
 		const last = days[days.length - 1];
 		if (last && isSameDay(last.date, date)) {
 			last.events.push(event);
@@ -59,12 +60,19 @@ export default function LogsByDay({logs, showUsername, compactFeed, mobile, onDe
 	}
 
 	return (
-		<div className={bem.block({compact: compactFeed})}>
+		<div className={bem.block({compact: compactFeed, chronological: compactFeed && logs[0]?.type !== 'activity'})}>
 			{days.map(({date, events}) => (
 				<section key={date.toDateString()}
 					className={bem.element('day')}>
 					<h3 className={bem.element('date')}>{formatDay(date)}</h3>
-					{events.map((event, index) => (
+					{events.map((event, index) => event.type !== 'activity' ? (
+						<CompactRow
+							key={event.type + event.id}
+							event={event}
+							showAuthor={showUsername}
+							onDelete={showUsername ? undefined : onDeleteLog}
+						/>
+					) : (
 						<ActivityCard
 							key={event.id}
 							event={event}

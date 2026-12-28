@@ -4,12 +4,14 @@ from django.core.paginator import Paginator
 from django.db.models import OuterRef, Prefetch, Q, Subquery
 
 from games.integrations.igdb import format_igdb_image_url
-from games.models import Game, GameLog, GameScreenshot
-from movies.models import Movie, MovieLog
-from people.models import Person, PersonLog
+from games.models import Game, GameScreenshot
+from movies.models import Movie
+from people.models import Person
 from proxy.functions import get_proxy_url
-from shows.models import Episode, EpisodeLog, Season, SeasonLog, Show, ShowLog
-from users.models import ActivityEvent, ActivityItem, User, UserLog
+from shows.models import Episode, Season, Show
+from users.models import ActivityEvent, ActivityItem, User
+from users.services.activity import group_kind
+from users.services.compact_feed import SOURCES, compact_page, hide_source, serialize_rows
 from users.services.reactions import get_log_reactions
 from utils.constants import TMDB_BACKDROP_PATH_PREFIX
 from utils.functions import get_page_size
@@ -30,16 +32,22 @@ def get_log_model(log_type):
 
 
 def delete_user_log(user, log_id, log_type):
+    if isinstance(log_type, str) and log_type.startswith('source_'):
+        kind = log_type.removeprefix('source_')
+        if kind not in SOURCES:
+            raise InvalidLogTypeError
+        if not hide_source(user, kind, log_id):
+            raise LogNotFoundError
+        return
     model = get_log_model(log_type)
     if not model.objects.filter(pk=log_id, user=user, hidden=False).update(hidden=True):
         raise LogNotFoundError
 
 
 def count_user_log_entries(user, start, end):
-    sources = (GameLog, MovieLog, ShowLog, SeasonLog, EpisodeLog, UserLog, PersonLog)
     log_ids = [
         model.objects.filter(user=user, created__gte=start, created__lt=end).order_by().values_list('pk', flat=True)
-        for model in sources
+        for model in SOURCES.values()
     ]
     return log_ids[0].union(*log_ids[1:], all=True).count()
 
@@ -89,13 +97,7 @@ def serialize_target(kind, obj, request, compact):
     return target
 
 
-def serialize_events(events, request):
-    viewer = getattr(request, 'user', None)
-    compact = getattr(viewer, 'compact_feed', False)
-    reactions = get_log_reactions(events, current_user=viewer)
-    ids = defaultdict(set)
-    for event in events:
-        ids[event.target_type].update(item.target_id for item in event.items.all())
+def load_targets(ids, request, compact):
     targets = {}
     for kind, keys in ids.items():
         model, relations, _ = TARGETS[kind]
@@ -109,17 +111,30 @@ def serialize_events(events, request):
             queryset = queryset.only('id', 'username')
         for obj in queryset.filter(pk__in=keys):
             targets[kind, obj.pk] = serialize_target(kind, obj, request, compact)
+    return targets
+
+
+def serialize_events(events, request):
+    viewer = getattr(request, 'user', None)
+    compact = getattr(viewer, 'compact_feed', False)
+    reactions = get_log_reactions(events, current_user=viewer)
+    ids = defaultdict(set)
+    for event in events:
+        ids[event.target_type].update(item.target_id for item in event.items.all())
+    targets = load_targets(ids, request, compact)
 
     results = []
     for event in events:
         items = []
-        for item in event.items.all():
+        entries = list(event.items.all())
+        for item in entries:
             target = targets.get((event.target_type, item.target_id))
             if target:
                 items.append({'target': target, 'changes': item.changes})
         if items:
             results.append({
-                'id': event.pk, 'type': 'activity', 'kind': event.kind, 'target_type': event.target_type,
+                'id': event.pk, 'type': 'activity', 'kind': group_kind(event.target_type, entries),
+                'target_type': event.target_type,
                 'created_at': event.created_at, 'updated_at': event.updated_at,
                 'user': {'id': event.user_id, 'username': event.user.username, 'gender': event.user.gender},
                 'items': items, 'reactions': reactions[ActivityEvent, event.pk],
@@ -131,6 +146,15 @@ def get_logs(user_query, page_size, page_number, search_query, filters, request=
     kinds = set(filters).intersection(TARGETS)
     if 'show' in kinds:
         kinds.update(('season', 'episode'))
+    if request is not None and (
+        request.GET.get('feed') == 'compact'
+        or (request.GET.get('feed') == 'auto' and getattr(request.user, 'compact_feed', False))
+    ):
+        rows, count = compact_page(user_query, kinds, search_query, actions, page_size, page_number, TARGETS)
+        ids = defaultdict(set)
+        for row in rows:
+            ids[row['source']].add(row['object_id'])
+        return serialize_rows(rows, load_targets(ids, request, compact=True)), count
     events = ActivityEvent.objects.filter(user__in=user_query, hidden=False, target_type__in=kinds)
     if 'user' in kinds:
         # A followed account can be deleted, unlike PROTECT-ed media targets.
