@@ -23,7 +23,7 @@ export function getHoursUnit(value: unknown): string {
 
 	const rounded = roundToTenth(parsed);
 	if (!Number.isInteger(rounded)) {
-		return 'часов';
+		return 'часа';
 	}
 
 	const abs = Math.abs(rounded);
@@ -55,5 +55,7 @@ export default function formatHours(value: unknown, options: IFormatHoursOptions
 			? String(rounded)
 			: rounded.toFixed(1);
 
-	return `${valueText} ${getHoursUnit(rounded)}`;
+	const unit = valueText.includes('.') ? 'часа' : getHoursUnit(rounded);
+
+	return `${valueText} ${unit}`;
 }
