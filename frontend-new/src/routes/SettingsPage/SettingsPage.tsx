@@ -197,7 +197,11 @@ function SettingsPage({user}: {user: {id?: number, email?: string} | null}) {
 						)}
 					</Section>
 					<Section icon={LuSlidersHorizontal} title='Отображение'>
-						<Toggle name='compact_feed' label='Компактная лента' hint='Скрыть обложки и показывать имя автора в строке записи.' />
+						<Toggle
+							name='compact_feed'
+							label='Компактная лента'
+							hint='Показывать каждое действие отдельной строкой без обложек, группировки и реакций.'
+						/>
 						<Toggle name='use_image_proxy' label='Загружать изображения TMDB через прокси' hint='Включите, если постеры и кадры не загружаются.' />
 						<Choice
 							name='steam_account_region'
