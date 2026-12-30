@@ -150,16 +150,10 @@ def get_user_tracked_people(request, user):
     return _get_tracked_people(request, user, viewer_movies, viewer_shows)
 
 
-def get_release_calendar(request, user=None):
-    today = datetime.today().date()
-    calendar = collections.defaultdict(dict)
-    games = Game.objects.annotate(release_date=F('igdb_release_date')) \
-        .filter(release_date__gte=today)
-    movies = Movie.objects.filter(
-        Q(tmdb_release_date__gte=today) | Q(tmdb_digital_release_date__gte=today)
-    )
+def _calendar_sources(user):
+    games = Game.objects.annotate(release_date=F('igdb_release_date'))
+    movies = Movie.objects.all()
     shows = Show.objects.all()
-
     if user is not None:
         games = games.filter(
             Q(usergame__user=user)
@@ -177,14 +171,30 @@ def get_release_calendar(request, user=None):
             usershow__status__in=[UserShow.STATUS_NOT_WATCHED, UserShow.STATUS_STOPPED],
         )
 
+    return games, movies, Episode.objects.filter(tmdb_season__tmdb_show__in=shows)
+
+
+def get_release_count(day, user=None):
+    games, movies, episodes = _calendar_sources(user)
+    # Coinciding theatrical and digital releases share a single calendar entry.
+    return (
+        games.filter(release_date=day).count()
+        + movies.filter(Q(tmdb_release_date=day) | Q(tmdb_digital_release_date=day)).count()
+        + episodes.filter(tmdb_release_date=day).count()
+    )
+
+
+def get_release_calendar(request, user=None):
+    today = datetime.today().date()
+    calendar = collections.defaultdict(dict)
+    games, movies, episodes = _calendar_sources(user)
+    games = games.filter(release_date__gte=today)
+    movies = movies.filter(Q(tmdb_release_date__gte=today) | Q(tmdb_digital_release_date__gte=today))
     for game in _order_game_calendar_releases(games):
         _get_calendar_date(calendar, game.release_date)['games'].append(GameSerializer(game).data)
     for movie in movies:
         _add_movie_calendar_releases(calendar, movie, today)
-    episodes = Episode.objects.select_related('tmdb_season', 'tmdb_season__tmdb_show').filter(
-        tmdb_season__tmdb_show__in=shows,
-        tmdb_release_date__gte=today,
-    )
+    episodes = episodes.select_related('tmdb_season', 'tmdb_season__tmdb_show').filter(tmdb_release_date__gte=today)
     for episode in episodes:
         _get_calendar_date(calendar, episode.tmdb_release_date)['episodes'].append(
             EpisodeShowSerializer(episode, context={'request': request}).data

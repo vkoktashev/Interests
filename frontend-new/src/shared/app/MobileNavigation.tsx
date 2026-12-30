@@ -10,7 +10,7 @@ import {getRouteHref} from 'routing/navigation';
 import {ROUTE_CALENDAR, ROUTE_ROOT, ROUTE_SEARCH, ROUTE_UNWATCHED, ROUTE_USER, routePaths} from 'routing/paths';
 import LoginForm from '../../modals/LoginForm';
 import SearchInput from './Navbar/views/SearchInput';
-import SeriesCount from './SeriesCount';
+import NavigationCount from './NavigationCount';
 import useHideOnScroll from './useHideOnScroll';
 import './mobile-navigation.scss';
 
@@ -36,7 +36,8 @@ export default function MobileNavigation({scrollRef}: {scrollRef: RefObject<HTML
 		>
 			<span className={bem.element('icon')}>
 				<Icon aria-hidden />
-				{to === routePaths[ROUTE_UNWATCHED] && <SeriesCount className={bem.element('count')} limit={99} />}
+				{to === routePaths[ROUTE_UNWATCHED] && <NavigationCount kind='unwatched' className={bem.element('count')} compact />}
+				{to === routePaths[ROUTE_CALENDAR] && <NavigationCount kind='calendar' className={bem.element('count')} compact />}
 			</span>
 			{label}
 		</Link>

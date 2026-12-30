@@ -9,7 +9,7 @@ import {getRouteHref} from 'routing/navigation';
 import {ROUTE_CALENDAR, ROUTE_ROOT, ROUTE_UNWATCHED, ROUTE_USER, routePaths} from 'routing/paths';
 import LoginForm from '../../../modals/LoginForm';
 import RegisterForm from '../../../modals/RegisterForm';
-import SeriesCount from '../SeriesCount';
+import NavigationCount from '../NavigationCount';
 import AccountLinks from './AccountLinks';
 import './sidebar.scss';
 
@@ -36,14 +36,15 @@ export function Sidebar({open}: {open: boolean}) {
 						</Link>
 						<Link to={routePaths[ROUTE_UNWATCHED]} aria-current={pathname === routePaths[ROUTE_UNWATCHED] ? 'page' : undefined} title='Непросмотренное'>
 							<LuTvMinimal /><span>Непросмотренное</span>
-							{!collapsed && <SeriesCount className={bem.element('count')} />}
+							<NavigationCount kind='unwatched' className={bem.element('count')} compact={collapsed} />
 						</Link>
 					</>
 				)}
 				<Link to={routePaths[ROUTE_CALENDAR]} aria-current={pathname === routePaths[ROUTE_CALENDAR] ? 'page' : undefined} title='Календарь'>
 					<LuCalendarDays /><span>Календарь</span>
+					<NavigationCount kind='calendar' className={bem.element('count')} compact={collapsed} />
 				</Link>
-				{user ? <AccountLinks user={user} /> : (
+				{user ? <AccountLinks user={user} collapsed={collapsed} /> : (
 					<div className={bem.element('bottom')}>
 						<button type='button' title='Войти' onClick={() => dispatch(openModal(LoginForm))}>
 							<LuLogIn /><span>Войти</span>

@@ -40,7 +40,24 @@
         width: 68px;
 
         .sidebar__panel :is(a, button) { justify-content: center; }
-        span { display: none; }
+        .sidebar__panel a { position: relative; }
+        span:not(.sidebar__count) { display: none; }
+
+        .sidebar__count {
+            position: absolute;
+            top: 0;
+            right: -3px;
+            min-width: 16px;
+            padding: 0 4px;
+            border-radius: 10px;
+            background: colors.$accentText;
+            color: colors.$newBackground2;
+            box-shadow: 0 0 0 1px colors.$newBackground2;
+            font-size: .625rem;
+            line-height: 16px;
+            font-weight: 700;
+            text-align: center;
+        }
     }
 
     &:not(&_open) {

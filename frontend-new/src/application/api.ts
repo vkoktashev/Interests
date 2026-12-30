@@ -87,7 +87,7 @@ export const appApi = createApi({
     reducerPath: 'serverApi',
     baseQuery: httpBaseQuery,
     tagTypes: [
-        'UserProfile', 'UserFeed', 'FriendsFeed', 'ProfileList', 'ProfileStatistics',
+        'UserProfile', 'UserFeed', 'FriendsFeed', 'NavigationCounts', 'ProfileList', 'ProfileStatistics',
         'Media', 'MediaTracking', 'SearchCatalog', 'QuickSearch', 'Calendar', 'Unwatched', 'GamePrices',
         'Collection', 'CollectionLists', 'Settings', 'GoogleLink', 'TelegramLink', 'RandomPartners', 'ReactionUsers',
     ],

@@ -9,7 +9,7 @@ from movies.models import Movie
 from people.models import Person
 from proxy.functions import get_proxy_url
 from shows.models import Episode, Season, Show
-from users.models import ActivityEvent, ActivityItem, User
+from users.models import ActivityEvent, ActivityItem, User, UserFollow
 from users.services.activity import group_kind
 from users.services.compact_feed import SOURCES, compact_page, hide_source, serialize_rows
 from users.services.reactions import get_log_reactions
@@ -134,6 +134,35 @@ def serialize_events(events, request):
     return results
 
 
+def friends_feed_user_ids(user):
+    return UserFollow.objects.filter(
+        user=user,
+        is_following=True,
+    ).filter(
+        Q(followed_user__privacy=User.PRIVACY_ALL)
+        | Q(followed_user__privacy=User.PRIVACY_FOLLOWED, followed_user_id__in=UserFollow.objects.filter(
+            followed_user=user, is_following=True,
+        ).values('user_id'))
+    ).values('followed_user')
+
+
+def _feed_events(user_query, kinds):
+    events = ActivityEvent.objects.filter(user__in=user_query, hidden=False, target_type__in=kinds)
+    if 'user' in kinds:
+        # A followed account can be deleted, unlike PROTECT-ed media targets.
+        missing_users = ActivityItem.objects.filter(event__target_type='user').exclude(
+            target_id__in=User.objects.values('pk'),
+        )
+        events = events.exclude(pk__in=missing_users.values('event_id'))
+    return events
+
+
+def unread_friends_count(user):
+    return _feed_events(friends_feed_user_ids(user), TARGETS).filter(
+        updated_at__gt=user.friends_feed_seen_at,
+    ).count()
+
+
 def get_logs(user_query, page_size, page_number, search_query, filters, request=None, actions=()):
     kinds = set(filters).intersection(TARGETS)
     if 'show' in kinds:
@@ -147,13 +176,7 @@ def get_logs(user_query, page_size, page_number, search_query, filters, request=
         for row in rows:
             ids[row['source']].add(row['object_id'])
         return serialize_rows(rows, load_targets(ids, request, compact=True)), count
-    events = ActivityEvent.objects.filter(user__in=user_query, hidden=False, target_type__in=kinds)
-    if 'user' in kinds:
-        # A followed account can be deleted, unlike PROTECT-ed media targets.
-        missing_users = ActivityItem.objects.filter(event__target_type='user').exclude(
-            target_id__in=User.objects.values('pk'),
-        )
-        events = events.exclude(pk__in=missing_users.values('event_id'))
+    events = _feed_events(user_query, kinds)
     if search_query and kinds:
         matches = []
         for kind in kinds:

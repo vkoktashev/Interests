@@ -116,6 +116,7 @@ export interface IActivityEvent {
 }
 
 interface IProfileFeed {
+    seen_through?: string,
     count: number,
     log: IActivityEvent[],
     compact_feed?: boolean,
@@ -177,6 +178,14 @@ const profileApi = appApi.injectEndpoints({
             }),
             providesTags: (_result, _error, {friends, userId}) => friends ? ['FriendsFeed'] : [{type: 'UserFeed', id: userId}],
         }),
+        markFriendsSeen: build.mutation<void, string>({
+            query: through => ({
+                url: '/users/user/friends_log_seen/',
+                method: 'PUT',
+                body: {seen_through: through},
+            }),
+            invalidatesTags: (_result, error) => error ? [] : ['NavigationCounts'],
+        }),
         followProfile: build.mutation<{is_following: boolean,}, {userId: number, viewerId?: number, isFollowing: boolean,}>({
             query: ({userId, isFollowing}) => ({
                 url: `${userProfilePath(userId)}follow/`,
@@ -234,6 +243,7 @@ export const {
     useProfileStatisticsQuery,
     useScoreComparisonQuery,
     useProfileFeedQuery,
+    useMarkFriendsSeenMutation,
     usePersonalityTopQuery,
     useLikedWorksQuery,
     useFollowProfileMutation,

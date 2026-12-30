@@ -77,6 +77,7 @@ class User(AbstractBaseUser, PermissionsMixin):
     google_email = models.EmailField(null=True, blank=True)
     use_image_proxy = models.BooleanField(default=True)
     compact_feed = models.BooleanField(default=False)
+    friends_feed_seen_at = models.DateTimeField(default=timezone.now, editable=False)
     steam_account_region = models.CharField(
         max_length=8,
         choices=STEAM_ACCOUNT_REGION_CHOICES,

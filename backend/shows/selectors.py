@@ -277,16 +277,29 @@ def attach_shows_user_status(user, results):
         result['user_status'] = status_by_tmdb_id.get(tmdb_id)
 
 
-def get_unwatched_episodes_payload(user, request):
+def _available_episodes(user):
     shows = Show.objects.filter(
         Q(usershow__user=user) &
         Q(usershow__status__in=(UserShow.STATUS_WATCHING, UserShow.STATUS_WATCHED))
     )
-    available_episodes = Episode.objects.filter(
+    return Episode.objects.filter(
         tmdb_season__tmdb_show__in=shows,
         tmdb_release_date__lte=datetime.today().date(),
     ).exclude(tmdb_season__tmdb_season_number=0)
 
+
+def _unwatched_episodes(available_episodes, user):
+    return available_episodes.exclude(
+        userepisode__in=UserEpisode.objects.filter(score__gt=-1, user=user)
+    )
+
+
+def get_unwatched_count(user):
+    return _unwatched_episodes(_available_episodes(user), user).count()
+
+
+def get_unwatched_episodes_payload(user, request):
+    available_episodes = _available_episodes(user)
     # Aggregate aired episodes once, including fully watched seasons in the show totals.
     progress_by_show_id = {}
     totals_by_season_id = {}
@@ -306,11 +319,9 @@ def get_unwatched_episodes_payload(user, request):
         progress['total_episodes_count'] += row['total']
         progress['watched_episodes_count'] += row['watched']
 
-    episodes = available_episodes.select_related(
+    episodes = _unwatched_episodes(available_episodes, user).select_related(
         'tmdb_season',
         'tmdb_season__tmdb_show',
-    ).exclude(
-        userepisode__in=UserEpisode.objects.filter(score__gt=-1, user=user)
     ).order_by('tmdb_season__tmdb_season_number', 'tmdb_episode_number')
 
     shows_info = []
