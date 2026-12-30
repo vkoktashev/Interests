@@ -1,7 +1,7 @@
-import {ROUTE_GAME, ROUTE_MOVIE, ROUTE_PERSON, ROUTE_SHOW, ROUTE_USER} from 'routing/paths';
+import {ROUTE_GAME, ROUTE_MOVIE, ROUTE_PERSON, ROUTE_SHOW, ROUTE_STUDIO, ROUTE_USER} from 'routing/paths';
 import {getDefaultAvatarUrl} from '../../../shared/avatar';
 import {getGameReleaseStatusBadge, getUserStatusBadge} from '../../../shared/mediaStatus';
-import {GAME_TYPE_LABELS, IGameSearchItem, IPersonSearchItem, ISearchResultData, ITmdbMediaItem, IUserSearchItem} from './searchTypes';
+import {GAME_TYPE_LABELS, IGameSearchItem, IPersonSearchItem, ISearchResultData, IStudioSearchItem, ITmdbMediaItem, IUserSearchItem} from './searchTypes';
 
 const DETAILS_LIMIT = 6;
 
@@ -90,6 +90,17 @@ export function mapPersonToSearchResult(person: IPersonSearchItem): ISearchResul
 		routeParams: {
 			personId: person.id,
 		},
+	};
+}
+
+export function mapStudioToSearchResult(studio: IStudioSearchItem): ISearchResultData {
+	return {
+		id: studio.id,
+		name: studio.name,
+		poster: studio.logo,
+		releaseDate: studio.founded ? 'Год основания — ' + studio.founded : undefined,
+		route: ROUTE_STUDIO,
+		routeParams: {studioId: studio.id},
 	};
 }
 

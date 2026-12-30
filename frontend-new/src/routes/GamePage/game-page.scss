@@ -5,6 +5,12 @@
     @include page.detail-page;
     @include page.tracking-controls;
 
+    &__info a {
+        color: colors.$accentText;
+        text-underline-offset: 3px;
+        &:hover, &:focus-visible { text-decoration: underline; }
+    }
+
     &__poster {
         aspect-ratio: 3 / 4;
         img { object-fit: contain; }

@@ -31,9 +31,13 @@
 
         > .Layout__background { display: block; }
 
-        .Layout__content > :is(.search-page, .person-page) {
+        .Layout__content > :is(.search-page, .person-page, .studio-page) {
             background-color: var(--page-surface);
             border-radius: 16px;
+        }
+
+        .Layout__content > :is(.person-page, .studio-page) {
+            padding: clamp(12px, 2vw, 24px);
         }
     }
 

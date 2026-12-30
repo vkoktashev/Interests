@@ -34,7 +34,7 @@ export interface ICategoryStats {
 
 export type IPersonalityScoreStat =
 	| {id: number, name: string, likes: number}
-	| {name: string, points: number};
+	| {id: number, name: string, points: number};
 
 export interface IStatusFunnelCategory {
 	planned: number;

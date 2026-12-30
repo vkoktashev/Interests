@@ -105,6 +105,16 @@
         }
     }
 
+    &_studio &__cover {
+        aspect-ratio: 1;
+    }
+
+    &_studio &__image {
+        padding: 10%;
+        object-fit: contain;
+        background: colors.$photoControlText;
+    }
+
     &_user + &_user {
         border-top: 1px solid colors.alpha(colors.$ink, 0.12);
     }

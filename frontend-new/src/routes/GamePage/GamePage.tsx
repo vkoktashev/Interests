@@ -1,10 +1,10 @@
 import {skipToken} from '@reduxjs/toolkit/query';
-import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
+import {Fragment, useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {FaTwitch, FaYoutube} from 'react-icons/fa';
 import {GiTigerHead} from 'react-icons/gi';
 import {LuClock, LuGamepad2, LuStar} from 'react-icons/lu';
 import {SiIgdb} from 'react-icons/si';
-import {useParams} from 'react-router';
+import {Link, useParams} from 'react-router';
 
 import {useMediaDetailQuery, useMediaUserInfoQuery, useGameTimeQuery, useGamePricesQuery} from 'api/mediaApi';
 import {useBem, useDispatch, useSelector} from 'application/hooks';
@@ -13,6 +13,8 @@ import useSerialUpdates from 'hooks/useSerialUpdates';
 import useUnsavedChanges, {STATUS_RESET_MESSAGE} from 'hooks/useUnsavedChanges';
 import ProfileBackgroundButton from 'shared/ProfileBackgroundButton';
 import MediaHeading from 'shared/MediaHeading';
+import {getRouteHref} from 'routing/navigation';
+import {ROUTE_STUDIO} from 'routing/paths';
 import {getUser} from 'reducers/auth';
 import {openModal} from 'reducers/dialogs';
 import {showNotification} from 'reducers/notifications';
@@ -45,6 +47,15 @@ const IGDB_SYNC_NOTIFICATION_BY_STATUS: Record<string, string> = {
 	temporarily_unavailable: 'Не удалось обновить данные игры из IGDB. Показываем сохранённую версию.',
 	source_not_found: 'Игра больше не найдена в IGDB. Показываем сохранённые данные.',
 };
+
+function studioLinks(studios?: {id: number, name: string}[]) {
+	return studios?.length ? studios.map((studio, index) => (
+		<Fragment key={studio.id}>
+			{index > 0 && ', '}
+			<Link to={getRouteHref(ROUTE_STUDIO, {studioId: studio.id})}>{studio.name}</Link>
+		</Fragment>
+	)) : null;
+}
 
 export function GamePage() {
 	const user = useSelector(getUser);
@@ -382,8 +393,8 @@ function GamePageContent() {
 		.trim();
 	const disabled = !isUserInfoReady || userStatus === 'Не играл';
 	const facts = [
-		['Разработчики', game.developers],
-		['Издатели', game.publishers],
+		['Разработчики', studioLinks(game.developer_studios) || game.developers],
+		['Издатели', studioLinks(game.publisher_studios) || game.publishers],
 		['Жанры', game.genres],
 		['Платформы', game.platforms],
 	].filter(([, value]) => value);

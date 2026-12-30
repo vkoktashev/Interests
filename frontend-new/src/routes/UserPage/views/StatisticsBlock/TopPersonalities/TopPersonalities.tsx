@@ -4,7 +4,7 @@ import {Link} from 'react-router';
 
 import {useBem} from 'application/hooks';
 import {getRouteHref} from 'routing/navigation';
-import {ROUTE_MOVIE, ROUTE_PERSON, ROUTE_SHOW} from 'routing/paths';
+import {ROUTE_MOVIE, ROUTE_PERSON, ROUTE_SHOW, ROUTE_STUDIO} from 'routing/paths';
 import pluralizeRu from 'shared/pluralizeRu';
 import RequestState from 'ui/RequestState/RequestState';
 
@@ -79,9 +79,9 @@ export default function TopPersonalities({
 			<ol className={bem.block()} start={offset + 1}>
 				{chartData.map((item, index) => {
 					const rank = offset + index + 1;
-					const open = 'id' in item && expanded === item.id;
+					const open = expanded === item.id;
 					return (
-						<li className={bem.element('row')} key={'id' in item ? item.id : item.name}>
+						<li className={bem.element('row')} key={item.id}>
 							<span className={bem.element('rank', {first: rank === 1})}>{rank}</span>
 							{'likes' in item && topType !== 'studios' && (
 								<>
@@ -112,7 +112,11 @@ export default function TopPersonalities({
 							)}
 							{'points' in item && (
 								<>
-									<span>{item.name}</span>
+									<Link className={bem.element('name')}
+										to={getRouteHref(ROUTE_STUDIO, {studioId: item.id})}
+										onClick={onNavigate}>
+										{item.name}
+									</Link>
 									<span className={bem.element('points')}>
 										{item.points} {pluralizeRu(item.points, 'балл', 'балла', 'баллов')}
 									</span>

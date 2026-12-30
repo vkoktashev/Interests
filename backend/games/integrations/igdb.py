@@ -1166,3 +1166,59 @@ def rank_igdb_matches(
         })
 
     return sorted(ranked, key=lambda item: item['score'], reverse=True)
+
+
+def _studio_summary(company: dict) -> dict:
+    return {
+        'id': company['id'],
+        'name': company['name'],
+        'logo': format_igdb_image_url((company.get('logo') or {}).get('url'), 'original'),
+        'founded': (_format_igdb_release_date(company.get('start_date')) or '')[:4],
+    }
+
+
+def search_igdb_studios(query: str, page: int, page_size: int) -> dict:
+    name = json.dumps(query, ensure_ascii=False)
+    companies = _request_igdb('companies', (
+        f'fields name,logo.url,start_date; where name ~ *{name}*; '
+        f'sort name asc; limit {page_size + 1}; offset {(page - 1) * page_size};'
+    ))
+    return {
+        'results': [_studio_summary(company) for company in companies[:page_size]],
+        'has_next': len(companies) > page_size,
+    }
+
+
+def query_igdb_studio(studio_id: int) -> dict | None:
+    companies = _request_igdb('companies', (
+        'fields name,description,logo.url,start_date,parent.name,'
+        'developed.first_release_date,developed.game_type,developed.version_parent,'
+        'published.first_release_date,published.game_type,published.version_parent; '
+        f'where id = {studio_id}; limit 1;'
+    ))
+    if not companies:
+        return None
+    company = companies[0]
+    return {
+        **_studio_summary(company),
+        'description': company.get('description', ''),
+        'parent': (company.get('parent') or {}).get('name', ''),
+        'developed': company.get('developed') or [],
+        'published': company.get('published') or [],
+    }
+
+
+def query_igdb_studio_games(ids: list[int]) -> list[dict]:
+    games = _request_igdb('games', (
+        'fields name,slug,cover.url,first_release_date,rating,aggregated_rating; '
+        f'where id = ({",".join(map(str, ids))}); '
+        f'limit {len(ids)};'
+    ))
+    return [{
+        'id': game['id'],
+        'name': game['name'],
+        'slug': game['slug'],
+        'poster': _format_igdb_cover_url((game.get('cover') or {}).get('url')),
+        'year': (_format_igdb_release_date(game.get('first_release_date')) or '')[:4],
+        'rating': game.get('rating') or game.get('aggregated_rating'),
+    } for game in games if game.get('slug')]
