@@ -244,10 +244,6 @@ export function MoviePage() {
 					style={{backgroundImage: `url("${background}")`}} />
 			)}
 			<header className={bem.element('intro')}>
-				{movie.backdrop_path && (
-					<div className={bem.element('backdrop')}
-						style={{backgroundImage: `url("${movie.backdrop_path}")`}} />
-				)}
 				<div className={bem.element('poster')}>
 					{movie.poster_path && !posterFailed
 						? (

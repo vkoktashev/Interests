@@ -407,8 +407,6 @@ function GamePageContent() {
 			{background && <div className={bem.element('ambient')}
 				style={{backgroundImage: `url("${background}")`}} />}
 			<header className={bem.element('intro')}>
-				{game.background && <div className={bem.element('backdrop')}
-					style={{backgroundImage: `url("${game.background}")`}} />}
 				<div className={bem.element('poster')}>
 					{game.poster && !posterFailed
 						? <img src={game.poster}

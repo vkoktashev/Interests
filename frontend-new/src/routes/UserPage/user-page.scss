@@ -40,15 +40,16 @@
     }
 
     &_backdrop &__body {
-        background: colors.alpha(colors.$newBackground2, .84);
+        background: transparent;
     }
 
     &_backdrop &__content {
-        background: colors.alpha(colors.$newBackground2, .72);
+        background: colors.alpha(colors.$newBackground2, .95);
     }
 
     &_backdrop &__summary {
-        background: linear-gradient(105deg, colors.alpha(colors.$newBackground2, .7), transparent);
+        --color-text-muted: #{colors.alpha(colors.$newText3, .84)};
+        background: colors.alpha(colors.$newBackground2, .62);
     }
 
     &__friends-header {

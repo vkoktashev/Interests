@@ -139,10 +139,6 @@ function EpisodePage() {
 					style={{backgroundImage: `url("${background}")`}} />
 			)}
 			<header className={bem.element('hero')}>
-				{background && (
-					<div className={bem.element('backdrop')}
-						style={{backgroundImage: `url("${background}")`}} />
-				)}
 				<nav className={bem.element('path')} aria-label='Навигация по сериалу'>
 					<Link toRoute={ROUTE_SHOW} toRouteParams={{showId}}>
 						{show?.tmdb_name || show?.tmdb_original_name || 'Сериал'}

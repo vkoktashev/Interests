@@ -260,10 +260,6 @@ function ShowPage() {
 					style={{backgroundImage: `url("${background}")`}} />
 			)}
 			<header className={bem.element('intro')}>
-				{show.backdrop_path && (
-					<div className={bem.element('backdrop')}
-						style={{backgroundImage: `url("${show.backdrop_path}")`}} />
-				)}
 				<div className={bem.element('poster')}>
 					{show.poster_path && !posterFailed
 						? (
