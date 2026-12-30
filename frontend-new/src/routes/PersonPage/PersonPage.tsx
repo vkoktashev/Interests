@@ -5,6 +5,7 @@ import {useParams} from 'react-router';
 
 import {type TCreditRole, useMediaDetailQuery, useMediaUserInfoQuery, useUpdateMediaTrackingMutation} from 'api/mediaApi';
 import {useBem, useSelector} from 'application/hooks';
+import MediaHeading from 'shared/MediaHeading';
 import {getUser} from 'reducers/auth';
 import pluralizeRu from 'shared/pluralizeRu';
 import MediaTile from 'shared/MediaTile/MediaTile';
@@ -201,7 +202,7 @@ export function PersonPage() {
 						{roles.length > 0 && (
 							<p className={bem.element('roles')}>{roles.map(role => ROLE_LABELS[role] || role).join(' · ')}</p>
 						)}
-						<h1>{person.name}</h1>
+						<MediaHeading model='person' objectId={person.id}>{person.name}</MediaHeading>
 					</div>
 					{isAuthorized && (
 						<button

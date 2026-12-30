@@ -8,6 +8,7 @@ import {useBem, useDispatch, useSelector} from 'application/hooks';
 import useSavedValues from 'hooks/useSavedValues';
 import useSerialUpdates from 'hooks/useSerialUpdates';
 import useUnsavedChanges, {STATUS_RESET_MESSAGE} from 'hooks/useUnsavedChanges';
+import MediaHeading from 'shared/MediaHeading';
 import {getUser} from 'reducers/auth';
 import {openModal} from 'reducers/dialogs';
 import MediaSkeleton, {TrackingContent} from '../../shared/MediaDetails/MediaSkeleton';
@@ -256,7 +257,7 @@ export function MoviePage() {
 						: <LuFilm aria-hidden />}
 				</div>
 				<div className={bem.element('identity')}>
-					<h1>{title}</h1>
+					<MediaHeading model='movie' objectId={movie.object_id}>{title}</MediaHeading>
 					{movie.original_name && movie.original_name !== title && <p>{movie.original_name}</p>}
 					<div className={bem.element('facts')}>
 						{movie.score > 0 && (

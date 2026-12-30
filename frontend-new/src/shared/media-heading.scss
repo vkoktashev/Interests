@@ -1,0 +1,26 @@
+@use "style/colors";
+
+.media-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+
+    h1 { overflow-wrap: anywhere; }
+
+    &__edit {
+        display: grid;
+        place-items: center;
+        flex: none;
+        width: 36px;
+        height: 36px;
+        color: colors.$newText3;
+
+        &:hover, &:focus-visible { color: colors.$accentText; }
+
+        @media (pointer: coarse) {
+            width: 44px;
+            height: 44px;
+        }
+    }
+}
