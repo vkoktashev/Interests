@@ -12,6 +12,7 @@ import {showNotification} from 'reducers/notifications';
 import {openModal} from 'reducers/dialogs';
 
 import ShowBlock from './views/ShowBlock';
+import useAnimatedShows from './useAnimatedShows';
 import UnwatchedSkeleton from './UnwatchedSkeleton';
 import {ISetEpisodesPayload, IUnwatchedShow} from './views/types';
 import pluralizeRu from '../../shared/pluralizeRu';
@@ -102,7 +103,7 @@ function UnwatchedPage() {
 		{refetchOnMountOrArgChange: true},
 	);
 
-	const visibleShows = currentData ?? EMPTY_SHOWS;
+	const {listRef, visibleShows} = useAnimatedShows(currentData ?? EMPTY_SHOWS, user?.id);
 	const pending = isFetching && !currentData;
 
 	const stats = useMemo(() => {
@@ -240,7 +241,7 @@ function UnwatchedPage() {
 				{pending ? (
 					<UnwatchedSkeleton />
 				) : visibleShows.length > 0 ? (
-					<div className={bem.element('shows')} inert={buttonIsLoading} onChange={handleSelection}>
+					<div ref={listRef} className={bem.element('shows')} inert={buttonIsLoading} onChange={handleSelection}>
 						{visibleShows.map(show => (
 							<ShowBlock
 								show={show}

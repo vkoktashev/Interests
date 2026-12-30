@@ -159,7 +159,7 @@ function ShowBlock({
 	}, [show.tmdb_id]);
 
 	return (
-		<article className={bem.block()}>
+		<article className={bem.block()} data-show-id={show.tmdb_id}>
 			<header className={bem.element('head')}>
 				<div className={bem.element('poster')}>
 					{!posterLoadError && posterSrc ? (
@@ -202,7 +202,7 @@ function ShowBlock({
 					const panelId = `unwatched-${show.tmdb_id}-${number}`;
 					const name = season.tmdb_name || `Сезон ${number}`;
 					return (
-						<section key={season.tmdb_id || number}>
+						<section key={season.tmdb_id || number} data-season-number={number}>
 							<div className={bem.element('summary')}>
 								<label className={bem.element('select')}>
 									<input
@@ -233,7 +233,7 @@ function ShowBlock({
 							<EpisodeListPanel id={panelId} expanded={open}>
 								<ul>
 									{season.episodes.map(episode => (
-										<li key={episode.tmdb_id}>
+										<li key={episode.tmdb_id} data-episode-id={episode.tmdb_id}>
 											<EpisodeRow
 												episode={episode}
 												durationMinutes={getEpisodeRuntime(episode, runtime.fallbackRuntime)}
