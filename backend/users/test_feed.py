@@ -5,8 +5,8 @@ from django.utils.dateparse import parse_datetime
 from rest_framework.test import APIClient
 
 from movies.models import Movie, MovieLog, MoviePerson, MoviePersonLike
-from movies.services.tracking import _save_person_like
 from people.models import Person
+from people.services.likes import save_credit_like
 from shows.models import Episode, EpisodeLog, Season, Show, ShowLog
 from users.models import ActivityEvent, LogReaction, User, UserFollow
 from users.services.activity import record_activity
@@ -45,7 +45,7 @@ class FeedTests(TestCase):
     def like(self, index, liked=True):
         movie = self.movies[index]
         person_id = MoviePerson.objects.get(movie=movie).person_id
-        _save_person_like(self.user, movie, 'director', person_id, liked)
+        save_credit_like(self.user, movie, 'director', person_id, liked)
         return MovieLog.objects.filter(movie=movie, action_type='director_like').latest('pk')
 
     def test_removing_plan_then_unliking_other_movie_preserves_first_credit(self):
@@ -106,7 +106,7 @@ class FeedTests(TestCase):
         actor = Person.objects.create(tmdb_id=100, name='Actor')
         MoviePerson.objects.create(movie=self.movies[0], person=actor, role='actor')
         for liked in (True, False):
-            _save_person_like(self.user, self.movies[0], 'actor', actor.pk, liked)
+            save_credit_like(self.user, self.movies[0], 'actor', actor.pk, liked)
         [card] = self.feed()
         self.assertEqual(card['updated_at'], first.created)
         self.assertEqual(set(card['items'][0]['changes']), {'status', 'director_likes'})

@@ -4,11 +4,11 @@ import {Link} from 'react-router';
 
 import {useBem} from 'application/hooks';
 import {getRouteHref} from 'routing/navigation';
-import {ROUTE_MOVIE, ROUTE_PERSON} from 'routing/paths';
+import {ROUTE_MOVIE, ROUTE_PERSON, ROUTE_SHOW} from 'routing/paths';
 import pluralizeRu from 'shared/pluralizeRu';
 import RequestState from 'ui/RequestState/RequestState';
 
-import {useLikedMoviesQuery} from '../../../profileApi';
+import {useLikedWorksQuery} from '../../../profileApi';
 import './top-personalities.scss';
 
 import type {TPersonalityTopType} from '../../../profileApi';
@@ -24,36 +24,43 @@ interface ITopPersonalitiesProps {
 	onNavigate?: () => void;
 }
 
-interface IMoviesProps {
+interface IWorksProps {
 	userId: number;
 	type: Exclude<TPersonalityTopType, 'studios'>;
 	personId: number;
 	onNavigate?: () => void;
 }
 
-function LikedMovies({userId, type, personId, onNavigate}: IMoviesProps) {
+function LikedWorks({userId, type, personId, onNavigate}: IWorksProps) {
 	const bem = useBem('top-personalities');
-	const {currentData: movies, isError, refetch} = useLikedMoviesQuery({userId, type, personId});
+	const {currentData: works, isError, refetch} = useLikedWorksQuery({userId, type, personId});
 	if (isError) {
-		return <RequestState status='error' message='Не удалось загрузить фильмы' onRetry={refetch} />;
+		return <RequestState status='error' message='Не удалось загрузить работы' onRetry={refetch} />;
 	}
-	if (!movies) {
-		return <div role='status'>Загрузка фильмов…</div>;
+	if (!works) {
+		return <div role='status'>Загрузка работ…</div>;
 	}
-	if (!movies.length) {
-		return <div>Нет отмеченных фильмов</div>;
+	if (!works.length) {
+		return <div>Нет отмеченных работ</div>;
 	}
 	return (
 		<ul className={bem.element('movies')}>
-			{movies.map(movie => (
-				<li key={movie.id}>
-					<Link to={getRouteHref(ROUTE_MOVIE, {movieId: movie.id})}
-						onClick={onNavigate}>
-						{movie.name}
-						{movie.year && <span className={bem.element('year')}>{movie.year}</span>}
-					</Link>
-				</li>
-			))}
+			{works.map(work => {
+				const isShow = work.type === 'show';
+				const href = isShow
+					? getRouteHref(ROUTE_SHOW, {showId: work.id})
+					: getRouteHref(ROUTE_MOVIE, {movieId: work.id});
+				return (
+					<li key={work.type + work.id}>
+						<Link to={href} onClick={onNavigate}>
+							{work.name}
+							<span className={bem.element('year')}>
+								{isShow ? 'Сериал' : 'Фильм'}{work.year && ' · ' + work.year}
+							</span>
+						</Link>
+					</li>
+				);
+			})}
 		</ul>
 	);
 }
@@ -86,8 +93,8 @@ export default function TopPersonalities({
 									<button type='button'
 										className={bem.element('likes')}
 										aria-expanded={open}
-										aria-label={item.name + ', ' + item.likes + ' ' + pluralizeRu(item.likes, 'лайк', 'лайка', 'лайков') + '. ' + (open ? 'Скрыть фильмы' : 'Показать фильмы')}
-										title={open ? 'Скрыть фильмы' : 'За какие фильмы'}
+										aria-label={item.name + ', ' + item.likes + ' ' + pluralizeRu(item.likes, 'лайк', 'лайка', 'лайков') + '. ' + (open ? 'Скрыть работы' : 'Показать работы')}
+										title={open ? 'Скрыть работы' : 'За какие работы'}
 										onClick={() => setExpanded(open ? null : item.id)}>
 										<LuHeart aria-hidden fill='currentColor' />
 										{item.likes}
@@ -95,7 +102,7 @@ export default function TopPersonalities({
 									</button>
 									{open && (
 										<div className={bem.element('details')}>
-											<LikedMovies userId={userId}
+											<LikedWorks userId={userId}
 												type={topType}
 												personId={item.id}
 												onNavigate={onNavigate} />

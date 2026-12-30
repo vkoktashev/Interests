@@ -7,6 +7,7 @@ import useSavedValues from 'hooks/useSavedValues';
 import useSerialUpdates from 'hooks/useSerialUpdates';
 import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {useBem, useDispatch, useSelector} from 'application/hooks';
+import MediaHeading from 'shared/MediaHeading';
 import {getUser} from 'reducers/auth';
 import {useParams} from 'react-router';
 import {Link} from 'ui/Link';
@@ -289,7 +290,7 @@ function SeasonPage() {
 				<div className={bem.element('intro', {plain: !poster})}>
 					{poster && <img className={bem.element('poster')} src={poster} alt='' onError={() => setPosterFailed(true)} />}
 					<div className={bem.element('details')}>
-						<h1>{name || seasonName}</h1>
+						<MediaHeading model='season' objectId={showSeason.object_id}>{name || seasonName}</MediaHeading>
 						<div className={bem.element('facts')}>
 							{air_date && <span><LuCalendarDays aria-hidden />{air_date}</span>}
 							<span><LuListVideo aria-hidden />{episodes.length} {pluralizeRu(episodes.length, 'серия', 'серии', 'серий')}</span>

@@ -77,7 +77,7 @@ export default function StatisticsBlock({userId}: {userId: number}) {
 	if (!stats || !Object.keys(stats).length) return <RequestState status='empty' message='Статистики пока нет' />;
 
 	const rankings = [
-		{topType: 'actors', title: 'Актёры', subject: 'актёров', emptyLabel: 'Пока нет лайков за актёрскую игру в фильмах', items: stats.top_actors},
+		{topType: 'actors', title: 'Актёры', subject: 'актёров', emptyLabel: 'Пока нет лайков за актёрскую игру в фильмах и сериалах', items: stats.top_actors},
 		{topType: 'directors', title: 'Режиссёры', subject: 'режиссёров', emptyLabel: 'Пока нет лайков за режиссуру в фильмах', items: stats.top_directors},
 		{topType: 'studios', title: 'Студии', subject: 'студий', emptyLabel: 'Нет данных по студиям', items: stats.top_developers},
 	] as const;

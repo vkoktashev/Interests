@@ -1,10 +1,11 @@
-from django.db.models import F
+from django.db.models import F, Q, Value
 
 from movies.models import Movie, MoviePersonLike, UserMovie
 from people.functions import get_tmdb_person_movie_credits, get_tmdb_person_tv_credits
 from people.models import Person, UserPerson
 from proxy.functions import get_proxy_url
-from shows.models import Show, UserShow
+from shows.models import Show, ShowActorLike, UserShow
+from users.models import User, UserFollow
 from utils.constants import DEFAULT_PAGE_SIZE, TMDB_POSTER_PATH_PREFIX, TMDB_POSTER_PREVIEW_PATH_PREFIX
 from utils.quick_search import search_catalog
 
@@ -18,12 +19,32 @@ SHOW_CREW_ROLES_BY_JOB = {
 }
 
 
-def get_liked_movie_roles(user, person_id):
+def credit_likes_by_author(target, viewer, reviewers):
+    if isinstance(target, Movie):
+        credits = MoviePersonLike.objects.filter(movie=target)
+    else:
+        credits = ShowActorLike.objects.filter(show=target).annotate(role=Value('actor'))
+    followers = UserFollow.objects.filter(followed_user=viewer, is_following=True).values('user_id')
+    visible = Q(user__privacy=User.PRIVACY_ALL) | Q(user__privacy=User.PRIVACY_FOLLOWED, user_id__in=followers)
+    rows = (
+        credits
+        .filter(Q(user=viewer) | (Q(user_id__in=reviewers) & visible))
+        .values_list('user_id', 'role', 'person_id', 'person__name')
+        .order_by('id')
+    )
+    likes = {}
+    for author_id, role, person_id, name in rows:
+        likes.setdefault((author_id, role), {})[person_id] = name
+    return likes
+
+
+def get_liked_roles(user, person_id):
     roles = {}
     likes = MoviePersonLike.objects.filter(user=user, person_id=person_id)
     for movie_id, role in likes.values_list('movie__tmdb_id', 'role'):
         roles.setdefault(movie_id, []).append(role)
-    return roles
+    shows = ShowActorLike.objects.filter(user=user, person_id=person_id).values_list('show__tmdb_id', flat=True)
+    return {'liked_movie_roles': roles, 'liked_show_roles': {show_id: ['actor'] for show_id in shows}}
 
 
 def get_person_payload(person, request):

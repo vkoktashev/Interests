@@ -21,7 +21,7 @@ from shows.serializers import EpisodeShowSerializer, TypedShowSerializer
 from users.functions import is_user_available
 from users.models import User, UserFollow
 from users.serializers import UserInfoSerializer, UserSerializer
-from users.services.logs import count_user_log_entries
+from users.services.activity import visible_activity_events
 from utils.constants import MINUTES_IN_HOUR, TMDB_POSTER_PATH_PREFIX, TMDB_POSTER_PREVIEW_PATH_PREFIX, TYPE_MOVIE, TYPE_SHOW
 from utils.models import Round
 
@@ -55,7 +55,7 @@ def get_user_profile_payload(request, user):
         'games_count': games_count,
         'movies_count': movies_count,
         'shows_count': shows_count,
-        'activity_count_30d': count_user_log_entries(user, now - timedelta(days=30), now),
+        'activity_count_30d': visible_activity_events(user, now - timedelta(days=30), now).count(),
         'collections_count': collections.order_by().values('pk').count(),
         'followed_users_count': UserFollow.objects.filter(user=user, is_following=True).count(),
         'items_count': games_count + movies_count + shows_count,

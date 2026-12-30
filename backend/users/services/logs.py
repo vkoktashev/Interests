@@ -44,14 +44,6 @@ def delete_user_log(user, log_id, log_type):
         raise LogNotFoundError
 
 
-def count_user_log_entries(user, start, end):
-    log_ids = [
-        model.objects.filter(user=user, created__gte=start, created__lt=end).order_by().values_list('pk', flat=True)
-        for model in SOURCES.values()
-    ]
-    return log_ids[0].union(*log_ids[1:], all=True).count()
-
-
 # Target model, relations used by the card, searchable fields.
 NAMES = ('tmdb_name', 'tmdb_original_name', 'tmdb_name_en')
 TARGETS = {

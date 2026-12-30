@@ -5,13 +5,13 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.viewsets import GenericViewSet
 
-from movies.models import MoviePerson, UserMovie
+from movies.models import Movie, MoviePerson, UserMovie
 from movies.selectors import (
     get_movie_payload,
     get_movie_social_payload,
     get_recommendations_payload,
 )
-from movies.serializers import FollowedUserMovieSerializer, MoviePersonLikeSerializer, UserMovieReadSerializer
+from movies.serializers import FollowedUserMovieSerializer, UserMovieReadSerializer
 from movies.services.catalog import (
     MovieNotFoundError as CatalogMovieNotFoundError,
     TmdbUnavailableError,
@@ -23,9 +23,10 @@ from movies.services.catalog import (
 )
 from movies.services.tracking import (
     MovieNotFoundError as TrackingMovieNotFoundError,
-    set_person_like,
     update_user_movie,
 )
+from people.serializers import CreditLikeSerializer
+from people.services.likes import set_credit_like
 from utils.constants import ERROR, MOVIE_NOT_FOUND, TMDB_UNAVAILABLE
 from utils.functions import create_post_render_callback
 
@@ -82,21 +83,21 @@ class MovieViewSet(GenericViewSet, mixins.RetrieveModelMixin):
             request,
         ))
 
-    @swagger_auto_schema(request_body=MoviePersonLikeSerializer, responses={200: MoviePersonLikeSerializer})
+    @swagger_auto_schema(request_body=CreditLikeSerializer, responses={200: CreditLikeSerializer})
     @action(detail=True, methods=['put'], permission_classes=[IsAuthenticated])
     def actor_like(self, request, tmdb_id=None):
         return self._person_like(request, tmdb_id, MoviePerson.ROLE_ACTOR)
 
-    @swagger_auto_schema(request_body=MoviePersonLikeSerializer, responses={200: MoviePersonLikeSerializer})
+    @swagger_auto_schema(request_body=CreditLikeSerializer, responses={200: CreditLikeSerializer})
     @action(detail=True, methods=['put'], permission_classes=[IsAuthenticated])
     def director_like(self, request, tmdb_id=None):
         return self._person_like(request, tmdb_id, MoviePerson.ROLE_DIRECTOR)
 
     def _person_like(self, request, tmdb_id, role):
-        serializer = MoviePersonLikeSerializer(data=request.data)
+        serializer = CreditLikeSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         try:
-            set_person_like(request.user, tmdb_id, role, **serializer.validated_data)
+            set_credit_like(request.user, Movie, tmdb_id, role, **serializer.validated_data)
         except CatalogMovieNotFoundError:
             return Response({ERROR: MOVIE_NOT_FOUND}, status=status.HTTP_404_NOT_FOUND)
         except TmdbUnavailableError:

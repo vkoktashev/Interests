@@ -5,7 +5,9 @@ from rest_framework.permissions import IsAuthenticated, IsAdminUser
 from rest_framework.response import Response
 from rest_framework.viewsets import GenericViewSet
 
-from shows.models import UserShow
+from people.serializers import CreditLikeSerializer
+from people.services.likes import set_credit_like
+from shows.models import Show, ShowPerson, UserShow
 from shows.selectors import (
     get_recommendations_payload,
     get_show_payload,
@@ -65,6 +67,19 @@ class ShowViewSet(GenericViewSet, mixins.RetrieveModelMixin):
             response.add_post_render_callback(create_post_render_callback(enqueue_show_refresh, show_id))
 
         return response
+
+    @swagger_auto_schema(request_body=CreditLikeSerializer, responses={200: CreditLikeSerializer})
+    @action(detail=True, methods=['put'], permission_classes=[IsAuthenticated])
+    def actor_like(self, request, tmdb_id=None):
+        serializer = CreditLikeSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        try:
+            set_credit_like(request.user, Show, tmdb_id, ShowPerson.ROLE_ACTOR, **serializer.validated_data)
+        except CatalogShowNotFoundError:
+            return Response({ERROR: SHOW_NOT_FOUND}, status=status.HTTP_404_NOT_FOUND)
+        except TmdbUnavailableError:
+            return Response({ERROR: TMDB_UNAVAILABLE}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
+        return Response(serializer.data)
 
     @swagger_auto_schema(
         responses={

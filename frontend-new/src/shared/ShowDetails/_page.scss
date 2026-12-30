@@ -146,12 +146,6 @@
         border: 0;
         border-top: var(--show-divider);
         border-radius: 0;
-
-        button.lazy-trailers-block__toggle {
-            min-height: 44px;
-            font-size: 1rem;
-            font-weight: 600;
-        }
     }
 
     @media (max-width: 1000px) {

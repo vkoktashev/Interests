@@ -11,12 +11,17 @@ const MEDIA_PATHS = {
 
 const PROFILE_TABS = {game: 'games', movie: 'movies', show: 'shows', person: 'people'};
 
-export type TMovieRole = 'actor' | 'director';
+export type TCreditRole = 'actor' | 'director';
 
-interface IMoviePersonLike {
-    movieId: string,
+export interface ICreditTarget {
+    type: 'movie' | 'show',
+    id: string | number,
+}
+
+interface ICreditLike {
+    target: ICreditTarget,
     personId: number,
-    role: TMovieRole,
+    role: TCreditRole,
     liked: boolean,
 }
 
@@ -64,16 +69,16 @@ export const mediaApi = appApi.injectEndpoints({
             serializeQueryArgs: ({queryArgs}) => getMediaPath(queryArgs) + 'user_info/',
             providesTags: (_result, _error, {type, id}) => [{type: 'MediaTracking', id: `${type}:${id}`}],
         }),
-        setMoviePersonLike: build.mutation<void, IMoviePersonLike>({
-            query: ({movieId, personId, role, liked}) => ({
-                url: getMediaPath({type: 'movie', id: movieId}) + role + '_like/',
+        setCreditLike: build.mutation<void, ICreditLike>({
+            query: ({target, personId, role, liked}) => ({
+                url: getMediaPath(target) + role + '_like/',
                 method: 'PUT',
                 body: {person_id: personId, liked},
             }),
-            invalidatesTags: (_result, error, {movieId, personId}) => error ? [] : [
-                {type: 'MediaTracking', id: 'movie:' + movieId},
+            invalidatesTags: (_result, error, {target, personId}) => error ? [] : [
+                {type: 'MediaTracking', id: target.type + ':' + target.id},
                 {type: 'MediaTracking', id: 'person:' + personId},
-                'UserFeed', 'FriendsFeed', 'ProfileStatistics',
+                'UserProfile', 'UserFeed', 'FriendsFeed', 'ProfileStatistics',
             ],
         }),
         gameTime: build.query<any, string>({
@@ -116,7 +121,7 @@ export const mediaApi = appApi.injectEndpoints({
 export const {
     useMediaDetailQuery,
     useMediaUserInfoQuery,
-    useSetMoviePersonLikeMutation,
+    useSetCreditLikeMutation,
     useGameTimeQuery,
     useGamePricesQuery,
     useTrailersQuery,

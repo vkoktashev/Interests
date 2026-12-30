@@ -8,6 +8,7 @@ import {useBem, useDispatch, useSelector} from 'application/hooks';
 import useSavedValues from 'hooks/useSavedValues';
 import useSerialUpdates from 'hooks/useSerialUpdates';
 import useUnsavedChanges, {STATUS_RESET_MESSAGE} from 'hooks/useUnsavedChanges';
+import MediaHeading from 'shared/MediaHeading';
 import {getUser} from 'reducers/auth';
 import {openModal} from 'reducers/dialogs';
 import MediaSkeleton, {TrackingContent} from '../../shared/MediaDetails/MediaSkeleton';
@@ -194,6 +195,7 @@ export function MoviePage() {
 
 	const age = String(movie.age_rating || '')
 		.trim();
+	const creditTarget = {type: 'movie', id: movie.id} as const;
 	const title = movie.name || movie.original_name;
 	const background = movie.backdrop_path || movie.poster_path;
 	const scoreLabel = (movie.score / 10).toLocaleString('ru-RU', {
@@ -255,7 +257,7 @@ export function MoviePage() {
 						: <LuFilm aria-hidden />}
 				</div>
 				<div className={bem.element('identity')}>
-					<h1>{title}</h1>
+					<MediaHeading model='movie' objectId={movie.object_id}>{title}</MediaHeading>
 					{movie.original_name && movie.original_name !== title && <p>{movie.original_name}</p>}
 					<div className={bem.element('facts')}>
 						{movie.score > 0 && (
@@ -380,7 +382,7 @@ export function MoviePage() {
 							<button type='button'
 								onClick={() => dispatch(openModal(CastModal, {
 									people: castPeople,
-									movieId,
+									creditTarget,
 									mediaName: title,
 									pageWidth: pageRef.current?.getBoundingClientRect().width,
 								}))}>
@@ -391,11 +393,11 @@ export function MoviePage() {
 					<div className={bem.element('people')}>
 						{directorsPeople.map(person => <PersonCard key={`director-${person.id}`}
 							person={person}
-							movieId={movieId}
-							movieRole='director'
+							creditTarget={creditTarget}
+							creditRole='director'
 							subtitle='Режиссёр' />)}
 						{visibleCast.map(person => <PersonCard key={person.id}
-							movieId={movieId}
+							creditTarget={creditTarget}
 							person={person} />)}
 					</div>
 				</section>

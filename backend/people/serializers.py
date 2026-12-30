@@ -4,6 +4,11 @@ from people.models import PersonLog
 from utils.constants import TYPE_PERSON
 
 
+class CreditLikeSerializer(serializers.Serializer):
+    person_id = serializers.IntegerField(min_value=1)
+    liked = serializers.BooleanField()
+
+
 class PersonLogSerializer(serializers.ModelSerializer):
     user = serializers.SerializerMethodField('get_username')
     user_id = serializers.SerializerMethodField('get_user_id')

@@ -1,310 +1,351 @@
 import React, {useEffect, useMemo, useRef, useState} from 'react';
 import ReactPlayer from 'react-player';
-import {FaChevronDown, FaExpand} from 'react-icons/fa';
-import {Carousel} from 'react-responsive-carousel';
-import Lightbox from 'yet-another-react-lightbox';
-import Thumbnails from 'yet-another-react-lightbox/plugins/thumbnails';
-import Video from 'yet-another-react-lightbox/plugins/video';
+import {LuChevronDown, LuChevronLeft, LuChevronRight, LuExpand, LuFilm, LuImageOff, LuImages, LuPlay, LuListVideo} from 'react-icons/lu';
+import Lightbox, {createModule, MODULE_CONTROLLER, type PluginProps, type ControllerRef} from 'yet-another-react-lightbox';
 import {useBem} from 'application/hooks';
-import 'react-responsive-carousel/lib/styles/carousel.min.css';
 import 'yet-another-react-lightbox/styles.css';
-import 'yet-another-react-lightbox/plugins/thumbnails.css';
 import './media-gallery-block.scss';
-
-type TTrailer = {
-	id?: number | string;
-	url?: string;
-	name?: string;
-};
-
-type TScreenshot = {
-	id?: number | string;
-	image?: string;
-	width?: number;
-	height?: number;
-};
-
-type TMediaItem = {
-	type: 'trailer' | 'screenshot';
-	key: string;
-	url: string;
-};
-
-type TLightboxSlide = {
-	type: 'image' | 'video' | 'youtube';
-	src?: string;
-	thumbnail?: string;
-	sources?: Array<{
-		src: string;
-		type?: string;
-	}>;
-};
-
-const notNull = <T,>(value: T | null): value is T => value !== null;
 
 interface IMediaGalleryBlockProps {
 	className?: string;
-	trailers?: TTrailer[];
-	screenshots?: TScreenshot[];
-	isMobileViewport?: boolean;
-	isCollapsedByDefault?: boolean;
+	trailers?: {url?: string; name?: string}[];
+	screenshots?: {image?: string}[];
+	onToggle?: (open: boolean) => void;
+	isLoading?: boolean;
+	onRetry?: () => void;
+}
+
+type Trailer = {
+	type: 'trailer';
+	src: string;
+	alt: string;
+	youtubeId?: string;
+	thumbnail?: string;
+};
+
+declare module 'yet-another-react-lightbox' {
+	interface Render {
+		playlist?: () => React.ReactNode;
+	}
+
+	interface SlideTypes {
+		trailer: Trailer;
+	}
+}
+
+const playlistModule = createModule('playlist', ({render}) => <>{render.playlist?.()}</>);
+
+// Keep playlist scrolling independent of the lightbox swipe gestures.
+function PlaylistPlugin({addSibling}: PluginProps) {
+	addSibling(MODULE_CONTROLLER, playlistModule);
+}
+
+function getSlides({trailers, screenshots}: IMediaGalleryBlockProps) {
+	const videos: Trailer[] = [];
+	const images = [];
+	for (const {url, name} of trailers || []) {
+		if (!url) {
+			continue;
+		}
+		const youtubeId = url.match(/(?:[?&]v=|youtu\.be\/|youtube\.com\/(?:embed|shorts)\/)([\w-]+)/i)?.[1];
+		videos.push({
+			type: 'trailer',
+			src: url,
+			alt: name?.trim() || `Трейлер ${videos.length + 1}`,
+			youtubeId,
+			thumbnail: youtubeId ? `https://i.ytimg.com/vi/${youtubeId}/hqdefault.jpg` : undefined,
+		});
+	}
+	for (const {image} of screenshots || []) {
+		if (image) {
+			images.push({
+				type: 'image' as const,
+				src: image,
+				alt: `Скриншот ${images.length + 1}`,
+				thumbnail: image.replace('images.igdb.com/igdb/image/upload/t_1080p/', 'images.igdb.com/igdb/image/upload/t_screenshot_med/'),
+			});
+		}
+	}
+	return [...videos, ...images];
+}
+
+function Preview({src, video}: {src?: string; video: boolean}) {
+	const bem = useBem('media-gallery-block');
+	const [failed, setFailed] = useState(false);
+
+	return (
+		<span className={bem.element('preview')} aria-hidden='true'>
+			{src && !failed && <img src={src} loading='lazy' alt='' onError={() => setFailed(true)} />}
+			{video ? <LuPlay fill='currentColor' /> : failed && <LuImageOff />}
+		</span>
+	);
+}
+
+function TrailerPlayer({slide}: {slide: Trailer}) {
+	const bem = useBem('media-gallery-block');
+	return slide.youtubeId ? (
+		<iframe
+			className={bem.element('player')}
+			src={`https://www.youtube.com/embed/${slide.youtubeId}`}
+			title={slide.alt}
+			allow='autoplay; encrypted-media; picture-in-picture; web-share'
+			referrerPolicy='strict-origin-when-cross-origin'
+			allowFullScreen
+		/>
+	) : (
+		<ReactPlayer src={slide.src} controls width='100%' height='100%' className={bem.element('player')} />
+	);
+}
+
+interface IMediaListProps {
+	slides: ReturnType<typeof getSlides>;
+	current: number;
+	onSelect: (index: number) => void;
+}
+
+function MediaList({slides, current, onSelect}: IMediaListProps) {
+	const bem = useBem('media-gallery-block');
+	const selected = useRef<HTMLButtonElement>(null);
+
+	useEffect(() => {
+		const button = selected.current;
+		const list = button?.parentElement;
+		if (!button || !list) {
+			return;
+		}
+		const observer = new ResizeObserver(() => {
+			list.scrollTo({
+				top: button.offsetTop - (list.clientHeight - button.clientHeight) / 2,
+				left: button.offsetLeft - (list.clientWidth - button.clientWidth) / 2,
+			});
+		});
+		observer.observe(list);
+		return () => observer.disconnect();
+	}, [current, slides]);
+
+	return (
+		<div className={bem.element('list')}>
+			{slides.map((slide, i) => (
+				<button
+					key={slide.src + i}
+					ref={i === current ? selected : undefined}
+					type='button'
+					aria-current={i === current}
+					className={bem.element('item')}
+					title={slide.alt}
+					onClick={() => onSelect(i)}
+				>
+					<Preview src={slide.thumbnail} video={slide.type === 'trailer'} />
+					<span className={bem.element('name')}>{slide.alt}</span>
+				</button>
+			))}
+		</div>
+	);
 }
 
 export default function MediaGalleryBlock(props: IMediaGalleryBlockProps) {
 	const bem = useBem('media-gallery-block');
-	const trailers = props.trailers || [];
-	const screenshots = props.screenshots || [];
-	const [lightboxIndex, setLightboxIndex] = useState<number>(-1);
-	const [isExpanded, setIsExpanded] = useState(!props.isCollapsedByDefault);
-	const [isContentMounted, setIsContentMounted] = useState(!props.isCollapsedByDefault);
-	const expandFrameRef = useRef<number | null>(null);
+	const {trailers, screenshots, onToggle, isLoading, onRetry} = props;
+	const slides = useMemo(() => getSlides({trailers, screenshots}), [trailers, screenshots]);
+	const [phase, setPhase] = useState<'closed' | 'open' | 'closing'>('closed');
+	const expanded = phase === 'open';
+	const reveal = useRef<HTMLDivElement>(null);
+	const [fullscreen, setFullscreen] = useState(false);
+	const [index, setIndex] = useState(0);
+	const controller = useRef<ControllerRef>(null);
+	const [showList, setShowList] = useState(true);
+	const current = Math.min(index, slides.length - 1);
+	const active = slides[current];
+	const multiple = slides.length > 1;
+	const firstImage = slides.findIndex(slide => slide.type === 'image');
+	const hasImages = firstImage >= 0;
+	const title = hasImages ? (slides[0].type === 'image' ? 'Скриншоты' : 'Медиа') : 'Трейлеры';
+	const Icon = hasImages ? LuImages : LuFilm;
 
-	useEffect(() => () => {
-		if (expandFrameRef.current !== null) {
-			cancelAnimationFrame(expandFrameRef.current);
+	useEffect(() => {
+		if (phase !== 'closing') {
+			return;
 		}
-	}, []);
 
-	const getYouTubeId = (url: string) => {
-		const match = url.match(/[?&]v=([^&#]+)/i)
-			|| url.match(/youtu\.be\/([^?&#/]+)/i)
-			|| url.match(/youtube\.com\/embed\/([^?&#/]+)/i)
-			|| url.match(/youtube\.com\/shorts\/([^?&#/]+)/i);
-		return match?.[1] || null;
-	};
-	const getYouTubeEmbedUrl = (url: string) => {
-		const videoId = getYouTubeId(url);
-		if (!videoId) {
-			return '';
-		}
-		return `https://www.youtube.com/embed/${videoId}`;
-	};
-
-	const mediaItems = useMemo(() => {
-		const trailerItems = trailers
-			.map((video, index) => {
-				const videoUrl = video?.url;
-				if (!videoUrl) {
-					return null;
-				}
-				return {
-					type: 'trailer' as const,
-					key: `trailer-${video?.id || videoUrl}-${index}`,
-					url: videoUrl,
-				};
-			})
-			.filter(notNull);
-
-		const screenshotItems = screenshots
-			.map((screenshot, index) => {
-				const imageUrl = screenshot?.image;
-				if (!imageUrl) {
-					return null;
-				}
-				return {
-					type: 'screenshot' as const,
-					key: `screenshot-${screenshot?.id || imageUrl}-${index}`,
-					url: imageUrl,
-				};
-			})
-			.filter(notNull);
-
-		return [...trailerItems, ...screenshotItems];
-	}, [trailers, screenshots]);
-
-	const lightboxSlides = useMemo<TLightboxSlide[]>(() => {
-		return mediaItems.map(item => {
-			if (item.type === 'screenshot') {
-				return {
-					type: 'image',
-					src: item.url,
-					thumbnail: item.url,
-				};
+		// Keep the player and lazy query alive until the closing transition finishes.
+		let cancelled = false;
+		const transitions = reveal.current?.getAnimations() ?? [];
+		Promise.allSettled(transitions.map(animation => animation.finished)).then(() => {
+			if (!cancelled) {
+				setPhase('closed');
+				onToggle?.(false);
 			}
-
-			const youtubeId = getYouTubeId(item.url);
-			if (youtubeId) {
-				return {
-					type: 'youtube',
-					src: item.url,
-					thumbnail: `https://i.ytimg.com/vi/${youtubeId}/hqdefault.jpg`,
-				};
-			}
-
-			return {
-				type: 'video',
-				sources: [
-					{
-						src: item.url,
-						type: 'video/mp4',
-					},
-				],
-			};
 		});
-	}, [mediaItems]);
+		return () => {
+			cancelled = true;
+		};
+	}, [phase, onToggle]);
 
-	const rootClassName = useMemo(
-		() => [bem.block(), props.className].filter(Boolean).join(' '),
-		[bem, props.className],
-	);
-
-	const title = useMemo(() => {
-		if (trailers.length > 0 && screenshots.length > 0) {
-			return 'Медиа';
-		}
-		if (trailers.length > 0) {
-			return 'Трейлеры';
-		}
-		return 'Скриншоты';
-	}, [trailers.length, screenshots.length]);
-	const isContentVisible = !props.isCollapsedByDefault || isExpanded;
-	const toggleMedia = () => {
-		if (isExpanded) {
-			setIsExpanded(false);
-			setLightboxIndex(-1);
-		} else {
-			setIsContentMounted(true);
-			if (expandFrameRef.current !== null) {
-				cancelAnimationFrame(expandFrameRef.current);
-			}
-			expandFrameRef.current = requestAnimationFrame(() => {
-				expandFrameRef.current = null;
-				setIsExpanded(true);
-			});
-		}
-	};
-	const onContentTransitionEnd = (event: React.TransitionEvent<HTMLDivElement>) => {
-		if (event.target === event.currentTarget && !isExpanded) {
-			setIsContentMounted(false);
-		}
-	};
-
-	if ((!mediaItems.length) || props.isMobileViewport) {
+	if (!active && !onToggle) {
 		return null;
 	}
 
+	const openViewer = () => {
+		setShowList(!window.matchMedia('(max-height: 500px)').matches);
+		setFullscreen(true);
+	};
+	const chapters = firstImage > 0 && (
+		<div className={bem.element('chapters')} role='group' aria-label='Перейти к разделу'>
+			<button type='button' aria-current={current < firstImage} onClick={() => setIndex(0)}>
+				Видео <span>{firstImage}</span>
+			</button>
+			<button type='button' aria-current={current >= firstImage} onClick={() => setIndex(firstImage)}>
+				Скриншоты <span>{slides.length - firstImage}</span>
+			</button>
+		</div>
+	);
+	const listLabel = showList ? 'Скрыть список' : 'Показать список';
+
 	return (
-		<div className={rootClassName}>
-			<div className={bem.element('header')}>
-				{props.isCollapsedByDefault ? (
-					<button
-						type='button'
-						className={bem.element('toggle')}
-						onClick={toggleMedia}
-						aria-expanded={isExpanded}
-					>
-						<span>{isExpanded ? 'Скрыть медиа' : 'Показать медиа'}</span>
-						<FaChevronDown className={bem.element('toggle-icon', {expanded: isExpanded})} />
-					</button>
-				) : (
-					<h3 className={bem.element('title')}>{title}</h3>
+		<section className={bem(bem.block(), props.className)} aria-label={title}>
+			<div className={bem.element('header', {closing: phase === 'closing'})}>
+				<button
+					type='button'
+					className={bem.element('toggle')}
+					aria-expanded={expanded}
+					onClick={() => {
+						setPhase(expanded ? 'closing' : 'open');
+						if (phase === 'closed') {
+							onToggle?.(true);
+						}
+					}}
+				>
+					<Icon />
+					{title}
+					{!expanded && hasImages && (
+						<span className={bem.element('samples')}>
+							{slides.slice(firstImage, firstImage + 3).map(slide => (
+								<Preview key={slide.src} src={slide.thumbnail} video={false} />
+							))}
+						</span>
+					)}
+					{!expanded && active && <span className={bem.element('count')}>{slides.length}</span>}
+					<LuChevronDown className={bem.element('chevron', {expanded})} />
+				</button>
+				{expanded && !active && isLoading && (
+					<span className={bem.element('count')} role='status'>Загрузка…</span>
 				)}
-				{isContentVisible && (
-					<button
-						type='button'
-						className={bem.element('open-gallery-button', {
-							collapsible: props.isCollapsedByDefault,
-						})}
-						onClick={() => setLightboxIndex(0)}
-						aria-label='Открыть галерею'
-					>
-						<FaExpand />
-					</button>
+				{phase !== 'closed' && chapters}
+				{expanded && active && (
+					<div className={bem.element('controls')}>
+						{multiple && <>
+							<button type='button' aria-label='Назад' onClick={() => setIndex((current + slides.length - 1) % slides.length)}>
+								<LuChevronLeft />
+							</button>
+							<span className={bem.element('count')} aria-live='polite'>{current + 1} / {slides.length}</span>
+							<button type='button' aria-label='Вперёд' onClick={() => setIndex((current + 1) % slides.length)}>
+								<LuChevronRight />
+							</button>
+						</>}
+						<button type='button' aria-label='На весь экран' title='На весь экран' onClick={openViewer}>
+							<LuExpand />
+						</button>
+					</div>
 				)}
 			</div>
-
-			{isContentMounted && (
-				<div
-					className={bem.element('content', {expanded: isContentVisible})}
-					onTransitionEnd={onContentTransitionEnd}
-				>
-					<div className={bem.element('content-inner')}>
-						<Carousel
-							className={bem.element('carousel')}
-							showArrows
-							centerMode
-							centerSlidePercentage={50}
-							showThumbs={false}
-							showStatus={false}
-							showIndicators={false}
-						>
-							{mediaItems.map((item, index) => (
-								<div className={bem.element('media-item')} key={item.key}>
-									{item.type === 'trailer' ? (
-										<div className={bem.element('trailer')}>
-											{getYouTubeId(item.url) ? (
-												<iframe
-													src={getYouTubeEmbedUrl(item.url)}
-													title={`trailer-${index}`}
-													className={bem.element('trailer-player')}
-													allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share'
-													referrerPolicy='strict-origin-when-cross-origin'
-													allowFullScreen
-												/>
-											) : (
-												<ReactPlayer url={item.url} controls className={bem.element('trailer-player')} />
-											)}
-										</div>
+			{phase !== 'closed' && (active || !isLoading) && (
+				<div ref={reveal} className={bem.element('reveal', {expanded})} inert={!expanded}>
+					<div className={bem.element('clip')}>
+						{!active && !isLoading && (
+							<div role='status' className={bem.element('message')}>
+								{onRetry ? (
+									<>Не удалось загрузить трейлеры. <button type='button' onClick={onRetry}>Повторить</button></>
+								) : 'Трейлеры не найдены'}
+							</div>
+						)}
+						{active && (
+							<div className={bem.element('content', {multiple})}>
+								<div className={bem.element('stage')}>
+									{active.type === 'trailer' ? (
+										!fullscreen && <TrailerPlayer key={active.src} slide={active} />
 									) : (
-										<div
-											className={bem.element('screenshot')}
-											role='button'
-											tabIndex={0}
-											onClick={() => setLightboxIndex(index)}
-											onKeyDown={(event) => {
-												if (event.key === 'Enter' || event.key === ' ') {
-													event.preventDefault();
-													setLightboxIndex(index);
-												}
-											}}
-										>
-											<img src={item.url} alt='' className={bem.element('screenshot-image')} />
-										</div>
+										<button type='button' onClick={openViewer} aria-label={`Увеличить. ${active.alt}`}>
+											<img src={active.src} alt={active.alt} />
+										</button>
 									)}
-									</div>
-								))}
-						</Carousel>
-
-						<Lightbox
-							open={lightboxIndex >= 0}
-							close={() => setLightboxIndex(-1)}
-							index={lightboxIndex < 0 ? 0 : lightboxIndex}
-							slides={lightboxSlides as any}
-							plugins={[Video, Thumbnails]}
-							video={{
-								autoPlay: false,
-							}}
-							thumbnails={{
-								position: 'bottom',
-								width: 112,
-								height: 64,
-								border: 0,
-								borderRadius: 8,
-								padding: 3,
-								gap: 8,
-							}}
-							render={{
-								slide: ({slide}) => {
-									if ((slide as TLightboxSlide).type !== 'youtube') {
-										return undefined;
-									}
-
-									const url = (slide as TLightboxSlide).src;
-									if (!url) {
-										return null;
-									}
-
-									return (
-										<div className={bem.element('lightbox-youtube')}>
-											<ReactPlayer url={url} controls className={bem.element('lightbox-player')} />
-										</div>
-									);
-								},
-							}}
-						/>
+								</div>
+								{multiple && (
+									<MediaList slides={slides} current={current} onSelect={setIndex} />
+								)}
+							</div>
+						)}
 					</div>
 				</div>
 			)}
-		</div>
+			{phase !== 'closed' && active && (
+				<Lightbox
+					className={bem.element('viewer')}
+					open={fullscreen}
+					close={() => setFullscreen(false)}
+					index={current}
+					on={{view: ({index: next}) => setIndex(next)}}
+					slides={slides}
+					plugins={[PlaylistPlugin]}
+					controller={{ref: controller}}
+					labels={{
+						Close: 'Закрыть',
+						Previous: 'Назад',
+						Next: 'Вперёд',
+					}}
+					toolbar={{buttons: [
+						<div key='caption' className={bem.element('caption')}>
+							{multiple && <span>{current + 1} / {slides.length}</span>}
+							<strong>{active.alt}</strong>
+						</div>,
+						...(multiple ? [
+							<button
+								key='playlist'
+								type='button'
+								className={bem.element('list-toggle')}
+								aria-label={listLabel}
+								aria-expanded={showList}
+								title={listLabel}
+								onClick={() => setShowList(!showList)}
+							>
+								<LuListVideo />
+								<span>Список</span>
+							</button>,
+						] : []),
+						'close',
+					]}}
+					render={{
+						playlist: () => multiple && showList && (
+							<div
+								role='toolbar'
+								className={bem.element('playlist')}
+								aria-label={title}
+								onKeyDown={event => {
+									if (event.key === 'Escape') {
+										controller.current?.close();
+									} else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+										event.preventDefault();
+										if (event.key === 'ArrowLeft') {
+											controller.current?.prev();
+										} else {
+											controller.current?.next();
+										}
+									}
+								}}
+							>
+								{chapters || <strong>{title}</strong>}
+								<MediaList slides={slides} current={current} onSelect={setIndex} />
+							</div>
+						),
+						slide: ({slide, offset}) => {
+							if (slide.type === 'trailer') {
+								return offset === 0 ? <TrailerPlayer slide={slide} /> : null;
+							}
+							return undefined;
+						},
+						...(multiple ? {} : {buttonPrev: () => null, buttonNext: () => null}),
+					}}
+				/>
+			)}
+		</section>
 	);
 }

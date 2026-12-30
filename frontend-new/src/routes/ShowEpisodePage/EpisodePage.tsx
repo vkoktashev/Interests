@@ -11,6 +11,7 @@ import ShowCast from '../../shared/ShowDetails/ShowCast';
 import ShowReviews from '../../shared/ShowDetails/ShowReviews';
 import ShowDetailSkeleton from '../../shared/ShowDetails/ShowDetailSkeleton';
 import {useBem, useSelector} from 'application/hooks';
+import MediaHeading from 'shared/MediaHeading';
 import {getUser} from 'reducers/auth';
 import {useParams} from 'react-router';
 import {Link} from 'ui/Link';
@@ -169,7 +170,7 @@ function EpisodePage() {
 						/>
 					)}
 					<div className={bem.element('details')}>
-						<h1>{name || `Серия ${episodeNumber}`}</h1>
+						<MediaHeading model='episode' objectId={showEpisode.object_id}>{name || `Серия ${episodeNumber}`}</MediaHeading>
 						{(score > 0 || air_date || runtime > 0) && (
 							<div className={bem.element('facts')}>
 								{score > 0 && (

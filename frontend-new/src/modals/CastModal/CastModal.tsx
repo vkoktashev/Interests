@@ -7,9 +7,11 @@ import PersonCard, {IPersonCardItem} from '../../shared/PersonCard';
 
 import './cast-modal.scss';
 
+import type {ICreditTarget} from 'api/mediaApi';
+
 interface ICastModalProps extends IModalProps {
 	people: IPersonCardItem[];
-	movieId?: string;
+	creditTarget?: ICreditTarget;
 	mediaName?: string;
 	pageWidth?: number;
 }
@@ -75,7 +77,7 @@ export default function CastModal(props: ICastModalProps) {
 							<PersonCard
 								key={person.id}
 								person={person}
-								movieId={props.movieId}
+								creditTarget={props.creditTarget}
 								className={bem.element('card')}
 								onClick={props.onClose}
 								compact

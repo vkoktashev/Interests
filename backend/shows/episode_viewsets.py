@@ -232,6 +232,7 @@ def parse_episode(episode, request):
     directors_people = get_credit_people(episode.episodeperson_set, EpisodePerson.ROLE_DIRECTOR, request)
     return {
         'id': episode.tmdb_id,
+        'object_id': episode.pk,
         'name': episode.tmdb_name,
         'overview': episode.tmdb_overview,
         'score': episode.tmdb_score,

@@ -1,5 +1,6 @@
+import { BsNintendoSwitch } from "react-icons/bs";
 import { FaSteam, FaPlaystation, FaXbox, FaAppStoreIos, FaGooglePlay, FaItchIo } from "react-icons/fa";
-import { SiEpicgames, SiNintendoswitch, SiGogdotcom } from "react-icons/si";
+import { SiEpicgames, SiGogdotcom } from "react-icons/si";
 import { RiXboxLine } from "react-icons/ri";
 
 export class GameStoresEnum {
@@ -51,7 +52,7 @@ export class GameStoresEnum {
             case this.EGS:
                 return SiEpicgames;
             case this.ESHOP:
-                return SiNintendoswitch;
+                return BsNintendoSwitch;
             case this.XBOX:
                 return FaXbox;
             case this.GOG:

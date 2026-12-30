@@ -1,6 +1,6 @@
 import {skipToken} from '@reduxjs/toolkit/query';
 import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
-import {FaPencilAlt, FaTwitch, FaYoutube} from 'react-icons/fa';
+import {FaTwitch, FaYoutube} from 'react-icons/fa';
 import {GiTigerHead} from 'react-icons/gi';
 import {LuClock, LuGamepad2, LuStar} from 'react-icons/lu';
 import {SiIgdb} from 'react-icons/si';
@@ -11,6 +11,7 @@ import {useBem, useDispatch, useSelector} from 'application/hooks';
 import useSavedValues from 'hooks/useSavedValues';
 import useSerialUpdates from 'hooks/useSerialUpdates';
 import useUnsavedChanges, {STATUS_RESET_MESSAGE} from 'hooks/useUnsavedChanges';
+import MediaHeading from 'shared/MediaHeading';
 import {getUser} from 'reducers/auth';
 import {openModal} from 'reducers/dialogs';
 import {showNotification} from 'reducers/notifications';
@@ -355,16 +356,6 @@ function GamePageContent() {
 		game?.red_tigerino_playlist_url,
 	]);
 
-	const canEditRedTigerinoPlaylist = useMemo(
-		() => Boolean(user?.permissions?.includes('games.change_game')),
-		[user?.permissions],
-	);
-	const adminEditUrl = useMemo(() => {
-		if (!game?.id) {
-			return '';
-		}
-		return `https://django-admin.your-interests.ru/admin/games/game/${game.id}/change/`;
-	}, [game?.id]);
 	const releaseDateText = game?.release_date_display || game?.release_date;
 	const gameTypeLabel = game?.game_type != null ? GAME_TYPE_LABELS[game.game_type] : undefined;
 	const releaseStatusBadge = getGameReleaseStatusBadge(game?.game_status);
@@ -425,18 +416,7 @@ function GamePageContent() {
 						: <LuGamepad2 aria-hidden />}
 				</div>
 				<div className={bem.element('identity')}>
-					<div className={bem.element('heading')}>
-						<h1>{game.name}</h1>
-						{canEditRedTigerinoPlaylist && adminEditUrl && (
-							<a href={adminEditUrl}
-								target='_blank'
-								rel='noreferrer'
-								aria-label='Редактировать игру'
-								title='Редактировать игру'>
-								<FaPencilAlt />
-							</a>
-						)}
-					</div>
+					<MediaHeading model='game' objectId={game.id}>{game.name}</MediaHeading>
 					<div className={bem.element('facts')}>
 						{game.metacritic > 0 && (
 							<span className={bem.element('score')}><LuStar aria-hidden /><strong>{game.metacritic}</strong> Metascore</span>
@@ -559,7 +539,7 @@ function GamePageContent() {
 				className={bem.element('gallery')}
 				trailers={game.trailers}
 				screenshots={game.screenshots}
-				isCollapsedByDefault
+				key={game.id}
 			/>
 			<ItemCollectionsBlock className={bem.element('collections')}
 				mediaType='game'

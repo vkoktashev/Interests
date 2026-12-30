@@ -243,6 +243,7 @@ def parse_season(season, request):
     directors_people = get_credit_people(season.seasonperson_set, SeasonPerson.ROLE_DIRECTOR, request)
     return {
         'id': season.tmdb_id,
+        'object_id': season.pk,
         'name': season.tmdb_name,
         'overview': season.tmdb_overview,
         'poster_path': get_proxy_url(request, season.tmdb_poster_path),

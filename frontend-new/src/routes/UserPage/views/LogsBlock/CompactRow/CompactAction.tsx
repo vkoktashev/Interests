@@ -105,7 +105,7 @@ function renderTarget(event: IActivityEvent, item: IActivityItem) {
 						<Link to={getRouteHref(ROUTE_PERSON, {personId: Number(id)})}>{name}</Link>
 					</Fragment>
 				))}
-				{' в фильме '}
+				{event.target_type === 'show' ? ' в сериале ' : ' в фильме '}
 				{href ? <Link to={href}>{target.name}</Link> : target.name}
 			</>
 		);

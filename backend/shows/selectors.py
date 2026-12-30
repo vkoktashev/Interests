@@ -5,6 +5,7 @@ from django.core.paginator import Paginator
 from django.db.models import Avg, Count, IntegerField, Max, Q, Value
 from django.db.models.functions import Coalesce
 
+from people.selectors import credit_likes_by_author
 from proxy.functions import get_proxy_url
 from shows.models import Episode, EpisodeLog, Show, ShowLog, ShowPerson, UserEpisode, UserShow
 from shows.serializers import (
@@ -89,7 +90,7 @@ def get_show_social_payload(tmdb_id, user, request):
     try:
         show = Show.objects.get(tmdb_id=tmdb_id)
     except (Show.DoesNotExist, TypeError, ValueError):
-        return {'user_info': None, 'friends_info': (), 'users_info': ()}
+        return {'user_info': None, 'liked_actor_ids': [], 'friends_info': (), 'users_info': ()}
 
     user_show = UserShow.objects.filter(user=user, show=show).first()
     user_info = UserShowReadSerializer(user_show, context={'request': request}).data \
@@ -102,23 +103,19 @@ def get_show_social_payload(tmdb_id, user, request):
     followed_user_shows = UserShow.objects.select_related('user') \
         .exclude(status=UserShow.STATUS_NOT_WATCHED) \
         .filter(user__in=followed_user_ids, show=show)
-    friends_info = FollowedUserShowSerializer(
-        followed_user_shows,
-        many=True,
-    ).data
-
     public_user_shows = UserShow.objects.select_related('user') \
         .exclude(status=UserShow.STATUS_NOT_WATCHED) \
         .filter(user__in=get_public_non_followed_user_ids(user), show=show) \
         .order_by('-updated_at')[:20]
-    users_info = FollowedUserShowSerializer(
-        public_user_shows,
-        many=True,
-    ).data
+    reviewers = {row.user_id for row in followed_user_shows}
+    reviewers.update(row.user_id for row in public_user_shows)
+    likes = credit_likes_by_author(show, user, reviewers)
+    context = {'likes': likes}
     return {
         'user_info': user_info,
-        'friends_info': friends_info,
-        'users_info': users_info,
+        'liked_actor_ids': list(likes.get((user.pk, ShowPerson.ROLE_ACTOR), {})),
+        'friends_info': FollowedUserShowSerializer(followed_user_shows, many=True, context=context).data,
+        'users_info': FollowedUserShowSerializer(public_user_shows, many=True, context=context).data,
     }
 
 

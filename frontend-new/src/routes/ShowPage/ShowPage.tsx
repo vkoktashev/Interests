@@ -9,6 +9,7 @@ import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import MediaSkeleton, {TrackingContent} from '../../shared/MediaDetails/MediaSkeleton';
 import {LuArrowUpRight, LuClock, LuStar, LuTv} from 'react-icons/lu';
 import {useBem, useDispatch, useSelector} from 'application/hooks';
+import MediaHeading from 'shared/MediaHeading';
 import {getUser} from 'reducers/auth';
 import {useParams} from 'react-router';
 import {openModal} from 'reducers/dialogs';
@@ -216,6 +217,7 @@ function ShowPage() {
 				onRetry={refetch} />;
 	}
 
+	const creditTarget = {type: 'show', id: show.id} as const;
 	const castPeople = (show.cast_people || []) as IPersonCardItem[];
 	const creatorsPeople = (show.creators_people || []) as IPersonCardItem[];
 	const visibleCast = castPeople.slice(0, Math.max(4, 8 - creatorsPeople.length));
@@ -271,7 +273,7 @@ function ShowPage() {
 						: <LuTv aria-hidden />}
 				</div>
 				<div className={bem.element('identity')}>
-					<h1>{title}</h1>
+					<MediaHeading model='show' objectId={show.object_id}>{title}</MediaHeading>
 					{show.original_name && show.original_name !== title && <p>{show.original_name}</p>}
 					<div className={bem.element('facts')}>
 						{show.score > 0 && (
@@ -395,6 +397,7 @@ function ShowPage() {
 							<button type='button'
 								onClick={() => dispatch(openModal(CastModal, {
 									people: castPeople,
+									creditTarget,
 									mediaName: title,
 									pageWidth: pageRef.current?.getBoundingClientRect().width,
 								}))}>
@@ -407,6 +410,7 @@ function ShowPage() {
 							person={person}
 							subtitle='Создатель' />)}
 						{visibleCast.map(person => <PersonCard key={person.id}
+							creditTarget={creditTarget}
 							person={person} />)}
 					</div>
 				</section>

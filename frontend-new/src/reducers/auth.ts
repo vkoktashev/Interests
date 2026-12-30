@@ -5,7 +5,7 @@ import type {RootState} from './index';
 export interface IAuthUser {
     id: number,
     username: string,
-    gender: string,
+    gender: 'male' | 'female',
     last_activity: string | null,
     backdrop_path: string | null,
     email: string,

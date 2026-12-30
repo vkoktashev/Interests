@@ -2,6 +2,7 @@ from django.db.models import Case, F, JSONField, Q, When, Window
 from django.db.models.functions import Cast, RowNumber
 
 from movies.models import MovieLog
+from shows.models import ShowLog
 from users.activity_v1 import WINDOW, candidate, event_kind, merge_changes
 from users.models import ActivityEvent, ActivityItem, User
 
@@ -10,12 +11,18 @@ CREDIT_HISTORY = 'credit_history'
 LIKES = (MovieLog.ACTION_TYPE_ACTOR_LIKE, MovieLog.ACTION_TYPE_DIRECTOR_LIKE)
 
 
+def visible_activity_events(user, start, end):
+    """Count each grouped card by its latest action, as in the feed."""
+    return ActivityEvent.objects.filter(user=user, hidden=False, updated_at__gte=start, updated_at__lt=end)
+
+
 def with_active_likes(rows, user_id):
     # Rank before checking visibility so an unlike or a hidden re-like cannot revive an earlier like.
-    latest = MovieLog.objects.filter(user_id=user_id, action_type__in=LIKES).annotate(
+    target = 'show_id' if rows.model is ShowLog else 'movie_id'
+    latest = rows.model.objects.filter(user_id=user_id, action_type__in=LIKES).annotate(
         payload=Cast('action_result', JSONField()),
         position=Window(RowNumber(), partition_by=[
-            F('movie_id'), F('action_type'), F('payload__person_id'),
+            F(target), F('action_type'), F('payload__person_id'),
         ], order_by=[F('created').desc(), F('pk').desc()]),
     ).filter(position=1).order_by().values('pk')
     return rows.alias(credit=Case(
@@ -70,7 +77,7 @@ def refresh_after_removal(event, log_model):
         event.kind = group_kind(event.target_type, remaining)
         ids = [pk for item in remaining for pk in item.source_ids]
         sources = log_model.objects.filter(pk__in=ids, user_id=event.user_id)
-        if event.target_type == 'movie':
+        if event.target_type in ('movie', 'show'):
             sources = with_active_likes(sources, event.user_id)
         latest = sources.order_by('-created', '-pk').values_list('created', flat=True).first()
         if latest:
@@ -80,11 +87,12 @@ def refresh_after_removal(event, log_model):
 
 def keep_credit_history(log, source_ids):
     """Keep compact-only rows outside the set of cards eligible for grouping."""
+    kind = 'show' if isinstance(log, ShowLog) else 'movie'
     event = ActivityEvent.objects.create(
-        user_id=log.user_id, target_type='movie', kind=CREDIT_HISTORY,
+        user_id=log.user_id, target_type=kind, kind=CREDIT_HISTORY,
         created_at=log.created, updated_at=log.created, hidden=True,
     )
-    ActivityItem.objects.create(event=event, target_id=log.movie_id, changes={}, source_ids=source_ids)
+    ActivityItem.objects.create(event=event, target_id=getattr(log, kind + '_id'), changes={}, source_ids=source_ids)
 
 
 def lock_activity_user(user):
