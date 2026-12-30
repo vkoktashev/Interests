@@ -242,7 +242,7 @@ export default function MediaGalleryBlock(props: IMediaGalleryBlockProps) {
 													allowFullScreen
 												/>
 											) : (
-												<ReactPlayer url={item.url} controls className={bem.element('trailer-player')} />
+												<ReactPlayer src={item.url} controls className={bem.element('trailer-player')} />
 											)}
 										</div>
 									) : (
@@ -296,7 +296,7 @@ export default function MediaGalleryBlock(props: IMediaGalleryBlockProps) {
 
 									return (
 										<div className={bem.element('lightbox-youtube')}>
-											<ReactPlayer url={url} controls className={bem.element('lightbox-player')} />
+											<ReactPlayer src={url} controls className={bem.element('lightbox-player')} />
 										</div>
 									);
 								},
