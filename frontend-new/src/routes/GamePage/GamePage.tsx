@@ -559,7 +559,7 @@ function GamePageContent() {
 				className={bem.element('gallery')}
 				trailers={game.trailers}
 				screenshots={game.screenshots}
-				isCollapsedByDefault
+				key={game.id}
 			/>
 			<ItemCollectionsBlock className={bem.element('collections')}
 				mediaType='game'
