@@ -49,7 +49,11 @@
 
     &_backdrop &__summary {
         --color-text-muted: #{colors.alpha(colors.$newText3, .84)};
-        background: colors.alpha(colors.$newBackground2, .62);
+        background: colors.alpha(colors.$newBackground2, .72);
+
+        :root[data-theme='light'] & {
+            background: colors.alpha(colors.$newBackground2, .62);
+        }
     }
 
     &__friends-header {
