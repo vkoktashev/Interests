@@ -20,9 +20,10 @@ from django.utils import timezone
 from analytics.services.records import media_records
 from games.models import GameBeatTime, GameDeveloper, GameLog, UserGame
 from movies.models import Movie, MovieLog, MoviePerson, UserMovie
-from people.models import Person, PersonLog
-from shows.models import Episode, EpisodeLog, SeasonLog, ShowLog, UserEpisode, UserShow
-from users.models import User, UserLog
+from people.models import Person
+from shows.models import Episode, ShowLog, UserEpisode, UserShow
+from users.models import User
+from users.services.activity import visible_activity_events
 from utils.constants import EPISODE_NOT_WATCHED_SCORE, MINUTES_IN_HOUR
 
 
@@ -506,13 +507,12 @@ def calculate_activity_stats(user: User, user_timezone=None) -> dict:
         datetime.combine(period_end_exclusive, datetime.min.time()),
         timezone=effective_timezone,
     )
-    events_by_date = collections.Counter()
-    for model in (GameLog, MovieLog, ShowLog, SeasonLog, EpisodeLog, UserLog, PersonLog):
-        daily = model.objects.filter(
-            user=user, created__gte=period_start_dt, created__lt=period_end_dt,
-        ).order_by().values(day=TruncDate('created', tzinfo=effective_timezone)).annotate(events=Count('pk'))
-        for row in daily:
-            events_by_date[row['day']] += row['events']
+    daily = (
+        visible_activity_events(user, period_start_dt, period_end_dt)
+        .values(day=TruncDate('updated_at', tzinfo=effective_timezone))
+        .annotate(events=Count('pk'))
+    )
+    events_by_date = {row['day']: row['events'] for row in daily}
 
     active_dates = set(events_by_date)
     sorted_dates = sorted(active_dates)

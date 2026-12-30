@@ -73,7 +73,7 @@ export const mediaApi = appApi.injectEndpoints({
             invalidatesTags: (_result, error, {movieId, personId}) => error ? [] : [
                 {type: 'MediaTracking', id: 'movie:' + movieId},
                 {type: 'MediaTracking', id: 'person:' + personId},
-                'UserFeed', 'FriendsFeed', 'ProfileStatistics',
+                'UserProfile', 'UserFeed', 'FriendsFeed', 'ProfileStatistics',
             ],
         }),
         gameTime: build.query<any, string>({

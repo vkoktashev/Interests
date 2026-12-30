@@ -10,6 +10,11 @@ CREDIT_HISTORY = 'credit_history'
 LIKES = (MovieLog.ACTION_TYPE_ACTOR_LIKE, MovieLog.ACTION_TYPE_DIRECTOR_LIKE)
 
 
+def visible_activity_events(user, start, end):
+    """Count each grouped card by its latest action, as in the feed."""
+    return ActivityEvent.objects.filter(user=user, hidden=False, updated_at__gte=start, updated_at__lt=end)
+
+
 def with_active_likes(rows, user_id):
     # Rank before checking visibility so an unlike or a hidden re-like cannot revive an earlier like.
     latest = MovieLog.objects.filter(user_id=user_id, action_type__in=LIKES).annotate(

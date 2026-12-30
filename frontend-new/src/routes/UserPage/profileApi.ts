@@ -140,7 +140,7 @@ const profileApi = appApi.injectEndpoints({
             }),
         }),
         profileStatistics: build.query<IUserStats, {userId: number, timezone: string,}>({
-            providesTags: ['ProfileStatistics'],
+            providesTags: (_result, _error, {userId}) => [{type: 'ProfileStatistics', id: userId}],
             query: ({userId, timezone}) => ({
                 url: `/analytics/users/${userId}/stats/`,
                 params: {tz: timezone},
@@ -183,7 +183,11 @@ const profileApi = appApi.injectEndpoints({
             }),
             invalidatesTags: (_result, error, {userId, viewerId}) => error ? [] : [
                 {type: 'UserProfile', id: userId},
-                ...(viewerId ? [{type: 'UserProfile' as const, id: viewerId}, {type: 'UserFeed' as const, id: viewerId}] : []),
+                ...(viewerId ? [
+                    {type: 'UserProfile' as const, id: viewerId},
+                    {type: 'UserFeed' as const, id: viewerId},
+                    {type: 'ProfileStatistics' as const, id: viewerId},
+                ] : []),
                 {type: 'ProfileList', id: 'friends'}, 'FriendsFeed', 'RandomPartners',
             ],
         }),
@@ -195,6 +199,7 @@ const profileApi = appApi.injectEndpoints({
             }),
             invalidatesTags: (_result, error, {userId, logId, logType}) => error ? [] : [
                 {type: 'UserProfile', id: userId}, {type: 'UserFeed', id: userId},
+                {type: 'ProfileStatistics', id: userId},
                 {type: 'ReactionUsers', id: `${logType}:${logId}`}, 'FriendsFeed',
             ],
         }),
