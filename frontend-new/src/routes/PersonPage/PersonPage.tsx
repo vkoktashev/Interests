@@ -3,11 +3,11 @@ import {useEffect, useMemo, useState} from 'react';
 import {LuCalendarDays, LuCheck, LuChevronDown, LuMapPin, LuPlus, LuUserRound} from 'react-icons/lu';
 import {useParams} from 'react-router';
 
-import {type TMovieRole, useMediaDetailQuery, useMediaUserInfoQuery, useUpdateMediaTrackingMutation} from 'api/mediaApi';
+import {type TCreditRole, useMediaDetailQuery, useMediaUserInfoQuery, useUpdateMediaTrackingMutation} from 'api/mediaApi';
 import {useBem, useSelector} from 'application/hooks';
 import {getUser} from 'reducers/auth';
 import MediaTile from 'shared/MediaTile/MediaTile';
-import MoviePersonLikeButton from 'shared/PersonCard/MoviePersonLikeButton';
+import CreditLikeButton from 'shared/PersonCard/CreditLikeButton';
 import RequestState from 'ui/RequestState/RequestState';
 import {Block, Lines, Skeleton} from 'ui/Skeleton/Skeleton';
 
@@ -247,9 +247,9 @@ export function PersonPage() {
 					<ul className={bem.element('grid')}>
 						{visible.map(work => {
 							const role = work.roles.map(key => ROLE_LABELS[key] || key).join(', ');
-							const movieRoles = work.type === 'movie'
-								? work.roles.filter((key): key is TMovieRole => key === 'actor' || key === 'director')
-								: [];
+							const creditRoles = work.roles.filter((key): key is TCreditRole =>
+								key === 'actor' || (work.type === 'movie' && key === 'director'));
+							const likedRoles = likes.currentData?.[`liked_${work.type}_roles`]?.[work.id];
 							const kind = work.type === 'movie' ? 'Фильм' : 'Сериал';
 							return (
 								<MediaTile
@@ -257,18 +257,18 @@ export function PersonPage() {
 									to={`/${work.type}/${work.id}`}
 									title={work.name || work.original_name}
 									poster={work.poster_path}
-									coverAction={movieRoles.length > 0 && (
+									coverAction={creditRoles.length > 0 && (
 										<div className={bem.element('likes')}>
-											{movieRoles.map(movieRole => (
-												<MoviePersonLikeButton
-													key={movieRole}
+											{creditRoles.map(creditRole => (
+												<CreditLikeButton
+													key={creditRole}
 													className={bem.element('like')}
-													movieId={String(work.id)}
+													target={{type: work.type, id: work.id}}
 													personId={person.id}
 													labelTarget={work.name || work.original_name}
-													role={movieRole}
-													showRole={movieRoles.length > 1}
-													liked={Boolean(likes.currentData?.liked_movie_roles?.[work.id]?.includes(movieRole))}
+													role={creditRole}
+													showRole={creditRoles.length > 1}
+													liked={Boolean(likedRoles?.includes(creditRole))}
 													pending={likes.isFetching}
 													onRetry={likes.isError ? likes.refetch : undefined}
 												/>

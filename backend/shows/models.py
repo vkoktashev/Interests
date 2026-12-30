@@ -254,7 +254,12 @@ class UserEpisode(UserScore):
 
 class ShowLog(UserLogAbstract):
     ACTION_TYPE_EPISODES = 'episodes'
-    ACTION_TYPE_CHOICES = *UserLogAbstract.ACTION_TYPE_CHOICES, (ACTION_TYPE_EPISODES, 'Episodes changed'),
+    ACTION_TYPE_ACTOR_LIKE = 'actor_like'
+    ACTION_TYPE_CHOICES = UserLogAbstract.ACTION_TYPE_CHOICES + (
+        (ACTION_TYPE_EPISODES, 'Episodes changed'),
+        (ACTION_TYPE_ACTOR_LIKE, 'Actor performance like changed'),
+    )
+    action_type = models.CharField(max_length=30, choices=ACTION_TYPE_CHOICES)
 
     show = models.ForeignKey(Show, on_delete=models.PROTECT)
 
@@ -323,6 +328,19 @@ class ShowPerson(models.Model):
 
     class Meta:
         unique_together = (("show", "person", "role"),)
+
+
+class ShowActorLike(models.Model):
+    # A cast refresh can replace ShowPerson rows. The like belongs to the whole series.
+    user = models.ForeignKey('users.User', on_delete=models.CASCADE)
+    show = models.ForeignKey(Show, on_delete=models.CASCADE)
+    person = models.ForeignKey(Person, on_delete=models.CASCADE)
+    activity_item = models.ForeignKey('users.ActivityItem', null=True, on_delete=models.SET_NULL)
+
+    class Meta:
+        constraints = (
+            UniqueConstraint(fields=('user', 'person', 'show'), name='unique_show_actor_like'),
+        )
 
 
 class SeasonPerson(models.Model):

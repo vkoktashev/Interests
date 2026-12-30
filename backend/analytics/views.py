@@ -5,7 +5,7 @@ from rest_framework.views import APIView
 from analytics.services.score_comparison import get_score_comparison
 from analytics.services.user_stats import (
     InvalidPersonalityTypeError,
-    get_liked_movies,
+    get_liked_works,
     get_top_personalities,
     get_user_stats,
 )
@@ -52,16 +52,16 @@ class TopPersonalitiesView(APIView):
         return Response(results)
 
 
-class LikedMoviesView(APIView):
-    def get(self, request, user_id, person_id):
+class LikedWorksView(APIView):
+    def get(self, request, user_id, person_id, include_shows=True):
         user, error_response = _resolve_available_user(user_id, request.user)
         if error_response is not None:
             return error_response
         try:
-            movies = get_liked_movies(user, request.query_params.get('type'), person_id)
+            works = get_liked_works(user, request.query_params.get('type'), person_id, include_shows=include_shows)
         except InvalidPersonalityTypeError:
             return Response({ERROR: 'Type must be actors or directors.'}, status=status.HTTP_400_BAD_REQUEST)
-        return Response(movies)
+        return Response(works)
 
 
 def _resolve_available_user(user_id, current_user):

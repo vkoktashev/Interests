@@ -10,18 +10,20 @@ from django.db.models import (
     Count,
     F,
     Max,
+    OuterRef,
     QuerySet,
+    Subquery,
     Sum,
     When,
 )
-from django.db.models.functions import ExtractYear, TruncDate
+from django.db.models.functions import Coalesce, ExtractYear, TruncDate
 from django.utils import timezone
 
 from analytics.services.records import media_records
 from games.models import GameBeatTime, GameDeveloper, GameLog, UserGame
-from movies.models import Movie, MovieLog, MoviePerson, UserMovie
+from movies.models import Movie, MovieLog, MoviePerson, MoviePersonLike, UserMovie
 from people.models import Person
-from shows.models import Episode, ShowLog, UserEpisode, UserShow
+from shows.models import Episode, Show, ShowActorLike, ShowLog, UserEpisode, UserShow
 from users.models import User
 from users.services.activity import visible_activity_events
 from utils.constants import EPISODE_NOT_WATCHED_SCORE, MINUTES_IN_HOUR
@@ -205,14 +207,24 @@ def _movie_role(personality_type):
         raise InvalidPersonalityTypeError from error
 
 
+def _likes_per_person(rows):
+    counts = rows.filter(person_id=OuterRef('pk')).values('person_id').annotate(total=Count('pk'))
+    return Coalesce(Subquery(counts.values('total')), 0)
+
+
 def _person_ranking(user, personality_type):
-    # A user can like each person only once per film and role.
-    return (
-        Person.objects.filter(moviepersonlike__user=user, moviepersonlike__role=_movie_role(personality_type))
-        .values('id', 'name')
-        .annotate(likes=Count('moviepersonlike'))
-        .order_by('-likes', 'name', 'id')
-    )
+    role = _movie_role(personality_type)
+    movies = MoviePersonLike.objects.filter(user=user, role=role)
+    if role == MoviePerson.ROLE_ACTOR:
+        # Count independently so multiple films and shows never multiply each other's rows.
+        shows = ShowActorLike.objects.filter(user=user)
+        ids = movies.values('person_id').union(shows.values('person_id'))
+        people = Person.objects.filter(pk__in=ids).annotate(likes=_likes_per_person(movies) + _likes_per_person(shows))
+    else:
+        people = Person.objects.filter(moviepersonlike__user=user, moviepersonlike__role=role).annotate(
+            likes=Count('moviepersonlike'),
+        )
+    return people.values('id', 'name', 'likes').order_by('-likes', 'name', 'id')
 
 
 def get_top_personalities(user, personality_type, page_number=1):
@@ -228,17 +240,23 @@ def get_top_personalities(user, personality_type, page_number=1):
     }
 
 
-def get_liked_movies(user, personality_type, person_id):
-    movies = (
-        Movie.objects.filter(moviepersonlike__user=user, moviepersonlike__person_id=person_id,
-                             moviepersonlike__role=_movie_role(personality_type))
-        .only('tmdb_id', 'tmdb_name', 'tmdb_original_name', 'tmdb_name_en',
-              'tmdb_original_language', 'tmdb_release_date')
-        .order_by(F('tmdb_release_date').desc(nulls_last=True), 'tmdb_id')
-    )
+def get_liked_works(user, personality_type, person_id, *, include_shows=True):
+    role = _movie_role(personality_type)
+    fields = ('tmdb_id', 'tmdb_name', 'tmdb_original_name', 'tmdb_name_en', 'tmdb_original_language', 'tmdb_release_date')
+    movies = Movie.objects.filter(
+        moviepersonlike__user=user, moviepersonlike__person_id=person_id, moviepersonlike__role=role,
+    ).only(*fields)
+    works = [('movie', movie) for movie in movies]
+    if include_shows and role == MoviePerson.ROLE_ACTOR:
+        shows = Show.objects.filter(showactorlike__user=user, showactorlike__person_id=person_id).only(*fields)
+        works.extend(('show', show) for show in shows)
+    works.sort(key=lambda pair: (
+        -(pair[1].tmdb_release_date or datetime.min.date()).toordinal(), pair[0], pair[1].tmdb_id,
+    ))
     return [
-        {'id': movie.tmdb_id, 'name': str(movie), 'year': movie.tmdb_release_date.year if movie.tmdb_release_date else None}
-        for movie in movies
+        {'type': kind, 'id': work.tmdb_id, 'name': str(work),
+         'year': work.tmdb_release_date.year if work.tmdb_release_date else None}
+        for kind, work in works
     ]
 
 

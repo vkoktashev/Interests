@@ -8,7 +8,7 @@ from django.db.models.functions import Cast
 from games.models import GameLog, UserGame
 from movies.models import MovieLog, MoviePersonLike, UserMovie
 from people.models import Person, PersonLog
-from shows.models import EpisodeLog, SeasonLog, ShowLog, UserShow
+from shows.models import EpisodeLog, SeasonLog, ShowActorLike, ShowLog, UserShow
 from users.activity_v1 import event_kind
 from users.models import ActivityItem, UserLog
 from users.services.activity import (
@@ -64,7 +64,7 @@ def action_filter(kind, actions):
 
 def timeline_items(kind, users):
     items = ActivityItem.objects.filter(event__user__in=users, event__target_type=kind)
-    if kind == 'movie':
+    if kind in ('movie', 'show'):
         return items.filter(Q(event__hidden=False) | Q(event__kind=CREDIT_HISTORY))
     return items.filter(event__hidden=False)
 
@@ -98,7 +98,7 @@ def compact_page(users, kinds, search, actions, page_size, page_number, targets)
 
 def serialize_rows(rows, targets):
     credits = {
-        row['id']: json.loads(row['action_result'])
+        (row['source'], row['id']): json.loads(row['action_result'])
         for row in rows if row['action_type'] in LIKES
     }
     names = dict(Person.objects.filter(pk__in=[entry['person_id'] for entry in credits.values()]).values_list('pk', 'name'))
@@ -109,7 +109,7 @@ def serialize_rows(rows, targets):
         if not target:
             continue
         if field in LIKES:
-            credit = credits[row['id']]
+            credit = credits[kind, row['id']]
             person_id = credit['person_id']
             changes = {
                 field + 's': {str(person_id): names.get(person_id, 'Неизвестно')},
@@ -134,11 +134,15 @@ def remove_credit_change(item, log):
     if not credit['liked'] or person_id not in people:
         return False
     # Removing a past like must not remove a later like for the same credit.
-    if not with_active_likes(MovieLog.objects.filter(pk=log.pk), log.user_id).exists():
+    if not with_active_likes(type(log).objects.filter(pk=log.pk), log.user_id).exists():
         return False
-    MoviePersonLike.objects.filter(
-        activity_item=item, person_id=person_id, role=log.action_type.removesuffix('_like'),
-    ).update(activity_item=None)
+    if isinstance(log, ShowLog):
+        likes = ShowActorLike.objects.filter(activity_item=item, person_id=person_id)
+    else:
+        likes = MoviePersonLike.objects.filter(
+            activity_item=item, person_id=person_id, role=log.action_type.removesuffix('_like'),
+        )
+    likes.update(activity_item=None)
     del people[person_id]
     if not people:
         del item.changes[key]

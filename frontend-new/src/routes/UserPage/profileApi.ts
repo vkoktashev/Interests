@@ -13,7 +13,8 @@ interface IPersonalityPage {
     total: number,
 }
 
-interface ILikedMovie {
+interface ILikedWork {
+    type: 'movie' | 'show',
     id: number,
     name: string,
     year: number | null,
@@ -157,13 +158,13 @@ const profileApi = appApi.injectEndpoints({
             }),
             providesTags: ['ProfileStatistics'],
         }),
-        likedMovies: build.query<ILikedMovie[], {
+        likedWorks: build.query<ILikedWork[], {
             userId: number,
             type: Exclude<TPersonalityTopType, 'studios'>,
             personId: number,
         }>({
             query: ({userId, type, personId}) => ({
-                url: `/analytics/users/${userId}/top-personalities/${personId}/movies/`,
+                url: `/analytics/users/${userId}/top-personalities/${personId}/works/`,
                 params: {type},
             }),
             providesTags: ['ProfileStatistics'],
@@ -233,7 +234,7 @@ export const {
     useScoreComparisonQuery,
     useProfileFeedQuery,
     usePersonalityTopQuery,
-    useLikedMoviesQuery,
+    useLikedWorksQuery,
     useFollowProfileMutation,
     useDeleteProfileLogMutation,
     useReactionUsersInfiniteQuery,

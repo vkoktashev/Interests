@@ -180,6 +180,11 @@ class FollowedUserShowSerializer(UserShowReadSerializer):
     show = None
     last_updated = serializers.DateTimeField(source='updated_at', read_only=True)
 
+    actor_likes = serializers.SerializerMethodField()
+
+    def get_actor_likes(self, obj):
+        return self.context.get('likes', {}).get((obj.user_id, 'actor'))
+
     class Meta:
         model = UserShow
         exclude = ('id', 'show', 'updated_at')

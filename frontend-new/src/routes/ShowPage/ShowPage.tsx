@@ -216,6 +216,7 @@ function ShowPage() {
 				onRetry={refetch} />;
 	}
 
+	const creditTarget = {type: 'show', id: show.id} as const;
 	const castPeople = (show.cast_people || []) as IPersonCardItem[];
 	const creatorsPeople = (show.creators_people || []) as IPersonCardItem[];
 	const visibleCast = castPeople.slice(0, Math.max(4, 8 - creatorsPeople.length));
@@ -395,6 +396,7 @@ function ShowPage() {
 							<button type='button'
 								onClick={() => dispatch(openModal(CastModal, {
 									people: castPeople,
+									creditTarget,
 									mediaName: title,
 									pageWidth: pageRef.current?.getBoundingClientRect().width,
 								}))}>
@@ -407,6 +409,7 @@ function ShowPage() {
 							person={person}
 							subtitle='Создатель' />)}
 						{visibleCast.map(person => <PersonCard key={person.id}
+							creditTarget={creditTarget}
 							person={person} />)}
 					</div>
 				</section>
