@@ -326,9 +326,14 @@
 
 @mixin background {
     &:has(> &__ambient) {
+        --content-surface: #{colors.alpha(colors.$newBackground2, .93)};
         background: linear-gradient(to bottom,
             colors.alpha(colors.$newBackground2, .54),
-            colors.$newBackground2 36rem);
+            var(--content-surface) 36rem);
+
+        :root[data-theme='light'] & {
+            --content-surface: #{colors.alpha(colors.$newBackground2, .82)};
+        }
     }
 
     &:has(> &__ambient) > header {

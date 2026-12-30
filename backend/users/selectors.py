@@ -178,7 +178,7 @@ def get_release_count(day, user=None):
     games, movies, episodes = _calendar_sources(user)
     # Coinciding theatrical and digital releases share a single calendar entry.
     return (
-        games.filter(release_date=day).count()
+        games.filter(release_date=day, igdb_release_date_format=Game.IGDB_RELEASE_DATE_FORMAT_EXACT).count()
         + movies.filter(Q(tmdb_release_date=day) | Q(tmdb_digital_release_date=day)).count()
         + episodes.filter(tmdb_release_date=day).count()
     )
