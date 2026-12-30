@@ -1,91 +1,152 @@
-@use 'shared/CollectionCard/collection-grid';
-@use "style/mixins";
-@use "style/colors";
-@use "style/breakpoints";
-@use "style/project-fonts" as fonts;
+@use 'style/colors';
+@use 'style/mixins';
 
 .editorial-collections-page {
     @include mixins.default-page;
-    max-width: 1240px;
-    margin: 0 auto;
-    padding: 2rem 1.25rem 3rem;
-    box-sizing: border-box;
-    background: radial-gradient(circle at top left, color-mix(in srgb, colors.$newAccent3 45%, colors.$newBackground1) 0%, color-mix(in srgb, colors.$newBackground2 70%, colors.$newBackground1) 42%, colors.$newBackground1 100%);
+    container-type: inline-size;
+    min-width: 0;
+    padding: clamp(16px, 2.4vw, 36px);
+    align-self: flex-start;
 
-    &__header {
-        padding: 1.25rem;
-        margin-bottom: 1.5rem;
-        border: 1px solid colors.alpha(colors.$newAccent2, 0.3);
-        border-radius: 1rem;
-        background:
-            radial-gradient(circle at right top, colors.alpha(colors.$newAccent2, 0.2), transparent 48%),
-            colors.$newBackground2;
-        box-shadow: 0 16px 28px colors.alpha(colors.$shadow, 0.2);
+    &__header, &__heading, &__filters, &__search, &__more {
+        display: flex;
+        align-items: center;
+        gap: 12px;
     }
 
-    &__title {
-        @include fonts.headline4;
-        margin: 0 0 0.45rem;
+    &__header, &__heading {
+        justify-content: space-between;
+        flex-wrap: wrap;
     }
 
-    &__subtitle {
-        @include fonts.body2;
-        margin: 0 0 1.25rem;
+    &__header { margin-bottom: 24px; }
+
+    h1, h2 {
+        font-weight: 700;
+        letter-spacing: -.025em;
+        line-height: 1.15;
+        overflow-wrap: anywhere;
+    }
+
+    h1 { font-size: clamp(1.625rem, 3.2cqi, 2.25rem); }
+    h2 { font-size: clamp(1.25rem, 2.2cqi, 1.625rem); }
+    &__filters { min-width: 0; gap: 8px; }
+
+    &__search, &__year {
+        background: colors.$surfaceInput;
+        border: 1px solid colors.alpha(colors.$ink, .16);
+        border-radius: 10px;
+        min-height: 44px;
         color: colors.$newText2;
+        &:focus-within { outline: 2px solid colors.$accentText; outline-offset: 1px; }
+        svg { flex: none; width: 18px; height: 18px; }
     }
 
-    &__input {
-        @include mixins.default-input;
-        @include fonts.body1;
-        display: block;
-        width: 100%;
+    &__search {
+        flex: 1;
         min-width: 0;
-        box-sizing: border-box;
-        padding: 0.75rem;
-        height: 46px;
-        border-radius: 12px;
-        border: 1px solid colors.alpha(colors.$newText3, 0.14);
-        background:
-            linear-gradient(120deg, colors.alpha(colors.$newAccent2, 0.12), colors.alpha(colors.$newAccent2, 0.02) 42%),
-            colors.alpha(colors.$newBackground1, 0.66);
-        transition: border-color 0.16s ease, box-shadow 0.16s ease;
-
-        &::placeholder {
-            color: colors.$newText2;
+        padding-inline: 12px;
+        gap: 8px;
+        input {
+            width: 100%;
+            min-width: 0;
+            &::placeholder { color: colors.$newText2; }
         }
+    }
 
-        &:focus {
-            outline: none;
-            border-color: colors.alpha(colors.$newAccent2, 0.62);
-            box-shadow: 0 0 0 3px colors.alpha(colors.$newAccent2, 0.18);
-        }
+    &__year {
+        position: relative;
+        select { appearance: none; padding: 0 36px 0 12px; cursor: pointer; }
+        option { background: colors.$surfaceInput; }
+        svg { position: absolute; top: 12px; right: 10px; pointer-events: none; }
+    }
+
+    &__filters input, &__filters select {
+        height: 42px;
+        border: 0;
+        background: transparent;
+        font: inherit;
+        color: colors.$newText3;
+        outline: none;
+    }
+
+    &__series { margin-top: 32px; }
+    &__heading { margin-bottom: 10px; min-height: 44px; gap: 4px 12px; }
+
+    &__more {
+        border: 0;
+        background: transparent;
+        font: inherit;
+        font-size: .9rem;
+        font-weight: 600;
+        color: colors.$accentText;
+        min-height: 44px;
+        cursor: pointer;
+        gap: 6px;
+        &:hover { text-decoration: underline; }
+        &[aria-expanded=true] svg { transform: rotate(180deg); }
     }
 
     &__grid {
-        @include collection-grid.grid;
+        display: grid;
+        gap: 24px 18px;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
     }
 
-    &__state {
-        @include fonts.body2;
-        padding: 1.5rem;
-        color: colors.$newText2;
-        text-align: center;
-        border: 1px dashed colors.alpha(colors.$newText3, 0.12);
-        border-radius: 14px;
-        background: colors.alpha(colors.$newBackground2, 0.6);
+    &__grid_featured { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+    .collection-preview {
+        background: transparent;
+        border: 0;
+        border-radius: 0;
+        &:focus-visible { outline-offset: 3px; }
+        &:hover .collection-preview__title { color: colors.$accentText; }
     }
 
-    @media (max-width: breakpoints.$tablet-width) {
-        padding: 1.25rem 0.8rem 2rem;
-    }
+    .collection-preview__body { padding: 12px 0 0; gap: 4px; }
+    .collection-preview__title { font-size: 1.0625rem; }
+    .collection-preview__meta { font-size: .875rem; }
+    .collection-preview__art { border-radius: 12px; height: 58cqi; }
 
-    @media (max-width: breakpoints.$mobile-width) {
-        &__header {
-            padding: 1rem;
+    .collection-preview__art_strip {
+        gap: 2px;
+        height: 49cqi;
+        background: colors.$surfaceInset;
+
+        .collection-preview__poster {
+            flex: 1;
+            height: 100%;
+            order: 0;
+            border-radius: 0;
+            transform: none;
+            box-shadow: none;
         }
 
-        &__title {
-            @include fonts.headline5;
+        .collection-preview__fallback {
+            padding: 0;
+            span { display: none; }
         }
+    }
+
+    &__grid_featured {
+        .collection-preview__art { height: min(46cqi, 270px); }
+        .collection-preview__title { font-size: 1.375rem; }
+    }
+
+    @container (max-width: 780px) {
+        &__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 12px; }
+        &__filters { width: 100%; }
+        &__header { gap: 18px; }
+    }
+
+    @container (max-width: 520px) {
+        &__grid_featured { grid-template-columns: minmax(0, 1fr); }
+        &__series { margin-top: 20px; }
+        &__header { margin-bottom: 18px; }
+        &__more { font-size: .8125rem; }
+        .collection-preview__body { padding-top: 8px; }
+        .collection-preview__title { font-size: 1rem; }
+        .collection-preview__meta { font-size: .8125rem; }
+        &__grid_featured .collection-preview__title { font-size: 1.125rem; }
     }
 }

@@ -91,20 +91,26 @@ function Cover({cover}: {cover: ICollection['covers'][number]}) {
 	);
 }
 
-function CollectionArt({covers}: {covers: ICollection['covers']}) {
+function CollectionArt({covers, strip}: {covers: ICollection['covers']; strip?: boolean}) {
 	const bem = useBem('collection-preview');
 
 	return (
-		<div className={bem.element('art')} aria-hidden='true'>
-			{covers[0]?.url && <img className={bem.element('backdrop')} src={covers[0].url} loading='lazy' alt='' />}
-			{covers.length ? covers.map((cover, index) => (
+		<div className={bem.element('art', {strip})} aria-hidden='true'>
+			{!strip && covers[0]?.url && <img className={bem.element('backdrop')} src={covers[0].url} loading='lazy' alt='' />}
+			{covers.length ? (strip ? covers.slice(0, 3) : covers).map((cover, index) => (
 				<Cover key={`${index}-${cover.url}`} cover={cover} />
 			)) : <LuLayers size={40} />}
 		</div>
 	);
 }
 
-export default function CollectionCard({collection, progressUserId}: {collection: ICollection, progressUserId?: number | string}) {
+interface ICollectionCardProps {
+	collection: ICollection;
+	progressUserId?: number | string;
+	strip?: boolean;
+}
+
+export default function CollectionCard({collection, progressUserId, strip}: ICollectionCardProps) {
 	const bem = useBem('collection-preview');
 	const {author, covers, description, id, privacy, progress, title} = collection;
 	const complete = !!progress?.total && progress.completed === progress.total;
@@ -112,7 +118,7 @@ export default function CollectionCard({collection, progressUserId}: {collection
 
 	return (
 		<Link to={url} className={bem.block({complete})}>
-			<CollectionArt covers={covers} />
+			<CollectionArt covers={covers} strip={strip} />
 			<div className={bem.element('body')}>
 				<h3 className={bem.element('title')}>
 					{privacy === 'private' && <LuLockKeyhole aria-label='Приватная подборка' />}
