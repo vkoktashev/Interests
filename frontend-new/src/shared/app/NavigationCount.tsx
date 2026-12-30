@@ -15,7 +15,7 @@ interface IProps {
 
 export default function NavigationCount({kind, className, compact}: IProps) {
 	const count = useSelector(state => selectNavigationCounts(state).data?.[kind]);
-	if (count == null || (!count && kind !== 'unwatched')) return null;
+	if (!count) return null;
 
 	const label = `${labels[kind]}: ${count}`;
 	return (
