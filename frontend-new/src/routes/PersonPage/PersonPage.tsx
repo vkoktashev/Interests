@@ -6,6 +6,7 @@ import {useParams} from 'react-router';
 import {type TCreditRole, useMediaDetailQuery, useMediaUserInfoQuery, useUpdateMediaTrackingMutation} from 'api/mediaApi';
 import {useBem, useSelector} from 'application/hooks';
 import {getUser} from 'reducers/auth';
+import pluralizeRu from 'shared/pluralizeRu';
 import MediaTile from 'shared/MediaTile/MediaTile';
 import CreditLikeButton from 'shared/PersonCard/CreditLikeButton';
 import RequestState from 'ui/RequestState/RequestState';
@@ -41,6 +42,22 @@ const SECONDARY_CHARACTER_PATTERNS = [
 	/\barchive footage\b/i,
 	/\buncredited\b/i,
 ];
+
+function formatAge(birthday?: string | null, deathday?: string | null) {
+	if (!birthday) {
+		return '';
+	}
+
+	const [day, month, year] = birthday.split('.').map(Number);
+	const today = new Date();
+	const [endDay, endMonth, endYear] = deathday
+		? deathday.split('.').map(Number)
+		: [today.getDate(), today.getMonth() + 1, today.getFullYear()];
+	const beforeBirthday = endMonth < month || (endMonth === month && endDay < day);
+	const age = endYear - year - Number(beforeBirthday);
+
+	return age >= 0 ? ` (${age} ${pluralizeRu(age, 'год', 'года', 'лет')})` : '';
+}
 
 function isPrimaryWork(item: TWork): boolean {
 	if ((item.roles || []).some(role => role === 'director' || role === 'creator')) {
@@ -203,7 +220,7 @@ export function PersonPage() {
 					{(dates || person.place_of_birth) && (
 						<div className={bem.element('facts')}>
 							{dates && (
-								<span><LuCalendarDays aria-hidden='true' />{!person.birthday && 'Дата смерти '}{dates}</span>
+								<span><LuCalendarDays aria-hidden='true' />{!person.birthday && 'Дата смерти '}{dates}{formatAge(person.birthday, person.deathday)}</span>
 							)}
 							{person.place_of_birth && <span><LuMapPin aria-hidden='true' />{person.place_of_birth}</span>}
 						</div>

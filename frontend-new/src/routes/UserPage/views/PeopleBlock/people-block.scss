@@ -4,9 +4,9 @@
 
 .profile-people {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 172px), 1fr));
     align-items: start;
-    gap: 12px;
+    gap: 16px;
     width: 100%;
 
     &__toolbar {
@@ -25,238 +25,182 @@
     }
 
     &__card {
-        display: flex;
-        align-items: flex-start;
-        width: 100%;
+        position: relative;
         min-width: 0;
-        min-height: 174px;
-        box-sizing: border-box;
         overflow: hidden;
-        border: 1px solid colors.alpha(colors.$newText3, 0.1);
-        border-radius: 12px;
-        background: linear-gradient(145deg, colors.alpha(colors.$newBackground3, 0.36), colors.alpha(colors.$newBackground2, 0.6));
-        transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+        border-radius: 14px;
+        background: colors.$newBackground2;
 
-        &:hover,
-        &:focus-within {
-            border-color: colors.alpha(colors.$newAccent2, 0.55);
-            box-shadow: 0 10px 22px colors.alpha(colors.$shadow, 0.38);
-            transform: translateY(-2px);
+        :focus-visible {
+            outline: 2px solid colors.$accentText;
+            outline-offset: -3px;
         }
     }
 
     &__portrait-link {
         display: block;
-        flex: 0 0 116px;
-        width: 116px;
-        height: 174px;
-        overflow: hidden;
-        background-color: colors.alpha(colors.$newText3, 0.04);
+        color: colors.$newText3;
         text-decoration: none;
-
-        &:focus-visible {
-            outline: 2px solid colors.$newAccent2;
-            outline-offset: -2px;
-        }
     }
 
-    &__portrait,
-    &__portrait-placeholder {
+    &__frame,
+    &__panel {
         display: block;
+        aspect-ratio: 3 / 4;
+        overflow: clip;
+    }
+
+    &__frame {
+        position: relative;
+        background: colors.$newBackground3;
+    }
+
+    &__initials,
+    &__portrait {
+        position: absolute;
+        inset: 0;
         width: 100%;
-        height: 174px;
+        height: 100%;
+    }
+
+    &__initials {
+        display: grid;
+        place-items: center;
+        font-size: 3rem;
+        font-weight: 700;
+        color: colors.$newText2;
     }
 
     &__portrait {
         object-fit: cover;
-        object-position: center top;
-    }
-
-    &__portrait-placeholder {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: colors.$newText2;
-        font-size: 2.2rem;
-        background: linear-gradient(145deg, colors.alpha(colors.$newText3, 0.09), colors.alpha(colors.$newText3, 0.02));
-    }
-
-    &__content {
-        display: flex;
-        flex: 1 1 auto;
-        flex-direction: column;
-        gap: 13px;
-        min-width: 0;
-        min-height: 174px;
-        box-sizing: border-box;
-        margin-top: 0;
-        padding: 16px 18px;
-    }
-
-    &__person-info {
-        display: flex;
-        flex-direction: column;
-        gap: 4px;
-        padding-bottom: 12px;
-        border-bottom: 1px solid colors.alpha(colors.$newText3, 0.08);
+        object-position: center 25%;
     }
 
     &__name {
-        width: fit-content;
-        max-width: 100%;
+        display: flex;
+        align-items: center;
+        min-height: calc(2lh + 24px);
+        padding: 12px 14px;
         color: colors.$newText3;
         font-size: 1.125rem;
         font-weight: 700;
-        line-height: 1.2;
+        line-height: 1.16;
+        text-wrap: balance;
         overflow-wrap: anywhere;
-        text-decoration: none;
-
-        &:hover {
-            color: colors.$accentText;
-        }
     }
 
-    &__years {
+    &__toggle,
+    &__no-projects {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 8px 14px;
+        min-height: 44px;
+        border-top: 1px solid colors.alpha(colors.$ink, .1);
         color: colors.$newText2;
-        font-size: 0.82rem;
+        font-size: .8125rem;
         line-height: 1.3;
     }
 
-    &__known-for {
-        display: flex;
-        flex-direction: column;
-        gap: 7px;
-        min-width: 0;
-    }
-
-    &__known-for-header {
-        display: flex;
-        align-items: baseline;
-        justify-content: space-between;
-        gap: 10px;
-        min-width: 0;
-    }
-
-    &__known-for-title {
-        color: colors.$newText2;
-        font-size: 0.72rem;
+    &__toggle {
+        margin: 0;
+        width: 100%;
+        border-width: 1px 0 0;
+        background: transparent;
+        font-family: inherit;
+        font-size: .9rem;
         font-weight: 600;
-        letter-spacing: 0.04em;
-        text-transform: uppercase;
+        color: colors.$newText3;
+        cursor: pointer;
+
+        svg { transform: rotate(180deg); }
+
+        &[aria-expanded=true] {
+            color: colors.$accentText;
+            svg { transform: none; }
+        }
     }
 
-    &__projects-count {
-        flex-shrink: 0;
-        color: colors.alpha(colors.$newText2, 0.72);
-        font-size: 0.7rem;
-        line-height: 1.2;
+    &__card > &__panel {
+        position: absolute;
+        inset: 0 0 auto;
+        margin: 0;
+        pointer-events: none;
     }
 
     &__projects {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 6px;
-        min-width: 0;
-    }
+        height: 100%;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scrollbar-width: thin;
+        background: colors.$surfaceInset;
+        transform: translateY(100%);
+        visibility: hidden;
 
-    &__project,
-    &__more {
-        display: inline-flex;
-        align-items: center;
-        max-width: 100%;
-        min-height: 23px;
-        padding: 3px 7px;
-        border-radius: 6px;
-        font-size: 0.74rem;
-        line-height: 1.25;
+        &_expanded {
+            transform: translateY(0);
+            visibility: visible;
+            pointer-events: auto;
+        }
     }
 
     &__project {
-        border: 1px solid colors.alpha(colors.$newAccent2, 0.35);
-        color: colors.$newText3;
-        background-color: colors.alpha(colors.$newAccent2, 0.12);
+        display: flex;
+        align-items: center;
+        min-height: 44px;
+        gap: 8px;
+        padding: 8px 12px;
+        font-size: .875rem;
+        line-height: 1.3;
         overflow-wrap: anywhere;
         text-decoration: none;
+        color: colors.$newText3;
 
-        &:hover {
-            border-color: colors.alpha(colors.$newAccent2, 0.7);
-            background-color: colors.alpha(colors.$newAccent2, 0.24);
-        }
+        svg { flex: none; color: colors.$newText2; }
     }
 
-    &__more {
-        border: 0;
+    &__year {
+        margin-left: auto;
+        flex: none;
+        font-size: .75rem;
         color: colors.$newText2;
-        background-color: colors.alpha(colors.$newText3, 0.05);
-        cursor: pointer;
-
-        &:hover {
-            color: colors.$newText3;
-            background-color: colors.alpha(colors.$newText3, 0.1);
-        }
-    }
-
-    &__no-projects {
-        color: colors.$newText2;
-        font-size: 0.86rem;
-        line-height: 1.4;
     }
 
     &__empty {
         grid-column: 1 / -1;
-        width: 100%;
-        padding: 16px;
-        border: 1px dashed colors.alpha(colors.$newText3, 0.14);
-        border-radius: 12px;
+        padding: 24px;
         color: colors.$newText2;
         text-align: center;
-        background: colors.alpha(colors.$newText3, 0.02);
     }
 
-    @media (max-width: breakpoints.$tablet-width) {
-        grid-template-columns: 1fr;
+    @media (hover: hover) {
+        &__toggle:hover, &__project:hover { background: colors.alpha(colors.$ink, .06); }
+        &__portrait-link:hover &__portrait { transform: scale(1.035); }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        &__portrait { transition: transform .32s ease-out; }
+        &__toggle svg { transition: transform .2s ease-out; }
+        &__projects {
+            transition: transform .28s cubic-bezier(.22, 1, .36, 1), visibility 0s .28s;
+
+            &_expanded { transition-delay: 0s; }
+        }
     }
 
     @media (max-width: breakpoints.$mobile-width) {
-        &__sort-field {
-            width: 100%;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+        &__sort-field { width: 100%; }
+        &__name { padding-inline: 10px; font-size: 1rem; }
+        &__toggle, &__no-projects, &__project { padding-inline: 10px; }
+        &__project {
+            display: grid;
+            grid-template-columns: auto minmax(0, 1fr);
+            gap: 2px 6px;
+            align-items: start;
+            svg { margin-top: 2px; }
         }
-
-        &__card {
-            min-height: 138px;
-        }
-
-        &__portrait-link {
-            flex-basis: 92px;
-            width: 92px;
-            height: 138px;
-        }
-
-        &__portrait,
-        &__portrait-placeholder {
-            height: 138px;
-        }
-
-        &__content {
-            gap: 11px;
-            min-height: 138px;
-            padding: 12px;
-        }
-
-        &__person-info {
-            padding-bottom: 10px;
-        }
-
-        &__name {
-            font-size: 1rem;
-        }
-
-        &__projects-count {
-            display: none;
-
-            &_visible {
-                display: block;
-            }
-        }
+        &__year { grid-column: 2; margin-left: 0; }
     }
 }

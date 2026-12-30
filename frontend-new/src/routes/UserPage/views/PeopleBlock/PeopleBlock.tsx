@@ -1,4 +1,5 @@
 import {useMemo, useState} from 'react';
+import {LuChevronDown, LuFilm, LuTvMinimal} from 'react-icons/lu';
 import {Link} from 'react-router';
 import {useQueryParams} from 'use-query-params';
 
@@ -23,7 +24,6 @@ interface ITrackedPerson {
 	name: string;
 	profile_path?: string;
 	birthday?: string | null;
-	life_years?: string;
 	projects?: ITrackedProject[];
 }
 
@@ -32,7 +32,6 @@ interface IPeopleBlockProps {
 	showKnownFor: boolean;
 }
 
-const VISIBLE_PROJECTS_COUNT = 3;
 const DEFAULT_SORT = 'default';
 
 function compareBirthdays(left: ITrackedPerson, right: ITrackedPerson) {
@@ -127,8 +126,8 @@ function PeopleBlock({people, showKnownFor}: IPeopleBlockProps) {
 				const personHref = getRouteHref(ROUTE_PERSON, {personId: person.id});
 				const projects = person.projects || [];
 				const isExpanded = expandedPeople.has(person.id);
-				const visibleProjects = isExpanded ? projects : projects.slice(0, VISIBLE_PROJECTS_COUNT);
-				const hiddenProjectsCount = projects.length - visibleProjects.length;
+				const name = person.name || 'Без имени';
+				const projectsId = `person-projects-${person.id}`;
 				const toggleProjects = () => setExpandedPeople(currentPeople => {
 					const nextPeople = new Set(currentPeople);
 					if (nextPeople.has(person.id)) {
@@ -141,86 +140,58 @@ function PeopleBlock({people, showKnownFor}: IPeopleBlockProps) {
 
 				return (
 					<article className={bem.element('card')} key={person.id}>
-						<Link
-							to={personHref}
-							className={bem.element('portrait-link')}
-							title={person.name}
-						>
-							{person.profile_path ? (
-								<img
-									className={bem.element('portrait')}
-									src={person.profile_path}
-									alt={person.name}
-								/>
-							) : (
-								<div className={bem.element('portrait-placeholder')}>
-									{person.name?.charAt(0).toUpperCase() || '?'}
-								</div>
-							)}
+						<Link to={personHref} className={bem.element('portrait-link')}>
+							<span className={bem.element('frame')}>
+								<span className={bem.element('initials')} aria-hidden='true'>
+									{person.name?.trim().split(/\s+/).slice(0, 2).map(part => part[0]).join('').toUpperCase() || '?'}
+								</span>
+								{person.profile_path && (
+									<img
+										className={bem.element('portrait')}
+										src={person.profile_path}
+										alt=''
+										loading='lazy'
+										onError={event => {event.currentTarget.hidden = true;}}
+									/>
+								)}
+							</span>
+							<span className={bem.element('name')}>{name}</span>
 						</Link>
-
-						<div className={bem.element('content')}>
-							<div className={bem.element('person-info')}>
-								<Link
-									to={personHref}
-									className={bem.element('name')}
+						{showKnownFor && (projects.length ? (
+							<>
+								<button
+									type='button'
+									className={bem.element('toggle')}
+									onClick={toggleProjects}
+									aria-expanded={isExpanded}
+									aria-controls={projectsId}
+									aria-label={`${name}. В вашем списке — ${getProjectsCountLabel(projects.length)}`}
 								>
-									{person.name || 'Без имени'}
-								</Link>
-								<div className={bem.element('years')}>
-									{person.life_years || 'Годы жизни неизвестны'}
-								</div>
-							</div>
-
-							{showKnownFor && (
-								<div className={bem.element('known-for')}>
-									<div className={bem.element('known-for-header')}>
-										<div className={bem.element('known-for-title')}>Известен вам по</div>
-										{projects.length > 0 && (
-											<div className={bem.element('projects-count', {visible: sort === 'projects'})}>
-												{getProjectsCountLabel(projects.length)}
-											</div>
-										)}
-									</div>
-									{visibleProjects.length ? (
-										<div className={bem.element('projects')}>
-											{visibleProjects.map(project => (
+									{getProjectsCountLabel(projects.length)}
+									<LuChevronDown aria-hidden='true' />
+								</button>
+								<div className={bem.element('panel')} id={projectsId} inert={!isExpanded}>
+									<div className={bem.element('projects', {expanded: isExpanded})}>
+										{projects.map(project => {
+											const Icon = project.type === ROUTE_MOVIE ? LuFilm : LuTvMinimal;
+											return (
 												<Link
 													key={`${project.type}-${project.id}`}
 													to={getRouteHref(project.type, getProjectRouteParams(project))}
 													className={bem.element('project')}
-													title={project.name}
 												>
-													{project.name}{project.year ? ` (${project.year})` : ''}
+													<Icon aria-label={project.type === ROUTE_MOVIE ? 'Фильм' : 'Сериал'} />
+													<span>{project.name}</span>
+													{project.year && <span className={bem.element('year')}>{project.year}</span>}
 												</Link>
-											))}
-											{hiddenProjectsCount > 0 && (
-												<button
-													type='button'
-													className={bem.element('more')}
-													onClick={toggleProjects}
-												>
-													и ещё {hiddenProjectsCount}
-												</button>
-											)}
-											{isExpanded && projects.length > VISIBLE_PROJECTS_COUNT && (
-												<button
-													type='button'
-													className={bem.element('more')}
-													onClick={toggleProjects}
-												>
-													Свернуть
-												</button>
-											)}
-										</div>
-									) : (
-										<div className={bem.element('no-projects')}>
-											Нет отмеченных проектов с этим человеком
-										</div>
-									)}
+											);
+										})}
+									</div>
 								</div>
-							)}
-						</div>
+							</>
+						) : (
+							<div className={bem.element('no-projects')}>Нет отмеченных проектов</div>
+						))}
 					</article>
 				);
 			})}
