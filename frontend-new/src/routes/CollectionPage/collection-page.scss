@@ -6,7 +6,7 @@
 .collection-page {
     @include mixins.default-page;
     container-type: inline-size;
-    background: colors.$newBackground1;
+    background: var(--page-surface, #{colors.$newBackground1});
     min-width: 0;
 
     &__back {

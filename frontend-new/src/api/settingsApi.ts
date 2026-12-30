@@ -15,6 +15,8 @@ export interface ISettingsValues {
     receive_show_status_changes: boolean,
     use_image_proxy: boolean,
     compact_feed: boolean,
+    background_mode: 'none' | 'activity' | 'manual',
+    backdrop_path?: string | null,
 }
 
 export interface ITelegramLinkStatus {
@@ -35,10 +37,18 @@ const settingsApi = appApi.injectEndpoints({
             providesTags: ['Settings'],
         }),
         updateSettings: build.mutation<ISettingsValues, ISettingsValues>({
-            query: values => ({url: '/users/user/user_settings/', method: 'PATCH', body: {...values}}),
+            query: ({backdrop_path: _backdrop, ...values}) => ({url: '/users/user/user_settings/', method: 'PATCH', body: values}),
             invalidatesTags: (_result, error) => error ? [] : [
                 'Settings', 'GamePrices', 'UserProfile', 'UserFeed', 'FriendsFeed', 'ProfileList', 'RandomPartners',
             ],
+        }),
+        setProfileBackground: build.mutation<ISettingsValues, {type: 'game' | 'movie' | 'show' | 'screenshot', object_id: number}>({
+            query: source => ({
+                url: '/users/user/user_settings/',
+                method: 'PATCH',
+                body: {background_source: source},
+            }),
+            invalidatesTags: (_result, error) => error ? [] : ['Settings', 'UserProfile'],
         }),
         updateCompactFeed: build.mutation<ISettingsValues, boolean>({
             query: compact => ({
@@ -71,6 +81,7 @@ export const {
     useSettingsQuery,
     useUpdateSettingsMutation,
     useUpdateCompactFeedMutation,
+    useSetProfileBackgroundMutation,
     useGoogleLinkStatusQuery,
     useUnlinkGoogleMutation,
     useTelegramLinkStatusQuery,

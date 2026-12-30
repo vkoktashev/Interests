@@ -22,6 +22,12 @@ import {FaGoogle} from 'react-icons/fa';
 import {Choice, Section, Toggle} from './views/SettingsControls';
 import TelegramIntegration from './views/TelegramIntegration';
 
+const backgroundItems = [
+	{id: 'none', label: 'Без фона'},
+	{id: 'activity', label: 'Из последней активности'},
+	{id: 'manual', label: 'По выбору'},
+];
+
 const privacyItems = [
 	{
 		id: 'Все',
@@ -188,6 +194,17 @@ function SettingsPage({user}: {user: {id?: number, email?: string} | null}) {
 			<Form methods={form} onSubmit={patchSettings}>
 				<fieldset className={bem.element('fields')} disabled={isSaving}>
 					<Section icon={LuUserRound} title='Профиль'>
+						<Choice
+							name='background_mode'
+							label='Персональный фон'
+							items={backgroundItems}
+							disabled={isSaving}
+							hint={formValues.background_mode === 'manual'
+								? 'Нажмите значок обоев на странице фильма, сериала или игры. Для выбора конкретного скриншота откройте его в галерее игры.'
+								: formValues.background_mode === 'activity'
+									? 'В профиле и на страницах без своего фона появится кадр из последней игры, фильма или сериала в вашей ленте.'
+									: 'Выбранный фон виден вам на сайте, а другим пользователям — только в вашем профиле.'}
+						/>
 						<Choice name='gender' label='Пол' items={genderItems} disabled={isSaving} />
 						<Choice name='privacy' label='Кто видит профиль' items={privacyItems} disabled={isSaving} />
 						{defaultValues?.privacy !== formValues.privacy && formValues.privacy === 'Никто' && (

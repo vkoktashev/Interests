@@ -3,6 +3,7 @@ from rest_framework import mixins, status
 from rest_framework.decorators import action
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
+from users.services.profile_background import with_activity_background
 from rest_framework.viewsets import GenericViewSet
 
 from movies.models import Movie, MoviePerson, UserMovie
@@ -102,7 +103,7 @@ class MovieViewSet(GenericViewSet, mixins.RetrieveModelMixin):
             return Response({ERROR: MOVIE_NOT_FOUND}, status=status.HTTP_404_NOT_FOUND)
         except TmdbUnavailableError:
             return Response({ERROR: TMDB_UNAVAILABLE}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
-        return Response(serializer.data)
+        return Response(with_activity_background(request, serializer.data))
 
     @swagger_auto_schema(
         manual_parameters=[
@@ -156,4 +157,4 @@ class MovieViewSet(GenericViewSet, mixins.RetrieveModelMixin):
             )
         except TrackingMovieNotFoundError:
             return Response({ERROR: MOVIE_NOT_FOUND}, status=status.HTTP_404_NOT_FOUND)
-        return Response(response_data, status=status.HTTP_200_OK)
+        return Response(with_activity_background(request, response_data))

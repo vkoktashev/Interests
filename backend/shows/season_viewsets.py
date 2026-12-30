@@ -8,6 +8,7 @@ from rest_framework import mixins, status
 from rest_framework.decorators import action
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
+from users.services.profile_background import with_activity_background
 from rest_framework.viewsets import GenericViewSet
 
 from integrations.tmdb import TmdbNotFoundError, TmdbUnavailableError
@@ -166,7 +167,7 @@ class SeasonViewSet(GenericViewSet, mixins.RetrieveModelMixin):
             return Response({ERROR: SEASON_NOT_FOUND}, status=status.HTTP_404_NOT_FOUND)
         except TrackingShowNotFoundError:
             return Response({ERROR: SHOW_NOT_FOUND}, status=status.HTTP_404_NOT_FOUND)
-        return Response(response_data, status=status.HTTP_200_OK)
+        return Response(with_activity_background(request, response_data))
 
     @swagger_auto_schema(responses={status.HTTP_200_OK: FollowedUserSeasonSerializer(many=True)})
     @action(detail=True, methods=['get'], permission_classes=[IsAuthenticated])

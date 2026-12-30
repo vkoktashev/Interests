@@ -1,13 +1,9 @@
-@use "style/breakpoints";
 @use "style/colors";
 
 .user-header {
     display: grid;
-    gap: 16px;
-    padding: 18px 20px;
-    border: 1px solid colors.alpha(colors.$ink, 0.1);
-    border-radius: 12px;
-    background: colors.$newBackground2;
+    gap: 20px;
+    padding: 22px var(--profile-gutter) 18px;
 
     &__top {
         display: flex;
@@ -25,9 +21,9 @@
     }
 
     &__avatar {
-        flex: 0 0 72px;
-        width: 72px;
-        height: 72px;
+        flex: 0 0 68px;
+        width: 68px;
+        height: 68px;
         border: 1px solid colors.alpha(colors.$ink, 0.14);
         border-radius: 50%;
         background: colors.$surfaceInset;
@@ -56,8 +52,9 @@
     }
 
     &__meta {
-        display: grid;
-        gap: 4px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 2px 16px;
     }
 
     &__privacy {
@@ -74,8 +71,6 @@
         grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 8px;
         margin: 0;
-        padding-top: 12px;
-        border-top: 1px solid colors.alpha(colors.$ink, 0.12);
     }
 
     &__stat {
@@ -84,14 +79,13 @@
         align-items: flex-start;
         gap: 2px;
         min-width: 0;
-        padding: 6px 8px;
     }
 
     &__stat-value {
         order: -1;
         margin: 0;
         color: colors.$newText3;
-        font-size: 1.25rem;
+        font-size: 1.375rem;
         font-weight: 700;
         line-height: 1.2;
         font-variant-numeric: tabular-nums;
@@ -104,15 +98,15 @@
         overflow-wrap: anywhere;
     }
 
-    @media (min-width: breakpoints.$tablet-width) {
+    @container profile (min-width: 720px) {
         &__stats {
             grid-template-columns: repeat(6, minmax(0, 1fr));
         }
     }
 
-    @media (max-width: breakpoints.$mobile-width) {
-        gap: 12px;
-        padding: 12px;
+    @container profile (max-width: 540px) {
+        gap: 16px;
+        padding: 16px var(--profile-gutter);
 
         &__identity {
             flex-basis: 100%;
@@ -131,16 +125,12 @@
         }
 
         &__action {
-            margin-left: 0;
+            width: 100%;
+            margin: 0;
         }
 
         &__stats {
-            gap: 10px 4px;
-            padding-top: 8px;
-        }
-
-        &__stat {
-            padding: 0;
+            gap: 12px 8px;
         }
 
         &__stat-label {

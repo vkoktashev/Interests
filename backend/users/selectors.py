@@ -60,7 +60,7 @@ def get_user_profile_payload(request, user):
         'followed_users_count': UserFollow.objects.filter(user=user, is_following=True).count(),
         'items_count': games_count + movies_count + shows_count,
     }
-    payload.update(UserInfoSerializer(user).data)
+    payload.update(UserInfoSerializer(user, context={'request': request}).data)
     return payload
 
 

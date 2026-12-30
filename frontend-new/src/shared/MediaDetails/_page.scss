@@ -189,7 +189,8 @@
 
     &__links {
         margin-top: 8px;
-        gap: 20px;
+        flex-wrap: wrap;
+        gap: 4px 20px;
 
         a {
             gap: 4px;

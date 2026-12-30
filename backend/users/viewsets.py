@@ -27,6 +27,7 @@ from users.serializers import (
     SettingsSerializer,
     UserSerializer,
 )
+from users.services.profile_background import profile_background_url, with_activity_background
 from users.services.logs import (
     InvalidLogTypeError,
     LogNotFoundError,
@@ -117,7 +118,8 @@ class UserViewSet(GenericViewSet, mixins.RetrieveModelMixin):
             return Response({ERROR: ID_VALUE_ERROR}, status=status.HTTP_400_BAD_REQUEST)
         except LogNotFoundError:
             return Response({ERROR: LOG_NOT_FOUND}, status=status.HTTP_404_NOT_FOUND)
-        return Response(status=status.HTTP_204_NO_CONTENT)
+        data = with_activity_background(request)
+        return Response(data) if data else Response(status=status.HTTP_204_NO_CONTENT)
 
     @action(detail=False, methods=['get'], permission_classes=[IsAuthenticated])
     def friends_log(self, request):
@@ -198,10 +200,8 @@ class UserViewSet(GenericViewSet, mixins.RetrieveModelMixin):
     def user_settings(self, request):
         if request.method == 'GET':
             return Response(SettingsSerializer(request.user).data, status=status.HTTP_200_OK)
-        return Response(
-            update_user_settings(request.user, request.data),
-            status=status.HTTP_200_OK,
-        )
+        settings = update_user_settings(request.user, request.data)
+        return Response({**settings, 'personal_background': profile_background_url(request, request.user)})
 
     @action(detail=False, methods=['get'], permission_classes=[IsAuthenticated])
     def random_partners(self, request):

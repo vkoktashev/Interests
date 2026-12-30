@@ -41,6 +41,7 @@ export interface IUserProfile {
     id?: number,
     username: string,
     is_available: boolean,
+    backdrop_path?: string | null,
     is_followed?: boolean,
     gender?: 'male' | 'female' | null,
     avatar?: string,

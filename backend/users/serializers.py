@@ -11,6 +11,7 @@ from rest_framework_simplejwt.serializers import TokenObtainPairSerializer, Toke
 from games.models import Game
 from movies.models import Movie
 from shows.models import Show
+from users.services.profile_background import profile_background_url, selected_background
 from users.models import LogReaction, User, UserFollow, UserLog
 from utils.constants import USER_USERNAME_EXISTS, USER_EMAIL_EXISTS, USERNAME_CONTAINS_ILLEGAL_CHARACTERS, \
     WRONG_BACKDROP_PATH, TYPE_USER
@@ -127,7 +128,23 @@ class UserLogSerializer(ModelSerializer):
         exclude = ('followed_user',)
 
 
+class BackgroundSourceSerializer(serializers.Serializer):
+    type = serializers.ChoiceField(choices=('movie', 'show', 'game', 'screenshot'))
+    object_id = serializers.IntegerField(min_value=1, max_value=2 ** 63 - 1)
+
+
 class SettingsSerializer(ModelSerializer):
+    background_source = BackgroundSourceSerializer(write_only=True, required=False)
+
+    def validate(self, attrs):
+        source = attrs.pop('background_source', None)
+        if source:
+            path = selected_background(source['type'], source['object_id'])
+            if not path:
+                raise serializers.ValidationError({'background_source': WRONG_BACKDROP_PATH})
+            attrs.update(background_mode='manual', backdrop_path=path)
+        return attrs
+
     privacy = ChoicesField(choices=User.PRIVACY_CHOICES, required=False)
     gender = serializers.ChoiceField(choices=User.GENDER_CHOICES, required=False)
     steam_account_region = ChoicesField(choices=User.STEAM_ACCOUNT_REGION_CHOICES, required=False)
@@ -148,11 +165,16 @@ class SettingsSerializer(ModelSerializer):
         fields = ('email', 'receive_games_releases', 'receive_movies_releases', 'receive_movies_digital_releases',
                   'receive_episodes_releases', 'receive_people_releases', 'receive_show_status_changes',
                   'notify_by_email', 'notify_by_telegram', 'backdrop_path', 'privacy', 'gender', 'use_image_proxy', 'compact_feed',
-                  'steam_account_region')
+                  'steam_account_region', 'background_mode', 'background_source')
         read_only_fields = ('email',)
 
 
 class UserInfoSerializer(ModelSerializer):
+    backdrop_path = SerializerMethodField()
+
+    def get_backdrop_path(self, user):
+        return profile_background_url(self.context.get('request'), user)
+
     class Meta:
         model = User
         fields = ('id', 'username', 'gender', 'last_activity', 'backdrop_path')

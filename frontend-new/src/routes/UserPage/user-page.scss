@@ -1,25 +1,151 @@
 @use "style/colors";
 @use "style/breakpoints";
-@use "style/project-fonts" as fonts;
 @use "style/mixins";
+
+.Layout:has(.user-page__background) {
+    isolation: isolate;
+}
 
 .user-page {
     @include mixins.default-page;
-    background-color: colors.$newBackground1;
+    --profile-gutter: clamp(16px, 2vw, 28px);
+    background: transparent;
+
+    &__background {
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        pointer-events: none;
+        opacity: .65;
+    }
+
+    &__body {
+        container: profile / inline-size;
+        border-radius: 16px;
+        background: colors.$newBackground2;
+    }
+
+    &__summary {
+        border-radius: 16px 16px 0 0;
+        background: colors.$newBackground2;
+    }
+
+    &__content {
+        padding: 20px var(--profile-gutter) 24px;
+        border-radius: 0 0 16px 16px;
+        background: colors.alpha(colors.$newBackground1, .32);
+    }
+
+    &_backdrop &__body {
+        background: colors.alpha(colors.$newBackground2, .84);
+    }
+
+    &_backdrop &__content {
+        background: colors.alpha(colors.$newBackground2, .72);
+    }
+
+    &_backdrop &__summary {
+        background: linear-gradient(105deg, colors.alpha(colors.$newBackground2, .7), transparent);
+    }
 
     &__friends-header {
-        margin-bottom: 0.5rem;
+        margin-bottom: .5rem;
         font-size: 1.5rem;
         font-weight: 400;
     }
 
-    &__tabs {
-        max-width: 98vw;
+    @media (max-width: breakpoints.$mobile-width) {
+        --profile-gutter: 14px;
+        &__content { padding: 14px 8px 20px; }
+    }
+}
+
+.profile-navigation {
+    display: flex;
+    align-items: stretch;
+    border-block: 1px solid colors.alpha(colors.$ink, .1);
+
+    &__row {
+        position: relative;
+        display: flex;
+        flex: 1;
+        min-width: 0;
+        gap: clamp(16px, 2.4cqi, 32px);
+        padding-inline: var(--profile-gutter);
+        overflow-x: auto;
+        scrollbar-width: none;
+        overscroll-behavior-x: contain;
+        &::-webkit-scrollbar { display: none; }
     }
 
-    @media (max-width: breakpoints.$mobile-width) {
-        &__tabs .categories-tabs__body {
-            column-gap: 8px;
+    &__tab {
+        position: relative;
+        flex: none;
+        padding: 0;
+        margin: 0;
+        min-height: 48px;
+        background: transparent;
+        border: 0;
+        color: colors.$newText2;
+        font: inherit;
+        font-size: .9375rem;
+        font-weight: 600;
+        cursor: pointer;
+
+        &:hover { color: colors.$newText3; }
+
+        &[aria-current] {
+            color: colors.$accentText;
+            &::after {
+                content: '';
+                position: absolute;
+                inset: auto 0 0;
+                height: 3px;
+                border-radius: 3px 3px 0 0;
+                background: colors.$newAccent2;
+            }
         }
+    }
+
+    &__picker {
+        position: relative;
+        display: none;
+        place-items: center;
+        flex: 0 0 44px;
+        border-left: 1px solid colors.alpha(colors.$ink, .12);
+        color: colors.$newText3;
+        font-size: 1.25rem;
+
+        select {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+    }
+
+    &__tab:focus-visible, &__picker:focus-within {
+        outline: 2px solid colors.$accentText;
+        outline-offset: -3px;
+    }
+
+    @container profile (max-width: 720px) {
+        &__picker { display: grid; }
+        &__row {
+            gap: 20px;
+            padding-right: 24px;
+            scroll-padding-inline: var(--profile-gutter) 24px;
+            mask-image: linear-gradient(90deg, transparent, black var(--profile-gutter), black calc(100% - 24px), transparent);
+        }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        &__row { scroll-behavior: smooth; }
     }
 }

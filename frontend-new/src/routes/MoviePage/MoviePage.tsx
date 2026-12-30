@@ -8,6 +8,7 @@ import {useBem, useDispatch, useSelector} from 'application/hooks';
 import useSavedValues from 'hooks/useSavedValues';
 import useSerialUpdates from 'hooks/useSerialUpdates';
 import useUnsavedChanges, {STATUS_RESET_MESSAGE} from 'hooks/useUnsavedChanges';
+import ProfileBackgroundButton from 'shared/ProfileBackgroundButton';
 import MediaHeading from 'shared/MediaHeading';
 import {getUser} from 'reducers/auth';
 import {openModal} from 'reducers/dialogs';
@@ -299,6 +300,7 @@ export function MoviePage() {
 						{movie.imdb_id && <a href={`https://www.imdb.com/title/${movie.imdb_id}/`}
 							target='_blank'
 							rel='noreferrer'>IMDb <LuArrowUpRight /></a>}
+						{user && background && <ProfileBackgroundButton type='movie' objectId={movie.object_id} />}
 					</div>
 				</div>
 				<div className={bem.element('tracking')}>

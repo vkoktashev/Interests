@@ -2,14 +2,16 @@ import React, {useEffect, useMemo, useRef, useState} from 'react';
 import ReactPlayer from 'react-player';
 import {LuChevronDown, LuChevronLeft, LuChevronRight, LuExpand, LuFilm, LuImageOff, LuImages, LuPlay, LuListVideo} from 'react-icons/lu';
 import Lightbox, {createModule, MODULE_CONTROLLER, type PluginProps, type ControllerRef} from 'yet-another-react-lightbox';
-import {useBem} from 'application/hooks';
+import {useBem, useSelector} from 'application/hooks';
+import {getUser} from 'reducers/auth';
+import ProfileBackgroundButton from '../ProfileBackgroundButton';
 import 'yet-another-react-lightbox/styles.css';
 import './media-gallery-block.scss';
 
 interface IMediaGalleryBlockProps {
 	className?: string;
 	trailers?: {url?: string; name?: string}[];
-	screenshots?: {image?: string}[];
+	screenshots?: {object_id?: number; image?: string}[];
 	onToggle?: (open: boolean) => void;
 	isLoading?: boolean;
 	onRetry?: () => void;
@@ -56,10 +58,11 @@ function getSlides({trailers, screenshots}: IMediaGalleryBlockProps) {
 			thumbnail: youtubeId ? `https://i.ytimg.com/vi/${youtubeId}/hqdefault.jpg` : undefined,
 		});
 	}
-	for (const {image} of screenshots || []) {
+	for (const {image, object_id} of screenshots || []) {
 		if (image) {
 			images.push({
 				type: 'image' as const,
+				objectId: object_id,
 				src: image,
 				alt: `Скриншот ${images.length + 1}`,
 				thumbnail: image.replace('images.igdb.com/igdb/image/upload/t_1080p/', 'images.igdb.com/igdb/image/upload/t_screenshot_med/'),
@@ -146,6 +149,7 @@ function MediaList({slides, current, onSelect}: IMediaListProps) {
 export default function MediaGalleryBlock(props: IMediaGalleryBlockProps) {
 	const bem = useBem('media-gallery-block');
 	const {trailers, screenshots, onToggle, isLoading, onRetry} = props;
+	const isAuthorized = useSelector(state => Boolean(getUser(state)?.id));
 	const slides = useMemo(() => getSlides({trailers, screenshots}), [trailers, screenshots]);
 	const [phase, setPhase] = useState<'closed' | 'open' | 'closing'>('closed');
 	const expanded = phase === 'open';
@@ -199,6 +203,9 @@ export default function MediaGalleryBlock(props: IMediaGalleryBlockProps) {
 			</button>
 		</div>
 	);
+	const backgroundButton = isAuthorized && active?.type === 'image' && active.objectId
+		? <ProfileBackgroundButton key={active.objectId} type='screenshot' objectId={active.objectId} />
+		: null;
 	const listLabel = showList ? 'Скрыть список' : 'Показать список';
 
 	return (
@@ -233,6 +240,7 @@ export default function MediaGalleryBlock(props: IMediaGalleryBlockProps) {
 				{phase !== 'closed' && chapters}
 				{expanded && active && (
 					<div className={bem.element('controls')}>
+						{backgroundButton}
 						{multiple && <>
 							<button type='button' aria-label='Назад' onClick={() => setIndex((current + slides.length - 1) % slides.length)}>
 								<LuChevronLeft />
@@ -297,6 +305,7 @@ export default function MediaGalleryBlock(props: IMediaGalleryBlockProps) {
 							{multiple && <span>{current + 1} / {slides.length}</span>}
 							<strong>{active.alt}</strong>
 						</div>,
+						...(backgroundButton ? [backgroundButton] : []),
 						...(multiple ? [
 							<button
 								key='playlist'

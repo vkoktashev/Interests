@@ -11,6 +11,7 @@ import {useBem, useDispatch, useSelector} from 'application/hooks';
 import useSavedValues from 'hooks/useSavedValues';
 import useSerialUpdates from 'hooks/useSerialUpdates';
 import useUnsavedChanges, {STATUS_RESET_MESSAGE} from 'hooks/useUnsavedChanges';
+import ProfileBackgroundButton from 'shared/ProfileBackgroundButton';
 import MediaHeading from 'shared/MediaHeading';
 import {getUser} from 'reducers/auth';
 import {openModal} from 'reducers/dialogs';
@@ -456,6 +457,7 @@ function GamePageContent() {
 								<Icon aria-hidden />{title}
 							</a>
 						))}
+						{user && background && <ProfileBackgroundButton type='game' objectId={game.id} />}
 					</div>
 				</div>
 				<div className={bem.element('tracking')}>

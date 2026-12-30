@@ -7,7 +7,7 @@
     max-width: 80rem;
     padding: 1rem;
     color: colors.$newText3;
-    background-color: colors.$newBackground2;
+    background-color: var(--page-surface, #{colors.$newBackground2});
     border-radius: 1rem;
 
     @media (max-width: breakpoints.$tablet-width) {
