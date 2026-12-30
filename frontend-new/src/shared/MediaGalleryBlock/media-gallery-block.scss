@@ -236,6 +236,7 @@
 
     &:has(#{$self}__playlist) .yarl__container { right: var(--playlist-width); }
 
+    .profile-background-button { color: colors.$photoControlText; }
     .yarl__toolbar { left: 0; align-items: center; padding: 8px 16px; }
     .yarl__slide { padding: 60px 64px 8px; }
     .yarl__button { padding: 10px; border-radius: 50%; }

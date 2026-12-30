@@ -34,6 +34,13 @@ type TMedia = keyof typeof MEDIA_COLLECTIONS;
 
 const discoveryApi = appApi.injectEndpoints({
     endpoints: build => ({
+        navigationCounts: build.query<{calendar: number, unwatched: number, friends: number}, void>({
+            query: () => ({
+                url: '/users/user/navigation_counts/',
+                params: {day: new Date().toLocaleDateString('sv-SE')},
+            }),
+            providesTags: ['NavigationCounts', 'Calendar', 'Unwatched', 'FriendsFeed'],
+        }),
         releaseCalendar: build.query<TCalendarMap, 'personal' | 'public'>({
             query: mode => ({
                 url: mode === 'personal' ? '/users/user/release_calendar/' : '/users/user/full_release_calendar/',
@@ -68,7 +75,8 @@ const discoveryApi = appApi.injectEndpoints({
 
 export const {useReleaseCalendarQuery, useUnwatchedQuery, useTrendingQuery, useCommunityPicksQuery} = discoveryApi;
 
-export const selectUnwatched = discoveryApi.endpoints.unwatched.select();
+export const useNavigationCountsSubscription = discoveryApi.endpoints.navigationCounts.useQuerySubscription;
+export const selectNavigationCounts = discoveryApi.endpoints.navigationCounts.select();
 
 export function removeWatchedEpisodes(showId: number, ids: Set<number>) {
     return discoveryApi.util.updateQueryData('unwatched', undefined, shows => {

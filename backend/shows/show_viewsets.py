@@ -3,6 +3,7 @@ from rest_framework import mixins, status
 from rest_framework.decorators import action
 from rest_framework.permissions import IsAuthenticated, IsAdminUser
 from rest_framework.response import Response
+from users.services.profile_background import with_activity_background
 from rest_framework.viewsets import GenericViewSet
 
 from people.serializers import CreditLikeSerializer
@@ -79,7 +80,7 @@ class ShowViewSet(GenericViewSet, mixins.RetrieveModelMixin):
             return Response({ERROR: SHOW_NOT_FOUND}, status=status.HTTP_404_NOT_FOUND)
         except TmdbUnavailableError:
             return Response({ERROR: TMDB_UNAVAILABLE}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
-        return Response(serializer.data)
+        return Response(with_activity_background(request, serializer.data))
 
     @swagger_auto_schema(
         responses={
@@ -127,7 +128,7 @@ class ShowViewSet(GenericViewSet, mixins.RetrieveModelMixin):
             )
         except TrackingShowNotFoundError:
             return Response({ERROR: SHOW_NOT_FOUND}, status=status.HTTP_404_NOT_FOUND)
-        return Response(response_data, status=status.HTTP_200_OK)
+        return Response(with_activity_background(request, response_data))
 
     @swagger_auto_schema(responses={status.HTTP_200_OK: FollowedUserShowSerializer(many=True)})
     @action(detail=True, methods=['get'], permission_classes=[IsAuthenticated])
@@ -194,7 +195,7 @@ class ShowViewSet(GenericViewSet, mixins.RetrieveModelMixin):
             return Response({ERROR: SHOW_NOT_FOUND}, status=status.HTTP_404_NOT_FOUND)
         except InvalidEpisodesError:
             return Response(status=status.HTTP_400_BAD_REQUEST)
-        return Response(status=status.HTTP_200_OK)
+        return Response(with_activity_background(request))
 
     @swagger_auto_schema(
         manual_parameters=[
@@ -211,7 +212,7 @@ class ShowViewSet(GenericViewSet, mixins.RetrieveModelMixin):
             complete_show(request.user, kwargs.get('tmdb_id'))
         except TrackingShowNotFoundError:
             return Response({ERROR: SHOW_NOT_FOUND}, status=status.HTTP_404_NOT_FOUND)
-        return Response(status=status.HTTP_200_OK)
+        return Response(with_activity_background(request))
 
     @swagger_auto_schema(
         manual_parameters=[

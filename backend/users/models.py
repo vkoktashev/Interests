@@ -66,13 +66,18 @@ class User(AbstractBaseUser, PermissionsMixin):
     notify_by_telegram = models.BooleanField(default=False)
     telegram_chat_id = models.BigIntegerField(null=True, blank=True, unique=True)
     telegram_username = models.CharField(max_length=64, null=True, blank=True)
-    backdrop_path = models.CharField(max_length=200, null=True)
+    backdrop_path = models.CharField(max_length=500, null=True)
+    background_mode = models.CharField(
+        max_length=12, default='none',
+        choices=(('none', 'Без фона'), ('activity', 'Последняя активность'), ('manual', 'По выбору')),
+    )
     privacy = models.CharField(max_length=50, choices=PRIVACY_CHOICES, default=PRIVACY_ALL)
     gender = models.CharField(max_length=16, choices=GENDER_CHOICES, default=GENDER_MALE)
     google_sub = models.CharField(max_length=255, null=True, blank=True, unique=True)
     google_email = models.EmailField(null=True, blank=True)
     use_image_proxy = models.BooleanField(default=True)
     compact_feed = models.BooleanField(default=False)
+    friends_feed_seen_at = models.DateTimeField(default=timezone.now, editable=False)
     steam_account_region = models.CharField(
         max_length=8,
         choices=STEAM_ACCOUNT_REGION_CHOICES,

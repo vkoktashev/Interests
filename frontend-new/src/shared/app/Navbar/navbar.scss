@@ -1,4 +1,5 @@
 @use "style/colors";
+@use "style/mixins";
 
 .navbar {
     position: fixed;
@@ -10,10 +11,18 @@
     align-items: center;
     gap: 12px;
     padding: 0 16px;
-    background: colors.alpha(colors.$newBackground2, 0.96);
-    backdrop-filter: blur(14px);
     border-bottom: 1px solid colors.alpha(colors.$ink, 0.12);
     color: colors.$newText3;
+
+    // Keep the search dropdown free to blur the page behind it.
+    &::before {
+        @include mixins.navigation-surface;
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+    }
 
     &__start, &__actions, &__search, &__brand, &__account, &__icon, &__login {
         display: flex;

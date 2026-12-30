@@ -2,6 +2,7 @@ import type {BaseQueryFn} from '@reduxjs/toolkit/query';
 import {createApi} from '@reduxjs/toolkit/query/react';
 import axios from 'axios';
 
+import {setPersonalBackground} from 'reducers/auth';
 import {isSessionExpiredError} from 'components/HttpComponent';
 import type HttpComponent from 'components/HttpComponent';
 
@@ -31,6 +32,13 @@ const httpBaseQuery: BaseQueryFn<IApiRequest, unknown, IApiError> = async ({url,
         const {data} = await http.send(method, url, body, {query: params, cancelToken: source.token});
         if (api.signal.aborted || sessionId !== http.getSessionId()) {
             return {error: {status: 'CANCELLED'}};
+        }
+        if (api.type === 'mutation' && data && typeof data === 'object' && 'personal_background' in data) {
+            const {personal_background: background, ...result} = data;
+            if (background === null || typeof background === 'string') {
+                api.dispatch(setPersonalBackground(background));
+            }
+            return {data: result};
         }
         return {data: data ?? null};
     } catch (error) {
@@ -79,7 +87,7 @@ export const appApi = createApi({
     reducerPath: 'serverApi',
     baseQuery: httpBaseQuery,
     tagTypes: [
-        'UserProfile', 'UserFeed', 'FriendsFeed', 'ProfileList', 'ProfileStatistics',
+        'UserProfile', 'UserFeed', 'FriendsFeed', 'NavigationCounts', 'ProfileList', 'ProfileStatistics',
         'Media', 'MediaTracking', 'SearchCatalog', 'QuickSearch', 'Calendar', 'Unwatched', 'GamePrices',
         'Collection', 'CollectionLists', 'Settings', 'GoogleLink', 'TelegramLink', 'RandomPartners', 'ReactionUsers',
     ],

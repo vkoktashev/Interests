@@ -20,4 +20,4 @@ class GeneralViewSet(GenericViewSet):
     def init(self, request):
         if not request.user.is_authenticated:
             return Response({})
-        return Response({'user': CurrentUserInfoSerializer(request.user).data})
+        return Response({'user': self.get_serializer(request.user).data})

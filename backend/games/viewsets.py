@@ -7,6 +7,7 @@ from rest_framework import status
 from rest_framework.decorators import action
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
+from users.services.profile_background import with_activity_background
 
 from games.models import Game, UserGame
 from games.selectors import (
@@ -238,4 +239,6 @@ class GameViewSet(GenericViewSet, mixins.RetrieveModelMixin):
             )
         except TrackingGameNotFoundError:
             return Response({ERROR: GAME_NOT_FOUND}, status=status.HTTP_404_NOT_FOUND)
+        if request.user.background_mode == 'activity':
+            response_data = await sync_to_async(with_activity_background)(request, response_data)
         return Response(response_data, status=status.HTTP_200_OK)

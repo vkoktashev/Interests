@@ -9,6 +9,13 @@
     overflow-x: hidden;
     margin-top: 2rem;
 
+    &_animated &__body {
+        position: relative;
+        --tab-line-height: 2px;
+    }
+
+    &_animated &__tab[aria-selected='true'] { box-shadow: none; }
+
     &__body {
         box-sizing: border-box;
         width: 100%;

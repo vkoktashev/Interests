@@ -11,7 +11,9 @@ import {Button} from 'ui/form';
 import {showNotification} from 'reducers/notifications';
 import {openModal} from 'reducers/dialogs';
 
+import RollingValue from './RollingValue';
 import ShowBlock from './views/ShowBlock';
+import useAnimatedShows from './useAnimatedShows';
 import UnwatchedSkeleton from './UnwatchedSkeleton';
 import {ISetEpisodesPayload, IUnwatchedShow} from './views/types';
 import pluralizeRu from '../../shared/pluralizeRu';
@@ -81,7 +83,7 @@ function UnwatchedPage() {
 
 		// Follow the displayed order across shows, skipping collapsed seasons.
 		const rows = Array.from(event.currentTarget.querySelectorAll<HTMLInputElement>(
-			'ul:not([hidden]) input[data-episode]:enabled'
+			'input[data-episode]:enabled:not([inert] *)'
 		));
 		const start = rows.indexOf(anchor);
 		const end = rows.indexOf(input);
@@ -102,17 +104,19 @@ function UnwatchedPage() {
 		{refetchOnMountOrArgChange: true},
 	);
 
-	const visibleShows = currentData ?? EMPTY_SHOWS;
+	const shows = currentData ?? EMPTY_SHOWS;
+	const {listRef, visibleShows} = useAnimatedShows(shows, user?.id);
+	const remaining = useMemo(() => new Map(shows.map(show => [show.tmdb_id, show])), [shows]);
 	const pending = isFetching && !currentData;
 
 	const stats = useMemo(() => {
-		return visibleShows.reduce((acc, show) => {
+		return shows.reduce((acc, show) => {
 			acc.shows += 1;
 			acc.seasons += show.seasons?.length || 0;
 			acc.episodes += show.seasons?.reduce((sum, season) => sum + (season.episodes?.length || 0), 0) || 0;
 			return acc;
 		}, {shows: 0, seasons: 0, episodes: 0});
-	}, [visibleShows]);
+	}, [shows]);
 
 	const setEpisodesStatus = useCallback(async (showId: string, payload: ISetEpisodesPayload) => {
 		await updateMediaTracking({
@@ -228,11 +232,11 @@ function UnwatchedPage() {
 				<header className={bem.element('hero')}>
 					<h1 className={bem.element('title')}>Непросмотренные серии</h1>
 					{pending && <span className={bem.element('placeholder', {stats: true})} aria-hidden='true' />}
-					{stats.shows > 0 && (
+					{visibleShows.length > 0 && (
 						<p className={bem.element('stats')}>
-							{stats.shows} {pluralizeRu(stats.shows, 'сериал', 'сериала', 'сериалов')}
-							{' · '}{stats.seasons} {pluralizeRu(stats.seasons, 'сезон', 'сезона', 'сезонов')}
-							{' · '}{stats.episodes} {pluralizeRu(stats.episodes, 'серия', 'серии', 'серий')}
+							<RollingValue value={stats.shows} /> {pluralizeRu(stats.shows, 'сериал', 'сериала', 'сериалов')}
+							{' · '}<RollingValue value={stats.seasons} /> {pluralizeRu(stats.seasons, 'сезон', 'сезона', 'сезонов')}
+							{' · '}<RollingValue value={stats.episodes} /> {pluralizeRu(stats.episodes, 'серия', 'серии', 'серий')}
 						</p>
 					)}
 				</header>
@@ -240,10 +244,11 @@ function UnwatchedPage() {
 				{pending ? (
 					<UnwatchedSkeleton />
 				) : visibleShows.length > 0 ? (
-					<div className={bem.element('shows')} inert={buttonIsLoading} onChange={handleSelection}>
+					<div ref={listRef} className={bem.element('shows')} inert={buttonIsLoading} onChange={handleSelection}>
 						{visibleShows.map(show => (
 							<ShowBlock
 								show={show}
+								remaining={remaining.get(show.tmdb_id) ?? show}
 								setShowEpisodeUserStatus={setEpisodeScore}
 								key={show.tmdb_id}
 								control={form.control}

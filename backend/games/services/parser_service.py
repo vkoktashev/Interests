@@ -101,6 +101,7 @@ async def parse_game_from_db(game: Game, hltb_game=None):
     async for game_screenshot in game_screenshots:
         screenshots.append({
             'id': game_screenshot.igdb_id,
+            'object_id': game_screenshot.pk,
             'image': game_screenshot.image,
             'width': game_screenshot.width,
             'height': game_screenshot.height,

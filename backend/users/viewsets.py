@@ -1,12 +1,13 @@
-from django.db.models import Q
-from rest_framework import mixins, status
+from django.utils import timezone
+from rest_framework import mixins, serializers, status
 from rest_framework.decorators import action
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.viewsets import GenericViewSet
 
+from shows.selectors import get_unwatched_count
 from users.functions import is_user_available
-from users.models import User, UserFollow
+from users.models import User
 from users.selectors import (
     InvalidRandomCountError,
     get_random_entries,
@@ -14,6 +15,7 @@ from users.selectors import (
     get_random_partner_candidates,
     get_random_partners,
     get_release_calendar,
+    get_release_count,
     get_user_friends_list,
     get_user_games_list,
     get_user_movies_list,
@@ -27,13 +29,16 @@ from users.serializers import (
     SettingsSerializer,
     UserSerializer,
 )
+from users.services.profile_background import profile_background_url, with_activity_background
 from users.services.logs import (
     InvalidLogTypeError,
     LogNotFoundError,
     delete_user_log,
+    friends_feed_user_ids,
     get_logs,
     get_log_model,
     get_user_by_id,
+    unread_friends_count,
 )
 from users.services.reactions import get_log_reaction_users, set_log_reaction
 from users.services.tracking import update_follow, update_user_settings
@@ -117,19 +122,13 @@ class UserViewSet(GenericViewSet, mixins.RetrieveModelMixin):
             return Response({ERROR: ID_VALUE_ERROR}, status=status.HTTP_400_BAD_REQUEST)
         except LogNotFoundError:
             return Response({ERROR: LOG_NOT_FOUND}, status=status.HTTP_404_NOT_FOUND)
-        return Response(status=status.HTTP_204_NO_CONTENT)
+        data = with_activity_background(request)
+        return Response(data) if data else Response(status=status.HTTP_204_NO_CONTENT)
 
     @action(detail=False, methods=['get'], permission_classes=[IsAuthenticated])
     def friends_log(self, request):
-        followed_user_ids = UserFollow.objects.filter(
-            user=request.user,
-            is_following=True,
-        ).filter(
-            Q(followed_user__privacy=User.PRIVACY_ALL)
-            | Q(followed_user__privacy=User.PRIVACY_FOLLOWED, followed_user_id__in=UserFollow.objects.filter(
-                followed_user=request.user, is_following=True,
-            ).values('user_id'))
-        ).values('followed_user')
+        seen_through = timezone.now()
+        followed_user_ids = friends_feed_user_ids(request.user)
         results, count = get_logs(
             followed_user_ids,
             request.GET.get('page_size'),
@@ -140,9 +139,27 @@ class UserViewSet(GenericViewSet, mixins.RetrieveModelMixin):
             request=request,
         )
         return Response({
+            'seen_through': seen_through,
             'log': results,
             'count': count,
             'compact_feed': request.user.compact_feed,
+        })
+
+    @action(detail=False, methods=['put'], permission_classes=[IsAuthenticated])
+    def friends_log_seen(self, request):
+        through = serializers.DateTimeField().run_validation(request.data.get('seen_through'))
+        through = min(through, timezone.now())
+        User.objects.filter(pk=request.user.pk, friends_feed_seen_at__lt=through).update(friends_feed_seen_at=through)
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+    @action(detail=False, methods=['get'], permission_classes=[AllowAny])
+    def navigation_counts(self, request):
+        user = request.user if request.user.is_authenticated else None
+        day = serializers.DateField().run_validation(request.query_params.get('day'))
+        return Response({
+            'calendar': get_release_count(day, user),
+            'unwatched': get_unwatched_count(user) if user else 0,
+            'friends': unread_friends_count(user) if user else 0,
         })
 
     @action(detail=False, methods=['get'], permission_classes=[IsAuthenticated])
@@ -198,10 +215,8 @@ class UserViewSet(GenericViewSet, mixins.RetrieveModelMixin):
     def user_settings(self, request):
         if request.method == 'GET':
             return Response(SettingsSerializer(request.user).data, status=status.HTTP_200_OK)
-        return Response(
-            update_user_settings(request.user, request.data),
-            status=status.HTTP_200_OK,
-        )
+        settings = update_user_settings(request.user, request.data)
+        return Response({**settings, 'personal_background': profile_background_url(request, request.user)})
 
     @action(detail=False, methods=['get'], permission_classes=[IsAuthenticated])
     def random_partners(self, request):

@@ -1,4 +1,5 @@
 @use "style/colors";
+@use "style/mixins";
 
 .mobile-navigation {
     position: fixed;
@@ -8,8 +9,7 @@
     align-items: stretch;
     height: calc(var(--bottom-nav) + env(safe-area-inset-bottom));
     padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
-    background: colors.alpha(colors.$newBackground2, 0.96);
-    backdrop-filter: blur(16px);
+    @include mixins.navigation-surface;
     border-top: 1px solid colors.alpha(colors.$ink, 0.12);
 
     @media (prefers-reduced-motion: no-preference) {

@@ -134,14 +134,14 @@ class CollectionSerializer(serializers.ModelSerializer):
         for media_type, _, item in get_ordered_content(collection)[:5]:
             if media_type == 'game':
                 name = item.igdb_name
-                url = item.igdb_cover_url
+                url = item.igdb_cover_url or ''
             else:
                 name = item.display_name
-                url = item.tmdb_poster_path
+                url = get_proxy_url(self.context.get('request'), item.tmdb_poster_path)
             covers.append({
                 'type': media_type,
                 'name': name,
-                'url': get_proxy_url(self.context.get('request'), url),
+                'url': url,
             })
 
         return covers

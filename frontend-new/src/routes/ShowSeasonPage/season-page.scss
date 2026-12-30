@@ -1,3 +1,4 @@
+@use "style/mixins";
 @use "style/colors";
 @use "../../shared/MediaDetails/page";
 
@@ -75,6 +76,22 @@
             font-size: 1.25rem;
             font-weight: 700;
         }
+    }
+
+    &__summary {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 44px;
+        border: none;
+        background: transparent;
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+
+        &:hover { color: colors.$accentText; }
+        svg { @include mixins.disclosure-arrow; }
+        &[aria-expanded='true'] svg { transform: rotate(180deg); }
     }
 
     &__progress {

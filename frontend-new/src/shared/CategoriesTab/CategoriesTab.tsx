@@ -1,5 +1,6 @@
 import React from "react";
 import {useBem} from 'application/hooks';
+import TabIndicator, {useTabContentMotion} from './TabIndicator';
 import "./categories-tab.scss";
 
 interface ICategoriesTabProps {
@@ -7,18 +8,20 @@ interface ICategoriesTabProps {
 	onChangeCategory: (category: string) => void;
 	activeCategory: string;
 	hidden?: boolean;
+	animated?: boolean;
 	children?: React.ReactNode;
 	className?: string;
 }
 
 function CategoriesTab({
-	categories, onChangeCategory, activeCategory, hidden, children, className,
+	categories, onChangeCategory, activeCategory, hidden, children, className, animated,
 }: ICategoriesTabProps) {
 	const bem = useBem('categories-tabs');
 	const contentId = React.useId();
+	const panel = useTabContentMotion(animated ? activeCategory : undefined);
 
 	return (
-		<div hidden={hidden} className={bem(bem.block(), className)}>
+		<div hidden={hidden} className={bem(bem.block({animated}), className)}>
 			<div className={bem.element('body')} role='tablist' aria-label='Категории'>
 				{categories.map((category, counter) => (
 					<button
@@ -32,8 +35,9 @@ function CategoriesTab({
 						{category}
 					</button>
 				))}
+				{animated && <TabIndicator active={activeCategory} />}
 			</div>
-			<div className={bem.element('content')} id={contentId} role='tabpanel'>
+			<div ref={panel} className={bem.element('content')} id={contentId} role='tabpanel'>
 				{children}
 			</div>
 		</div>

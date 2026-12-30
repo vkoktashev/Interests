@@ -134,3 +134,21 @@
 .UnwatchedShow__head .UnwatchedPage__placeholder_meta {
     margin-top: 8px;
 }
+
+.rolling-value {
+    display: inline-block;
+    position: relative;
+    vertical-align: bottom;
+    overflow: clip;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+
+    > span { display: block; width: max-content; }
+
+    &__previous {
+        position: absolute;
+        inset: 0 auto auto 0;
+        opacity: 0;
+        user-select: none;
+    }
+}

@@ -2,7 +2,8 @@ import React, {useEffect, useLayoutEffect, useRef} from 'react';
 import {Outlet, useLocation, useMatches, useNavigation, useSearchParams} from 'react-router';
 import {QueryParamProvider} from 'use-query-params';
 
-import {useBem} from 'application/hooks';
+import {useBem, useSelector} from 'application/hooks';
+import {getUser} from 'reducers/auth';
 import {Button} from 'ui/form';
 import Notifications from 'ui/Notifications/Notifications';
 import ModalPortal from 'ui/Modal/ModalPortal';
@@ -11,7 +12,7 @@ import RequestState from 'ui/RequestState/RequestState';
 import useSessionInitialization from 'hooks/useSessionInitialization';
 import {useNavigationGuard} from 'hooks/useUnsavedChanges';
 import QueryAdapter from 'routing/QueryAdapter';
-import {ROUTE_SEARCH} from 'routing/paths';
+import {ROUTE_SEARCH, ROUTE_USER} from 'routing/paths';
 
 import Footer from '../app/Footer';
 import Navigation from '../app/Navigation';
@@ -43,6 +44,8 @@ export default function Layout() {
     const handle = route?.handle as {title?: string, waitForSession?: boolean,};
     const documentTitle = getDocumentTitle(routeId, handle?.title, searchParams.get('query'), pathname);
     const {initialization, retry} = useSessionInitialization();
+
+    const background = useSelector(state => getUser(state)?.backdrop_path);
 
     useNavigationGuard();
 
@@ -80,6 +83,13 @@ export default function Layout() {
             ref={layoutRef}
             className={bem.block()}
         >
+            {routeId !== ROUTE_USER && background && (
+                <div
+                    aria-hidden
+                    className={bem.element('background')}
+                    style={{backgroundImage: `url("${background}")`}}
+                />
+            )}
             <Navigation scrollRef={layoutRef} />
             <QueryParamProvider adapter={QueryAdapter}>
                 <div className={bem.element('content')} aria-busy={navigation.state !== 'idle'}>

@@ -1,4 +1,4 @@
-import React, {useMemo, useRef, useState} from 'react';
+import React, {useEffect, useMemo, useRef, useState} from 'react';
 import {useForm, useWatch} from 'react-hook-form';
 
 import {useUpdateCompactFeedMutation} from 'api/settingsApi';
@@ -12,7 +12,7 @@ import {Form, InputField} from 'ui/form';
 import useWindowDimensions from '../../../../hooks/useWindowDimensions';
 import {savedNotification} from '../../../../shared/saveNotifications';
 import {ProfileTabSkeleton} from '../../ProfileSkeleton';
-import {useDeleteProfileLogMutation, useProfileFeedQuery} from '../../profileApi';
+import {useDeleteProfileLogMutation, useMarkFriendsSeenMutation, useProfileFeedQuery} from '../../profileApi';
 import ItemListFooter from '../ItemsBlock/ItemListFooter/ItemListFooter';
 import {DEFAULT_PAGE_SIZE} from '../ItemsBlock/listQuery';
 import ListFilterMenu from '../ListFilterMenu';
@@ -124,6 +124,20 @@ function LogsBlock({userId, showUsername = false}: ILogsBlockProps) {
 		},
 		{refetchOnMountOrArgChange: true},
 	);
+	const [markSeen] = useMarkFriendsSeenMutation();
+	const seenThrough = showUsername && page === 1 && !query && !filters.length && !actions.length
+		&& !isFetching && !error ? logs?.seen_through : undefined;
+	useEffect(() => {
+		if (!seenThrough) return;
+		if (!document.hidden) {
+			markSeen(seenThrough);
+			return;
+		}
+		const onVisible = () => markSeen(seenThrough);
+		document.addEventListener('visibilitychange', onVisible, {once: true});
+		return () => document.removeEventListener('visibilitychange', onVisible);
+	}, [markSeen, seenThrough]);
+
 	const [saveCompact, {
 		isLoading: isSaving,
 		isSuccess: saved,

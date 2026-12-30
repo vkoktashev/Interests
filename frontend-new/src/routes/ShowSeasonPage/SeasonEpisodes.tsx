@@ -1,6 +1,7 @@
-import {type CSSProperties, memo, useMemo, useRef, useState} from 'react';
+import {type CSSProperties, memo, useId, useMemo, useRef, useState} from 'react';
+import EpisodeListPanel from 'shared/ShowDetails/EpisodeListPanel';
 import {ResponsiveLine} from '@nivo/line';
-import {LuChartLine, LuStar} from 'react-icons/lu';
+import {LuChartLine, LuChevronDown, LuStar} from 'react-icons/lu';
 import {useBem} from 'application/hooks';
 import {Link} from 'ui/Link';
 import {DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger} from 'ui/DropdownMenu/DropdownMenu';
@@ -40,6 +41,8 @@ function scoreLabel(value: number) {
 function SeasonEpisodes({showId, episodes, canTrack, disabled, userInfo, overrides, onCheck, onUpdate}: Props) {
 	const bem = useBem('season-episodes');
 	const anchor = useRef<number | null>(null);
+	const panelId = useId();
+	const [expanded, setExpanded] = useState(true);
 	const [showChart, setShowChart] = useState(false);
 	const chart = useMemo(() => episodes.filter(item => item.score > 0).map(item => ({
 		x: String(item.episode_number),
@@ -60,7 +63,12 @@ function SeasonEpisodes({showId, episodes, canTrack, disabled, userInfo, overrid
 	return (
 		<section className={bem.block()} aria-label='Серии сезона'>
 			<div className={bem.element('head')}>
-				<h2>Серии</h2>
+				<h2>
+					<button type='button' className={bem.element('summary')} aria-expanded={expanded}
+						aria-controls={panelId} onClick={() => setExpanded(current => !current)}>
+						Серии <LuChevronDown aria-hidden />
+					</button>
+				</h2>
 				{canTrack && (
 					<div className={bem.element('progress')}>
 						<span>Просмотрено {watched} из {episodes.length}</span>
@@ -106,97 +114,99 @@ function SeasonEpisodes({showId, episodes, canTrack, disabled, userInfo, overrid
 					/>
 				</div>
 			)}
-			{canTrack && (
-				<label className={bem.element('all')}>
-					<input
-						type='checkbox'
-						disabled={disabled}
-						checked={watched === episodes.length}
-						ref={el => { if (el) el.indeterminate = watched > 0 && watched < episodes.length; }}
-						onChange={event => {
-							anchor.current = null;
-							onCheck(Object.fromEntries(episodes.map(item => [item.id, event.target.checked])));
-						}}
-					/>
-					Выбрать все
-				</label>
-			)}
-			<ul>
-				{episodes.map((episode, index) => {
-					const info = userInfo.get(String(episode.id));
-					const score = info?.score ?? -1;
-					const checked = isChecked(episode);
-					const label = `Серия ${episode.episode_number}`;
-					const rate = (value: number) => onUpdate(episode.id, {score: value});
-					return (
-						<li key={episode.id} className={bem.element('row', {changed: checked !== (score > -1)})}>
-							{canTrack && (
-								<label className={bem.element('select')}>
-									<input
-										type='checkbox'
-										aria-label={label}
-										onMouseDown={event => {
-											if (event.shiftKey) {event.preventDefault();}
-										}}
-										title='Shift + клик — выбрать диапазон серий'
-										checked={checked}
-										disabled={disabled}
-										onChange={event => selectRange(index, event.target.checked,
-											event.nativeEvent instanceof MouseEvent && event.nativeEvent.shiftKey)}
-									/>
-								</label>
-							)}
-							<Link
-								className={bem.element('link')}
-								toRoute={ROUTE_SHOW_EPISODE}
-								toRouteParams={{showId, showSeasonId: episode.season_number, showEpisodeId: episode.episode_number}}
-							>
-								{episode.still_path && (
-									<img loading='lazy' src={episode.still_path} alt='' onError={event => { event.currentTarget.hidden = true; }} />
-								)}
-								<span className={bem.element('info')}>
-									<strong>{episode.name ? `${episode.episode_number}. ${episode.name}` : label}</strong>
-									<span className={bem.element('meta')}>
-										<span>{episode.air_date || 'Дата неизвестна'}</span>
-										{episode.runtime > 0 && <span>{episode.runtime} мин</span>}
-										{episode.score > 0 && <span title='Оценка TMDB'><LuStar aria-hidden />{scoreLabel(episode.score)}</span>}
-									</span>
-								</span>
-							</Link>
-							{canTrack && (
-								<>
-									<div className={bem.element('stars', {rated: score > 0})}>
-										<Rating withEye initialRating={score} readonly={disabled} onChange={rate} />
-									</div>
-									<DropdownMenu>
-										<DropdownMenuTrigger
-											className={bem.element('rate')}
-											aria-label={`Оценить — ${label}`}
+			<EpisodeListPanel id={panelId} expanded={expanded}>
+				{canTrack && (
+					<label className={bem.element('all')}>
+						<input
+							type='checkbox'
+							disabled={disabled}
+							checked={watched === episodes.length}
+							ref={el => { if (el) el.indeterminate = watched > 0 && watched < episodes.length; }}
+							onChange={event => {
+								anchor.current = null;
+								onCheck(Object.fromEntries(episodes.map(item => [item.id, event.target.checked])));
+							}}
+						/>
+						Выбрать все
+					</label>
+				)}
+				<ul>
+					{episodes.map((episode, index) => {
+						const info = userInfo.get(String(episode.id));
+						const score = info?.score ?? -1;
+						const checked = isChecked(episode);
+						const label = `Серия ${episode.episode_number}`;
+						const rate = (value: number) => onUpdate(episode.id, {score: value});
+						return (
+							<li key={episode.id} className={bem.element('row', {changed: checked !== (score > -1)})}>
+								{canTrack && (
+									<label className={bem.element('select')}>
+										<input
+											type='checkbox'
+											aria-label={label}
+											onMouseDown={event => {
+												if (event.shiftKey) {event.preventDefault();}
+											}}
+											title='Shift + клик — выбрать диапазон серий'
+											checked={checked}
 											disabled={disabled}
-										>
-											<LuStar aria-hidden />{score > 0 && score}
-										</DropdownMenuTrigger>
-										<DropdownMenuContent align='end' className={bem.element('scores')}>
-											<DropdownMenuItem onSelect={() => rate(0)}>Просмотрено без оценки</DropdownMenuItem>
-											{Array.from({length: 10}, (_, i) => (
-												<DropdownMenuItem key={i} onSelect={() => rate(i + 1)}>{i + 1}</DropdownMenuItem>
-											))}
-										</DropdownMenuContent>
-									</DropdownMenu>
-										<ShowReviewButton
-											episode
-											name={episode.name ? `${label} · ${episode.name}` : label}
-											review={info?.review || ''}
-											userWatchedShow={canTrack}
-											disabled={disabled}
-											onSave={review => onUpdate(episode.id, {review})}
+											onChange={event => selectRange(index, event.target.checked,
+												event.nativeEvent instanceof MouseEvent && event.nativeEvent.shiftKey)}
 										/>
-								</>
-							)}
-						</li>
-					);
-				})}
-			</ul>
+									</label>
+								)}
+								<Link
+									className={bem.element('link')}
+									toRoute={ROUTE_SHOW_EPISODE}
+									toRouteParams={{showId, showSeasonId: episode.season_number, showEpisodeId: episode.episode_number}}
+								>
+									{episode.still_path && (
+										<img loading='lazy' src={episode.still_path} alt='' onError={event => { event.currentTarget.hidden = true; }} />
+									)}
+									<span className={bem.element('info')}>
+										<strong>{episode.name ? `${episode.episode_number}. ${episode.name}` : label}</strong>
+										<span className={bem.element('meta')}>
+											<span>{episode.air_date || 'Дата неизвестна'}</span>
+											{episode.runtime > 0 && <span>{episode.runtime} мин</span>}
+											{episode.score > 0 && <span title='Оценка TMDB'><LuStar aria-hidden />{scoreLabel(episode.score)}</span>}
+										</span>
+									</span>
+								</Link>
+								{canTrack && (
+									<>
+										<div className={bem.element('stars', {rated: score > 0})}>
+											<Rating withEye initialRating={score} readonly={disabled} onChange={rate} />
+										</div>
+										<DropdownMenu>
+											<DropdownMenuTrigger
+												className={bem.element('rate')}
+												aria-label={`Оценить — ${label}`}
+												disabled={disabled}
+											>
+												<LuStar aria-hidden />{score > 0 && score}
+											</DropdownMenuTrigger>
+											<DropdownMenuContent align='end' className={bem.element('scores')}>
+												<DropdownMenuItem onSelect={() => rate(0)}>Просмотрено без оценки</DropdownMenuItem>
+												{Array.from({length: 10}, (_, i) => (
+													<DropdownMenuItem key={i} onSelect={() => rate(i + 1)}>{i + 1}</DropdownMenuItem>
+												))}
+											</DropdownMenuContent>
+										</DropdownMenu>
+											<ShowReviewButton
+												episode
+												name={episode.name ? `${label} · ${episode.name}` : label}
+												review={info?.review || ''}
+												userWatchedShow={canTrack}
+												disabled={disabled}
+												onSave={review => onUpdate(episode.id, {review})}
+											/>
+									</>
+								)}
+							</li>
+						);
+					})}
+				</ul>
+			</EpisodeListPanel>
 		</section>
 	);
 }

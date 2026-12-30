@@ -9,6 +9,7 @@ import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import MediaSkeleton, {TrackingContent} from '../../shared/MediaDetails/MediaSkeleton';
 import {LuArrowUpRight, LuClock, LuStar, LuTv} from 'react-icons/lu';
 import {useBem, useDispatch, useSelector} from 'application/hooks';
+import ProfileBackgroundButton from 'shared/ProfileBackgroundButton';
 import MediaHeading from 'shared/MediaHeading';
 import {getUser} from 'reducers/auth';
 import {useParams} from 'react-router';
@@ -259,10 +260,6 @@ function ShowPage() {
 					style={{backgroundImage: `url("${background}")`}} />
 			)}
 			<header className={bem.element('intro')}>
-				{show.backdrop_path && (
-					<div className={bem.element('backdrop')}
-						style={{backgroundImage: `url("${show.backdrop_path}")`}} />
-				)}
 				<div className={bem.element('poster')}>
 					{show.poster_path && !posterFailed
 						? (
@@ -310,6 +307,7 @@ function ShowPage() {
 						{show.imdb_id && <a href={`https://www.imdb.com/title/${show.imdb_id}/`}
 							target='_blank'
 							rel='noreferrer'>IMDb <LuArrowUpRight /></a>}
+						{user && background && <ProfileBackgroundButton type='show' objectId={show.object_id} />}
 					</div>
 				</div>
 				<div className={bem.element('tracking')}>

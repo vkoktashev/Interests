@@ -1,0 +1,19 @@
+.episode-list-panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 1fr;
+
+    &[inert] {
+        grid-template-rows: 0fr;
+        opacity: 0;
+    }
+
+    &__content {
+        min-height: 0;
+        overflow: clip;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        transition: grid-template-rows 300ms cubic-bezier(.22, .75, .25, 1), opacity 180ms ease-out;
+    }
+}

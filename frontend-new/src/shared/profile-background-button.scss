@@ -1,0 +1,29 @@
+@use "style/colors";
+
+.profile-background-button {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 40px;
+    height: 40px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: colors.$newText2;
+    font-size: 1.125rem;
+    cursor: pointer;
+
+    &:hover, &:focus-visible {
+        color: colors.$newText3;
+        background: colors.alpha(colors.$ink, .08);
+    }
+
+    &:disabled { cursor: progress; opacity: .6; }
+
+    @media (pointer: coarse) {
+        width: 44px;
+        height: 44px;
+    }
+}

@@ -2,12 +2,17 @@
 @use "project-fonts" as fonts;
 @use "breakpoints";
 
+@mixin navigation-surface {
+    background: colors.alpha(colors.$newBackground2, .66);
+    backdrop-filter: blur(12px);
+}
+
 @mixin default-page {
     width: 100%;
     max-width: 80rem;
     padding: 1rem;
     color: colors.$newText3;
-    background-color: colors.$newBackground2;
+    background-color: var(--page-surface, #{colors.$newBackground2});
     border-radius: 1rem;
 
     @media (max-width: breakpoints.$tablet-width) {
@@ -106,5 +111,11 @@
     @media (prefers-reduced-motion: no-preference) {
         transition: background-color 150ms ease;
         &::before { transition: transform 150ms ease; }
+    }
+}
+
+@mixin disclosure-arrow {
+    @media (prefers-reduced-motion: no-preference) {
+        transition: transform 240ms ease-out;
     }
 }

@@ -72,7 +72,7 @@ function SeasonsBlock({
 		selectionAnchor.current = input;
 		if (anchor && event.nativeEvent instanceof MouseEvent && event.nativeEvent.shiftKey) {
 			const rows = Array.from(listRef.current.querySelectorAll<HTMLInputElement>(
-				'input[data-episode]:enabled:not([hidden], [hidden] *)'
+				'input[data-episode]:enabled:not([hidden], [hidden] *, [inert] *)'
 			));
 			const start = rows.indexOf(anchor);
 			const end = rows.indexOf(input);

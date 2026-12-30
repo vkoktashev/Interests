@@ -1,8 +1,10 @@
 import React, {useCallback, useMemo, useState} from 'react';
+import EpisodeListPanel from 'shared/ShowDetails/EpisodeListPanel';
 import {useWatch, type Control, type UseFormSetValue} from 'react-hook-form';
 import {Link} from 'ui/Link';
 import {useBem} from 'application/hooks';
 import {LuChevronDown, LuClock} from 'react-icons/lu';
+import RollingValue from '../../RollingValue';
 import EpisodeRow from '../EpisodeRow';
 import {ROUTE_SHOW} from 'routing/paths';
 import {ISetEpisodesPayload, IUnwatchedEpisode, IUnwatchedShow} from '../types';
@@ -77,6 +79,14 @@ function getRuntimeInfo(episodes: IUnwatchedEpisode[], fallbackRuntime: number):
 	};
 }
 
+function RemainingTime({runtime}: {runtime: IRuntimeInfo}) {
+	return (
+		<RollingValue value={runtime.minutes}>
+			{`${runtime.estimated ? '≈ ' : ''}${formatDuration(runtime.minutes)}`}
+		</RollingValue>
+	);
+}
+
 function ProgressTrack({watched, total, selected}: {watched: number; total: number; selected: number}) {
 	const bem = useBem('UnwatchedShow');
 	return (
@@ -91,6 +101,7 @@ interface IShowBlockProps {
 	control: Control<Record<string, boolean>>;
 	setValue: UseFormSetValue<Record<string, boolean>>;
 	show: IUnwatchedShow;
+	remaining: IUnwatchedShow;
 	setShowEpisodeUserStatus: (showId: string, payload: ISetEpisodesPayload) => Promise<void>;
 }
 
@@ -98,6 +109,7 @@ function ShowBlock({
 	control,
 	setValue,
 	show,
+	remaining,
 	setShowEpisodeUserStatus,
 }: IShowBlockProps) {
 	const bem = useBem('UnwatchedShow');
@@ -121,15 +133,15 @@ function ShowBlock({
 	const showState = SHOW_STATES[show.tmdb_status || ''];
 
 	const totalEpisodes = useMemo(
-		() => show?.seasons?.reduce((sum, season) => sum + (season.episodes?.length || 0), 0) || 0,
-		[show],
+		() => remaining.seasons?.reduce((sum, season) => sum + (season.episodes?.length || 0), 0) || 0,
+		[remaining],
 	);
 	const runtime = useMemo(() => {
-		const episodes = (show?.seasons || []).flatMap(season => season.episodes || []);
+		const episodes = (remaining.seasons || []).flatMap(season => season.episodes || []);
 		const knownRuntimes = episodes
 			.map(episode => getEpisodeRuntime(episode, 0))
 			.filter(episodeRuntime => episodeRuntime > 0);
-		const defaultRuntime = Number(show.tmdb_episode_runtime);
+		const defaultRuntime = Number(remaining.tmdb_episode_runtime);
 		const fallbackRuntime = defaultRuntime > 0 ? defaultRuntime : (
 			knownRuntimes.length > 0
 				? Math.round(knownRuntimes.reduce((sum, episodeRuntime) => sum + episodeRuntime, 0) / knownRuntimes.length)
@@ -140,15 +152,15 @@ function ShowBlock({
 			fallbackRuntime,
 			show: getRuntimeInfo(episodes, fallbackRuntime),
 			seasons: new Map(
-				(show?.seasons || []).map(season => [
+				(remaining.seasons || []).map(season => [
 					season.tmdb_season_number,
-					getRuntimeInfo(season.episodes || [], fallbackRuntime),
+					{count: season.episodes.length, time: getRuntimeInfo(season.episodes, fallbackRuntime)},
 				])
 			),
 		};
-	}, [show]);
-	const totalAvailableEpisodes = Number(show.total_episodes_count || 0);
-	const watchedEpisodes = Math.min(Number(show.watched_episodes_count || 0), totalAvailableEpisodes);
+	}, [remaining]);
+	const totalAvailableEpisodes = Number(remaining.total_episodes_count || 0);
+	const watchedEpisodes = Math.min(Number(remaining.watched_episodes_count || 0), totalAvailableEpisodes);
 	const handleSeasonToggle = useCallback((seasonNumber: number, isOpen: boolean) => {
 		setOpenSeasons(prev => ({
 			...prev,
@@ -158,7 +170,7 @@ function ShowBlock({
 	}, [show.tmdb_id]);
 
 	return (
-		<article className={bem.block()}>
+		<article className={bem.block()} data-show-id={show.tmdb_id}>
 			<header className={bem.element('head')}>
 				<div className={bem.element('poster')}>
 					{!posterLoadError && posterSrc ? (
@@ -173,17 +185,17 @@ function ShowBlock({
 					</h2>
 					{showState && <span>{showState}</span>}
 					<div className={bem.element('remaining')}>
-						{totalEpisodes} {pluralizeRu(totalEpisodes, 'серия', 'серии', 'серий')}
+						<span><RollingValue value={totalEpisodes} /> {pluralizeRu(totalEpisodes, 'серия', 'серии', 'серий')}</span>
 						{runtime.show && (
 							<span className={bem.element('runtime')}>
 								<LuClock aria-hidden />
-								{runtime.show.estimated && '≈ '}{formatDuration(runtime.show.minutes)}
+								<RemainingTime runtime={runtime.show} />
 							</span>
 						)}
 					</div>
 					{totalAvailableEpisodes > 0 && (
 						<div className={bem.element('progress')}>
-							Просмотрено {watchedEpisodes} из {totalAvailableEpisodes}
+							Просмотрено <RollingValue value={watchedEpisodes} /> из {totalAvailableEpisodes}
 							<ProgressTrack watched={watchedEpisodes} total={totalAvailableEpisodes} selected={selections.length} />
 						</div>
 					)}
@@ -192,15 +204,18 @@ function ShowBlock({
 			<div className={bem.element('seasons')}>
 				{show.seasons.map(season => {
 					const number = season.tmdb_season_number;
-					const seasonRuntime = runtime.seasons.get(number);
+					const summary = runtime.seasons.get(number);
+					const seasonRuntime = summary ? summary.time : getRuntimeInfo(season.episodes, runtime.fallbackRuntime);
+					const count = summary?.count ?? season.episodes.length;
 					const keys = season.episodes.map(episode => [show.tmdb_id, episode.tmdb_id].join('_'));
 					const selected = keys.filter(key => selectedKeys.has(key)).length;
 					const total = season.total_episodes_count || 0;
-					const watched = Math.max(0, total - keys.length);
+					const watched = Math.max(0, total - count);
 					const open = openSeasons[number] ?? true;
+					const panelId = `unwatched-${show.tmdb_id}-${number}`;
 					const name = season.tmdb_name || `Сезон ${number}`;
 					return (
-						<section key={season.tmdb_id || number}>
+						<section key={season.tmdb_id || number} data-season-number={number}>
 							<div className={bem.element('summary')}>
 								<label className={bem.element('select')}>
 									<input
@@ -211,37 +226,39 @@ function ShowBlock({
 										onChange={event => keys.forEach(key => setValue(key, event.target.checked))}
 									/>
 								</label>
-								<button type='button' aria-expanded={open} onClick={() => handleSeasonToggle(number, !open)}>
+								<button type='button' aria-expanded={open} aria-controls={panelId} onClick={() => handleSeasonToggle(number, !open)}>
 									<span className={bem.element('season-info')}>
 										<strong>{name}</strong>
-										<span>{keys.length} {pluralizeRu(keys.length, 'серия', 'серии', 'серий')}</span>
+										<span><RollingValue value={count} /> {pluralizeRu(count, 'серия', 'серии', 'серий')}</span>
 										{seasonRuntime && show.seasons.length > 1 && (
-											<span>{seasonRuntime.estimated && '≈ '}{formatDuration(seasonRuntime.minutes)}</span>
+											<span><RemainingTime runtime={seasonRuntime} /></span>
 										)}
 									</span>
 									{total > 0 && (
 										<span className={bem.element('season-progress')} title={`Просмотрено ${watched} из ${total}`}>
-											{watched} / {total}
+											<RollingValue value={watched} /> / {total}
 											<ProgressTrack watched={watched} total={total} selected={selected} />
 										</span>
 									)}
 									<LuChevronDown aria-hidden />
 								</button>
 							</div>
-							<ul hidden={!open}>
-								{season.episodes.map(episode => (
-									<li key={episode.tmdb_id}>
-										<EpisodeRow
-											episode={episode}
-											durationMinutes={getEpisodeRuntime(episode, runtime.fallbackRuntime)}
-											showID={show.tmdb_id}
-											seasonNumber={number}
-											setShowEpisodeUserStatus={setShowEpisodeUserStatus}
-											control={control}
-										/>
-									</li>
-								))}
-							</ul>
+							<EpisodeListPanel id={panelId} expanded={open}>
+								<ul>
+									{season.episodes.map(episode => (
+										<li key={episode.tmdb_id} data-episode-id={episode.tmdb_id}>
+											<EpisodeRow
+												episode={episode}
+												durationMinutes={getEpisodeRuntime(episode, runtime.fallbackRuntime)}
+												showID={show.tmdb_id}
+												seasonNumber={number}
+												setShowEpisodeUserStatus={setShowEpisodeUserStatus}
+												control={control}
+											/>
+										</li>
+									))}
+								</ul>
+							</EpisodeListPanel>
 						</section>
 					);
 				})}

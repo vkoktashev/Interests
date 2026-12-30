@@ -8,9 +8,11 @@ import type {IAuthUser} from 'reducers/auth';
 import {getRouteHref, useGoToRoute} from 'routing/navigation';
 import {ROUTE_RANDOMIZER, ROUTE_ROOT, ROUTE_SETTINGS, ROUTE_USER, routePaths} from 'routing/paths';
 
+import NavigationCount from '../NavigationCount';
+
 const DJANGO_ADMIN_URL = 'https://django-admin.your-interests.ru/admin/';
 
-export default function AccountLinks({user, onClose}: {user: IAuthUser, onClose?: () => void}) {
+export default function AccountLinks({user, onClose, collapsed}: {user: IAuthUser, onClose?: () => void, collapsed?: boolean}) {
 	const bem = useBem('sidebar');
 	const dispatch = useDispatch();
 	const goToRoute = useGoToRoute();
@@ -23,6 +25,7 @@ export default function AccountLinks({user, onClose}: {user: IAuthUser, onClose?
 		<>
 			<Link to={`${profile}?tab=friends`} title='Друзья' aria-current={friends ? 'page' : undefined} onClick={onClose}>
 				<LuUsers /><span>Друзья</span>
+				<NavigationCount kind='friends' className={bem.element('count')} compact={collapsed} />
 			</Link>
 			<Link to={routePaths[ROUTE_RANDOMIZER]} title='Рандомайзер' aria-current={pathname === routePaths[ROUTE_RANDOMIZER] ? 'page' : undefined} onClick={onClose}>
 				<LuShuffle /><span>Рандомайзер</span>

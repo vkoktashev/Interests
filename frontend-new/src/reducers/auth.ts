@@ -40,13 +40,18 @@ const authSlice = createSlice({
             state.user = action.payload;
             state.initialization = 'ready';
         },
+        setPersonalBackground(state, action: PayloadAction<string | null>) {
+            if (state.user) {
+                state.user.backdrop_path = action.payload;
+            }
+        },
         failInitialization(state) {
             state.initialization = 'error';
         },
     },
 });
 
-export const {failInitialization, reInit, setUser} = authSlice.actions;
+export const {failInitialization, reInit, setUser, setPersonalBackground} = authSlice.actions;
 export const getUser = (state: RootState) => state.auth.user;
 export const getInitializeCounter = (state: RootState) => state.auth.initializeCounter;
 export const getInitialization = (state: RootState) => state.auth.initialization;
