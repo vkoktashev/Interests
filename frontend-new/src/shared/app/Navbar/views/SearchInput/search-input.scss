@@ -15,7 +15,7 @@
         padding: 0 6px 0 13px;
         border: 1px solid colors.alpha(colors.$ink, 0.16);
         border-radius: 10px;
-        background: colors.$surfaceInput;
+        background: colors.alpha(colors.$surfaceInput, .8);
 
         &:focus-within {
             border-color: colors.$newAccent2;
@@ -99,7 +99,8 @@
         overflow: hidden;
         border: 1px solid colors.alpha(colors.$ink, 0.14);
         border-radius: 12px;
-        background: colors.$newBackground2;
+        background: colors.alpha(colors.$newBackground2, .88);
+        backdrop-filter: blur(14px);
         color: colors.$newText3;
         box-shadow: 0 12px 32px colors.alpha(colors.$shadow, 0.42);
     }
@@ -300,7 +301,8 @@
         padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
         overflow: hidden;
         border: 0;
-        background: colors.$newBackground2;
+        background: colors.alpha(colors.$newBackground2, .88);
+        backdrop-filter: blur(14px);
         color: colors.$newText3;
     }
 
@@ -338,6 +340,8 @@
 
     &__form_mobile &__panel {
         position: static;
+        background: transparent;
+        backdrop-filter: none;
         flex: 1;
         min-width: 0;
         min-height: 0;

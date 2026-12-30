@@ -2,6 +2,11 @@
 @use "project-fonts" as fonts;
 @use "breakpoints";
 
+@mixin navigation-surface {
+    background: colors.alpha(colors.$newBackground2, .66);
+    backdrop-filter: blur(12px);
+}
+
 @mixin default-page {
     width: 100%;
     max-width: 80rem;

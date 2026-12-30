@@ -1,17 +1,18 @@
 @use "style/colors";
+@use "style/mixins";
 
 .sidebar {
     grid-area: sidebar;
     width: 248px;
     min-width: 0;
     z-index: 1;
-    background: colors.$newBackground2;
 
     @media (prefers-reduced-motion: no-preference) {
         transition: width 180ms ease;
     }
 
     &__panel {
+        @include mixins.navigation-surface;
         position: sticky;
         top: 0;
         height: calc(100dvh - var(--navbar-height));
