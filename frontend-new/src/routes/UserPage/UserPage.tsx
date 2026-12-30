@@ -5,6 +5,7 @@ import {useParams} from 'react-router';
 import {useQueryParams, StringParam} from "use-query-params";
 
 import {getApiErrorStatus, isCancelledApiError} from 'application/api';
+import TabIndicator, {useTabContentMotion} from 'shared/CategoriesTab/TabIndicator';
 import {useBem, useDispatch, useSelector} from 'application/hooks';
 import {getUser} from 'reducers/auth';
 import {showNotification} from 'reducers/notifications';
@@ -126,6 +127,7 @@ function ProfileNavigation({active, onChange}: {active: string, onChange: (key: 
 						{label}
 					</button>
 				))}
+				<TabIndicator active={active} />
 			</div>
 			<div className={bem.element('picker')}>
 				<LuChevronDown aria-hidden />
@@ -148,6 +150,7 @@ function UserProfile({userId, viewerId}: {userId: number, viewerId?: number,}) {
 		...LIST_QUERY_PARAMS,
 	});
 	const activeTab = getTabKey(urlQuery.сategory ?? urlQuery.tab) || DEFAULT_TAB;
+	const panel = useTabContentMotion(activeTab);
 
 	useEffect(() => {
 		if (urlQuery.сategory !== undefined) {
@@ -226,7 +229,7 @@ function UserProfile({userId, viewerId}: {userId: number, viewerId?: number,}) {
 					{renderHeader()}
 					{!isPrivate && <ProfileNavigation active={activeTab} onChange={setActiveCategory} />}
 				</div>
-				<div className={bem.element('content')}>
+				<div ref={panel} className={bem.element('content')}>
 					{isPrivate ? <RequestState status='empty' message={PRIVATE_PROFILE} /> : (
 						<>
 							{activeTab === 'feed' && <LogsBlock userId={userId} />}

@@ -100,14 +100,6 @@
 
         &[aria-current] {
             color: colors.$accentText;
-            &::after {
-                content: '';
-                position: absolute;
-                inset: auto 0 0;
-                height: 3px;
-                border-radius: 3px 3px 0 0;
-                background: colors.$newAccent2;
-            }
         }
     }
 

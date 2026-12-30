@@ -530,6 +530,7 @@ function SearchPage() {
 				</header>
 
 				<CategoriesTab
+					animated
 					className={bem.element('tabs')}
 					categories={[...SEARCH_CATEGORIES]}
 					activeCategory={activeCategory}

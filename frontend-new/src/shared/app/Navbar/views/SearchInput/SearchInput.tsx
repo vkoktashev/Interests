@@ -1,4 +1,4 @@
-import React, {useEffect, useId, useRef, useState} from 'react';
+import React, {useEffect, useId, useLayoutEffect, useRef, useState} from 'react';
 import {skipToken} from '@reduxjs/toolkit/query';
 import {LuArrowLeft, LuArrowRight, LuDatabase, LuSearch, LuX} from 'react-icons/lu';
 import {MdLiveTv, MdLocalMovies, MdPerson, MdVideogameAsset} from 'react-icons/md';
@@ -53,6 +53,7 @@ export function SearchInput({isMobile, triggerClassName, active}: ISearchInputPr
 	const inputRef = useRef<HTMLInputElement>(null);
 	const dialogRef = useRef<HTMLDialogElement>(null);
 	const resultsRef = useRef<HTMLDivElement>(null);
+	const contentRef = useRef<HTMLDivElement>(null);
 
 	const goToRoute = useGoToRoute();
 	const isAuthenticated = useSelector(state => Boolean(getUser(state)));
@@ -68,6 +69,7 @@ export function SearchInput({isMobile, triggerClassName, active}: ISearchInputPr
 	);
 	const {currentData: people = [], isFetching: isFetchingPeople, isError: isPeopleError} = useQuickPeopleSearchQuery(queryArg);
 	const isLoading = isDebouncing || isFetching || isFetchingPeople;
+	const [previous, setPrevious] = useState<IQuickSearchSection[]>([]);
 	const visibleLimit = isMobile ? 3 : 5;
 
 	useEffect(() => {
@@ -76,6 +78,7 @@ export function SearchInput({isMobile, triggerClassName, active}: ISearchInputPr
 		}
 		const closeOnOutsideClick = (event: PointerEvent) => {
 			if (!formRef.current?.contains(event.target as Node)) {
+				setPrevious([]);
 				setIsOpen(false);
 			}
 		};
@@ -100,6 +103,18 @@ export function SearchInput({isMobile, triggerClassName, active}: ISearchInputPr
 			viewport.removeEventListener('resize', fitDialog);
 			viewport.removeEventListener('scroll', fitDialog);
 		};
+	}, [isOpen]);
+
+	useLayoutEffect(() => {
+		const results = resultsRef.current;
+		const content = contentRef.current;
+		if (!isOpen || !results || !content) return;
+
+		const observer = new ResizeObserver(() => {
+			results.style.height = `${content.offsetHeight}px`;
+		});
+		observer.observe(content, {box: 'border-box'});
+		return () => observer.disconnect();
 	}, [isOpen]);
 
 	const sections: IQuickSearchSection[] = [
@@ -141,6 +156,10 @@ export function SearchInput({isMobile, triggerClassName, active}: ISearchInputPr
 		},
 	].filter(section => section.items.length > 0);
 
+	// An empty response from one source shouldn't collapse the list while the other is loading.
+	const stale = isLoading && !sections.length && previous.length > 0;
+	const visibleSections = stale ? previous : sections;
+
 	const openMobileSearch = () => {
 		dialogRef.current?.showModal();
 		inputRef.current?.focus();
@@ -148,6 +167,7 @@ export function SearchInput({isMobile, triggerClassName, active}: ISearchInputPr
 	};
 
 	const closeSearch = () => {
+		setPrevious([]);
 		dialogRef.current?.close();
 		setIsOpen(false);
 	};
@@ -179,7 +199,7 @@ export function SearchInput({isMobile, triggerClassName, active}: ISearchInputPr
 		if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') {
 			return;
 		}
-		const links = Array.from(resultsRef.current?.querySelectorAll<HTMLAnchorElement>('li > a') ?? []);
+		const links = stale ? [] : Array.from(resultsRef.current?.querySelectorAll<HTMLAnchorElement>('li > a') ?? []);
 		const focusedLink = links.findIndex(link => link === event.target);
 		if (event.target !== inputRef.current && focusedLink === -1) {
 			return;
@@ -234,6 +254,11 @@ export function SearchInput({isMobile, triggerClassName, active}: ISearchInputPr
 					onClick={() => setIsOpen(true)}
 					onKeyDown={handleKeyDown}
 					onChange={event => {
+						if (!event.target.value.trim()) {
+							setPrevious([]);
+						} else if (!stale) {
+							setPrevious(sections);
+						}
 						setQuery(event.target.value);
 						setIsOpen(true);
 					}}
@@ -245,6 +270,7 @@ export function SearchInput({isMobile, triggerClassName, active}: ISearchInputPr
 						aria-label='Очистить запрос'
 						onKeyDown={handleKeyDown}
 						onClick={() => {
+							setPrevious([]);
 							setQuery('');
 							inputRef.current?.focus();
 						}}
@@ -265,16 +291,16 @@ export function SearchInput({isMobile, triggerClassName, active}: ISearchInputPr
 							<LuArrowRight aria-hidden='true' />
 						</button>
 					</div>
-					{normalizedQuery && (
-						<div ref={resultsRef} className={bem.element('results')}>
-							{sections.length === 0 && (
+					<div ref={resultsRef} className={bem.element('results')} aria-busy={isLoading}>
+						<div ref={contentRef} className={bem.element('results-content')} inert={stale}>
+							{normalizedQuery && visibleSections.length === 0 && (
 								<p role='status' className={bem.element('message')}>
 									{isLoading ? 'Ищем в локальной базе…' : isError || isPeopleError
 										? 'Не удалось загрузить подсказки.'
 										: 'В локальной базе ничего не найдено.'}
 								</p>
 							)}
-							{sections.map(({title, Icon, items}) => (
+							{normalizedQuery && visibleSections.map(({title, Icon, items}) => (
 								<section key={title} className={bem.element('section')} aria-label={title}>
 									<h3 className={bem.element('section-title')}>
 										<Link
@@ -328,7 +354,7 @@ export function SearchInput({isMobile, triggerClassName, active}: ISearchInputPr
 								</section>
 							))}
 						</div>
-					)}
+					</div>
 				</div>
 			)}
 		</form>

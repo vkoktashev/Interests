@@ -3,6 +3,7 @@ import Calendar from 'react-calendar';
 import {LuChevronLeft, LuChevronRight} from 'react-icons/lu';
 
 import {useReleaseCalendarQuery} from 'api/discoveryApi';
+import TabIndicator, {useTabContentMotion} from 'shared/CategoriesTab/TabIndicator';
 import {useBem, useSelector} from 'application/hooks';
 import {getUser} from 'reducers/auth';
 import LoadingOverlay from 'ui/LoadingOverlay/LoadingOverlay';
@@ -99,6 +100,7 @@ function CalendarPage() {
 	const mode = isAuthorized && personal ? 'personal' : 'public';
 	const {currentData: data, isFetching, isError, refetch} = useReleaseCalendarQuery(mode);
 	const [filter, setFilter] = useState<Filter>('all');
+	const panel = useTabContentMotion(filter);
 	const today = new Date();
 	today.setHours(0, 0, 0, 0);
 	const [selectedDate, setSelectedDate] = useState(today);
@@ -244,14 +246,17 @@ function CalendarPage() {
 									{type === 'all' ? 'Все' : categories[type]}
 								</button>
 							))}
+							<TabIndicator active={filter} filled />
 						</div>
 					</aside>
-					{pending ? <ReleasesSkeleton /> : (
-						<ReleasesList
-							key={`${mode}-${selectedKey}-${filter}`}
-							entries={upcoming}
-						/>
-					)}
+					<div ref={panel}>
+						{pending ? <ReleasesSkeleton /> : (
+							<ReleasesList
+								key={`${mode}-${selectedKey}-${filter}`}
+								entries={upcoming}
+							/>
+						)}
+					</div>
 				</div>
 			</LoadingOverlay>
 		</div>

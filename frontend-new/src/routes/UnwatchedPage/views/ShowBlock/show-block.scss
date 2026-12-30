@@ -1,3 +1,4 @@
+@use "style/mixins";
 @use "style/colors";
 
 .UnwatchedShow {
@@ -162,6 +163,7 @@
         }
 
         svg {
+            @include mixins.disclosure-arrow;
             flex-shrink: 0;
             margin-left: auto;
             font-size: 1.125rem;

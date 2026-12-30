@@ -113,3 +113,9 @@
         &::before { transition: transform 150ms ease; }
     }
 }
+
+@mixin disclosure-arrow {
+    @media (prefers-reduced-motion: no-preference) {
+        transition: transform 240ms ease-out;
+    }
+}

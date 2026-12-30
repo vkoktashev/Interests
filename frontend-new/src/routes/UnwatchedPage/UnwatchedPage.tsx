@@ -81,7 +81,7 @@ function UnwatchedPage() {
 
 		// Follow the displayed order across shows, skipping collapsed seasons.
 		const rows = Array.from(event.currentTarget.querySelectorAll<HTMLInputElement>(
-			'ul:not([hidden]) input[data-episode]:enabled'
+			'input[data-episode]:enabled:not([inert] *)'
 		));
 		const start = rows.indexOf(anchor);
 		const end = rows.indexOf(input);

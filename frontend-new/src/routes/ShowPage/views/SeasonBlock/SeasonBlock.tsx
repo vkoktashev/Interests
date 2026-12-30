@@ -1,4 +1,5 @@
 import {skipToken} from '@reduxjs/toolkit/query';
+import EpisodeListPanel from 'shared/ShowDetails/EpisodeListPanel';
 import {useMediaDetailQuery, useMediaUserInfoQuery, useUpdateMediaTrackingMutation} from 'api/mediaApi';
 import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {Block, Skeleton} from 'ui/Skeleton/Skeleton';
@@ -218,8 +219,7 @@ function SeasonBlock({
 					<span>{expanded ? 'Свернуть' : 'Серии'}</span>
 				</button>
 			</div>
-			<div id={`episodes-${showID}-${seasonNumber}`}
-				hidden={!expanded}>
+			<EpisodeListPanel id={`episodes-${showID}-${seasonNumber}`} expanded={expanded}>
 				<label hidden={!user}
 					className={bem.element('check-all')}>
 					Выбрать все&nbsp;
@@ -258,7 +258,7 @@ function SeasonBlock({
 						))
 						.reverse()}
 				</ul>
-			</div>
+			</EpisodeListPanel>
 		</div>
 	);
 }

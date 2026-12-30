@@ -3,6 +3,7 @@ import {LuChevronDown, LuCircleHelp, LuFilm, LuGamepad2, LuTrophy, LuTv} from 'r
 import {Link} from 'react-router';
 
 import {type ICommunityPick, useCommunityPicksQuery} from 'api/discoveryApi';
+import TabIndicator, {useTabContentMotion} from 'shared/CategoriesTab/TabIndicator';
 import {useBem} from 'application/hooks';
 import {getGameReleaseStatusBadge, getUserStatusBadge, type TMediaType} from 'shared/mediaStatus';
 import pluralizeRu from 'shared/pluralizeRu';
@@ -89,6 +90,7 @@ export default function CommunityPicksPage() {
 	const bem = useBem('community-picks-page');
 	const header = useRef<HTMLElement>(null);
 	const [active, setActive] = useState<TMediaType>('game');
+	const panel = useTabContentMotion(active);
 	const [pages, setPages] = useState({game: 1, movie: 1, show: 1});
 	const page = pages[active];
 	const {currentData, isFetching, isError, refetch} = useCommunityPicksQuery({
@@ -142,8 +144,9 @@ export default function CommunityPicksPage() {
 						<Icon aria-hidden />{label}
 					</button>
 				))}
+				<TabIndicator active={active} />
 			</div>
-			{renderRanking()}
+			<div ref={panel}>{renderRanking()}</div>
 		</div>
 	);
 }

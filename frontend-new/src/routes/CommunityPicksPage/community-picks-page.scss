@@ -59,6 +59,7 @@
     }
 
     &__tabs {
+        position: relative;
         display: flex;
         border-bottom: 1px solid var(--line);
         gap: 28px;
@@ -69,7 +70,6 @@
             margin-bottom: -1px;
             border-bottom: 3px solid transparent;
             &[aria-pressed=true] {
-                border-color: colors.$newAccent2;
                 color: colors.$accentText;
             }
         }

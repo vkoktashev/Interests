@@ -1,4 +1,5 @@
 import React, {useCallback, useMemo, useState} from 'react';
+import EpisodeListPanel from 'shared/ShowDetails/EpisodeListPanel';
 import {useWatch, type Control, type UseFormSetValue} from 'react-hook-form';
 import {Link} from 'ui/Link';
 import {useBem} from 'application/hooks';
@@ -198,6 +199,7 @@ function ShowBlock({
 					const total = season.total_episodes_count || 0;
 					const watched = Math.max(0, total - keys.length);
 					const open = openSeasons[number] ?? true;
+					const panelId = `unwatched-${show.tmdb_id}-${number}`;
 					const name = season.tmdb_name || `Сезон ${number}`;
 					return (
 						<section key={season.tmdb_id || number}>
@@ -211,7 +213,7 @@ function ShowBlock({
 										onChange={event => keys.forEach(key => setValue(key, event.target.checked))}
 									/>
 								</label>
-								<button type='button' aria-expanded={open} onClick={() => handleSeasonToggle(number, !open)}>
+								<button type='button' aria-expanded={open} aria-controls={panelId} onClick={() => handleSeasonToggle(number, !open)}>
 									<span className={bem.element('season-info')}>
 										<strong>{name}</strong>
 										<span>{keys.length} {pluralizeRu(keys.length, 'серия', 'серии', 'серий')}</span>
@@ -228,20 +230,22 @@ function ShowBlock({
 									<LuChevronDown aria-hidden />
 								</button>
 							</div>
-							<ul hidden={!open}>
-								{season.episodes.map(episode => (
-									<li key={episode.tmdb_id}>
-										<EpisodeRow
-											episode={episode}
-											durationMinutes={getEpisodeRuntime(episode, runtime.fallbackRuntime)}
-											showID={show.tmdb_id}
-											seasonNumber={number}
-											setShowEpisodeUserStatus={setShowEpisodeUserStatus}
-											control={control}
-										/>
-									</li>
-								))}
-							</ul>
+							<EpisodeListPanel id={panelId} expanded={open}>
+								<ul>
+									{season.episodes.map(episode => (
+										<li key={episode.tmdb_id}>
+											<EpisodeRow
+												episode={episode}
+												durationMinutes={getEpisodeRuntime(episode, runtime.fallbackRuntime)}
+												showID={show.tmdb_id}
+												seasonNumber={number}
+												setShowEpisodeUserStatus={setShowEpisodeUserStatus}
+												control={control}
+											/>
+										</li>
+									))}
+								</ul>
+							</EpisodeListPanel>
 						</section>
 					);
 				})}

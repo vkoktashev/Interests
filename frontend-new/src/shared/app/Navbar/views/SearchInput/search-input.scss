@@ -157,11 +157,29 @@
     }
 
     &__results {
+        height: 0;
         min-height: 0;
+        overflow: clip;
+        @media (prefers-reduced-motion: no-preference) {
+            transition: height 240ms cubic-bezier(.22, .75, .25, 1);
+        }
+    }
+
+    &__results-content {
+        max-height: calc(100dvh - 118px);
         overflow: auto;
         overscroll-behavior: contain;
-        padding: 0 8px 8px;
-        border-top: 1px solid colors.alpha(colors.$ink, 0.1);
+
+        &:not(:empty) {
+            padding: 0 8px 8px;
+            border-top: 1px solid colors.alpha(colors.$ink, 0.1);
+        }
+
+        &[inert] { opacity: .55; }
+
+        @media (prefers-reduced-motion: no-preference) {
+            transition: opacity 140ms ease;
+        }
     }
 
     &__section + &__section {
@@ -338,7 +356,12 @@
         min-height: 44px;
     }
 
+    &__form_mobile &__results-content {
+        max-height: calc(100cqh - 52px);
+    }
+
     &__form_mobile &__panel {
+        container-type: size;
         position: static;
         background: transparent;
         backdrop-filter: none;

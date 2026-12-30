@@ -79,11 +79,17 @@
     }
 
     &__filters {
+        position: relative;
+        isolation: isolate;
         margin-top: 12px;
         padding-top: 12px;
         border-top: 1px solid var(--line);
 
         button { padding: 0 2%; flex: auto; }
+
+        button[aria-pressed=true], button[aria-pressed=true]:enabled:hover {
+            background: transparent;
+        }
     }
 
     button.CalendarPage__today {
