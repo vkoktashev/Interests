@@ -2,11 +2,11 @@ import {useEffect, useState} from 'react';
 import {matchPath, useLocation} from 'react-router';
 
 import {ROUTE_GAME, ROUTE_MOVIE, ROUTE_SHOW, ROUTE_SHOW_EPISODE, ROUTE_SHOW_SEASON, routePaths} from 'routing/paths';
-import type {TMediaType} from 'shared/mediaStatus';
+import type {ITitleTarget} from 'api/mediaApi';
 
 export interface TitleContext {
 	link: HTMLAnchorElement;
-	target: {type: TMediaType, id: string};
+	target: ITitleTarget;
 	href: string;
 	touch: boolean;
 	x: number;

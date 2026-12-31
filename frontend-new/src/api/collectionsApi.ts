@@ -1,4 +1,5 @@
 import {appApi} from 'application/api';
+import {getTitleContextPath, type ITitleTarget} from './mediaApi';
 import type {ICollection} from 'shared/CollectionCard/CollectionCard';
 
 type TDisplayMode = 'mixed' | 'grouped';
@@ -134,8 +135,10 @@ export const collectionsApi = appApi.injectEndpoints({
             query: ({id, values}) => ({url: collectionPath(id), method: 'PATCH', body: {...values}}),
             invalidatesTags: (_result, error, {id}) => error ? [] : [{type: 'Collection', id: String(id)}, 'CollectionLists', 'UserProfile'],
         }),
-        collectionItems: build.mutation<unknown, {id: number, action: 'add_item' | 'remove_item', item: ICollectionMedia,}>({
-            query: ({id, action, item}) => ({url: `${collectionPath(id)}${action}/`, method: 'POST', body: {...item}}),
+        collectionItems: build.mutation<unknown, {id: number, action: 'add_item' | 'remove_item', item: ICollectionMedia | ITitleTarget,}>({
+            query: ({id, action, item}) => 'media_type' in item
+                ? {url: `${collectionPath(id)}${action}/`, method: 'POST', body: {...item}}
+                : {url: getTitleContextPath(item), method: 'POST', body: {collection_id: id, action}},
             invalidatesTags: (_result, error, {id}) => error ? [] : [{type: 'Collection', id: String(id)}, 'CollectionLists'],
         }),
         reorderCollection: build.mutation<unknown, {id: number, items: TCollectionEntry[],}>({

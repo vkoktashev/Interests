@@ -137,7 +137,7 @@ async function flush(
 interface ISerialUpdatesOptions {
     // Queue identity; defaults to url. Updates with the same key never run in parallel.
     key?: string,
-    action?: 'episodes',
+    action?: 'episodes' | 'context',
     merge?: MergePayload,
     // Maps a request payload to the record fields it changes
     toFields?: PayloadToFields,

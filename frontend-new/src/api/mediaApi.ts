@@ -1,3 +1,4 @@
+import type {ICollectionListItem} from './collectionsApi';
 import {appApi} from 'application/api';
 import type {IGamePricesResponse} from 'interfaces/IGamePrice';
 import type {ITmdbMediaCardItem} from 'shared/TmdbMediaCard/TmdbMediaCard';
@@ -32,11 +33,27 @@ export interface IMediaTarget {
     episode?: string | number,
 }
 
+export interface ITitleTarget {
+    type: 'game' | 'movie' | 'show',
+    id: string,
+}
+
+interface ITitleContext {
+    name: string | null,
+    status: string,
+    score: number,
+    collections: ICollectionListItem[],
+}
+
+export function getTitleContextPath({type, id}: IMediaTarget) {
+    return `/title-context/${type}/${encodeURIComponent(id)}/`;
+}
+
 interface IMediaUpdate {
     target: IMediaTarget,
     update: Record<string, unknown>,
     updatesUnwatchedCache?: boolean,
-    action?: 'episodes' | 'complete' | 'track',
+    action?: 'episodes' | 'complete' | 'track' | 'context',
 }
 
 interface ITrailer {
@@ -56,6 +73,13 @@ export function getMediaPath({type, id, season, episode}: IMediaTarget) {
 
 export const mediaApi = appApi.injectEndpoints({
     endpoints: build => ({
+        titleContext: build.query<ITitleContext, ITitleTarget>({
+            query: target => ({url: getTitleContextPath(target)}),
+            providesTags: (_result, _error, {type, id}) => [
+                {type: 'MediaTracking', id: `${type}:${id}`},
+                'CollectionLists',
+            ],
+        }),
         mediaDetail: build.query<any, IMediaTarget>({
             query: target => ({url: getMediaPath(target)}),
             serializeQueryArgs: ({queryArgs}) => getMediaPath(queryArgs),
@@ -99,11 +123,16 @@ export const mediaApi = appApi.injectEndpoints({
                 Array.isArray(response?.results) ? response.results : [],
         }),
         updateMediaTracking: build.mutation<any, IMediaUpdate>({
-            query: ({target, update, action}) => ({
-                url: getMediaPath(target) + (action ? `${action}/` : ''),
-                method: 'PUT',
-                body: update,
-            }),
+            query: ({target, update, action}) => {
+                // A queued menu edit can be merged with a review or playtime edit from the detail page.
+                const menuOnly = action === 'context' && Object.keys(update).every(key => key === 'status' || key === 'score');
+                const suffix = action && action !== 'context' ? `${action}/` : '';
+                return {
+                    url: menuOnly ? getTitleContextPath(target) : getMediaPath(target) + suffix,
+                    method: 'PUT',
+                    body: update,
+                };
+            },
             invalidatesTags: (_result, error, {target: {type, id}, updatesUnwatchedCache}) => error ? [] : [
                 {type: 'MediaTracking', id: `${type}:${id}`},
                 ...(type === 'person' ? [{type: 'Media' as const, id: `${type}:${id}`}] : []),
@@ -119,6 +148,7 @@ export const mediaApi = appApi.injectEndpoints({
 });
 
 export const {
+    useTitleContextQuery,
     useMediaDetailQuery,
     useMediaUserInfoQuery,
     useSetCreditLikeMutation,

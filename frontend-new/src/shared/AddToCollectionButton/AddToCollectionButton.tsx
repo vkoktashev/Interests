@@ -1,8 +1,10 @@
+import {skipToken} from '@reduxjs/toolkit/query';
 import {useState} from 'react';
 import {LuCheck, LuPlus} from 'react-icons/lu';
 import {MdPlaylistAdd} from 'react-icons/md';
 
 import {collectionsApi, useCollectionItemsMutation, useEditableCollectionsQuery} from 'api/collectionsApi';
+import type {ITitleTarget} from 'api/mediaApi';
 import {getApiErrorMessage, isCancelledApiError} from 'application/api';
 import {useBem, useDispatch, useSelector} from 'application/hooks';
 import LoginForm from 'modals/LoginForm';
@@ -32,12 +34,17 @@ interface IAddToCollectionButtonProps {
 	className?: string,
 }
 
-export function CollectionChoices({mediaType, objectId}: Pick<IAddToCollectionButtonProps, 'mediaType' | 'objectId'>) {
+type CollectionChoicesProps =
+	| Pick<IAddToCollectionButtonProps, 'mediaType' | 'objectId'>
+	| {target: ITitleTarget, collections?: ICollectionListItem[]};
+
+export function CollectionChoices(props: CollectionChoicesProps) {
 	const bem = useBem('collection-choices');
 	const dispatch = useDispatch();
 	const goToRoute = useGoToRoute();
-	const media = {media_type: mediaType, object_id: objectId};
-	const {currentData: collections, isFetching, isError, refetch} = useEditableCollectionsQuery(media);
+	const media = 'target' in props ? props.target : {media_type: props.mediaType, object_id: props.objectId};
+	const {currentData, isError, refetch} = useEditableCollectionsQuery('media_type' in media ? media : skipToken);
+	const collections = 'target' in props ? props.collections : currentData;
 	const [changeItems, {isLoading, originalArgs}] = useCollectionItemsMutation();
 	const [error, setError] = useState('');
 
@@ -47,12 +54,14 @@ export function CollectionChoices({mediaType, objectId}: Pick<IAddToCollectionBu
 		setError('');
 		try {
 			await changeItems({id: collection.id, action, item: media}).unwrap();
-			dispatch(collectionsApi.util.updateQueryData('editableCollections', media, choices => {
-				const choice = choices.find(item => item.id === collection.id);
-				if (choice) {
-					choice.contains_item = !removing;
-				}
-			}));
+			if ('media_type' in media) {
+				dispatch(collectionsApi.util.updateQueryData('editableCollections', media, choices => {
+					const choice = choices.find(item => item.id === collection.id);
+					if (choice) {
+						choice.contains_item = !removing;
+					}
+				}));
+			}
 			const message = removing ? 'Удалено из подборки' : 'Добавлено в подборку';
 			dispatch(showNotification(`${message} «${collection.title}»`, 'success'));
 		} catch (requestError) {
@@ -66,7 +75,7 @@ export function CollectionChoices({mediaType, objectId}: Pick<IAddToCollectionBu
 	return (
 		<>
 			{error && <div role='alert' className={bem.element('error')}>{error}</div>}
-			{isFetching && !collections ? (
+			{!collections && !isError ? (
 				<div className={bem.element('state')} role='status'>Загрузка подборок…</div>
 			) : isError ? (
 				<DropdownMenuItem onSelect={event => {

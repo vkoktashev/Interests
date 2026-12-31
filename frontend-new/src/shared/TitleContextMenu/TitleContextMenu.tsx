@@ -1,7 +1,7 @@
 import {useEffect, useRef, useState} from 'react';
 import {LuArrowLeft, LuChevronRight, LuCircleCheck, LuCopy, LuExternalLink, LuListPlus, LuStar} from 'react-icons/lu';
 
-import {useMediaDetailQuery, useMediaUserInfoQuery} from 'api/mediaApi';
+import {useTitleContextQuery} from 'api/mediaApi';
 import {useBem, useDispatch, useSelector} from 'application/hooks';
 import useSerialUpdates from 'hooks/useSerialUpdates';
 import LoginForm from 'modals/LoginForm';
@@ -40,16 +40,17 @@ function Retry({retry}: {retry: () => void}) {
 	);
 }
 
-function TrackingChoices({target, panel, close}: {target: Target, panel: 'status' | 'score', close: () => void}) {
+function TrackingChoices({target, panel, close, current, score}: {
+	target: Target,
+	panel: 'status' | 'score',
+	close: () => void,
+	current?: string,
+	score: number,
+}) {
 	const bem = useBem('title-context-menu');
-	const {currentData, isError, refetch} = useMediaUserInfoQuery(target);
-	const {sendUpdate} = useSerialUpdates(target);
+	const {sendUpdate} = useSerialUpdates(target, {action: 'context'});
 	const [saving, setSaving] = useState(false);
-	if (isError) {return <Retry retry={refetch} />;}
-	if (!currentData) {return <div className={bem.element('state')} role='status'>Загрузка…</div>;}
-
 	const statuses = MEDIA_STATUSES[target.type];
-	const current = currentData.user_info?.status || statuses[0];
 
 	async function save(event: Event, update: {status: string} | {score: number}) {
 		event.preventDefault();
@@ -64,10 +65,10 @@ function TrackingChoices({target, panel, close}: {target: Target, panel: 'status
 	}
 
 	if (panel === 'score') {
+		if (!current) {return <div className={bem.element('state')} role='status'>Загрузка…</div>;}
 		if (current === statuses[0]) {
 			return <div className={bem.element('state')}>Чтобы поставить оценку, сначала измените статус «{current}».</div>;
 		}
-		const score = currentData.user_info?.score ?? 0;
 		return (
 			<ScoreChoices
 				score={score}
@@ -85,7 +86,7 @@ function TrackingChoices({target, panel, close}: {target: Target, panel: 'status
 				<DropdownMenuCheckboxItem
 					key={status}
 					checked={current === status}
-					disabled={saving}
+					disabled={saving || !current}
 					onSelect={event => {
 						if (current !== status) {void save(event, {status});}
 					}}
@@ -93,25 +94,6 @@ function TrackingChoices({target, panel, close}: {target: Target, panel: 'status
 					{status}
 				</DropdownMenuCheckboxItem>
 			))}
-		</>
-	);
-}
-
-function TitleActions({target, panel, close}: {target: Target, panel: Panel, close: () => void}) {
-	const bem = useBem('title-context-menu');
-	// Search results may not exist locally yet. The detail endpoint resolves the
-	// external ID or slug and returns the local ID required by collections.
-	const {currentData: media, isError, refetch} = useMediaDetailQuery(target);
-	if (isError) {return <Retry retry={refetch} />;}
-	if (!media) {return <div className={bem.element('state')} role='status'>Загрузка…</div>;}
-	const objectId = target.type === 'game' ? media.id : media.object_id;
-	const resolved = target.type === 'game' && media.slug ? {...target, id: media.slug} : target;
-	return (
-		<>
-			<div className={bem.element('name')}>{media.name || media.original_name}</div>
-			{panel === 'collections'
-				? <CollectionChoices mediaType={target.type} objectId={objectId} />
-				: <TrackingChoices target={resolved} panel={panel} close={close} />}
 		</>
 	);
 }
@@ -127,11 +109,9 @@ function TitleMenu({context, close}: {context: TitleContext, close: () => void})
 		content.current?.focus({preventScroll: true});
 	}, [panel]);
 	const {link, href, x, y, target} = context;
-	const {currentData, isError} = useMediaUserInfoQuery(target, {skip: !user?.id});
-	const info = currentData?.user_info;
+	const {currentData, isError, refetch} = useTitleContextQuery(target, {skip: !user?.id});
 	const placeholder = isError ? 'Недоступно' : '…';
-	const status = currentData ? info?.status || MEDIA_STATUSES[target.type][0] : placeholder;
-	const score = currentData ? (info?.score > 0 ? `${info.score} / 10` : 'Без оценки') : placeholder;
+	const score = currentData ? (currentData.score > 0 ? `${currentData.score} / 10` : 'Без оценки') : placeholder;
 	const container = link.closest<HTMLElement>('dialog[open], [role="dialog"]') || undefined;
 	const isEpisodeOrSeason = target.type === 'show' && link.pathname.includes('/season/');
 
@@ -142,6 +122,20 @@ function TitleMenu({context, close}: {context: TitleContext, close: () => void})
 		} catch {
 			dispatch(showNotification('Не удалось скопировать ссылку', 'error'));
 		}
+	}
+
+	function renderPanel(action: Panel) {
+		if (isError && !currentData) {return <Retry retry={refetch} />;}
+		const name = currentData?.name || link.title || link.getAttribute('aria-label');
+		return (
+			<>
+				{name && <div className={bem.element('name')}>{name}</div>}
+				{action === 'collections'
+					? <CollectionChoices target={target} collections={currentData?.collections} />
+					: <TrackingChoices target={target} panel={action} close={close}
+						current={currentData?.status} score={currentData?.score ?? 0} />}
+			</>
+		);
 	}
 
 	function renderAction(action: Panel, label: string, Icon: typeof LuListPlus, value?: string) {
@@ -188,7 +182,7 @@ function TitleMenu({context, close}: {context: TitleContext, close: () => void})
 					sticky='always'
 					aria-label={label}
 				>
-					<TitleActions panel={action} target={target} close={close} />
+					{renderPanel(action)}
 				</DropdownMenuSubContent>
 			</DropdownMenuSub>
 		);
@@ -220,7 +214,7 @@ function TitleMenu({context, close}: {context: TitleContext, close: () => void})
 							<LuArrowLeft aria-hidden /> Назад
 						</DropdownMenuItem>
 						<DropdownMenuSeparator />
-						<TitleActions panel={panel} target={target} close={close} />
+						{renderPanel(panel)}
 					</>
 				) : (
 					<>
@@ -233,7 +227,7 @@ function TitleMenu({context, close}: {context: TitleContext, close: () => void})
 							<LuCopy aria-hidden /> Копировать ссылку
 						</DropdownMenuItem>
 						<DropdownMenuSeparator />
-						{renderAction('status', isEpisodeOrSeason ? 'Сменить статус сериала' : 'Сменить статус', LuCircleCheck, status)}
+						{renderAction('status', isEpisodeOrSeason ? 'Сменить статус сериала' : 'Сменить статус', LuCircleCheck, currentData?.status ?? placeholder)}
 						{renderAction('score', isEpisodeOrSeason ? 'Оценить сериал' : 'Поставить оценку', LuStar, score)}
 						{renderAction('collections', isEpisodeOrSeason ? 'Добавить сериал в подборку' : 'Добавить в подборку', LuListPlus)}
 					</>
