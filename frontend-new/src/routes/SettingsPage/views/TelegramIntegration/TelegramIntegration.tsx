@@ -3,8 +3,8 @@ import type {ITelegramLinkStatus} from 'api/settingsApi';
 import {getApiErrorMessage} from 'application/api';
 import {FaTelegramPlane} from 'react-icons/fa';
 import {useCallback, useEffect, useState} from 'react';
-import {useBem, useComponents, useDispatch} from 'application/hooks';
-import {showNotification} from 'actions/notifications';
+import {useBem, useComponents} from 'application/hooks';
+import {showNotification} from 'shared/notifications';
 import {Button} from 'ui/form';
 
 interface ITelegramIntegrationProps {
@@ -23,7 +23,6 @@ function TelegramIntegration(props: ITelegramIntegrationProps) {
 	const bem = useBem('settings-page');
 	const {http} = useComponents();
 	const [unlinkTelegram] = useUnlinkTelegramMutation();
-	const dispatch = useDispatch();
 	const [pendingLink, setPendingLink] = useState<IPendingLink | null>(null);
 	const [isActionLoading, setActionLoading] = useState(false);
 	const isLinked = !!props.status?.is_linked;
@@ -34,7 +33,7 @@ function TelegramIntegration(props: ITelegramIntegrationProps) {
 		}
 		if (isLinked) {
 			setPendingLink(null);
-			dispatch(showNotification('Telegram подключён!'));
+			showNotification('Telegram подключён!');
 			return undefined;
 		}
 		const timer = window.setInterval(() => {
@@ -45,7 +44,7 @@ function TelegramIntegration(props: ITelegramIntegrationProps) {
 			props.onStatusRefresh();
 		}, STATUS_POLL_INTERVAL_MS);
 		return () => window.clearInterval(timer);
-	}, [dispatch, isLinked, pendingLink, props.onStatusRefresh]);
+	}, [isLinked, pendingLink, props.onStatusRefresh]);
 
 	const onLink = useCallback(async () => {
 		// Open the tab synchronously so the browser does not treat it as an unwanted popup.
@@ -66,25 +65,25 @@ function TelegramIntegration(props: ITelegramIntegrationProps) {
 		} catch (e) {
 			popup?.close();
 			const errorMessage = e?.response?.data?.error || 'Не удалось получить ссылку на Telegram бота';
-			dispatch(showNotification(errorMessage, 'error'));
+			showNotification(errorMessage, 'error');
 		} finally {
 			setActionLoading(false);
 		}
-	}, [dispatch, http]);
+	}, [http]);
 
 	const onUnlink = useCallback(async () => {
 		setActionLoading(true);
 		try {
 			await unlinkTelegram().unwrap();
 			await props.onStatusRefresh();
-			dispatch(showNotification('Telegram отвязан.'));
+			showNotification('Telegram отвязан.');
 		} catch (e) {
 			const errorMessage = getApiErrorMessage(e, 'error') || 'Не удалось отвязать Telegram';
-			dispatch(showNotification(errorMessage, 'error'));
+			showNotification(errorMessage, 'error');
 		} finally {
 			setActionLoading(false);
 		}
-	}, [dispatch, props.onStatusRefresh, unlinkTelegram]);
+	}, [props.onStatusRefresh, unlinkTelegram]);
 
 	if (!props.status?.is_available) {
 		return null;

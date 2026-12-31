@@ -8,7 +8,7 @@ import {getApiErrorStatus, isCancelledApiError} from 'application/api';
 import TabIndicator, {useTabContentMotion} from 'shared/CategoriesTab/TabIndicator';
 import {useBem, useDispatch, useSelector} from 'application/hooks';
 import {getUser} from 'reducers/auth';
-import {showNotification} from 'actions/notifications';
+import {showNotification} from 'shared/notifications';
 import RequestState from 'ui/RequestState/RequestState';
 
 import GameBlock from './views/ItemsBlock/GameBlock';
@@ -185,7 +185,7 @@ function UserProfile({userId, viewerId}: {userId: number, viewerId?: number,}) {
 				profile.is_followed = result.data.is_following;
 			}));
 		} else if (result.error && !isCancelledApiError(result.error)) {
-			dispatch(showNotification('Не удалось изменить подписку', 'error'));
+			showNotification('Не удалось изменить подписку', 'error');
 		}
 	};
 

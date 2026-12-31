@@ -32,7 +32,7 @@ import formatDuration from '../../shared/formatDuration';
 import "./show-page.scss";
 import LoginForm from '../../modals/LoginForm';
 import {TextField} from 'ui/form';
-import {savedNotification} from '../../shared/saveNotifications';
+import {savedNotification} from 'shared/notifications';
 
 function ShowPage() {
 	const bem = useBem('show-page');
@@ -193,11 +193,11 @@ function ShowPage() {
 		if (failed.length > 0) {
 			setSaveError(`${succeeded.length ? `Сохранено: ${succeeded.join(', ')}. ` : ''}Не удалось сохранить: ${failed.join(', ')}. Повторите сохранение.`);
 		} else {
-			dispatch(savedNotification());
+			savedNotification();
 		}
 		savingRef.current = false;
 		setSaving(false);
-	}, [isCompleting, hasChanges, pendingEpisodes, hasReviewChanges, review, showId, updateMediaTracking, sendUpdate, markReviewSaved, dispatch, onEpisodesSaved]);
+	}, [isCompleting, hasChanges, pendingEpisodes, hasReviewChanges, review, showId, updateMediaTracking, sendUpdate, markReviewSaved, onEpisodesSaved]);
 
 	const episodeRuntime = Number(show?.episode_run_time || runtimeInfo?.episodeRuntime || 0);
 	const totalRuntime = Number(runtimeInfo?.totalRuntime || 0);

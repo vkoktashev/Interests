@@ -7,10 +7,10 @@ import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {useForm} from 'react-hook-form';
 import {Block, Lines, Rows, Skeleton} from 'ui/Skeleton/Skeleton';
 import {useGoToRoute} from 'routing/navigation';
-import {showNotification} from 'actions/notifications';
+import {showNotification} from 'shared/notifications';
 import {getUser} from 'reducers/auth';
 import {useParams} from 'react-router';
-import {useBem, useDispatch, useSelector} from 'application/hooks';
+import {useBem, useSelector} from 'application/hooks';
 
 import {ROUTE_COLLECTION} from 'routing/paths';
 import CollectionEditor from 'shared/CollectionEditor/CollectionEditor';
@@ -19,7 +19,6 @@ import type {ICollectionEditableItem as ICollectionItem} from 'shared/Collection
 
 function CollectionEditForm({collectionId}: {collectionId?: string,}) {
 	const bem = useBem('collection-editor');
-	const dispatch = useDispatch();
 	const goToRoute = useGoToRoute();
 	const currentUser = useSelector(getUser);
 	const form = useForm<ICollectionDraft>();
@@ -99,7 +98,7 @@ function CollectionEditForm({collectionId}: {collectionId?: string,}) {
 			setSavedItems(currentItems => currentItems.filter(currentItem => (
 				currentItem.type !== item.type || currentItem.order_id !== item.order_id
 			)));
-			dispatch(showNotification('Элемент удалён из подборки', 'success'));
+			showNotification('Элемент удалён из подборки', 'success');
 		} catch (requestError) {
 
 			setError(
@@ -109,7 +108,7 @@ function CollectionEditForm({collectionId}: {collectionId?: string,}) {
 		} finally {
 			setRemovingItemKey('');
 		}
-	}, [changeItems, collection?.id, dispatch]);
+	}, [changeItems, collection?.id]);
 
 	const onSubmit = useCallback(async (values: ICollectionDraft) => {
 		if (!collection || !canEdit) {
@@ -144,9 +143,9 @@ function CollectionEditForm({collectionId}: {collectionId?: string,}) {
 		}
 
 		clearUnsavedChanges();
-		dispatch(showNotification('Подборка обновлена!', 'success'));
+		showNotification('Подборка обновлена!', 'success');
 		goToRoute(ROUTE_COLLECTION, {collectionId: collection.id});
-	}, [clearUnsavedChanges, collection, dispatch, goToRoute, canEdit, items, reorderCollection, updateMetadata]);
+	}, [clearUnsavedChanges, collection, goToRoute, canEdit, items, reorderCollection, updateMetadata]);
 
 	if (isLoading && !initialized.current) {
 		return (

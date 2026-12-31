@@ -5,19 +5,57 @@
     position: fixed;
     inset: auto 0 0;
     z-index: 1100;
-    display: flex;
-    align-items: stretch;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-template-rows: 1fr;
     height: calc(var(--bottom-nav) + env(safe-area-inset-bottom));
     padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
-    @include mixins.navigation-surface;
+    transform: translate3d(0, 0, 0);
     border-top: 1px solid colors.alpha(colors.$ink, 0.12);
+
+    &::before {
+        @include mixins.navigation-surface;
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+    }
+
+    // Anchor the highlight to one grid cell so it follows the actual tab width.
+    &::after {
+        content: '';
+        position: absolute;
+        grid-area: 1 / 1 / 2 / 2;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+        background: linear-gradient(colors.alpha(colors.$newAccent2, 0.18), transparent);
+        box-shadow: inset 0 2px colors.$newAccent2;
+        opacity: 0;
+    }
+
+    // Only count the navigation items, skipping the quick search dialog.
+    @for $i from 1 through 5 {
+        &:has(> :nth-child(#{$i} of .mobile-navigation__item)[aria-current])::after {
+            opacity: 1;
+            transform: translateX(100% * ($i - 1));
+        }
+    }
 
     @media (prefers-reduced-motion: no-preference) {
         transition: transform 180ms ease-out;
+
+        &::after { transition: opacity 140ms ease-out; }
+
+        &:has(> [aria-current])::after {
+            transition: transform 260ms cubic-bezier(.22, 1, .36, 1), opacity 140ms ease-out;
+        }
     }
 
     &_hidden:not(:has(:focus-visible, dialog[open])) {
-        transform: translateY(100%);
+        transform: translate3d(0, 100%, 0);
     }
 
     &__icon {
@@ -43,7 +81,8 @@
     }
 
     & &__item {
-        flex: 1 1 0;
+        touch-action: manipulation;
+        > * { pointer-events: none; }
         min-width: 0;
         display: flex;
         flex-direction: column;
@@ -68,9 +107,12 @@
             svg { stroke-width: 2.5; }
         }
 
-        &[aria-current] {
-            background: linear-gradient(colors.alpha(colors.$newAccent2, 0.14), transparent);
-            box-shadow: inset 0 2px colors.$newAccent2;
+        @media (prefers-reduced-motion: no-preference) {
+            transition: color 160ms ease-out;
+
+            svg { transition: transform 200ms ease-out, stroke-width 160ms ease-out; }
+            &[aria-current] svg { transform: translateY(-2px); }
+            &:active svg { transform: scale(0.9); }
         }
 
         &:focus-visible { outline-offset: -3px; }

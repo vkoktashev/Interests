@@ -8,7 +8,7 @@ import {useForm, useWatch, type Control} from 'react-hook-form';
 import {useBem, useDispatch, useSelector} from 'application/hooks';
 import {getUser} from 'reducers/auth';
 import {Button} from 'ui/form';
-import {showNotification} from 'actions/notifications';
+import {showNotification, saveFailedNotification, savedNotification} from 'shared/notifications';
 import {openModal} from 'reducers/dialogs';
 
 import RollingValue from './RollingValue';
@@ -19,7 +19,6 @@ import {ISetEpisodesPayload, IUnwatchedShow} from './views/types';
 import pluralizeRu from '../../shared/pluralizeRu';
 import LoginForm from '../../modals/LoginForm';
 import {isCancelledApiError} from 'application/api';
-import {saveFailedNotification, savedNotification} from '../../shared/saveNotifications';
 import './unwatched-page.scss';
 
 type TEpisodeSelections = Record<string, boolean>;
@@ -134,13 +133,13 @@ function UnwatchedPage() {
 	const setEpisodeScore = useCallback(async (showId: string, payload: ISetEpisodesPayload) => {
 		try {
 			await setEpisodesStatus(showId, payload);
-			dispatch(savedNotification());
+			savedNotification();
 		} catch (error) {
 			if (!isCancelledApiError(error))
-				dispatch(saveFailedNotification());
+				saveFailedNotification();
 			throw error;
 		}
-	}, [dispatch, setEpisodesStatus]);
+	}, [setEpisodesStatus]);
 
 	const onSubmit = useCallback(async (values: TEpisodeSelections) => {
 		if (buttonIsLoading) return;
@@ -190,13 +189,13 @@ function UnwatchedPage() {
 			}, {} as TEpisodeSelections);
 			setDraft({userId: user.id, values: failedValues});
 		} else if (results.some(result => result.status === 'failed')) {
-			dispatch(showNotification('Не удалось сохранить все отметки. Повторите сохранение.', 'error'));
+			showNotification('Не удалось сохранить все отметки. Повторите сохранение.', 'error');
 		} else {
 			setDraft(null);
-			dispatch(savedNotification());
+			savedNotification();
 		}
 		setButtonLoading(false);
-	}, [buttonIsLoading, dispatch, setEpisodesStatus, user?.id]);
+	}, [buttonIsLoading, setEpisodesStatus, user?.id]);
 
 	if (!isAuthorized) {
 		return (

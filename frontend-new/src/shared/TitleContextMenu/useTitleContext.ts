@@ -49,6 +49,11 @@ export default function useTitleContext() {
 		let press: {pointerId: number, title: TitleContext, timer: number} | undefined;
 		let held: HTMLAnchorElement | undefined;
 
+		function openMenu(title: TitleContext) {
+			setContext(title);
+			if (title.touch) {navigator.vibrate?.(12);}
+		}
+
 		function cancelPress() {
 			window.clearTimeout(press?.timer);
 			press = undefined;
@@ -64,7 +69,7 @@ export default function useTitleContext() {
 				press = undefined;
 				if (!title.link.isConnected) {return;}
 				held = title.link;
-				setContext(title);
+				openMenu(title);
 			}, 500);
 			press = {pointerId: event.pointerId, title, timer};
 		}
@@ -82,9 +87,9 @@ export default function useTitleContext() {
 			event.preventDefault();
 			// Some browsers also fire contextmenu during the same long press.
 			if (held === title.link) {return;}
-			if (press) {held = title.link;}
+			if (touch) {held = title.link;}
 			cancelPress();
-			setContext(title);
+			openMenu(title);
 		}
 
 		function onClick(event: MouseEvent) {

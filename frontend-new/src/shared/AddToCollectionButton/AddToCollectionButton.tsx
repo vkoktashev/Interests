@@ -10,7 +10,7 @@ import {useBem, useDispatch, useSelector} from 'application/hooks';
 import LoginForm from 'modals/LoginForm';
 import {getUser} from 'reducers/auth';
 import {openModal} from 'reducers/dialogs';
-import {showNotification} from 'actions/notifications';
+import {showNotification} from 'shared/notifications';
 import {useGoToRoute} from 'routing/navigation';
 import {ROUTE_COLLECTION_CREATE} from 'routing/paths';
 import {
@@ -63,7 +63,7 @@ export function CollectionChoices(props: CollectionChoicesProps) {
 				}));
 			}
 			const message = removing ? 'Удалено из подборки' : 'Добавлено в подборку';
-			dispatch(showNotification(`${message} «${collection.title}»`, 'success'));
+			showNotification(`${message} «${collection.title}»`, 'success');
 		} catch (requestError) {
 			if (!isCancelledApiError(requestError)) {
 				const fallback = removing ? 'Не удалось удалить из подборки' : 'Не удалось добавить в подборку';

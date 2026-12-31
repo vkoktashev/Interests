@@ -1,6 +1,10 @@
 @use "style/colors";
 @use "style/breakpoints";
 
+#root:has(> .mobile-navigation) {
+    --bottom-nav: 62px;
+}
+
 .Layout {
     --navbar-height: 64px;
     background-color: colors.$newBackground1;
@@ -41,9 +45,8 @@
         }
     }
 
-    &:has(.mobile-navigation) {
+    #root:has(> .mobile-navigation) & {
         --navbar-height: 0px;
-        --bottom-nav: 62px;
         padding-top: env(safe-area-inset-top);
         padding-bottom: calc(var(--bottom-nav) + env(safe-area-inset-bottom));
         scroll-padding-bottom: calc(var(--bottom-nav) + env(safe-area-inset-bottom));
@@ -51,7 +54,8 @@
         grid-template-areas: "content" "footer";
     }
 
-    &:has(.profile-menu__sheet[open], .search-input__dialog[open]) {
+    &:has(.profile-menu__sheet[open]),
+    #root:has(> .mobile-navigation .search-input__dialog[open]) & {
         overflow-y: hidden;
     }
 

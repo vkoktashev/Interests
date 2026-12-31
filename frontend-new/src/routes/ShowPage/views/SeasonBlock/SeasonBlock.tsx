@@ -17,7 +17,7 @@ import {getUser} from 'reducers/auth';
 import {openModal} from 'reducers/dialogs';
 import loginForm from '../../../../modals/LoginForm';
 import {setSaveEpisodes} from 'reducers/ui';
-import {saveFailedNotification, savedNotification} from '../../../../shared/saveNotifications';
+import {saveFailedNotification, savedNotification} from 'shared/notifications';
 
 function SeasonBlock({
 	showID,
@@ -94,15 +94,15 @@ function SeasonBlock({
 		onBusyChange(true);
 		try {
 			await updateMediaTracking({target: {type: 'show', id: showId}, action: 'episodes', update: payload}).unwrap();
-			dispatch(savedNotification());
+			savedNotification();
 			if (mounted.current) onEpisodesSaved(payload.episodes);
 		} catch (error) {
-			dispatch(saveFailedNotification());
+			saveFailedNotification();
 			throw error;
 		} finally {
 			if (mounted.current) onBusyChange(false);
 		}
-	}, [updateMediaTracking, dispatch, onEpisodesSaved, onBusyChange]);
+	}, [updateMediaTracking, onEpisodesSaved, onBusyChange]);
 
 	useEffect(() => {
 		confirmedRate.current = showUserInfo?.user_info?.score || 0;
@@ -204,7 +204,7 @@ function SeasonBlock({
 						disabled={disabled || !showUserInfo}
 						onSave={async text => {
 							await sendUpdate({review: text});
-							dispatch(savedNotification());
+							savedNotification();
 						}}
 					/>
 				</div>

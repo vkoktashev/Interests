@@ -8,7 +8,7 @@ import "./seasons-block.scss";
 import {useBem, useDispatch, useSelector} from 'application/hooks';
 import {getUser} from 'reducers/auth';
 import { setSaveEpisodes } from 'reducers/ui';
-import {showNotification} from 'actions/notifications';
+import {showNotification} from 'shared/notifications';
 import {Button} from 'ui/form';
 
 function getEpisodeAirDate(airDate: unknown): number | null {
@@ -167,10 +167,10 @@ function SeasonsBlock({
 			selectionAnchor.current = null;
 			setEpisodeCheckedOverrides({});
 			setPendingBySeason({});
-			dispatch(showNotification('Сериал отмечен просмотренным'));
+			showNotification('Сериал отмечен просмотренным');
 			dispatch(setSaveEpisodes(false));
 		} catch {
-			dispatch(showNotification('Не удалось отметить сериал просмотренным', 'error'));
+			showNotification('Не удалось отметить сериал просмотренным', 'error');
 		} finally {
 			if (mounted.current) onBusyChange(false);
 		}

@@ -3,14 +3,13 @@ import {useForm, useWatch} from 'react-hook-form';
 
 import {useUpdateCompactFeedMutation} from 'api/settingsApi';
 import {getApiErrorStatus, isCancelledApiError} from 'application/api';
-import {useBem, useDispatch, useSelector} from 'application/hooks';
+import {useBem, useSelector} from 'application/hooks';
 import {getUser} from 'reducers/auth';
-import {showNotification} from 'actions/notifications';
+import {showNotification, savedNotification} from 'shared/notifications';
 import RequestState from 'ui/RequestState/RequestState';
 import {Form, InputField} from 'ui/form';
 
 import useWindowDimensions from '../../../../hooks/useWindowDimensions';
-import {savedNotification} from '../../../../shared/saveNotifications';
 import {ProfileTabSkeleton} from '../../ProfileSkeleton';
 import {useDeleteProfileLogMutation, useMarkFriendsSeenMutation, useProfileFeedQuery} from '../../profileApi';
 import ItemListFooter from '../ItemsBlock/ItemListFooter/ItemListFooter';
@@ -79,7 +78,6 @@ interface ILogsBlockProps {
 
 function LogsBlock({userId, showUsername = false}: ILogsBlockProps) {
 	const bem = useBem('LogsBlock');
-	const dispatch = useDispatch();
 	const form = useForm<ILogFilters>({
 		defaultValues: {
 			page: 1,
@@ -155,7 +153,7 @@ function LogsBlock({userId, showUsername = false}: ILogsBlockProps) {
 			setValue('page', 1);
 		}
 		if (result.error && !isCancelledApiError(result.error)) {
-			dispatch(showNotification('Не удалось сохранить вид ленты', 'error'));
+			showNotification('Не удалось сохранить вид ленты', 'error');
 		}
 	};
 	const [deleteProfileLog] = useDeleteProfileLogMutation();
@@ -212,10 +210,10 @@ function LogsBlock({userId, showUsername = false}: ILogsBlockProps) {
 			deletedLogKeysRef.current = restoredKeys;
 			setDeletedLogKeys(restoredKeys);
 			if (!isCancelledApiError(result.error)) {
-				dispatch(showNotification('Не удалось скрыть событие', 'error'));
+				showNotification('Не удалось скрыть событие', 'error');
 			}
 		} else {
-			dispatch(savedNotification());
+			savedNotification();
 		}
 	};
 

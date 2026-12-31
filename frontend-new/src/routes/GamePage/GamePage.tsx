@@ -17,7 +17,7 @@ import {getRouteHref} from 'routing/navigation';
 import {ROUTE_STUDIO} from 'routing/paths';
 import {getUser} from 'reducers/auth';
 import {openModal} from 'reducers/dialogs';
-import {showNotification} from 'actions/notifications';
+import {showNotification} from 'shared/notifications';
 import MediaSkeleton, {TrackingContent} from '../../shared/MediaDetails/MediaSkeleton';
 import RequestState from 'ui/RequestState/RequestState';
 import {TextField} from 'ui/form';
@@ -218,8 +218,8 @@ function GamePageContent() {
 		}
 
 		lastExternalSyncNotificationKey.current = notificationKey;
-		dispatch(showNotification(message, 'warning', {timeOut: 6000}));
-	}, [dispatch, game?.external_sync?.status, game?.slug, gameId]);
+		showNotification(message, 'warning', {timeOut: 6000});
+	}, [game?.external_sync?.status, game?.slug, gameId]);
 
 	useEffect(() => {
 		setShouldLoadHltb(false);
