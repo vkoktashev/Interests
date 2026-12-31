@@ -1,4 +1,5 @@
 import type {RefObject} from 'react';
+import {createPortal} from 'react-dom';
 import type {IconType} from 'react-icons';
 import {LuCalendarDays, LuCircleUserRound, LuHouse, LuLogIn, LuTvMinimal} from 'react-icons/lu';
 import {Link, useLocation} from 'react-router';
@@ -43,7 +44,8 @@ export default function MobileNavigation({scrollRef}: {scrollRef: RefObject<HTML
 		</Link>
 	);
 
-	return (
+	// Keep the fixed bar outside the scrolling layout, but inside the app's modal boundary.
+	return createPortal(
 		<nav className={bem.block({hidden})} aria-label='Основная навигация'>
 			{link(routePaths[ROUTE_ROOT], LuHouse, 'Главная')}
 			{user && link(routePaths[ROUTE_UNWATCHED], LuTvMinimal, 'Серии')}
@@ -55,6 +57,7 @@ export default function MobileNavigation({scrollRef}: {scrollRef: RefObject<HTML
 					Войти
 				</button>
 			)}
-		</nav>
+		</nav>,
+		document.getElementById('root'),
 	);
 }
