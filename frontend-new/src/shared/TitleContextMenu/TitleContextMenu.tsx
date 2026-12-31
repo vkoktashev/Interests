@@ -1,5 +1,5 @@
 import {useEffect, useRef, useState} from 'react';
-import {LuArrowLeft, LuChevronRight, LuCircleCheck, LuCopy, LuExternalLink, LuListPlus, LuStar} from 'react-icons/lu';
+import {LuArrowLeft, LuChevronRight, LuCircleCheck, LuCopy, LuExternalLink, LuListPlus, LuStar, LuX} from 'react-icons/lu';
 
 import {useTitleContextQuery} from 'api/mediaApi';
 import {useBem, useDispatch, useSelector} from 'application/hooks';
@@ -7,6 +7,7 @@ import useSerialUpdates from 'hooks/useSerialUpdates';
 import LoginForm from 'modals/LoginForm';
 import {getUser} from 'reducers/auth';
 import {openModal} from 'reducers/dialogs';
+import useMobileNavigation from 'shared/app/useMobileNavigation';
 import {showNotification} from 'shared/notifications';
 import {ScoreChoices} from 'shared/Rating/ResponsiveRating';
 import {CollectionChoices} from 'shared/AddToCollectionButton/AddToCollectionButton';
@@ -102,14 +103,19 @@ function TitleMenu({context, close}: {context: TitleContext, close: () => void})
 	const bem = useBem('title-context-menu');
 	const dispatch = useDispatch();
 	const user = useSelector(getUser);
+	const mobile = useMobileNavigation();
+	const sheet = mobile || context.touch;
 	const [panel, setPanel] = useState<Panel>();
+	const panelTap = useRef<{x: number, y: number, time: number} | null>(null);
 	const content = useRef<HTMLDivElement>(null);
 	useEffect(() => {
 		// Changing panels removes the focused item. Keep arrow navigation in the menu.
+		content.current?.scrollTo(0, 0);
 		content.current?.focus({preventScroll: true});
 	}, [panel]);
 	const {link, href, x, y, target} = context;
 	const {currentData, isError, refetch} = useTitleContextQuery(target, {skip: !user?.id});
+	const name = currentData?.name || link.title || link.getAttribute('aria-label') || link.querySelector('img')?.alt;
 	const placeholder = isError ? 'Недоступно' : '…';
 	const score = currentData ? (currentData.score > 0 ? `${currentData.score} / 10` : 'Без оценки') : placeholder;
 	const container = link.closest<HTMLElement>('dialog[open], [role="dialog"]') || undefined;
@@ -126,10 +132,9 @@ function TitleMenu({context, close}: {context: TitleContext, close: () => void})
 
 	function renderPanel(action: Panel) {
 		if (isError && !currentData) {return <Retry retry={refetch} />;}
-		const name = currentData?.name || link.title || link.getAttribute('aria-label');
 		return (
 			<>
-				{name && <div className={bem.element('name')}>{name}</div>}
+				{!sheet && name && <div className={bem.element('name')}>{name}</div>}
 				{action === 'collections'
 					? <CollectionChoices target={target} collections={currentData?.collections} />
 					: <TrackingChoices target={target} panel={action} close={close}
@@ -159,10 +164,11 @@ function TitleMenu({context, close}: {context: TitleContext, close: () => void})
 				</DropdownMenuItem>
 			);
 		}
-		if (context.touch) {
+		if (sheet) {
 			return (
-				<DropdownMenuItem onSelect={event => {
+				<DropdownMenuItem onClick={event => {
 					event.preventDefault();
+					panelTap.current = {x: event.clientX, y: event.clientY, time: event.timeStamp};
 					setPanel(action);
 				}}>
 					{trigger}
@@ -189,34 +195,56 @@ function TitleMenu({context, close}: {context: TitleContext, close: () => void})
 	}
 
 	return (
-		<DropdownMenu open modal={false} onOpenChange={open => {if (!open) {close();}}}>
+		<DropdownMenu open modal={sheet} onOpenChange={open => {if (!open) {close();}}}>
 			<DropdownMenuTrigger asChild>
-				<span className={bem.element('anchor')} style={{left: x, top: y}} aria-hidden='true' />
+				<span className={bem.element('anchor')} style={sheet ? {left: '50%', bottom: 0} : {left: x, top: y}} aria-hidden='true' />
 			</DropdownMenuTrigger>
 			<DropdownMenuContent
 				ref={content}
 				data-title-menu=''
-				className={bem.block()}
+				className={bem.block({sheet})}
 				container={container}
-				align='start'
-				sideOffset={3}
+				side={sheet ? 'top' : 'bottom'}
+				align={sheet ? 'center' : 'start'}
+				avoidCollisions={!sheet}
+				sideOffset={sheet ? 0 : 3}
 				collisionPadding={10}
 				aria-label='Действия с тайтлом'
+				onPointerUpCapture={event => {
+					// Radix simulates a click when a press starts outside an item and ends over it.
+					// The sheet can appear under the pointer before the opening gesture ends.
+					if (sheet || event.button === 2) {event.preventDefault();}
+				}}
+				onClickCapture={event => {
+					// A second tap in the same spot can hit a status that just replaced the trigger.
+					const tap = panelTap.current;
+					panelTap.current = null;
+					if (panel && tap && event.detail && event.timeStamp - tap.time < 300
+						&& Math.hypot(event.clientX - tap.x, event.clientY - tap.y) < 16) {
+						event.preventDefault();
+						event.stopPropagation();
+					}
+				}}
 				onEscapeKeyDown={() => link.focus({preventScroll: true})}
 				onCloseAutoFocus={event => event.preventDefault()}
 			>
-				{panel ? (
-					<>
-						<DropdownMenuItem onSelect={event => {
-							event.preventDefault();
-							setPanel(undefined);
-						}}>
-							<LuArrowLeft aria-hidden /> Назад
+				{sheet && (
+					<div className={bem.element('header')}>
+						{panel && (
+							<DropdownMenuItem aria-label='Назад' onClick={event => {
+								event.preventDefault();
+								setPanel(undefined);
+							}}>
+								<LuArrowLeft aria-hidden />
+							</DropdownMenuItem>
+						)}
+						<span className={bem.element('heading')}>{name || 'Действия с тайтлом'}</span>
+						<DropdownMenuItem aria-label='Закрыть меню'>
+							<LuX aria-hidden />
 						</DropdownMenuItem>
-						<DropdownMenuSeparator />
-						{renderPanel(panel)}
-					</>
-				) : (
+					</div>
+				)}
+				{sheet && panel ? renderPanel(panel) : (
 					<>
 						<DropdownMenuItem asChild>
 							<a href={href} target='_blank' rel='noopener noreferrer'>
