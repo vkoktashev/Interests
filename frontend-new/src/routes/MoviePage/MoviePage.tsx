@@ -25,6 +25,7 @@ import MediaReviews from '../../shared/MediaDetails/MediaReviews';
 import PersonCard, {IPersonCardItem} from '../../shared/PersonCard';
 import Rating from '../../shared/Rating';
 import SaveDock from '../../shared/SaveDock';
+import {MEDIA_STATUSES} from '../../shared/mediaStatus';
 import StatusButtonGroup from '../../shared/StatusButtonGroup';
 import TmdbRecommendationsBlock from '../../shared/TmdbRecommendationsBlock/TmdbRecommendationsBlock';
 import formatDuration from '../../shared/formatDuration';
@@ -305,7 +306,7 @@ export function MoviePage() {
 							<div className={bem.element('selection')}>
 								<div className={bem.element('actions')}>
 									<StatusButtonGroup
-										statuses={['Не смотрел', 'Буду смотреть', 'Дропнул', 'Посмотрел']}
+										statuses={MEDIA_STATUSES.movie}
 										className={bem.element('statuses')}
 										userStatus={userStatus}
 										onChangeStatus={changeStatus}

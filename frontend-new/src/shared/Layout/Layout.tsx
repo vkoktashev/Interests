@@ -14,6 +14,7 @@ import {useNavigationGuard} from 'hooks/useUnsavedChanges';
 import QueryAdapter from 'routing/QueryAdapter';
 import {ROUTE_SEARCH, ROUTE_USER} from 'routing/paths';
 
+import TitleContextMenu from '../TitleContextMenu/TitleContextMenu';
 import Footer from '../app/Footer';
 import Navigation from '../app/Navigation';
 import './Layout.scss';
@@ -90,6 +91,7 @@ export default function Layout() {
                     style={{backgroundImage: `url("${background}")`}}
                 />
             )}
+            <TitleContextMenu />
             <Navigation scrollRef={layoutRef} />
             <QueryParamProvider adapter={QueryAdapter}>
                 <div className={bem.element('content')} aria-busy={navigation.state !== 'idle'}>

@@ -23,9 +23,11 @@
         }
     }
 
-    &__scores[data-slot] {
+    &__scores {
         display: grid;
-        grid-template-columns: repeat(5, 44px);
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        width: min(220px, 100vw - 40px);
+        margin-inline: auto;
 
         [role='menuitem'] {
             justify-content: center;

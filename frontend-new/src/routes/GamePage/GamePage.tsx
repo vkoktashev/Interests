@@ -35,7 +35,7 @@ import Rating from '../../shared/Rating';
 import SaveDock from '../../shared/SaveDock';
 import StatusBadge from '../../shared/StatusBadge';
 import StatusButtonGroup from '../../shared/StatusButtonGroup';
-import {getGameReleaseStatusBadge} from '../../shared/mediaStatus';
+import {getGameReleaseStatusBadge, MEDIA_STATUSES} from '../../shared/mediaStatus';
 import {GAME_TYPE_LABELS} from '../SearchPage/views/searchTypes';
 import './game-page.scss';
 import GamePrices from './views/GamePrices';
@@ -482,7 +482,7 @@ function GamePageContent() {
 							<div className={bem.element('selection')}>
 								<div className={bem.element('actions')}>
 									<StatusButtonGroup
-										statuses={['Не играл', 'Буду играть', 'Играю', 'Дропнул', 'Прошел']}
+										statuses={MEDIA_STATUSES.game}
 										className={bem.element('statuses')}
 										userStatus={userStatus}
 										disabled={!!user && !isUserInfoReady}

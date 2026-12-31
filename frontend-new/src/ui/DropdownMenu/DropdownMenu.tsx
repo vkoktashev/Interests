@@ -9,6 +9,7 @@ import type {ComponentProps} from 'react';
 
 // Adapted from the Radix variant of shadcn/ui Dropdown Menu for the project's SCSS theme.
 export const DropdownMenu = MenuPrimitive.Root;
+export const DropdownMenuSub = MenuPrimitive.Sub;
 
 export function DropdownMenuTrigger({className, ...props}: ComponentProps<typeof MenuPrimitive.Trigger>) {
 	const bem = useBem('dropdown-menu');
@@ -21,16 +22,30 @@ export function DropdownMenuTrigger({className, ...props}: ComponentProps<typeof
 	);
 }
 
-export function DropdownMenuContent({className, sideOffset = 6, ...props}: ComponentProps<typeof MenuPrimitive.Content>) {
+export function DropdownMenuContent({className, sideOffset = 6, container, ...props}: ComponentProps<typeof MenuPrimitive.Content> & {container?: HTMLElement}) {
 	const bem = useBem('dropdown-menu');
 	return (
-		<MenuPrimitive.Portal>
+		<MenuPrimitive.Portal container={container}>
 			<MenuPrimitive.Content
 				data-slot='dropdown-menu-content'
 				className={bem(bem.element('content'), className)}
 				sideOffset={sideOffset}
 				{...props}
 			/>
+		</MenuPrimitive.Portal>
+	);
+}
+
+export function DropdownMenuSubTrigger({className, ...props}: ComponentProps<typeof MenuPrimitive.SubTrigger>) {
+	const bem = useBem('dropdown-menu');
+	return <MenuPrimitive.SubTrigger className={bem(bem.element('item'), className)} {...props} />;
+}
+
+export function DropdownMenuSubContent({className, container, ...props}: ComponentProps<typeof MenuPrimitive.SubContent> & {container?: HTMLElement}) {
+	const bem = useBem('dropdown-menu');
+	return (
+		<MenuPrimitive.Portal container={container}>
+			<MenuPrimitive.SubContent className={bem(bem.element('content'), className)} {...props} />
 		</MenuPrimitive.Portal>
 	);
 }
