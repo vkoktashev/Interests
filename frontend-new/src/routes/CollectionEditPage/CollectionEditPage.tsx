@@ -7,7 +7,7 @@ import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {useForm} from 'react-hook-form';
 import {Block, Lines, Rows, Skeleton} from 'ui/Skeleton/Skeleton';
 import {useGoToRoute} from 'routing/navigation';
-import {showNotification} from 'reducers/notifications';
+import {showNotification} from 'actions/notifications';
 import {getUser} from 'reducers/auth';
 import {useParams} from 'react-router';
 import {useBem, useDispatch, useSelector} from 'application/hooks';

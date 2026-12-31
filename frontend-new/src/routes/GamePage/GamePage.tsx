@@ -17,7 +17,7 @@ import {getRouteHref} from 'routing/navigation';
 import {ROUTE_STUDIO} from 'routing/paths';
 import {getUser} from 'reducers/auth';
 import {openModal} from 'reducers/dialogs';
-import {showNotification} from 'reducers/notifications';
+import {showNotification} from 'actions/notifications';
 import MediaSkeleton, {TrackingContent} from '../../shared/MediaDetails/MediaSkeleton';
 import RequestState from 'ui/RequestState/RequestState';
 import {TextField} from 'ui/form';

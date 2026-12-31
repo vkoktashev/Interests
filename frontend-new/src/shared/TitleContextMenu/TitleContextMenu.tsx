@@ -7,7 +7,7 @@ import useSerialUpdates from 'hooks/useSerialUpdates';
 import LoginForm from 'modals/LoginForm';
 import {getUser} from 'reducers/auth';
 import {openModal} from 'reducers/dialogs';
-import {showNotification} from 'reducers/notifications';
+import {showNotification} from 'actions/notifications';
 import {ScoreChoices} from 'shared/Rating/ResponsiveRating';
 import {CollectionChoices} from 'shared/AddToCollectionButton/AddToCollectionButton';
 import {MEDIA_STATUSES} from 'shared/mediaStatus';

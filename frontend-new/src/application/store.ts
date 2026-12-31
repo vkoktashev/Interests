@@ -33,7 +33,7 @@ export function createAppStore(services: ThunkServices) {
         reducer: rootReducer,
         middleware: getDefaultMiddleware => getDefaultMiddleware({
             thunk: {extraArgument: services},
-            // Dialogs contain React components and callbacks. Notifications can render a React node.
+            // Dialogs contain React components and callbacks.
             serializableCheck: {
                 ignoredActionPaths: [
                     'meta.arg',
@@ -41,9 +41,8 @@ export function createAppStore(services: ThunkServices) {
                     'payload.options.pollingInterval',
                     'payload.component',
                     'payload.props',
-                    'payload.message',
                 ],
-                ignoredPaths: [/^dialogs\.\d+\.(component|props)$/, /^notifications\.\d+\.message$/],
+                ignoredPaths: [/^dialogs\.\d+\.(component|props)$/],
             },
         }).prepend(sessionListener.middleware).concat(appApi.middleware),
     });

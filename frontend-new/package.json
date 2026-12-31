@@ -43,6 +43,7 @@
     "react-redux": "^9.3.3",
     "react-responsive-carousel": "^3.2.23",
     "react-router": "8.5.5",
+    "sonner": "^2.0.8",
     "use-query-params": "^2.2.2",
     "yet-another-react-lightbox": "^3.33.3"
   },

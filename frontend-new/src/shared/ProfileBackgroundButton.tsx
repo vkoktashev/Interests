@@ -2,7 +2,7 @@ import {useEffect} from 'react';
 import {LuCheck, LuWallpaper} from 'react-icons/lu';
 import {useSetProfileBackgroundMutation} from 'api/settingsApi';
 import {useBem, useDispatch} from 'application/hooks';
-import {showNotification} from 'reducers/notifications';
+import {showNotification} from 'actions/notifications';
 
 import './profile-background-button.scss';
 

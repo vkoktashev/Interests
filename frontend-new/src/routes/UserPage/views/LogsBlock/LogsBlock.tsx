@@ -5,7 +5,7 @@ import {useUpdateCompactFeedMutation} from 'api/settingsApi';
 import {getApiErrorStatus, isCancelledApiError} from 'application/api';
 import {useBem, useDispatch, useSelector} from 'application/hooks';
 import {getUser} from 'reducers/auth';
-import {showNotification} from 'reducers/notifications';
+import {showNotification} from 'actions/notifications';
 import RequestState from 'ui/RequestState/RequestState';
 import {Form, InputField} from 'ui/form';
 

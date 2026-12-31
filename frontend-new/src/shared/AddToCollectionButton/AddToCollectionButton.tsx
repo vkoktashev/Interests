@@ -10,7 +10,7 @@ import {useBem, useDispatch, useSelector} from 'application/hooks';
 import LoginForm from 'modals/LoginForm';
 import {getUser} from 'reducers/auth';
 import {openModal} from 'reducers/dialogs';
-import {showNotification} from 'reducers/notifications';
+import {showNotification} from 'actions/notifications';
 import {useGoToRoute} from 'routing/navigation';
 import {ROUTE_COLLECTION_CREATE} from 'routing/paths';
 import {

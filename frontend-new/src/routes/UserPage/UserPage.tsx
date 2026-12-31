@@ -8,7 +8,7 @@ import {getApiErrorStatus, isCancelledApiError} from 'application/api';
 import TabIndicator, {useTabContentMotion} from 'shared/CategoriesTab/TabIndicator';
 import {useBem, useDispatch, useSelector} from 'application/hooks';
 import {getUser} from 'reducers/auth';
-import {showNotification} from 'reducers/notifications';
+import {showNotification} from 'actions/notifications';
 import RequestState from 'ui/RequestState/RequestState';
 
 import GameBlock from './views/ItemsBlock/GameBlock';

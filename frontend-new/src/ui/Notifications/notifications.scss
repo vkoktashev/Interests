@@ -1,0 +1,88 @@
+@use 'style/colors';
+@use 'style/project-fonts' as fonts;
+
+.notifications[data-sonner-toaster] {
+    @include fonts.mainFont;
+    z-index: 10100;
+}
+
+.notifications {
+    &__toast[data-sonner-toast] {
+        --tone: #{colors.$infoText};
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 6px 6px 6px 12px;
+        min-height: 56px;
+        border: 1px solid colors.alpha(colors.$ink, 0.14);
+        border-radius: 14px;
+        background: colors.$surfaceModal;
+        color: colors.$newText3;
+        box-shadow: 0 8px 26px colors.alpha(colors.$shadow, 0.32), 0 2px 6px colors.alpha(colors.$shadow, 0.14);
+
+        &[data-type='success'] { --tone: #{colors.$successText}; }
+        &[data-type='warning'] { --tone: #{colors.$warningText}; }
+        &[data-type='error'] { --tone: #{colors.$dangerText}; }
+    }
+
+    &__icon {
+        flex: none;
+        display: grid;
+        place-items: center;
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        color: var(--tone);
+        background: colors.alpha(var(--tone), 0.12);
+        font-size: 19px;
+    }
+
+    &__content { min-width: 0; flex: 1; }
+
+    &__message {
+        padding-block: 6px;
+        font-size: 0.9375rem;
+        line-height: 1.4;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+    }
+
+    &[data-sonner-toaster] &__toast &__close[data-close-button] {
+        order: 1;
+        display: grid;
+        place-items: center;
+        flex: none;
+        width: 36px;
+        height: 36px;
+        border: 0;
+        border-radius: 9px;
+        color: colors.$newText2;
+        background: transparent;
+        font-size: 18px;
+
+        @media (pointer: coarse) {
+            width: 44px;
+            height: 44px;
+        }
+
+        &:hover, &:focus-visible {
+            background: colors.alpha(colors.$ink, 0.08);
+            color: colors.$newText3;
+        }
+    }
+
+    &__close:focus-visible, &__toast[data-sonner-toast]:focus-visible {
+        outline: 2px solid colors.$accentText;
+        outline-offset: 1px;
+    }
+
+    // Sonner switches to full-width mobile positioning at 600px.
+    @media (min-width: 601px) {
+        &__toast[data-sonner-toast] {
+            width: fit-content;
+            min-width: 12rem;
+            max-width: 100%;
+        }
+        &[data-x-position='right'] &__toast { right: 0; }
+    }
+}
