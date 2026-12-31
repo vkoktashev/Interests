@@ -9,6 +9,7 @@ import type {
     IGameSearchResponse,
     IPersonSearchItem,
     IPersonSearchResponse,
+    IStudioSearchItem,
     ITmdbMediaItem,
     ITmdbSearchResponse,
     IUserSearchItem,
@@ -22,13 +23,14 @@ export const DEFAULT_SEARCH_PLATFORMS: IGamePlatform[] = [{id: PC_PLATFORM_ID, n
 export type TSearchRequest = {query: string, page: number,} & (
     | {category: 'Игры', gameTypes: number[], platformIds: number[],}
     | {category: TMediaSearchCategory, filters: Partial<IMediaSearchFilters>,}
-    | {category: 'Люди' | 'Пользователи',}
+    | {category: 'Люди' | 'Студии' | 'Пользователи',}
 );
 
 export type TSearchResult = {total: number,} & (
     | {category: 'Игры', items: IGameSearchItem[],}
     | {category: TMediaSearchCategory, items: ITmdbMediaItem[],}
     | {category: 'Люди', items: IPersonSearchItem[],}
+    | {category: 'Студии', items: IStudioSearchItem[],}
     | {category: 'Пользователи', items: IUserSearchItem[],}
 );
 
@@ -63,6 +65,8 @@ const searchApi = appApi.injectEndpoints({
                         return {url: `${MEDIA_SEARCH_PATHS[category]}/tmdb/`, params: {query, page, ...request.filters}};
                     case 'Люди':
                         return {url: '/people/search/tmdb/', params};
+                    case 'Студии':
+                        return {url: '/games/studio/', params};
                     case 'Пользователи':
                         return {url: '/users/search/', params};
                 }
@@ -90,6 +94,11 @@ const searchApi = appApi.injectEndpoints({
                         const peopleResponse = response as IPersonSearchResponse;
                         const items = Array.isArray(peopleResponse?.results) ? peopleResponse.results : [];
                         const total = Number(peopleResponse?.total_results) || estimateTotal(items.length, page);
+                        return {category, items, total};
+                    }
+                    case 'Студии': {
+                        const {results: items, has_next} = response as {results: IStudioSearchItem[], has_next: boolean};
+                        const total = (page - 1) * SEARCH_PAGE_SIZE + items.length + Number(has_next);
                         return {category, items, total};
                     }
                     case 'Пользователи': {

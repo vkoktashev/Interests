@@ -15,6 +15,7 @@ import {getUser} from 'reducers/auth';
 import {useParams} from 'react-router';
 import {openModal} from 'reducers/dialogs';
 import Rating from '../../shared/Rating';
+import {MEDIA_STATUSES} from '../../shared/mediaStatus';
 import StatusButtonGroup from '../../shared/StatusButtonGroup';
 import MediaOverview from '../../shared/MediaDetails/MediaOverview';
 import MediaReviews from '../../shared/MediaDetails/MediaReviews';
@@ -316,7 +317,7 @@ function ShowPage() {
 							<div className={bem.element('selection')}>
 								<div className={bem.element('actions')}>
 									<StatusButtonGroup
-										statuses={['Не смотрел', 'Буду смотреть', 'Смотрю', 'Дропнул', 'Посмотрел']}
+										statuses={MEDIA_STATUSES.show}
 										className={bem.element('statuses')}
 										userStatus={userStatus}
 										disabled={isBusy}

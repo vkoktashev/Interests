@@ -15,6 +15,8 @@ import CategoriesTab from '../../shared/CategoriesTab';
 import GameCards from './views/GameCards';
 import MovieCards from './views/MovieCards';
 import PersonCards from './views/PersonCards';
+import SearchResultsList from './views/SearchResultsList';
+import {mapStudioToSearchResult} from './views/searchMappers';
 import ShowCards from './views/ShowCards';
 import UserCards from './views/UserCards';
 import GameFilters from './GameFilters';
@@ -67,6 +69,7 @@ const CATEGORY_LOADING_TEXT: Record<TSearchCategory, string> = {
 	Фильмы: 'Ищем фильмы...',
 	Сериалы: 'Ищем сериалы...',
 	Люди: 'Ищем людей...',
+	Студии: 'Ищем студии...',
 	Пользователи: 'Ищем пользователей...',
 };
 
@@ -325,6 +328,9 @@ function renderCategoryCards(result: TSearchResult, limit?: number) {
 			return <ShowCards shows={result.items.slice(0, limit)} />;
 		case 'Люди':
 			return <PersonCards people={result.items.slice(0, limit)} />;
+		case 'Студии':
+			return <SearchResultsList results={result.items.slice(0, limit).map(mapStudioToSearchResult)}
+				emptyText='Студии не найдены' />;
 		case 'Пользователи':
 			return <UserCards users={result.items.slice(0, limit)} />;
 	}

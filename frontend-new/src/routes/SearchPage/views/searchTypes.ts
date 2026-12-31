@@ -1,8 +1,8 @@
-import {ROUTE_GAME, ROUTE_MOVIE, ROUTE_PERSON, ROUTE_SHOW, ROUTE_USER} from 'routing/paths';
+import {ROUTE_GAME, ROUTE_MOVIE, ROUTE_PERSON, ROUTE_SHOW, ROUTE_STUDIO, ROUTE_USER} from 'routing/paths';
 import type {TRouteParams} from 'routing/navigation';
 import type {IMediaStatusBadge} from '../../../shared/mediaStatus';
 
-export const CATALOG_SEARCH_CATEGORIES = ['Игры', 'Фильмы', 'Сериалы', 'Люди', 'Пользователи'] as const;
+export const CATALOG_SEARCH_CATEGORIES = ['Игры', 'Фильмы', 'Сериалы', 'Люди', 'Студии', 'Пользователи'] as const;
 export const SEARCH_CATEGORIES = ['Все', ...CATALOG_SEARCH_CATEGORIES] as const;
 
 export const GAME_TYPE_OPTIONS = [
@@ -56,6 +56,7 @@ export const SEARCH_CATEGORY_SLUGS: Record<TSearchCategory, string> = {
 	Фильмы: 'movies',
 	Сериалы: 'shows',
 	Люди: 'people',
+	Студии: 'studios',
 	Пользователи: 'users',
 };
 
@@ -72,7 +73,7 @@ export interface ISearchResultData {
 	overview?: string;
 	statusBadge?: IMediaStatusBadge;
 	releaseStatusBadge?: IMediaStatusBadge;
-	route: typeof ROUTE_GAME | typeof ROUTE_MOVIE | typeof ROUTE_SHOW | typeof ROUTE_PERSON | typeof ROUTE_USER;
+	route: typeof ROUTE_GAME | typeof ROUTE_MOVIE | typeof ROUTE_SHOW | typeof ROUTE_PERSON | typeof ROUTE_STUDIO | typeof ROUTE_USER;
 	routeParams: TRouteParams;
 }
 
@@ -134,6 +135,13 @@ export interface IPersonSearchItem {
 export interface IPersonSearchResponse {
 	results?: IPersonSearchItem[];
 	total_results?: number;
+}
+
+export interface IStudioSearchItem {
+	id: number;
+	name: string;
+	logo: string;
+	founded: string;
 }
 
 export interface IUserSearchItem {

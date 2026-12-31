@@ -72,6 +72,7 @@ async def parse_game_from_db(game: Game, hltb_game=None):
     ).select_related('developer').order_by('sort_order')
     async for game_developer in game_developers:
         developers.append({
+            'id': game_developer.developer.igdb_id,
             'name': game_developer.developer.name,
         })
 
@@ -79,6 +80,7 @@ async def parse_game_from_db(game: Game, hltb_game=None):
     game_publishers = GamePublisher.objects.filter(game=game).select_related('publisher').order_by('sort_order')
     async for game_publisher in game_publishers:
         publishers.append({
+            'id': game_publisher.publisher.igdb_id,
             'name': game_publisher.publisher.name,
         })
 
@@ -131,6 +133,8 @@ async def parse_game_from_db(game: Game, hltb_game=None):
         'metacritic': score_value,
         'pegi_rating': game.igdb_pegi_rating,
         'genres': objects_to_str(genres),
+        'developer_studios': developers,
+        'publisher_studios': publishers,
         'developers': objects_to_str(developers),
         'publishers': objects_to_str(publishers),
         'platforms': game.igdb_platforms,

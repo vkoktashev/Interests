@@ -1,0 +1,58 @@
+@use 'style/colors';
+
+.title-context-menu {
+    &__anchor {
+        position: fixed;
+        pointer-events: none;
+    }
+
+    &.dropdown-menu__content {
+        z-index: 10050;
+        width: min(19rem, calc(100vw - 20px));
+        padding: 6px;
+        border-radius: 12px;
+        box-shadow: 0 12px 32px colors.alpha(colors.$shadow, 0.32);
+        overscroll-behavior: contain;
+        overflow-wrap: anywhere;
+    }
+
+    &_submenu.dropdown-menu__content {
+        max-height: calc(100dvh - 20px);
+    }
+
+    .dropdown-menu__item {
+        min-height: 40px;
+        gap: 10px;
+        border-radius: 8px;
+        cursor: pointer;
+        color: inherit;
+        text-decoration: none;
+
+        > svg { flex: none; width: 18px; height: 18px; }
+        &[data-state='open'] { background: colors.$newAccent3; color: colors.$accentText; }
+        &[data-disabled] { cursor: progress; opacity: 0.65; }
+        &[data-state='checked'] { color: colors.$accentText; font-weight: 700; }
+        @media (pointer: coarse) { min-height: 46px; }
+    }
+
+    &__label { flex: 1; }
+    &__value {
+        color: colors.$accentText;
+        font-size: 0.8125rem;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+    }
+    &__arrow { color: colors.$newText2; }
+    &__name, &__state { padding: 8px 10px; }
+    &__name { font-weight: 700; }
+    &__state { color: colors.$newText2; }
+}
+
+@media (any-pointer: coarse) {
+    a:is([href^='/movie/'], [href^='/game/'], [href^='/show/'], .media-tile__link, .item-table__link) {
+        -webkit-touch-callout: none;
+        img { -webkit-touch-callout: none; }
+        -webkit-user-select: none;
+        user-select: none;
+    }
+}

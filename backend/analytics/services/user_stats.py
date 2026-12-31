@@ -261,8 +261,6 @@ def get_liked_works(user, personality_type, person_id, *, include_shows=True):
 
 
 def calculate_top_developer_points(user: User, limit: Optional[int] = None) -> list:
-    developers_points = collections.defaultdict(int)
-
     games_developers = GameDeveloper.objects \
         .filter(game__usergame__user=user,
                 developer__is_publisher=False,
@@ -272,22 +270,15 @@ def calculate_top_developer_points(user: User, limit: Optional[int] = None) -> l
                     UserGame.STATUS_COMPLETED,
                     UserGame.STATUS_STOPPED,
                 ]) \
-        .values('developer__igdb_id', 'developer__name') \
-        .annotate(points=Sum('game__usergame__score'))
+        .exclude(developer__name='') \
+        .values(studio_id=F('developer__igdb_id'), name=F('developer__name')) \
+        .annotate(points=Sum('game__usergame__score')) \
+        .order_by('-points', 'name', 'studio_id')
 
-    for item in games_developers:
-        name = item.get('developer__name')
-        points = int(item.get('points') or 0)
-        if not name:
-            continue
-        developers_points[name] += points
-
-    top_developers = [{'name': name, 'points': points} for name, points in developers_points.items()]
-    top_developers.sort(key=lambda entry: (-entry['points'], entry['name']))
-    if limit is not None:
-        top_developers = top_developers[:limit]
-
-    return top_developers
+    return [
+        {'id': item['studio_id'], 'name': item['name'], 'points': item['points']}
+        for item in games_developers[:limit]
+    ]
 
 
 def calculate_personality_tops(user: User) -> dict:

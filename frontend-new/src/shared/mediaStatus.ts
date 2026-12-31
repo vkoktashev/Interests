@@ -1,4 +1,11 @@
 export type TMediaType = 'game' | 'movie' | 'show';
+
+export const MEDIA_STATUSES = {
+	game: ['Не играл', 'Буду играть', 'Играю', 'Дропнул', 'Прошел'],
+	movie: ['Не смотрел', 'Буду смотреть', 'Дропнул', 'Посмотрел'],
+	show: ['Не смотрел', 'Буду смотреть', 'Смотрю', 'Дропнул', 'Посмотрел'],
+};
+
 export type TMediaStatusTone = 'planned' | 'done' | 'progress' | 'stopped' | 'earlyAccess';
 
 export interface IMediaStatusBadge {

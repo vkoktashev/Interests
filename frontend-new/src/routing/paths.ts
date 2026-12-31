@@ -4,6 +4,7 @@ export const ROUTE_SEARCH = 'search';
 export const ROUTE_GAME = 'game';
 export const ROUTE_MOVIE = 'movie';
 export const ROUTE_SHOW = 'show';
+export const ROUTE_STUDIO = 'studio';
 export const ROUTE_PERSON = 'person';
 export const ROUTE_SHOW_SEASON = 'show_season';
 export const ROUTE_SHOW_EPISODE = 'show_episode';
@@ -40,6 +41,7 @@ export const routePaths = {
     [ROUTE_SEARCH]: '/search',
     [ROUTE_USER]: '/user/:userId',
     [ROUTE_SHOW]: '/show/:showId',
+    [ROUTE_STUDIO]: '/studio/:studioId',
     [ROUTE_PERSON]: '/person/:personId',
     [ROUTE_SHOW_SEASON]: '/show/:showId/season/:showSeasonId',
     [ROUTE_SHOW_EPISODE]: '/show/:showId/season/:showSeasonId/episode/:showEpisodeId',

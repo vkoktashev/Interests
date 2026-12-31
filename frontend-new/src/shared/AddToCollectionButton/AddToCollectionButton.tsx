@@ -32,7 +32,7 @@ interface IAddToCollectionButtonProps {
 	className?: string,
 }
 
-function CollectionChoices({mediaType, objectId}: IAddToCollectionButtonProps) {
+export function CollectionChoices({mediaType, objectId}: Pick<IAddToCollectionButtonProps, 'mediaType' | 'objectId'>) {
 	const bem = useBem('collection-choices');
 	const dispatch = useDispatch();
 	const goToRoute = useGoToRoute();

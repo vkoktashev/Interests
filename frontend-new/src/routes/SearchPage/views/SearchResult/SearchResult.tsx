@@ -4,6 +4,7 @@ import {Link} from 'react-router';
 
 import {useBem} from 'application/hooks';
 import {getRouteHref} from 'routing/navigation';
+import {ROUTE_STUDIO} from 'routing/paths';
 
 import StatusBadge from '../../../../shared/StatusBadge';
 import type {ISearchResultData} from '../searchTypes';
@@ -17,7 +18,7 @@ export default function SearchResult({result}: {result: ISearchResultData}) {
 	const hasMetadata = result.releaseDate || result.kindLabel || result.statusBadge || result.releaseStatusBadge;
 
 	return (
-		<li className={bem.block({user: result.isAvatar})}>
+		<li className={bem.block({user: result.isAvatar, studio: result.route === ROUTE_STUDIO})}>
 			<Link
 				to={getRouteHref(result.route, result.routeParams)}
 				title={result.name}
