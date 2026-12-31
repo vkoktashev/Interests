@@ -7,7 +7,7 @@ import {Button} from 'ui/form';
 import {useBem, useDispatch, useSelector} from 'application/hooks';
 import {getUser} from 'reducers/auth';
 import {useGoToRoute} from 'routing/navigation';
-import {showNotification} from 'actions/notifications';
+import {showNotification} from 'shared/notifications';
 import {openModal} from 'reducers/dialogs';
 
 import LoginForm from '../../modals/LoginForm';
@@ -73,7 +73,7 @@ function CollectionCreatePage() {
 			}).unwrap();
 			clearUnsavedChanges();
 			reset();
-			dispatch(showNotification('Подборка создана!', 'success'));
+			showNotification('Подборка создана!', 'success');
 			if (values.is_system) {
 				goToRoute(ROUTE_COLLECTION, {collectionId: created.id});
 			} else {
@@ -85,7 +85,7 @@ function CollectionCreatePage() {
 				|| 'Не удалось создать подборку';
 			setError(errorMessage);
 		}
-	}, [clearUnsavedChanges, dispatch, createCollection, goToRoute, items, openProfileCollections, reset]);
+	}, [clearUnsavedChanges, createCollection, goToRoute, items, openProfileCollections, reset]);
 
 	if (!user?.id) {
 		return (

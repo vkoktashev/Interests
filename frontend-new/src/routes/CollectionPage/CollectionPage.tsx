@@ -10,7 +10,7 @@ import {LuArrowLeft, LuGlobe, LuLockKeyhole, LuSearch} from 'react-icons/lu';
 import {getCollectionSummary} from 'shared/CollectionCard/CollectionCard';
 import RequestState from 'ui/RequestState/RequestState';
 import {getRouteHref, useGoToRoute} from 'routing/navigation';
-import {showNotification} from 'actions/notifications';
+import {showNotification} from 'shared/notifications';
 import {getUser} from 'reducers/auth';
 import {useBem, useDispatch, useSelector} from 'application/hooks';
 
@@ -175,19 +175,19 @@ function CollectionPage() {
 			if (!clonedCollection?.id) {
 				throw new Error('Cloned collection id is missing');
 			}
-			dispatch(showNotification('Копия подборки создана', 'success'));
+			showNotification('Копия подборки создана', 'success');
 			goToRoute(ROUTE_COLLECTION, {collectionId: clonedCollection.id});
 		} catch (requestError) {
 
-			dispatch(showNotification(
+			showNotification(
 				getApiErrorMessage(requestError, 'error', 'detail')
 					|| 'Не удалось создать копию подборки',
 				'error',
-			));
+			);
 		} finally {
 			setCloning(false);
 		}
-	}, [collection, currentUser?.id, dispatch, goToRoute, cloneCollectionRequest, isCloning, isOwner]);
+	}, [collection, currentUser?.id, goToRoute, cloneCollectionRequest, isCloning, isOwner]);
 	const toggleSubscription = useCallback(async () => {
 		if (!collection || !currentUser?.id || isOwner || isSubscribing) {
 			return;
@@ -199,21 +199,21 @@ function CollectionPage() {
 			dispatch(collectionsApi.util.updateQueryData('collection', {id: collectionId, progressUserId: effectiveProgressUserId}, current => {
 				current.is_subscribed = subscribed;
 			}));
-			dispatch(showNotification(
+			showNotification(
 				isSubscribed
 					? 'Вы отписались от подборки'
 					: 'Подборка добавлена в ваши подписки',
 				'success',
-			));
+			);
 		} catch (requestError) {
 
-			dispatch(showNotification(
+			showNotification(
 				getApiErrorMessage(requestError, 'error', 'detail')
 					|| (isSubscribed
 						? 'Не удалось отписаться от подборки'
 						: 'Не удалось подписаться на подборку'),
 				'error',
-			));
+			);
 		} finally {
 			setSubscribing(false);
 		}
@@ -230,21 +230,21 @@ function CollectionPage() {
 		setDeleting(true);
 		try {
 			await deleteCollectionRequest(collection.id).unwrap();
-			dispatch(showNotification('Подборка удалена', 'success'));
+			showNotification('Подборка удалена', 'success');
 			goToRoute(ROUTE_USER, {
 				userId: currentUser.id,
 				tab: 'collections',
 			}, false, true);
 		} catch (requestError) {
 
-			dispatch(showNotification(
+			showNotification(
 				getApiErrorMessage(requestError, 'error', 'detail')
 					|| 'Не удалось удалить подборку',
 				'error',
-			));
+			);
 			setDeleting(false);
 		}
-	}, [collection, currentUser?.id, dispatch, goToRoute, deleteCollectionRequest, isDeleting, isOwner]);
+	}, [collection, currentUser?.id, goToRoute, deleteCollectionRequest, isDeleting, isOwner]);
 
 	const backButton = (
 		<button

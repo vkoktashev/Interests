@@ -1,6 +1,5 @@
 import {toast} from 'sonner';
 import type {ReactNode} from 'react';
-import type {AppThunk} from 'application/store';
 
 const durations = {
     success: 3500,
@@ -18,7 +17,7 @@ export const showNotification = (
     message: ReactNode,
     type: keyof typeof durations = 'success',
     {position = 'top-right', timeOut = durations[type]}: NotificationOptions = {},
-): AppThunk => () => {
+): void => {
     toast[type](message, {
         // Repeated saves update the same notification instead of filling the stack.
         id: typeof message === 'string' ? `${position}:${type}:${message}` : undefined,
@@ -26,3 +25,9 @@ export const showNotification = (
         duration: timeOut > 0 ? timeOut : Infinity,
     });
 };
+
+export const savedNotification = () => showNotification('Сохранено', 'success', {
+    timeOut: 1800,
+});
+
+export const saveFailedNotification = () => showNotification('Не удалось сохранить', 'error');

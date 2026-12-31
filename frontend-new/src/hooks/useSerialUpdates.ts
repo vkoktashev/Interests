@@ -1,9 +1,8 @@
 import {useCallback, useEffect, useRef} from 'react';
 import {useComponents, useDispatch} from 'application/hooks';
-import type {AppDispatch} from 'application/store';
 import {getMediaPath, mediaApi} from 'api/mediaApi';
 import type {IMediaTarget} from 'api/mediaApi';
-import {saveFailedNotification, savedNotification} from '../shared/saveNotifications';
+import {saveFailedNotification, savedNotification} from 'shared/notifications';
 
 type Payload = Record<string, any>;
 type MergePayload = (current: Payload, next: Payload) => Payload;
@@ -94,7 +93,6 @@ async function flush(
     queue: IQueue,
     save: (payload: Payload) => Promise<any>,
     isCurrentSession: () => boolean,
-    dispatch: AppDispatch,
 ) {
     if (queue.inFlightPayload || !queue.pending) {
         return;
@@ -115,7 +113,7 @@ async function flush(
     }
 
     if (queue.pending) {
-        void flush(key, queue, save, isCurrentSession, dispatch);
+        void flush(key, queue, save, isCurrentSession);
         return;
     }
     const result = {
@@ -124,7 +122,11 @@ async function flush(
     };
     const fields = Array.from(queue.burstFields);
     if (queue.burstNotify && isCurrentSession()) {
-        dispatch(result.failed ? saveFailedNotification() : savedNotification());
+        if (result.failed) {
+            saveFailedNotification();
+        } else {
+            savedNotification();
+        }
     }
     queue.burstData = undefined;
     queue.burstFailed = false;
@@ -193,7 +195,7 @@ export default function useSerialUpdates({type, id, season, episode}: IMediaTarg
                 reject,
             }],
         };
-        void flush(key, queue, save, isCurrentSession, dispatch);
+        void flush(key, queue, save, isCurrentSession);
     }), [action, dispatch, episode, http, id, key, merge, season, sessionId, type]);
 
     // A GET snapshot may have been read before the updates were committed. So it only fills fields

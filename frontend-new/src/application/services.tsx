@@ -1,6 +1,6 @@
 import {createContext, useContext} from 'react';
 import {setUser} from 'reducers/auth';
-import {showNotification} from 'actions/notifications';
+import {showNotification} from 'shared/notifications';
 import ClientStorage from 'components/ClientStorage';
 import HttpComponent from 'components/HttpComponent';
 import {createAppStore} from './store';
@@ -11,7 +11,7 @@ export function createServices() {
         clientStorage: new ClientStorage(),
         onSessionExpired: () => {
             store.dispatch(setUser(null));
-            store.dispatch(showNotification('Сессия истекла. Войдите снова.', 'error'));
+            showNotification('Сессия истекла. Войдите снова.', 'error');
         },
     }, {apiUrl: import.meta.env.APP_BACKEND_URL});
     store = createAppStore({http});

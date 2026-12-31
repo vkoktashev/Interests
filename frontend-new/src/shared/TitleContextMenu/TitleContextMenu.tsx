@@ -7,7 +7,7 @@ import useSerialUpdates from 'hooks/useSerialUpdates';
 import LoginForm from 'modals/LoginForm';
 import {getUser} from 'reducers/auth';
 import {openModal} from 'reducers/dialogs';
-import {showNotification} from 'actions/notifications';
+import {showNotification} from 'shared/notifications';
 import {ScoreChoices} from 'shared/Rating/ResponsiveRating';
 import {CollectionChoices} from 'shared/AddToCollectionButton/AddToCollectionButton';
 import {MEDIA_STATUSES} from 'shared/mediaStatus';
@@ -118,9 +118,9 @@ function TitleMenu({context, close}: {context: TitleContext, close: () => void})
 	async function copyLink() {
 		try {
 			await navigator.clipboard.writeText(href);
-			dispatch(showNotification('Ссылка скопирована', 'success', {timeOut: 2500}));
+			showNotification('Ссылка скопирована', 'success', {timeOut: 2500});
 		} catch {
-			dispatch(showNotification('Не удалось скопировать ссылку', 'error'));
+			showNotification('Не удалось скопировать ссылку', 'error');
 		}
 	}
 

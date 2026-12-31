@@ -25,7 +25,7 @@ import {LuCalendarDays, LuChevronRight, LuClock, LuListVideo} from 'react-icons/
 import SeasonEpisodes, {type SeasonEpisode} from './SeasonEpisodes';
 import './season-page.scss';
 import {setSaveEpisodes} from 'reducers/ui';
-import {saveFailedNotification, savedNotification} from '../../shared/saveNotifications';
+import {saveFailedNotification, savedNotification} from 'shared/notifications';
 
 function SeasonPage() {
 	const bem = useBem('season-page');
@@ -168,7 +168,7 @@ function SeasonPage() {
 				}]},
 			}).unwrap();
 			if (session !== sessionRef.current) {return;}
-			dispatch(savedNotification());
+			savedNotification();
 			if ('score' in change) {
 				setEpisodeCheckedOverrides(current => {
 					const next = {...current};
@@ -185,11 +185,11 @@ function SeasonPage() {
 			}));
 		} catch (error) {
 			if ('review' in change) {throw error;}
-			dispatch(saveFailedNotification());
+			saveFailedNotification();
 		} finally {
 			if (session === sessionRef.current) {setEpisodeSaving(false);}
 		}
-	}, [showId, updateMediaTracking, dispatch]);
+	}, [showId, updateMediaTracking]);
 
 	const saveChanges = useCallback(async () => {
 		if (savingRef.current || isEpisodeSaving || !hasChanges) {
@@ -246,7 +246,7 @@ function SeasonPage() {
 		if (failed.length > 0) {
 			setSaveError(`${succeeded.length ? `Сохранено: ${succeeded.join(', ')}. ` : ''}Не удалось сохранить: ${failed.join(', ')}. Повторите сохранение.`);
 		} else {
-			dispatch(savedNotification());
+			savedNotification();
 		}
 		savingRef.current = false;
 		setSaving(false);

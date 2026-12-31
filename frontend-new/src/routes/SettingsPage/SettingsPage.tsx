@@ -9,14 +9,13 @@ import {useState, useCallback, useEffect, useRef} from 'react';
 import {useForm, useWatch} from 'react-hook-form';
 import {useBem, useComponents, useDispatch, useSelector} from 'application/hooks';
 import {getUser} from 'reducers/auth';
-import {showNotification} from 'actions/notifications';
+import {showNotification, savedNotification} from 'shared/notifications';
 import {openModal} from 'reducers/dialogs';
 import "./settings-page.scss";
 import {Block, Skeleton} from 'ui/Skeleton/Skeleton';
 import {Button, Form} from 'ui/form';
 import GoogleSignInButton from '../../shared/auth/GoogleSignInButton';
 import LoginForm from '../../modals/LoginForm';
-import {savedNotification} from '../../shared/saveNotifications';
 import {LuBell, LuLink2, LuSlidersHorizontal, LuUserRound} from 'react-icons/lu';
 import {FaGoogle} from 'react-icons/fa';
 import {Choice, Section, Toggle} from './views/SettingsControls';
@@ -112,46 +111,46 @@ function SettingsPage({user}: {user: {id?: number, email?: string} | null}) {
 		try {
 			const savedSettings = await updateSettings(submittedValues).unwrap();
 			reset(savedSettings || submittedValues);
-			dispatch(savedNotification());
+			savedNotification();
 		} catch {
 			setSaveError('Не удалось сохранить настройки. Попробуйте ещё раз.');
 		} finally {
 			savingRef.current = false;
 			setSaving(false);
 		}
-	}, [dispatch, reset, settings, updateSettings]);
+	}, [reset, settings, updateSettings]);
 
 	const onGoogleLink = useCallback(async (credential: string) => {
 		setGoogleActionLoading(true);
 		try {
 			await http.post('/users/auth/google_link/', {credential});
 			await fetchGoogleLinkStatus();
-			dispatch(showNotification('Google аккаунт привязан!'));
+			showNotification('Google аккаунт привязан!');
 		} catch (e) {
 			const errorMessage = e?.response?.data?.error || 'Не удалось привязать Google аккаунт';
-			dispatch(showNotification(errorMessage, 'error'));
+			showNotification(errorMessage, 'error');
 		} finally {
 			setGoogleActionLoading(false);
 		}
-	}, [dispatch, fetchGoogleLinkStatus, http]);
+	}, [fetchGoogleLinkStatus, http]);
 
 	const onGoogleUnlink = useCallback(async () => {
 		setGoogleActionLoading(true);
 		try {
 			await unlinkGoogle().unwrap();
 			await fetchGoogleLinkStatus();
-			dispatch(showNotification('Google аккаунт отвязан.'));
+			showNotification('Google аккаунт отвязан.');
 		} catch (e) {
 			const errorMessage = getApiErrorMessage(e, 'error') || 'Не удалось отвязать Google аккаунт';
-			dispatch(showNotification(errorMessage, 'error'));
+			showNotification(errorMessage, 'error');
 		} finally {
 			setGoogleActionLoading(false);
 		}
-	}, [dispatch, fetchGoogleLinkStatus, unlinkGoogle]);
+	}, [fetchGoogleLinkStatus, unlinkGoogle]);
 
 	const onGoogleError = useCallback((message: string) => {
-		dispatch(showNotification(message, 'error'));
-	}, [dispatch]);
+		showNotification(message, 'error');
+	}, []);
 
 	if (!isAuthorized) {
 		return (

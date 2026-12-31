@@ -5,7 +5,7 @@ import {useMediaUserInfoQuery, useSetCreditLikeMutation} from 'api/mediaApi';
 import {useBem, useDispatch, useSelector} from 'application/hooks';
 import {getUser} from 'reducers/auth';
 import {openModal} from 'reducers/dialogs';
-import {showNotification} from 'actions/notifications';
+import {showNotification} from 'shared/notifications';
 
 import LoginForm from '../../modals/LoginForm';
 
@@ -51,7 +51,7 @@ export default function CreditLikeButton({
 			liked: !liked,
 		});
 		if (result.error) {
-			dispatch(showNotification('Не удалось сохранить отметку', 'error'));
+			showNotification('Не удалось сохранить отметку', 'error');
 		}
 	}
 

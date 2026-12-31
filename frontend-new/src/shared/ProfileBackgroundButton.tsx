@@ -1,8 +1,8 @@
 import {useEffect} from 'react';
 import {LuCheck, LuWallpaper} from 'react-icons/lu';
 import {useSetProfileBackgroundMutation} from 'api/settingsApi';
-import {useBem, useDispatch} from 'application/hooks';
-import {showNotification} from 'actions/notifications';
+import {useBem} from 'application/hooks';
+import {showNotification} from 'shared/notifications';
 
 import './profile-background-button.scss';
 
@@ -13,7 +13,6 @@ interface IProps {
 
 export default function ProfileBackgroundButton({type, objectId}: IProps) {
 	const bem = useBem('profile-background-button');
-	const dispatch = useDispatch();
 	const [setBackground, {isLoading, isSuccess, reset}] = useSetProfileBackgroundMutation();
 	const label = type === 'screenshot' ? 'Сделать скриншот фоном' : 'Сделать фоном';
 
@@ -27,9 +26,9 @@ export default function ProfileBackgroundButton({type, objectId}: IProps) {
 	const select = async () => {
 		try {
 			await setBackground({type, object_id: objectId}).unwrap();
-			dispatch(showNotification('Персональный фон обновлён'));
+			showNotification('Персональный фон обновлён');
 		} catch {
-			dispatch(showNotification('Не удалось изменить фон. Попробуйте ещё раз.', 'error'));
+			showNotification('Не удалось изменить фон. Попробуйте ещё раз.', 'error');
 		}
 	};
 
