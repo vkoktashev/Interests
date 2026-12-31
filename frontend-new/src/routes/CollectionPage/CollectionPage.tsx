@@ -10,7 +10,7 @@ import {LuArrowLeft, LuGlobe, LuLockKeyhole, LuSearch} from 'react-icons/lu';
 import {getCollectionSummary} from 'shared/CollectionCard/CollectionCard';
 import RequestState from 'ui/RequestState/RequestState';
 import {getRouteHref, useGoToRoute} from 'routing/navigation';
-import {showNotification} from 'reducers/notifications';
+import {showNotification} from 'actions/notifications';
 import {getUser} from 'reducers/auth';
 import {useBem, useDispatch, useSelector} from 'application/hooks';
 

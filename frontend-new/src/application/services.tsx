@@ -1,6 +1,6 @@
 import {createContext, useContext} from 'react';
 import {setUser} from 'reducers/auth';
-import {showNotification} from 'reducers/notifications';
+import {showNotification} from 'actions/notifications';
 import ClientStorage from 'components/ClientStorage';
 import HttpComponent from 'components/HttpComponent';
 import {createAppStore} from './store';

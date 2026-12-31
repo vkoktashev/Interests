@@ -8,7 +8,7 @@ import "./seasons-block.scss";
 import {useBem, useDispatch, useSelector} from 'application/hooks';
 import {getUser} from 'reducers/auth';
 import { setSaveEpisodes } from 'reducers/ui';
-import {showNotification} from 'reducers/notifications';
+import {showNotification} from 'actions/notifications';
 import {Button} from 'ui/form';
 
 function getEpisodeAirDate(airDate: unknown): number | null {

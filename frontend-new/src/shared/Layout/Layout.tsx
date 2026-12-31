@@ -5,7 +5,6 @@ import {QueryParamProvider} from 'use-query-params';
 import {useBem, useSelector} from 'application/hooks';
 import {getUser} from 'reducers/auth';
 import {Button} from 'ui/form';
-import Notifications from 'ui/Notifications/Notifications';
 import ModalPortal from 'ui/Modal/ModalPortal';
 import {PageSkeleton} from 'ui/Skeleton/Skeleton';
 import RequestState from 'ui/RequestState/RequestState';
@@ -95,7 +94,6 @@ export default function Layout() {
             <Navigation scrollRef={layoutRef} />
             <QueryParamProvider adapter={QueryAdapter}>
                 <div className={bem.element('content')} aria-busy={navigation.state !== 'idle'}>
-                    <Notifications />
                     {connectionError}
                     {waitsForSession ? (
                         initialization === 'error' ? (

@@ -7,7 +7,7 @@ import {Button} from 'ui/form';
 import {useBem, useDispatch, useSelector} from 'application/hooks';
 import {getUser} from 'reducers/auth';
 import {useGoToRoute} from 'routing/navigation';
-import {showNotification} from 'reducers/notifications';
+import {showNotification} from 'actions/notifications';
 import {openModal} from 'reducers/dialogs';
 
 import LoginForm from '../../modals/LoginForm';

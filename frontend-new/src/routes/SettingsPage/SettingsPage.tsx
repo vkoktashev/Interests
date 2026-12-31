@@ -9,7 +9,7 @@ import {useState, useCallback, useEffect, useRef} from 'react';
 import {useForm, useWatch} from 'react-hook-form';
 import {useBem, useComponents, useDispatch, useSelector} from 'application/hooks';
 import {getUser} from 'reducers/auth';
-import {showNotification} from 'reducers/notifications';
+import {showNotification} from 'actions/notifications';
 import {openModal} from 'reducers/dialogs';
 import "./settings-page.scss";
 import {Block, Skeleton} from 'ui/Skeleton/Skeleton';

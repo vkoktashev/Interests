@@ -4,7 +4,7 @@ import {getApiErrorMessage} from 'application/api';
 import {FaTelegramPlane} from 'react-icons/fa';
 import {useCallback, useEffect, useState} from 'react';
 import {useBem, useComponents, useDispatch} from 'application/hooks';
-import {showNotification} from 'reducers/notifications';
+import {showNotification} from 'actions/notifications';
 import {Button} from 'ui/form';
 
 interface ITelegramIntegrationProps {

@@ -8,7 +8,7 @@ import {useForm, useWatch, type Control} from 'react-hook-form';
 import {useBem, useDispatch, useSelector} from 'application/hooks';
 import {getUser} from 'reducers/auth';
 import {Button} from 'ui/form';
-import {showNotification} from 'reducers/notifications';
+import {showNotification} from 'actions/notifications';
 import {openModal} from 'reducers/dialogs';
 
 import RollingValue from './RollingValue';

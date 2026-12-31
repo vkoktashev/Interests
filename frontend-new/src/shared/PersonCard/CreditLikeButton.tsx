@@ -5,7 +5,7 @@ import {useMediaUserInfoQuery, useSetCreditLikeMutation} from 'api/mediaApi';
 import {useBem, useDispatch, useSelector} from 'application/hooks';
 import {getUser} from 'reducers/auth';
 import {openModal} from 'reducers/dialogs';
-import {showNotification} from 'reducers/notifications';
+import {showNotification} from 'actions/notifications';
 
 import LoginForm from '../../modals/LoginForm';
 
