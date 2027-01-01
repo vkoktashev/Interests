@@ -1,3 +1,4 @@
+@use 'style/controls';
 @use "style/colors";
 @use "style/project-fonts" as fonts;
 
@@ -12,19 +13,9 @@
     }
 
     &__input {
-        @include fonts.body1;
+        @include controls.field;
         width: 100%;
-        min-height: 44px;
-        padding: 0.65rem 2.6rem;
-        border: 1px solid colors.alpha(colors.$newBackground3, 0.8);
-        border-radius: 0.65rem;
-        outline: none;
-        background-color: colors.$surfaceInput;
-        color: colors.$newText3;
-
-        &:focus {
-            border-color: colors.alpha(colors.$newAccent2, 0.75);
-        }
+        padding: 0 2.6rem;
     }
 
     &__search-icon,

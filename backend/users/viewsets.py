@@ -10,6 +10,7 @@ from users.functions import is_user_available
 from users.models import User
 from users.selectors import (
     InvalidRandomCountError,
+    get_plan_reminders,
     get_random_entries,
     get_random_genres,
     get_random_partner_candidates,
@@ -161,6 +162,10 @@ class UserViewSet(GenericViewSet, mixins.RetrieveModelMixin):
             'unwatched': get_unwatched_count(user) if user else 0,
             'friends': unread_friends_count(user) if user else 0,
         })
+
+    @action(detail=False, methods=['get'], permission_classes=[IsAuthenticated])
+    def plan_reminders(self, request):
+        return Response(get_plan_reminders(request))
 
     @action(detail=False, methods=['get'], permission_classes=[IsAuthenticated])
     def release_calendar(self, request):

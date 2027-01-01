@@ -1,3 +1,4 @@
+@use 'style/controls';
 @use "style/colors";
 
 .search-input {
@@ -11,16 +12,8 @@
         display: flex;
         align-items: center;
         gap: 10px;
-        min-height: 42px;
-        padding: 0 6px 0 13px;
-        border: 1px solid colors.alpha(colors.$ink, 0.16);
-        border-radius: 10px;
-        background: colors.alpha(colors.$surfaceInput, .8);
-
-        &:focus-within {
-            border-color: colors.$newAccent2;
-            box-shadow: 0 0 0 2px colors.alpha(colors.$newAccent2, 0.16);
-        }
+        @include controls.field;
+        padding: 0 6px 0 12px;
     }
 
     &__field-icon {
@@ -40,7 +33,6 @@
         background: transparent;
         color: colors.$newText3;
         font: inherit;
-        font-size: 1rem;
 
         &::placeholder {
             color: colors.$newText2;

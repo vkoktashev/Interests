@@ -101,12 +101,7 @@
     }
 
     .FieldLayoutView { margin: 0; }
-    .AppTextFieldView__textarea { font-family: inherit; }
     input, textarea { scroll-margin-top: 120px; }
-    .AppInputFieldView__input-wrapper, .AppTextFieldView__textarea {
-        background: colors.$surfaceInput;
-        border-radius: 10px;
-    }
 
     &__setting {
         border: 0;
@@ -119,48 +114,8 @@
     }
 
     &__options {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        padding: 4px;
-        gap: 4px;
-        border-radius: 12px;
-        background: colors.$surfaceInput;
-    }
-
-    &__option {
-        position: relative;
-        display: grid;
-        cursor: pointer;
-
-        input {
-            position: absolute;
-            opacity: 0;
-            width: 100%;
-            height: 100%;
-            cursor: pointer;
-        }
-
-        span {
-            @include fonts.subtitle2;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 6px;
-            padding: 6px;
-            min-height: 42px;
-            font-size: 0.875rem;
-            border-radius: 9px;
-            text-align: center;
-            color: colors.$newText2;
-        }
-
-        svg { flex: none; font-size: 1rem; }
-        &:hover span { color: colors.$newText3; }
-        input:checked + span {
-            background: colors.alpha(colors.$newAccent2, 0.21);
-            color: colors.$accentText;
-        }
-        input:focus-visible + span { outline: 2px solid colors.$accentText; }
+        width: 100%;
+        label { flex: 1; padding-inline: 5px; }
     }
 
     &__empty, &__notice {
@@ -205,10 +160,10 @@
         &__header { padding: 10px 4px; }
         &__actions { width: 100%; }
         &__actions > * { flex: 1 1 auto; }
-        &__option span { font-size: 0.8125rem; gap: 4px; }
+        &__options label { font-size: 0.8125rem; gap: 4px; }
     }
 
     @container (max-width: 340px) {
-        &__option svg { display: none; }
+        &__options svg { display: none; }
     }
 }

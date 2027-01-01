@@ -9,8 +9,8 @@ export default function TabIndicator({active, filled = false}: {active: string; 
 	useLayoutEffect(() => {
 		const marker = ref.current;
 		const row = marker.parentElement;
-		const button = row.querySelector<HTMLButtonElement>(
-			':scope > button:is([aria-selected="true"], [aria-current="page"], [aria-pressed="true"])',
+		const button = row.querySelector<HTMLElement>(
+			':scope > button:is([aria-selected="true"], [aria-pressed="true"]), :scope > label:has(:checked)',
 		);
 		if (!button) return;
 
@@ -24,7 +24,7 @@ export default function TabIndicator({active, filled = false}: {active: string; 
 		measure();
 		const observer = new ResizeObserver(measure);
 		observer.observe(row);
-		row.querySelectorAll(':scope > button').forEach(tab => observer.observe(tab));
+		row.querySelectorAll(':scope > :is(button, label)').forEach(tab => observer.observe(tab));
 		return () => observer.disconnect();
 	}, [active, filled]);
 

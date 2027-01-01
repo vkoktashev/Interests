@@ -9,6 +9,7 @@ import {getRouteHref} from 'routing/navigation';
 import {ROUTE_FAQ, ROUTE_SEARCH, ROUTE_USER} from 'routing/paths';
 import UpcomingReleasesCard from './views/UpcomingReleasesCard/UpcomingReleasesCard';
 import UnwatchedCard from './views/UnwatchedCard/UnwatchedCard';
+import PlanRemindersBlock from './views/PlanRemindersBlock/PlanRemindersBlock';
 import TrendingBlock from './views/TrendingBlock/TrendingBlock';
 import CommunityPicksBlock from './views/CommunityPicksBlock/CommunityPicksBlock';
 import SystemCollectionsBlock from './views/SystemCollectionsBlock/SystemCollectionsBlock';
@@ -69,6 +70,7 @@ export function HomePage() {
 				<UpcomingReleasesCard loggedIn={loggedIn} />
 			</section>
 
+			{loggedIn && <PlanRemindersBlock />}
 			<SystemCollectionsBlock />
 			<TrendingBlock />
 			<CommunityPicksBlock />

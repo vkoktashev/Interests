@@ -13,6 +13,7 @@ export const ROUTE_RANDOMIZER = 'randomizer';
 export const ROUTE_SETTINGS = 'settings';
 export const ROUTE_CALENDAR = 'calendar';
 export const ROUTE_FAQ = 'faq';
+export const ROUTE_TRENDING = 'trending';
 export const ROUTE_COMMUNITY_PICKS = 'community_picks';
 export const ROUTE_EDITORIAL_COLLECTIONS = 'editorial_collections';
 export const ROUTE_COLLECTION_CREATE = 'collection_create';
@@ -30,6 +31,7 @@ export const routePaths = {
     [ROUTE_RANDOMIZER]: '/random',
     [ROUTE_CALENDAR]: '/calendar',
     [ROUTE_FAQ]: '/faq',
+    [ROUTE_TRENDING]: '/trending',
     [ROUTE_COMMUNITY_PICKS]: '/community-picks',
     [ROUTE_EDITORIAL_COLLECTIONS]: '/editorial-collections',
     [ROUTE_COLLECTION_CREATE]: '/collections/create',

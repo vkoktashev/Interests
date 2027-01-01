@@ -1,3 +1,7 @@
+import {LuArrowRight} from 'react-icons/lu';
+import {Link} from 'react-router';
+import {getRouteHref} from 'routing/navigation';
+import {ROUTE_TRENDING} from 'routing/paths';
 import {Rows, Skeleton} from 'ui/Skeleton/Skeleton';
 import {useTrendingQuery} from 'api/discoveryApi';
 import {useBem} from 'application/hooks';
@@ -28,6 +32,9 @@ function TrendingBlock() {
 		<section className={bem.element('section', {media: true})}>
 			<header className={bem.element('section-head')}>
 				<h2 className={bem.element('section-title')}>Тренды</h2>
+				<Link className={bem.element('section-link')} to={getRouteHref(ROUTE_TRENDING)}>
+					Все тренды <LuArrowRight aria-hidden='true' />
+				</Link>
 			</header>
 
 			<div className={bem.element('media-columns')}>
@@ -42,10 +49,10 @@ function TrendingBlock() {
 							<div className={bem.element('trending-list')}>
 								{query.isLoading && !items.length && (
 									<Skeleton label={`Загрузка · ${title}`}>
-										<Rows variant='trending' count={6} />
+										<Rows variant='trending' count={3} />
 									</Skeleton>
 								)}
-								{items.slice(0, 6).map((item, index) => (
+								{items.slice(0, 3).map((item, index) => (
 									<TmdbMediaCard
 										key={item.id || index}
 										item={item}

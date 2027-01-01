@@ -31,7 +31,7 @@
     &_reviews &__image, &_users &__image { width: 36px; aspect-ratio: 1; }
     &_trending &__row { grid-template-columns: auto minmax(0, 1fr); }
     &_trending &__value { display: none; }
-    &_trending &__image { width: 96px; height: 138px; }
+    &_trending &__image { width: 60px; height: 86px; }
     &_ranking &__row { grid-template-columns: auto auto minmax(0, 1fr) auto; }
     &_ranking &__image { width: clamp(68px, 10vw, 112px); }
     &_table &__row {

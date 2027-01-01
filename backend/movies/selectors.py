@@ -226,7 +226,8 @@ def get_trending_movies_payload(payload, time_window, request):
         'vote_average': item.get('vote_average'),
         'vote_count': item.get('vote_count'),
         'overview': item.get('overview') or '',
-    } for item in payload.get('results', [])[:10]]
+    } for item in payload.get('results', [])[:20]]
+    attach_movies_user_status(request.user, results)
     return {'time_window': time_window, 'results': results}
 
 

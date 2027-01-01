@@ -13,9 +13,9 @@ import {getUserStatusBadge} from '../../../../shared/mediaStatus';
 function CommunityPicksBlock() {
 	const bem = useBem('home-page');
 
-	const games = useCommunityPicksQuery({type: 'game', limit: 6});
-	const movies = useCommunityPicksQuery({type: 'movie', limit: 6});
-	const shows = useCommunityPicksQuery({type: 'show', limit: 6});
+	const games = useCommunityPicksQuery({type: 'game', limit: 3});
+	const movies = useCommunityPicksQuery({type: 'movie', limit: 3});
+	const shows = useCommunityPicksQuery({type: 'show', limit: 3});
 
 	const renderCard = (item: ICommunityPick, type: 'game' | 'movie' | 'show') => {
 		const mappedItem: ITmdbMediaCardItem = {
@@ -56,7 +56,7 @@ function CommunityPicksBlock() {
 				<div className={bem.element('trending-list')}>
 					{query.isLoading && !items.length && (
 						<Skeleton label={`Загрузка · ${title}`}>
-							<Rows variant='trending' count={6} />
+							<Rows variant='trending' count={3} />
 						</Skeleton>
 					)}
 					{items.map(item => renderCard(item, type))}

@@ -11,7 +11,7 @@
     container-type: inline-size;
     padding: 0 clamp(12px, 2vw, 28px) 24px;
 
-    button {
+    button:where(:not(.segmented-control__option)) {
         border: 0;
         background: transparent;
         color: inherit;
@@ -21,13 +21,10 @@
         &:enabled:hover { background: #{colors.alpha(colors.$ink, 0.07)}; }
     }
 
-    &__header, &__modes, &__filters {
+    &__header {
         display: flex;
         align-items: center;
         justify-content: space-between;
-    }
-
-    &__header {
         padding: 22px 0;
         gap: 12px;
         flex-wrap: wrap;
@@ -52,44 +49,10 @@
         min-width: 0;
     }
 
-    &__modes, &__filters {
-        font-size: 0.9rem;
-        font-weight: 600;
-        color: colors.$newText2;
-
-        button {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 6px;
-            padding: 0 12px;
-            min-height: 38px;
-
-            &[aria-pressed=true], &[aria-pressed=true]:enabled:hover {
-                background: colors.alpha(colors.$newAccent2, 0.2);
-                color: colors.$newText3;
-            }
-        }
-    }
-
-    &__modes {
-        padding: 3px;
-        border-radius: 10px;
-        background: colors.$surfaceInset;
-    }
-
     &__filters {
-        position: relative;
-        isolation: isolate;
+        width: 100%;
         margin-top: 12px;
-        padding-top: 12px;
-        border-top: 1px solid var(--line);
-
-        button { padding: 0 2%; flex: auto; }
-
-        button[aria-pressed=true], button[aria-pressed=true]:enabled:hover {
-            background: transparent;
-        }
+        button { padding-inline: 3px; }
     }
 
     button.CalendarPage__today {
@@ -130,14 +93,14 @@
         &__header { padding: 14px 0; }
         &__main { grid-template-columns: 100%; padding-top: 12px; gap: 20px; }
         &__sidebar { position: relative; top: auto; width: min(100%, 460px); justify-self: center; }
-        &__filters { margin-top: 6px; padding-top: 8px; }
+        &__filters { margin-top: 6px; }
         &__modes { flex: auto; }
-        &__modes button { flex: auto; padding: 0 6px; }
+        &__modes button { flex: auto; padding-inline: 6px; }
     }
 
     @container (max-width: 340px) {
         &__filters, &__modes { font-size: 0.8rem; }
-        &__filters button { gap: 4px; padding: 0 3px; }
+        &__filters button { gap: 4px; padding-inline: 3px; }
     }
 
     @media (max-height: 590px) {

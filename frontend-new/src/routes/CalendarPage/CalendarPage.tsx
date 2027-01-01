@@ -1,9 +1,10 @@
+import SegmentedControl from 'shared/SegmentedControl/SegmentedControl';
 import {useMemo, useRef, useState} from 'react';
 import Calendar from 'react-calendar';
 import {LuChevronLeft, LuChevronRight} from 'react-icons/lu';
 
 import {useReleaseCalendarQuery} from 'api/discoveryApi';
-import TabIndicator, {useTabContentMotion} from 'shared/CategoriesTab/TabIndicator';
+import {useTabContentMotion} from 'shared/CategoriesTab/TabIndicator';
 import {useBem, useSelector} from 'application/hooks';
 import {getUser} from 'reducers/auth';
 import LoadingOverlay from 'ui/LoadingOverlay/LoadingOverlay';
@@ -173,20 +174,16 @@ function CalendarPage() {
 					)}
 				</div>
 				{isAuthorized && (
-					<div className={bem.element('modes')}
-						role='group'
-						aria-label='Календарь'>
-						<button type='button'
-							aria-pressed={personal}
-							onClick={() => setPersonal(true)}>
-							Мои релизы
-						</button>
-						<button type='button'
-							aria-pressed={!personal}
-							onClick={() => setPersonal(false)}>
-							Все релизы сайта
-						</button>
-					</div>
+					<SegmentedControl
+						className={bem.element('modes')}
+						label='Календарь'
+						value={mode}
+						options={[
+							{value: 'personal', label: 'Мои релизы'},
+							{value: 'public', label: 'Все релизы сайта'},
+						]}
+						onChange={value => setPersonal(value === 'personal')}
+					/>
 				)}
 			</header>
 			<LoadingOverlay active={isFetching && !pending}
@@ -229,25 +226,19 @@ function CalendarPage() {
 							nextAriaLabel='Вперёд'
 							tileContent={tileContent}
 						/>
-						<div className={bem.element('filters')}
-							role='group'
-							aria-label='Тип релиза'>
-							{(['all', ...types] as const).map(type => (
-								<button
-									type='button'
-									key={type}
-									aria-pressed={filter === type}
-									onClick={() => {
-										setFilter(type);
-										showStart();
-									}}
-								>
-									{type !== 'all' && <span className={bem.element('dot', {[type]: true})} />}
-									{type === 'all' ? 'Все' : categories[type]}
-								</button>
-							))}
-							<TabIndicator active={filter} filled />
-						</div>
+						<SegmentedControl
+							className={bem.element('filters')}
+							label='Тип релиза'
+							value={filter}
+							options={(['all', ...types] as const).map(type => ({
+								value: type,
+								label: type === 'all' ? 'Все' : <><span className={bem.element('dot', {[type]: true})} />{categories[type]}</>,
+							}))}
+							onChange={type => {
+								setFilter(type);
+								showStart();
+							}}
+						/>
 					</aside>
 					<div ref={panel}>
 						{pending ? <ReleasesSkeleton /> : (

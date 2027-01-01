@@ -1,7 +1,7 @@
 @use 'style/colors';
 @use 'style/mixins';
 
-.community-picks-page {
+.media-ranking {
     @include mixins.default-page;
     container-type: inline-size;
     align-self: flex-start;
@@ -28,7 +28,7 @@
         text-wrap: balance;
     }
 
-    &__tabs button, &__toggle, summary {
+    &__toggle, &__help {
         display: flex;
         align-items: center;
         justify-content: center;
@@ -44,34 +44,39 @@
         &:hover { color: colors.$newText3; }
     }
 
-    :is(button, summary, a):focus-visible {
+    :is(button, a):focus-visible {
         outline: 2px solid colors.$accentText;
         outline-offset: 2px;
     }
 
     &__help {
         font-size: .9rem;
-        color: colors.$newText2;
-        summary { width: fit-content; }
-        summary::-webkit-details-marker { display: none; }
-        &[open] { width: 100%; }
-        p { max-width: 75ch; }
+        &[data-state='open'] { color: colors.$accentText; }
     }
 
-    &__tabs {
-        position: relative;
-        display: flex;
-        border-bottom: 1px solid var(--line);
+    &__popover {
+        z-index: 1150;
+        width: min(23rem, var(--radix-popover-content-available-width));
+        max-height: var(--radix-popover-content-available-height);
+        overflow-y: auto;
+        padding: 14px 16px;
+        border: 1px solid colors.alpha(colors.$ink, .12);
+        border-radius: 12px;
+        background: colors.$surfaceModal;
+        color: colors.$newText3;
+        box-shadow: 0 8px 28px colors.alpha(colors.$shadow, .32);
+        font-size: .9375rem;
+        line-height: 1.5;
+    }
+
+    &__tabs .categories-tabs__body {
+        border-color: var(--line);
         gap: 28px;
 
-        button {
+        .categories-tabs__tab {
             padding: 0 4px 10px;
-            font-weight: 600;
             margin-bottom: -1px;
-            border-bottom: 3px solid transparent;
-            &[aria-pressed=true] {
-                color: colors.$accentText;
-            }
+            svg { width: 19px; height: 19px; }
         }
     }
 
@@ -81,6 +86,12 @@
         align-items: center;
         gap: 12px;
         text-align: center;
+    }
+
+    @container (min-width: 811px) {
+        &_trending &__row, &_trending &__columns {
+            grid-template-columns: 44px minmax(0, 1fr) 140px 44px;
+        }
     }
 
     &__columns {
@@ -193,9 +204,9 @@
 
     @container (max-width: 540px) {
         &__header { margin-bottom: 12px; }
-        &__tabs {
+        &__tabs .categories-tabs__body {
             gap: 0;
-            button { flex: 1; padding-inline: 0; font-size: .9375rem; gap: 5px; }
+            .categories-tabs__tab { flex: 1; padding-inline: 0; font-size: .9375rem; gap: 5px; }
         }
         &__row {
             grid-template-columns: 26px minmax(0, 1fr) 66px;
@@ -217,7 +228,7 @@
     }
 
     @container (max-width: 315px) {
-        &__tabs svg { display: none; }
+        &__tabs .categories-tabs__tab svg { display: none; }
         &__poster { width: 40px; }
     }
 }

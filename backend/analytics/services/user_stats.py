@@ -9,7 +9,6 @@ from django.db.models import (
     Case,
     Count,
     F,
-    Max,
     OuterRef,
     QuerySet,
     Subquery,
@@ -26,6 +25,7 @@ from people.models import Person
 from shows.models import Episode, Show, ShowActorLike, ShowLog, UserEpisode, UserShow
 from users.models import User
 from users.services.activity import visible_activity_events
+from users.services.plans import plan_entry_dates
 from utils.constants import EPISODE_NOT_WATCHED_SCORE, MINUTES_IN_HOUR
 
 
@@ -357,14 +357,7 @@ def calculate_scores_stats(user: User) -> dict:
 
 
 def _plan_dates(planned, log_model, media, release_field, user):
-    # Every edit updates updated_at, but only status changes restart the time in plans.
-    going = planned.model.STATUS_GOING
-    transitions = log_model.objects.filter(
-        user=user,
-        action_type=log_model.ACTION_TYPE_STATUS,
-        action_result__in=(going, dict(planned.model.STATUS_CHOICES)[going]),
-    ).values(f'{media}_id').annotate(entered=Max('created'))
-    entered = {row[f'{media}_id']: row['entered'] for row in transitions}
+    entered = plan_entry_dates(planned, log_model, media, user)
     return [
         (entered.get(media_id, updated_at), release_date)
         for media_id, updated_at, release_date in planned.values_list(

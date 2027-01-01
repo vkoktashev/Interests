@@ -1,16 +1,14 @@
+@use 'style/controls';
 @use 'style/colors';
 
 .input-number {
     display: inline-flex;
     align-items: stretch;
-    border: 1px solid colors.$newBackground3;
-    border-radius: 9px;
-    background: colors.$surfaceInput;
+    @include controls.field;
     color: colors.$newText2;
     font-variant-numeric: tabular-nums;
 
-    &_disabled { opacity: 0.55; }
-    &:focus-within { border-color: colors.$newAccent2; }
+    &_disabled { @include controls.disabled; }
 
     label {
         display: flex;
@@ -37,6 +35,8 @@
     & &__trigger {
         min-height: 38px;
         width: 38px;
+        padding: 0;
+        box-shadow: none;
         justify-content: center;
         border: 0;
         border-left: 1px solid colors.$newBackground3;

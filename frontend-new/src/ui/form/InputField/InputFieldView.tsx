@@ -1,3 +1,4 @@
+import {LuX} from 'react-icons/lu';
 import React from 'react';
 import {useBem} from 'application/hooks';
 import Icon from 'ui/Icon';
@@ -55,7 +56,7 @@ function InputFieldView(props: TInputFieldViewProps) {
 			className={bem(bem.block({
 				disabled: props.disabled,
 				size: props.size,
-				hasError: !!props.errors,
+				hasError: Boolean(props.errors?.length),
 				hasLeadIcon: !!props.leadIcon,
 				hasClearIcon: hasClear,
 				filled: isFilled,
@@ -90,11 +91,9 @@ function InputFieldView(props: TInputFieldViewProps) {
 				{inputElement}
 
 				{!props.disabled && props.showClear && !props.maskProps && !!props.inputProps.value && (
-					<Icon
-						name='cross_8x8'
-						className={bem.element('icon-clear')}
-						onClick={props.onClear}
-					/>
+					<button type='button' aria-label='Очистить поле' className={bem.element('icon-clear')} onClick={props.onClear}>
+						<LuX aria-hidden />
+					</button>
 				)}
 
 				{props.addonAfter && (

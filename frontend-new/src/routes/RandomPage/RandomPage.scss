@@ -43,19 +43,6 @@
 
         .FieldLayoutView { margin: 0; }
 
-        .select__trigger, .AppDropDownFieldView {
-            min-height: 44px;
-            border: var(--line);
-            border-radius: 9px;
-            background: colors.$surfaceInput;
-            font-size: 0.9375rem;
-
-            &:hover { border-color: colors.$newAccent2; }
-        }
-
-        .select__trigger { padding-inline: 12px; }
-        .AppDropDownFieldView__placeholder { text-align: left; }
-        .AppDropDownFieldView__icon-close svg path { stroke: colors.$newText2; }
     }
 
     &__group {

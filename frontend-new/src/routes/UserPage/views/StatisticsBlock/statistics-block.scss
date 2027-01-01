@@ -40,34 +40,6 @@
         gap: 8px;
     }
     &__head { justify-content: space-between; flex-wrap: wrap; gap: 16px; }
-    &__switch {
-        display: flex;
-        padding: 4px;
-        gap: 2px;
-        background: colors.$surfaceInset;
-        border-radius: 10px;
-
-        button {
-            flex: 1;
-            padding: 0 14px;
-            white-space: nowrap;
-            min-height: 36px;
-            border: 0;
-            border-radius: 7px;
-            background: transparent;
-            color: colors.$newText2;
-            font: inherit;
-            font-size: 0.875rem;
-            cursor: pointer;
-            &:hover { color: colors.$newText3; }
-            &[aria-pressed='true'] {
-                color: colors.$accentText;
-                background: colors.$newAccent3;
-                font-weight: 700;
-            }
-        }
-    }
-
     &__total {
         margin-top: 8px;
         font-size: clamp(2.1rem, 5cqi, 3.25rem);
@@ -154,6 +126,7 @@
         .media-tile__chip { font-size: 0.9375rem; font-weight: 700; }
     }
     &__switch_genres {
+        width: 100%;
         margin-bottom: 12px;
         button { padding: 0 4px; font-size: 0.8125rem; }
     }
@@ -256,7 +229,7 @@
         }
         &__switch {
             width: 100%;
-            button { min-height: 40px; padding: 0 4px; font-size: 0.8125rem; }
+            button { padding: 4px; font-size: 0.8125rem; }
         }
         &__panel { padding: 14px; gap: 16px; }
         &__table {

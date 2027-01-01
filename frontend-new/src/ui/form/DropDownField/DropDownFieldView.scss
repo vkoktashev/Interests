@@ -1,72 +1,28 @@
+@use 'style/controls';
 @use "style/colors";
 
 .AppDropDownFieldView {
-  $root: &;
-
-  --dd-height: 42px;
-  --dd-radius: 12px;
-  --dd-font-size: 0.95rem;
-
+  @include controls.sizes;
+  @include controls.field;
   position: relative;
+  display: flex;
   min-width: 125px;
-  outline: none;
   cursor: pointer;
-  border-radius: var(--dd-radius);
-  min-height: var(--dd-height);
-  border: 1px solid colors.alpha(colors.$ink, 0.1);
-  background:
-    linear-gradient(180deg, colors.alpha(colors.$newAccent2, 0.07), colors.alpha(colors.$newAccent1, 0.03)),
-    colors.alpha(colors.$newBackground2, 0.9);
-  color: colors.$newText3;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
 
-  &_size {
-    &_sm {
-      --dd-height: 36px;
-      --dd-radius: 10px;
-      --dd-font-size: 0.88rem;
-    }
-
-    &_md {
-      --dd-height: 42px;
-      --dd-radius: 12px;
-      --dd-font-size: 0.95rem;
-    }
-
-    &_lg {
-      --dd-height: 50px;
-      --dd-radius: 14px;
-      --dd-font-size: 1rem;
-    }
-  }
-
-  &:focus-within:not(&_disabled),
-  &_opened:not(&_disabled) {
-    border-color: colors.alpha(colors.$newAccent2, 0.35);
-    box-shadow: 0 0 0 3px colors.alpha(colors.$newAccent2, 0.1);
-    background:
-      linear-gradient(180deg, colors.alpha(colors.$newAccent2, 0.1), colors.alpha(colors.$newAccent1, 0.05)),
-      colors.alpha(colors.$newBackground2, 0.92);
-  }
-
-  &_disabled {
-    cursor: not-allowed;
-    opacity: 0.75;
-    background: colors.alpha(colors.$newBackground2, 0.55);
-  }
-
-  &_is-invalid {
-    border-color: rgba(239, 68, 68, 0.35);
-    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.08);
-  }
+  &_opened { @include controls.ring; }
+  &_disabled { @include controls.disabled; }
+  &_is-invalid { @include controls.invalid; }
 
   &__selected-items {
-    min-height: var(--dd-height);
+    text-align: left;
+    cursor: inherit;
+    color: inherit;
+    outline: none;
     display: flex;
     align-items: center;
     width: 100%;
     min-width: 0;
-    padding: 0 42px 0 12px;
+    padding: 0 42px 0 var(--control-padding, 12px);
     position: relative;
     background: transparent;
     border: 0;
@@ -80,9 +36,9 @@
 
   &__placeholder {
     position: absolute;
-    left: 12px;
+    left: var(--control-padding, 12px);
     right: 42px;
-    color: colors.alpha(colors.$newText2, 0.9);
+    color: colors.$newText2;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -91,7 +47,6 @@
 
   &__selected-items-text {
     color: colors.$newText3;
-    font-size: var(--dd-font-size);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -113,51 +68,14 @@
 
   &__icon-chevron {
     right: 12px;
-    transition: transform 0.15s ease, color 0.15s ease;
-
-    svg {
-      width: 18px;
-      height: 18px;
-    }
-
-    svg rect {
-      fill: colors.alpha(colors.$ink, 0.05);
-      stroke: colors.alpha(colors.$ink, 0.08);
-    }
-
-    svg path {
-      stroke: colors.$newText2;
-    }
+    @media (prefers-reduced-motion: no-preference) { transition: transform .15s; }
   }
 
-  &_opened {
-    #{$root}__icon-chevron {
-      transform: translateY(-50%) rotate(180deg);
-      color: colors.$newText3;
-
-      svg rect {
-        fill: colors.alpha(colors.$newAccent2, 0.12);
-        stroke: colors.alpha(colors.$newAccent2, 0.24);
-      }
-
-      svg path {
-        stroke: colors.$newText3;
-      }
-    }
-  }
+  &_opened &__icon-chevron { transform: translateY(-50%) rotate(180deg); }
 
   &__icon-close {
-    right: 36px;
-    padding: 0;
-    background: transparent;
-    border: 0;
-    cursor: pointer;
-    opacity: 0.8;
-
-    &:hover {
-      opacity: 1;
-      color: colors.$newText3;
-    }
+    @include controls.icon-button;
+    right: 32px;
   }
 
   &__wrapper {
@@ -173,12 +91,8 @@
   &__drop-down {
     width: min(var(--width), calc(100vw - 24px));
     max-width: calc(100vw - 24px);
-    background: colors.alpha(colors.$newBackground2, 0.96);
-    border: 1px solid colors.alpha(colors.$ink, 0.08);
-    border-radius: 12px;
-    box-shadow: 0 18px 40px colors.alpha(colors.$shadow, 0.3);
+    @include controls.menu;
     overflow: hidden;
-    backdrop-filter: blur(10px);
   }
 
   &__drop-down-list {
@@ -206,22 +120,9 @@
   }
 
   &__search-input {
+    @include controls.field;
+    --control-height: 36px;
     width: 100%;
-    min-height: 36px;
-    border-radius: 10px;
-    border: 1px solid colors.alpha(colors.$ink, 0.08);
-    background: colors.alpha(colors.$ink, 0.03);
-    color: colors.$newText3;
     padding: 0 10px 0 34px;
-    outline: none;
-
-    &::placeholder {
-      color: colors.$newText2;
-    }
-
-    &:focus {
-      border-color: colors.alpha(colors.$newAccent2, 0.3);
-      box-shadow: 0 0 0 3px colors.alpha(colors.$newAccent2, 0.08);
-    }
   }
 }

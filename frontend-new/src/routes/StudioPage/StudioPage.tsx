@@ -1,3 +1,4 @@
+import SegmentedControl from 'shared/SegmentedControl/SegmentedControl';
 import {useEffect, useRef, useState} from 'react';
 import {LuCalendarDays, LuChevronDown, LuBuilding2} from 'react-icons/lu';
 import {useParams, useSearchParams} from 'react-router';
@@ -139,18 +140,15 @@ function Studio({id, authorized}: {id: string, authorized: boolean}) {
 				className={bem.element('catalog')}
 				aria-label='Игры студии'>
 				<div className={bem.element('toolbar')}>
-					<div className={bem.element('filters')}
-						role='group'
-						aria-label='Роль студии'>
-						{filters.map(({key, label}) => (
-							<button type='button'
-								key={key}
-								aria-pressed={key === role}
-								onClick={() => navigate({nextRole: key})}>
-								{label} <span>{studio.counts[key]}</span>
-							</button>
-						))}
-					</div>
+					<SegmentedControl
+						className={bem.element('filters')}
+						label='Роль студии'
+						value={role}
+						options={filters.map(({key, label}) => ({
+							value: key, label: <>{label} <span>{studio.counts[key]}</span></>,
+						}))}
+						onChange={nextRole => navigate({nextRole})}
+					/>
 					<div className={bem.element('options')}>
 						<label title='Основные игры, ремейки и ремастеры без специальных изданий'>
 							<input type='checkbox'

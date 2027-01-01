@@ -1,3 +1,4 @@
+import SegmentedControl from 'shared/SegmentedControl/SegmentedControl';
 import {useMemo, useRef} from 'react';
 import {CSVLink} from 'react-csv';
 import {LuLayoutGrid, LuTable2} from 'react-icons/lu';
@@ -172,30 +173,15 @@ function ItemBlock({items, statuses, fields, name}: IItemBlockProps) {
 		/>
 	);
 	const viewSwitch = (
-		<div
-			className={bem.element('view-switch')}
-			role='group'
-			aria-label='Вид списка'
-		>
-			<button
-				type='button'
-				className={bem.element('view-button')}
-				aria-pressed={!isTableView}
-				onClick={() => changeView(false)}
-			>
-				<LuLayoutGrid aria-hidden='true' />
-				Плитки
-			</button>
-			<button
-				type='button'
-				className={bem.element('view-button')}
-				aria-pressed={isTableView}
-				onClick={() => changeView(true)}
-			>
-				<LuTable2 aria-hidden='true' />
-				Таблица
-			</button>
-		</div>
+		<SegmentedControl
+			label='Вид списка'
+			value={isTableView ? 'table' : 'tiles'}
+			options={[
+				{value: 'tiles', label: <><LuLayoutGrid aria-hidden />Плитки</>},
+				{value: 'table', label: <><LuTable2 aria-hidden />Таблица</>},
+			]}
+			onChange={value => changeView(value === 'table')}
+		/>
 	);
 	const footer = (
 		<ItemListFooter

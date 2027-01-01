@@ -1,3 +1,4 @@
+@use 'style/controls';
 @use "style/colors";
 
 .AppCheckboxFieldView {
@@ -72,7 +73,7 @@
     min-width: var(--checkbox-size);
     border-radius: var(--checkbox-radius);
     border: 1px solid colors.alpha(colors.$ink, 0.18);
-    background: colors.alpha(colors.$ink, 0.02);
+    background: colors.$surfaceInput;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -113,7 +114,7 @@
     }
   }
 
-  &:hover:not(&_disabled) {
+  &:hover:not(&_disabled, &_checked) {
     #{$root}__control {
       border-color: colors.alpha(colors.$ink, 0.28);
       background: colors.alpha(colors.$ink, 0.04);
@@ -122,15 +123,14 @@
 
   &:focus-within:not(&_disabled) {
     #{$root}__control {
-      border-color: colors.alpha(colors.$newAccent2, 0.4);
-      box-shadow: 0 0 0 3px colors.alpha(colors.$newAccent2, 0.12);
+      @include controls.ring;
     }
   }
 
   &_checked {
     #{$root}__control {
-      border-color: colors.alpha(colors.$newAccent2, 0.38);
-      background: colors.alpha(colors.$newAccent2, 0.2);
+      border-color: var(--checkbox-accent);
+      background: var(--checkbox-accent);
     }
 
     #{$root}__mark {
@@ -156,7 +156,7 @@
 
   &_hasErrors {
     #{$root}__control {
-      border-color: rgba(239, 68, 68, 0.36);
+      @include controls.invalid;
     }
 
     #{$root}__label-text {
@@ -172,7 +172,7 @@
     }
 
     #{$root}__control {
-      background: colors.alpha(colors.$ink, 0.02);
+      background: colors.$surfaceInput;
       border-color: colors.alpha(colors.$ink, 0.08);
       box-shadow: none;
     }
@@ -181,8 +181,8 @@
   // Sync visual state with native checkbox for external control changes
   &__input:checked + #{$root}__label {
     #{$root}__control {
-      border-color: colors.alpha(colors.$newAccent2, 0.38);
-      background: colors.alpha(colors.$newAccent2, 0.2);
+      border-color: var(--checkbox-accent);
+      background: var(--checkbox-accent);
     }
 
     #{$root}__mark {

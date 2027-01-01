@@ -536,9 +536,8 @@ function SearchPage() {
 				</header>
 
 				<CategoriesTab
-					animated
 					className={bem.element('tabs')}
-					categories={[...SEARCH_CATEGORIES]}
+					categories={SEARCH_CATEGORIES}
 					activeCategory={activeCategory}
 					onChangeCategory={(category: string) => {
 						const normalizedCategory = getCategory(category);

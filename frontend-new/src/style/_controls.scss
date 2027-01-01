@@ -1,0 +1,149 @@
+@use 'colors';
+
+$radius: 10px;
+$border: colors.alpha(colors.$ink, .2);
+$focus: color-mix(in srgb, #{colors.$newAccent2} 72%, #{colors.$accentText});
+$invalid: color-mix(in srgb, #{colors.$dangerText} 65%, #{colors.$newBackground1});
+
+@mixin sizes {
+    &_size_sm {
+        --control-height: 36px;
+        --control-padding: 10px;
+        --control-font: .875rem;
+    }
+
+    &_size_lg {
+        --control-height: 48px;
+        --control-padding: 14px;
+        --control-font: 1rem;
+    }
+}
+
+@mixin ring {
+    border-color: var(--control-tone, #{$focus});
+    box-shadow: 0 0 0 3px colors.alpha(var(--control-tone, #{$focus}), .2);
+}
+
+@mixin invalid {
+    --control-tone: #{$invalid};
+    border-color: var(--control-tone);
+}
+
+@mixin disabled {
+    opacity: .58;
+    cursor: not-allowed;
+}
+
+@mixin surface {
+    border: 1px solid $border;
+    border-radius: $radius;
+    background: colors.$surfaceInput;
+    color: colors.$newText3;
+    outline: none;
+    font: inherit;
+    font-size: var(--control-font, .9375rem);
+    line-height: 1.4;
+
+    @media (prefers-reduced-motion: no-preference) {
+        transition: border-color .15s, box-shadow .15s;
+    }
+
+    @media (hover: hover) {
+        &:where(:hover:not(:disabled)) {
+            border-color: var(--control-tone, #{colors.alpha(colors.$ink, .36)});
+        }
+    }
+
+    &:focus-within, &[data-state='open'] { @include ring; }
+    &[aria-invalid='true'] { @include invalid; }
+    &:disabled { @include disabled; }
+    &::placeholder { color: colors.$newText2; opacity: 1; }
+
+    @media (pointer: coarse) {
+        font-size: 1rem;
+    }
+}
+
+@mixin height {
+    min-height: var(--control-height, 42px);
+    @media (pointer: coarse) { min-height: max(44px, var(--control-height, 42px)); }
+}
+
+@mixin field {
+    @include surface;
+    @include height;
+}
+
+@mixin icon-button {
+    display: inline-grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: colors.$newText2;
+    cursor: pointer;
+    svg { width: 17px; height: 17px; }
+    &:hover { color: colors.$newText3; background: colors.alpha(colors.$ink, .06); }
+    &:focus-visible { outline: 2px solid $focus; }
+    &:disabled { cursor: not-allowed; }
+}
+
+@mixin text-input {
+    width: 100%;
+    min-width: 0;
+    height: calc(var(--control-height, 42px) - 2px);
+    padding: 0 var(--control-padding, 12px);
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    &::placeholder { color: colors.$newText2; opacity: 1; }
+    &:disabled { cursor: not-allowed; }
+}
+
+@mixin trigger {
+    @include field;
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 4px 12px;
+    text-align: left;
+    cursor: pointer;
+
+    svg { flex: none; color: colors.$newText2; }
+    &[data-placeholder] { color: colors.$newText2; }
+}
+
+@mixin menu {
+    border: 1px solid colors.alpha(colors.$ink, .14);
+    border-radius: 12px;
+    background: colors.$surfaceModal;
+    color: colors.$newText3;
+    box-shadow: 0 8px 26px colors.alpha(colors.$shadow, .28);
+    font-size: .9375rem;
+}
+
+@mixin option {
+    display: flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 6px 10px;
+    border-radius: 7px;
+    line-height: 1.35;
+    user-select: none;
+    cursor: pointer;
+
+    &[data-state='checked'] { color: colors.$accentText; font-weight: 600; }
+    &[data-highlighted], &:focus-visible {
+        background: colors.alpha(colors.$newAccent2, .17);
+        color: colors.$accentText;
+        outline: none;
+    }
+    &[data-disabled], &:disabled { @include disabled; pointer-events: none; }
+    @media (pointer: coarse) { min-height: 44px; }
+}

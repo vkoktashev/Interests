@@ -1,11 +1,11 @@
 import {ProfileHeaderSkeleton, ProfileTabSkeleton} from './ProfileSkeleton';
-import React, {useCallback, useEffect, useRef} from 'react';
+import React, {useCallback, useEffect} from 'react';
 import type {ComponentProps} from 'react';
 import {useParams} from 'react-router';
 import {useQueryParams, StringParam} from "use-query-params";
 
 import {getApiErrorStatus, isCancelledApiError} from 'application/api';
-import TabIndicator, {useTabContentMotion} from 'shared/CategoriesTab/TabIndicator';
+import CategoriesTab from 'shared/CategoriesTab';
 import {useBem, useDispatch, useSelector} from 'application/hooks';
 import {getUser} from 'reducers/auth';
 import {showNotification} from 'shared/notifications';
@@ -14,7 +14,6 @@ import RequestState from 'ui/RequestState/RequestState';
 import GameBlock from './views/ItemsBlock/GameBlock';
 import FriendBlock from '../../shared/FriendBlock';
 import MovieBlock from './views/ItemsBlock/MovieBlock';
-import {LuChevronDown} from 'react-icons/lu';
 import ShowBlock from './views/ItemsBlock/ShowBlock';
 import StatisticsBlock from './views/StatisticsBlock';
 import PeopleBlock from './views/PeopleBlock';
@@ -88,57 +87,6 @@ function ProfileList({userId, tab, table, showKnownFor}: ProfileListProps) {
 	}
 }
 
-function ProfileNavigation({active, onChange}: {active: string, onChange: (key: string) => void}) {
-	const bem = useBem('profile-navigation');
-	const selected = useRef<HTMLButtonElement>(null);
-
-	useEffect(() => {
-		const button = selected.current;
-		const row = button?.parentElement;
-		if (!row) {
-			return;
-		}
-		const observer = new ResizeObserver(() => {
-			const padding = parseFloat(getComputedStyle(row).paddingLeft);
-			const end = button.offsetLeft + button.offsetWidth;
-			if (button.offsetLeft >= row.scrollLeft + padding && end <= row.scrollLeft + row.clientWidth - 24) {
-				return;
-			}
-			const previous = button.previousElementSibling as HTMLElement | null;
-			const start = previous && end - previous.offsetLeft <= row.clientWidth - padding - 24 ? previous : button;
-			row.scrollLeft = start.offsetLeft - padding;
-		});
-		observer.observe(row);
-		return () => observer.disconnect();
-	}, [active]);
-
-	return (
-		<nav className={bem.block()} aria-label='Разделы профиля'>
-			<div className={bem.element('row')}>
-				{TABS.map(({key, label}) => (
-					<button
-						key={key}
-						type='button'
-						ref={key === active ? selected : undefined}
-						className={bem.element('tab')}
-						aria-current={key === active ? 'page' : undefined}
-						onClick={() => onChange(key)}
-					>
-						{label}
-					</button>
-				))}
-				<TabIndicator active={active} />
-			</div>
-			<div className={bem.element('picker')}>
-				<LuChevronDown aria-hidden />
-				<select aria-label='Все разделы профиля' value={active} onChange={event => onChange(event.target.value)}>
-					{TABS.map(({key, label}) => <option key={key} value={key}>{label}</option>)}
-				</select>
-			</div>
-		</nav>
-	);
-}
-
 function UserProfile({userId, viewerId}: {userId: number, viewerId?: number,}) {
 	const bem = useBem('user-page');
 	const dispatch = useDispatch();
@@ -150,7 +98,6 @@ function UserProfile({userId, viewerId}: {userId: number, viewerId?: number,}) {
 		...LIST_QUERY_PARAMS,
 	});
 	const activeTab = getTabKey(urlQuery.сategory ?? urlQuery.tab) || DEFAULT_TAB;
-	const panel = useTabContentMotion(activeTab);
 
 	useEffect(() => {
 		if (urlQuery.сategory !== undefined) {
@@ -224,35 +171,38 @@ function UserProfile({userId, viewerId}: {userId: number, viewerId?: number,}) {
 	return (
 		<div className={bem.block({backdrop: !!backdrop})}>
 			{backdrop && <img className={bem.element('background')} src={backdrop} alt='' />}
-			<div className={bem.element('body')}>
-				<div className={bem.element('summary')}>
-					{renderHeader()}
-					{!isPrivate && <ProfileNavigation active={activeTab} onChange={setActiveCategory} />}
-				</div>
-				<div ref={panel} className={bem.element('content')}>
-					{isPrivate ? <RequestState status='empty' message={PRIVATE_PROFILE} /> : (
-						<>
-							{activeTab === 'feed' && <LogsBlock userId={userId} />}
-							{activeListKey && (
-								<ProfileList
-									userId={userId}
-									tab={activeListKey}
-									table={urlQuery.view === 'table'}
-									showKnownFor={viewerId !== undefined}
-								/>
-							)}
-							{activeTab === 'collections' && <CollectionsBlock userId={userId} isCurrentUser={isCurrentUser} />}
-							{activeTab === 'stats' && <StatisticsBlock userId={userId} />}
-							{activeTab === 'friends' && isCurrentUser && (
-								<>
-									<h4 className={bem.element('friends-header')}>Активность друзей</h4>
-									<LogsBlock userId={userId} showUsername />
-								</>
-							)}
-						</>
-					)}
-				</div>
-			</div>
+			<CategoriesTab
+				className={bem.element('body')}
+				header={renderHeader()}
+				label='Разделы профиля'
+				categories={isPrivate ? [] : TABS}
+				activeCategory={activeTab}
+				onChangeCategory={setActiveCategory}
+				plain
+				scrollable
+			>
+				{isPrivate ? <RequestState status='empty' message={PRIVATE_PROFILE} /> : (
+					<>
+						{activeTab === 'feed' && <LogsBlock userId={userId} />}
+						{activeListKey && (
+							<ProfileList
+								userId={userId}
+								tab={activeListKey}
+								table={urlQuery.view === 'table'}
+								showKnownFor={viewerId !== undefined}
+							/>
+						)}
+						{activeTab === 'collections' && <CollectionsBlock userId={userId} isCurrentUser={isCurrentUser} />}
+						{activeTab === 'stats' && <StatisticsBlock userId={userId} />}
+						{activeTab === 'friends' && isCurrentUser && (
+							<>
+								<h4 className={bem.element('friends-header')}>Активность друзей</h4>
+								<LogsBlock userId={userId} showUsername />
+							</>
+						)}
+					</>
+				)}
+			</CategoriesTab>
 		</div>
 	);
 }

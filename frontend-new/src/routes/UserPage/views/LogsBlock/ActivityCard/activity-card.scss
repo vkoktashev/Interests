@@ -100,11 +100,6 @@
         &_inline &__media {
             grid-area: 1 / 1;
         }
-
-        &_inline &__heading {
-            justify-content: flex-start;
-            gap: 8px 14px;
-        }
     }
 
     &__author {
@@ -230,8 +225,7 @@
     }
 
     &__heading {
-        justify-content: space-between;
-        flex-wrap: wrap;
+        gap: 14px;
     }
 
     &__title {
@@ -368,11 +362,15 @@
         gap: 4px;
     }
 
-    &_compact &__body, &_compact &__heading {
+    &_compact &__body {
         display: flex;
         align-items: center;
         flex-wrap: wrap;
         gap: 4px 10px;
+    }
+
+    &_compact &__heading {
+        gap: 10px;
     }
 
     &_compact &__title {

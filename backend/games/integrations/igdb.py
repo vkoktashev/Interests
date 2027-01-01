@@ -531,7 +531,7 @@ def query_igdb_trending_games(limit: int) -> list[dict[str, Any]]:
 
     ids = ','.join(map(str, game_ids))
     games = _request_igdb('games', (
-        f'fields id,slug,name,cover.url,game_status.status,status,first_release_date,'
+        f'fields id,slug,name,summary,genres.name,platforms.name,cover.url,game_status.status,status,first_release_date,'
         f'{IGDB_RELEASE_DATE_FIELDS},total_rating,total_rating_count; '
         f'where id = ({ids}); limit {len(game_ids)};'
     ))
@@ -546,6 +546,9 @@ def query_igdb_trending_games(limit: int) -> list[dict[str, Any]]:
         rating = game.get('total_rating')
         results.append({
             'id': game['slug'],
+            'overview': game.get('summary') or '',
+            'genres': ', '.join(g['name'] for g in game.get('genres', []) if g.get('name')),
+            'platforms': ', '.join(p['name'] for p in game.get('platforms', []) if p.get('name')),
             'name': game.get('name') or '',
             'poster_path': format_igdb_image_url((game.get('cover') or {}).get('url'), 'cover_small'),
             'release_date': release_info['date'].isoformat() if release_info['date'] else None,

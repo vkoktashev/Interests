@@ -1,6 +1,6 @@
+import {LuX} from 'react-icons/lu';
 import React, {useEffect, useRef} from 'react';
 import {useBem} from 'application/hooks';
-import Icon from 'ui/Icon';
 import './TextFieldView.scss';
 
 type TTextFieldInputProps = {
@@ -52,7 +52,7 @@ function TextFieldView(props: TTextFieldViewProps) {
 	return (
 		<div
 			className={bem(bem.block({
-				hasError: !!props.errors,
+				hasError: Boolean(props.errors?.length),
 				filled: isFilled,
 				size: props.size,
 				disabled: isDisabled,
@@ -74,11 +74,9 @@ function TextFieldView(props: TTextFieldViewProps) {
 			/>
 
 			{props.showClear && !isDisabled && isFilled && (
-				<Icon
-					className={bem.element('clear')}
-					name='cross_8x8'
-					onClick={props.onClear}
-				/>
+				<button type='button' aria-label='Очистить поле' className={bem.element('clear')} onClick={props.onClear}>
+					<LuX aria-hidden />
+				</button>
 			)}
 		</div>
 	);

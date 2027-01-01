@@ -5,6 +5,7 @@ import {LuGlobe, LuLayers, LuListOrdered, LuListPlus, LuLockKeyhole} from 'react
 import {useBem} from 'application/hooks';
 import {Button, CheckboxField, Form, InputField, TextField} from 'ui/form';
 
+import SegmentedControl from '../SegmentedControl/SegmentedControl';
 import CollectionItemsEditor from '../CollectionItemsEditor';
 import CollectionContentSearch from './CollectionContentSearch';
 
@@ -52,7 +53,7 @@ const SETTINGS = [
 export default function CollectionEditor(props: Props) {
 	const bem = useBem('collection-editor');
 	const {mode, form, items, error, isSaving, isUpdatingItems, onAdd, onRemove, onChange, onCancel, onSubmit} = props;
-	const [title, displayMode] = useWatch({control: form.control, name: ['title', 'display_mode']});
+	const [title, displayMode, privacy] = useWatch({control: form.control, name: ['title', 'display_mode', 'privacy']});
 	const headerRef = useRef<HTMLElement>(null);
 	const editorRef = useRef<HTMLDivElement>(null);
 	useLayoutEffect(() => {
@@ -104,14 +105,15 @@ export default function CollectionEditor(props: Props) {
 						{SETTINGS.map(setting => (
 							<fieldset key={setting.name} className={bem.element('setting')} disabled={isSaving}>
 								<legend>{setting.label}</legend>
-								<div className={bem.element('options')}>
-									{setting.options.map(({value, label, icon: Icon}) => (
-										<label key={value} className={bem.element('option')}>
-											<input type='radio' value={value} {...form.register(setting.name)} />
-											<span><Icon aria-hidden='true' />{label}</span>
-										</label>
-									))}
-								</div>
+								<SegmentedControl
+									className={bem.element('options')}
+									label={setting.label}
+									value={setting.name === 'privacy' ? privacy : displayMode}
+									radio={form.register(setting.name)}
+									options={setting.options.map(({value, label, icon: Icon}) => ({
+										value, label: <><Icon aria-hidden />{label}</>,
+									}))}
+								/>
 							</fieldset>
 						))}
 						{props.canManageSystem && (

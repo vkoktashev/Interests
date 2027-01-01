@@ -1,3 +1,4 @@
+import SegmentedControl from 'shared/SegmentedControl/SegmentedControl';
 import {type CSSProperties, useState} from 'react';
 import {useBem, useDispatch} from 'application/hooks';
 import {openModal} from 'reducers/dialogs';
@@ -33,20 +34,27 @@ function CategoryDetails({stats}: {stats: IUserStats}) {
 		<section className={bem.element('panel')}>
 			<div className={bem.element('head')}>
 				<h3>Жанры и годы выхода</h3>
-				<div className={bem.element('switch')} role='group' aria-label='Категория'>
-					{available.map(item => (
-						<button key={item.key} type='button' aria-pressed={item === current}
-							onClick={() => setSelected(item.key)}>{item.title}</button>
-					))}
-				</div>
+				<SegmentedControl
+					className={bem.element('switch')}
+					label='Категория'
+					value={current.key}
+					options={available.map(({key, title}) => ({value: key, label: title}))}
+					onChange={setSelected}
+				/>
 			</div>
 			<div className={bem.element('details', {[current.key]: true})}>
 				<div>
 					<h4>Любимые жанры</h4>
-					<div className={bem.element('switch', {genres: true})} role='group' aria-label='Рейтинг жанров'>
-						<button type='button' aria-pressed={byScore} onClick={() => setByScore(true)}>По оценке</button>
-						<button type='button' aria-pressed={!byScore} onClick={() => setByScore(false)}>По времени</button>
-					</div>
+					<SegmentedControl
+						className={bem.element('switch', {genres: true})}
+						label='Рейтинг жанров'
+						value={byScore ? 'score' : 'time'}
+						options={[
+							{value: 'score', label: 'По оценке'},
+							{value: 'time', label: 'По времени'},
+						]}
+						onChange={value => setByScore(value === 'score')}
+					/>
 					<GenresChart category={data} byScore={byScore} minimum={stats.genre_minimum} />
 				</div>
 				<div>

@@ -1,6 +1,6 @@
+import {LuCheck, LuChevronDown, LuSearch, LuX} from 'react-icons/lu';
 import React, {useCallback, useRef} from 'react';
 import {useBem} from 'application/hooks';
-import Icon from 'ui/Icon';
 import DropDown from 'ui/DropDown/DropDown';
 import type {IOption} from './DropDownField';
 import '../DropDownFieldItem/DropDownFieldItemView.scss';
@@ -83,10 +83,7 @@ export default function DropDownFieldView<T extends string | number>(props: ISel
         >
             {props.searchable && (
                 <div className={bem.element('search', {size: props.size})}>
-                    <Icon
-                        name='search'
-                        className={bem.element('search-icon')}
-                    />
+                    <LuSearch className={bem.element('search-icon')} aria-hidden />
                     <input
                         className={bem.element('search-input')}
                         aria-label={props.searchPlaceholder || __('Поиск')}
@@ -131,7 +128,7 @@ export default function DropDownFieldView<T extends string | number>(props: ISel
                                     className={itemBem.element('check')}
                                     aria-hidden='true'
                                 >
-                                    {selected ? '✓' : ''}
+                                    {selected && <LuCheck size={14} strokeWidth={3} />}
                                 </span>
                             )}
                             <span className={itemBem.element('label')}>{item.label}</span>
@@ -162,6 +159,7 @@ export default function DropDownFieldView<T extends string | number>(props: ISel
                         id={props.id}
                         type='button'
                         disabled={props.disabled}
+                        aria-describedby={props.errors?.length ? props.id + '-errors' : undefined}
                         className={bem.element('selected-items', {reset: hasReset})}
                         ref={node => {
                             triggerRef.current = node;
@@ -187,11 +185,7 @@ export default function DropDownFieldView<T extends string | number>(props: ISel
                     >
                         {!label && props.placeholder && <span className={bem.element('placeholder')}>{props.placeholder}</span>}
                         <span className={bem.element('selected-items-text')}>{label}</span>
-                        <Icon
-                            name='arrow_down_24x24'
-                            className={bem.element('icon-chevron')}
-                            tabIndex={-1}
-                        />
+                        <LuChevronDown className={bem.element('icon-chevron')} aria-hidden />
                     </button>
                     {hasReset && (
                         <button
@@ -201,10 +195,7 @@ export default function DropDownFieldView<T extends string | number>(props: ISel
                             aria-label={__('Сбросить')}
                             onClick={props.onReset}
                         >
-                            <Icon
-                                name='cross_8x8'
-                                tabIndex={-1}
-                            />
+                            <LuX aria-hidden />
                         </button>
                     )}
                 </div>

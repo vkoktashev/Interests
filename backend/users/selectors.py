@@ -1,6 +1,7 @@
 import collections
 import random
 from datetime import datetime, timedelta
+from heapq import nsmallest
 from itertools import chain
 
 from django.contrib.postgres.search import TrigramSimilarity
@@ -9,20 +10,21 @@ from django.db.models.functions import Coalesce
 from django.utils import timezone
 
 from content_collections.selectors import get_collection_queryset
-from games.models import Game, GameGenre, Genre as IgdbGenre, UserGame
+from games.models import Game, GameGenre, GameLog, Genre as IgdbGenre, UserGame
 from games.serializers import GameSerializer, TypedGameSerializer
-from movies.models import Genre as TmdbGenre, Movie, MovieGenre, MoviePerson, UserMovie
+from movies.models import Genre as TmdbGenre, Movie, MovieGenre, MovieLog, MoviePerson, UserMovie
 from movies.serializers import MovieSerializer, TypedMovieSerializer
 from people.models import UserPerson
 from proxy.functions import get_proxy_url
-from shows.models import Episode, EpisodePerson, SeasonPerson, Show, ShowGenre, ShowPerson, UserShow
+from shows.models import Episode, EpisodePerson, SeasonPerson, Show, ShowGenre, ShowPerson, ShowLog, UserEpisode, UserSeason, UserShow
 from shows.selectors import annotate_watched_episodes_count
 from shows.serializers import EpisodeShowSerializer, TypedShowSerializer
 from users.functions import is_user_available
 from users.models import User, UserFollow
 from users.serializers import UserInfoSerializer, UserSerializer
 from users.services.activity import visible_activity_events
-from utils.constants import MINUTES_IN_HOUR, TMDB_POSTER_PATH_PREFIX, TMDB_POSTER_PREVIEW_PATH_PREFIX, TYPE_MOVIE, TYPE_SHOW
+from users.services.plans import plan_entry_dates
+from utils.constants import EPISODE_NOT_WATCHED_SCORE, MINUTES_IN_HOUR, TMDB_POSTER_PATH_PREFIX, TMDB_POSTER_PREVIEW_PATH_PREFIX, TYPE_MOVIE, TYPE_SHOW
 from utils.models import Round
 
 
@@ -97,6 +99,70 @@ def _get_profile_poster_url(request, poster_url):
     if poster_url and poster_url.startswith(f'{TMDB_POSTER_PATH_PREFIX}/'):
         poster_url = poster_url.replace(TMDB_POSTER_PATH_PREFIX, TMDB_POSTER_PREVIEW_PATH_PREFIX, 1)
     return get_proxy_url(request, poster_url)
+
+
+PLAN_REMINDER_POOL_PER_TYPE = 30
+PLAN_REMINDER_LIMIT = 6
+
+
+def get_plan_reminders(request):
+    user = request.user
+    today = timezone.localdate()
+    games = UserGame.objects.filter(
+        user=user, status=UserGame.STATUS_GOING, score=0, spent_time=0,
+        game__igdb_release_date__lte=today,
+    ).exclude(game__igdb_slug='')
+    movies = UserMovie.objects.filter(
+        user=user, status=UserMovie.STATUS_GOING, score=0, watch_count=0,
+        movie__tmdb_release_date__lte=today,
+    )
+    shows = UserShow.objects.filter(
+        user=user, status=UserShow.STATUS_GOING, score=0, show__tmdb_release_date__lte=today,
+    ).exclude(
+        show_id__in=UserEpisode.objects.filter(
+            user=user, score__gt=EPISODE_NOT_WATCHED_SCORE,
+        ).values('episode__tmdb_season__tmdb_show_id'),
+    ).exclude(
+        show_id__in=UserSeason.objects.filter(user=user, score__gt=0).values('season__tmdb_show_id'),
+    )
+
+    candidates = []
+    for media, planned, log, started in (
+        ('game', games, GameLog, (UserGame.STATUS_PLAYING, UserGame.STATUS_COMPLETED, UserGame.STATUS_STOPPED)),
+        ('movie', movies, MovieLog, (UserMovie.STATUS_WATCHED, UserMovie.STATUS_STOPPED)),
+        ('show', shows, ShowLog, (UserShow.STATUS_WATCHING, UserShow.STATUS_WATCHED, UserShow.STATUS_STOPPED)),
+    ):
+        # Moving a started title back to plans should not make it a first-time suggestion.
+        labels = dict(planned.model.STATUS_CHOICES)
+        previous = log.objects.filter(
+            user=user, action_type=log.ACTION_TYPE_STATUS,
+            action_result__in=(*started, *(labels[status] for status in started)),
+        )
+        key = f'{media}_id'
+        planned = planned.exclude(**{f'{key}__in': previous.values(key)})
+        entered = plan_entry_dates(planned, log, media, user)
+        entries = (
+            (entered.get(pk, updated), media, pk)
+            for pk, updated in planned.values_list(key, 'updated_at')
+        )
+        candidates.extend(nsmallest(PLAN_REMINDER_POOL_PER_TYPE, entries))
+
+    selected = random.sample(candidates, min(PLAN_REMINDER_LIMIT, len(candidates)))
+    titles = {
+        media: model.objects.in_bulk([pk for _, kind, pk in selected if kind == media])
+        for media, model in (('game', Game), ('movie', Movie), ('show', Show))
+    }
+    result = []
+    for added, media, pk in selected:
+        title = titles[media][pk]
+        result.append({
+            'type': media,
+            'id': title.igdb_slug if media == 'game' else title.tmdb_id,
+            'name': str(title),
+            'poster': title.igdb_cover_url if media == 'game' else _get_profile_poster_url(request, title.tmdb_poster_path),
+            'planned_at': timezone.localdate(added),
+        })
+    return result
 
 
 def get_user_movies_list(request, user):

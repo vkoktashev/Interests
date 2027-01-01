@@ -260,7 +260,8 @@ def get_trending_shows_payload(payload, time_window, request):
         'vote_average': item.get('vote_average'),
         'vote_count': item.get('vote_count'),
         'overview': item.get('overview') or '',
-    } for item in payload.get('results', [])[:10]]
+    } for item in payload.get('results', [])[:20]]
+    attach_shows_user_status(request.user, results)
     return {'time_window': time_window, 'results': results}
 
 

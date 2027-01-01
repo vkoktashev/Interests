@@ -1,6 +1,6 @@
 import React from 'react';
 import {useBem} from 'application/hooks';
-import {FaEye, FaEyeSlash} from 'react-icons/fa';
+import {LuEye, LuEyeOff} from 'react-icons/lu';
 import './PasswordFieldView.scss';
 
 type TPasswordInputProps = React.InputHTMLAttributes<HTMLInputElement> & {
@@ -36,7 +36,7 @@ function PasswordFieldView(props: TPasswordFieldViewProps) {
 			className={bem(bem.block({
 				size: props.size,
 				disabled: isDisabled,
-				hasError: !!props.errors,
+				hasError: Boolean(props.errors?.length),
 				filled: isFilled,
 				hasSecurityIcon: !!props.showSecurityIcon,
 				hasSecurityBar: !!props.showSecurityBar,
@@ -59,13 +59,13 @@ function PasswordFieldView(props: TPasswordFieldViewProps) {
 						type='button'
 						className={bem.element('toggle', {opened: !isPasswordType})}
 						onClick={props.onShowButtonClick}
-						tabIndex={-1}
+						disabled={isDisabled}
 						aria-label={isPasswordType ? 'Показать пароль' : 'Скрыть пароль'}
 					>
 						{isPasswordType ? (
-							<FaEye className={bem.element('toggle-icon')} />
+							<LuEye className={bem.element('toggle-icon')} />
 						) : (
-							<FaEyeSlash className={bem.element('toggle-icon')} />
+							<LuEyeOff className={bem.element('toggle-icon')} />
 						)}
 					</button>
 				)}
