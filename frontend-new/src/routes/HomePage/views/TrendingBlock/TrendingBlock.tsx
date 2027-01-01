@@ -42,10 +42,10 @@ function TrendingBlock() {
 							<div className={bem.element('trending-list')}>
 								{query.isLoading && !items.length && (
 									<Skeleton label={`Загрузка · ${title}`}>
-										<Rows variant='trending' count={6} />
+										<Rows variant='trending' count={3} />
 									</Skeleton>
 								)}
-								{items.slice(0, 6).map((item, index) => (
+								{items.slice(0, 3).map((item, index) => (
 									<TmdbMediaCard
 										key={item.id || index}
 										item={item}

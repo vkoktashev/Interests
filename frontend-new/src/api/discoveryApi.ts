@@ -32,6 +32,14 @@ type ICommunityPicksResponse = {
 const MEDIA_COLLECTIONS = {game: 'games', movie: 'movies', show: 'shows'};
 type TMedia = keyof typeof MEDIA_COLLECTIONS;
 
+interface IPlanReminder {
+    type: TMedia;
+    id: string | number;
+    name: string;
+    poster: string;
+    planned_at: string;
+}
+
 const discoveryApi = appApi.injectEndpoints({
     endpoints: build => ({
         navigationCounts: build.query<{calendar: number, unwatched: number, friends: number}, void>({
@@ -50,6 +58,10 @@ const discoveryApi = appApi.injectEndpoints({
         unwatched: build.query<IUnwatchedShow[], void>({
             query: () => ({url: '/shows/show/unwatched_episodes/'}),
             providesTags: ['Unwatched'],
+        }),
+        planReminders: build.query<IPlanReminder[], void>({
+            query: () => ({url: '/users/user/plan_reminders/'}),
+            providesTags: ['SearchCatalog'],
         }),
         trending: build.query<ITmdbMediaCardItem[], TMedia>({
             query: type => ({url: `/${MEDIA_COLLECTIONS[type]}/trending/`}),
@@ -73,7 +85,7 @@ const discoveryApi = appApi.injectEndpoints({
     }),
 });
 
-export const {useReleaseCalendarQuery, useUnwatchedQuery, useTrendingQuery, useCommunityPicksQuery} = discoveryApi;
+export const {useReleaseCalendarQuery, useUnwatchedQuery, usePlanRemindersQuery, useTrendingQuery, useCommunityPicksQuery} = discoveryApi;
 
 export const useNavigationCountsSubscription = discoveryApi.endpoints.navigationCounts.useQuerySubscription;
 export const selectNavigationCounts = discoveryApi.endpoints.navigationCounts.select();

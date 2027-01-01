@@ -407,6 +407,36 @@
         }
     }
 
+    &__plans {
+        display: grid;
+        grid-auto-flow: column;
+        grid-auto-columns: calc((100% - 5 * 0.875rem) / 6);
+        gap: 0.875rem;
+        overflow-x: auto;
+        scroll-snap-type: x proximity;
+        scrollbar-width: thin;
+        padding-bottom: 4px;
+
+        @container (max-width: 49rem) {
+            grid-auto-columns: 8.5rem;
+        }
+
+        .media-tile {
+            scroll-snap-align: start;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .media-tile__comment {
+            margin-top: auto;
+            padding: 0 8px 8px;
+            border: 0;
+            background: none;
+            color: var(--hp-muted);
+            font-size: 0.8125rem;
+        }
+    }
+
     &__media-columns {
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -444,7 +474,7 @@
     }
 
     & &__trending-card {
-        grid-template-columns: 96px minmax(0, 1fr);
+        grid-template-columns: 60px minmax(0, 1fr);
         align-items: center;
         gap: 0.65rem;
         padding: 0.55rem 0;
@@ -465,9 +495,15 @@
 
         .tmdb-media-card__poster {
             width: 100%;
-            height: 138px;
+            height: 86px;
             border: 0;
             border-radius: 4px;
+        }
+
+        .tmdb-media-card__release-status {
+            left: 2px;
+            max-width: calc(100% - 4px);
+            padding-inline: 3px;
         }
 
         .tmdb-media-card__body {
