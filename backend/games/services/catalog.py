@@ -80,8 +80,8 @@ def get_igdb_platforms():
 def get_trending_games():
     try:
         return cached_external_call(
-            'igdb:trending:visits',
-            lambda: query_igdb_trending_games(limit=6),
+            'igdb:trending:visits:v2',
+            lambda: query_igdb_trending_games(limit=20),
             IGDB_TRENDING_CACHE_TIMEOUT,
         )
     except ExternalIntegrationError as error:
