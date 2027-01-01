@@ -1,3 +1,4 @@
+@use 'style/controls';
 @use "style/colors";
 
 .cast-modal {
@@ -50,25 +51,8 @@
   &__search-input {
     width: 100%;
     min-width: 0;
-    height: 40px;
-    border: 1px solid colors.alpha(colors.$ink, 0.1);
-    border-radius: 10px;
-    outline: none;
-    background: colors.alpha(colors.$newBackground1, 0.62);
+    @include controls.field;
     padding: 0 12px;
-    color: colors.$newText3;
-    font: inherit;
-    font-size: 0.9rem;
-    transition: border-color 0.16s ease, background-color 0.16s ease;
-
-    &::placeholder {
-      color: colors.alpha(colors.$newText2, 0.72);
-    }
-
-    &:focus {
-      border-color: colors.alpha(colors.$newAccent2, 0.62);
-      background: colors.alpha(colors.$newBackground1, 0.82);
-    }
   }
 
   &__grid {

@@ -1,3 +1,4 @@
+import SegmentedControl from 'shared/SegmentedControl/SegmentedControl';
 import {skipToken} from '@reduxjs/toolkit/query';
 import {useEffect, useMemo, useState} from 'react';
 import {LuCalendarDays, LuCheck, LuChevronDown, LuMapPin, LuPlus, LuUserRound} from 'react-icons/lu';
@@ -239,18 +240,15 @@ export function PersonPage() {
 			<section className={bem.element('filmography')}>
 				<h2>Фильмография</h2>
 				<div className={bem.element('toolbar')}>
-					<div className={bem.element('types')} role='group' aria-label='Тип работы'>
-						{TYPES.map(option => (
-							<button
-								type='button'
-								key={option.key}
-								aria-pressed={type === option.key}
-								onClick={() => setType(option.key)}
-							>
-								{option.label} <span>{counts[option.key]}</span>
-							</button>
-						))}
-					</div>
+					<SegmentedControl
+						className={bem.element('types')}
+						label='Тип работы'
+						value={type}
+						options={TYPES.map(({key, label}) => ({
+							value: key, label: <>{label} <span>{counts[key]}</span></>,
+						}))}
+						onChange={setType}
+					/>
 					<div className={bem.element('filters')}>
 						{isAuthorized && (
 							<label><input type='checkbox' checked={isOnlyMine} onChange={() => setIsOnlyMine(!isOnlyMine)} />Только моё</label>

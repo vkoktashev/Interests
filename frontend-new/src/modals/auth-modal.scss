@@ -74,25 +74,10 @@
     .FieldLayoutView__label_required::after { content: none; }
 
     .AppInputFieldView, .AppPasswordFieldView {
-        --input-radius: 10px;
-        --input-font-size: 1rem;
-        --toggle-size: 40px;
         gap: 5px;
-
-        &__input-wrapper {
-            background: colors.$surfaceInput;
-            border-color: colors.alpha(colors.$ink, 0.16);
-        }
-
-        &:focus-within > :is(.AppInputFieldView__input-wrapper, .AppPasswordFieldView__input-wrapper) {
-            border-color: colors.$newAccent2;
-            box-shadow: 0 0 0 3px colors.alpha(colors.$newAccent2, 0.14);
-        }
     }
 
-    .AppPasswordFieldView__toggle { right: 2px; }
     .AppPasswordFieldView__security-track { height: 3px; border: 0; }
-    .AppPasswordFieldView_hasError .AppPasswordFieldView__input-wrapper { border-color: colors.$dangerText; }
 
     &__password { position: relative; }
 

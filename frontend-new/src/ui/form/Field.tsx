@@ -61,6 +61,7 @@ function FieldLayout<T>(props: TFieldLayoutProps<T>) {
                 })}
                 {!!binding.errors?.length && (
                     <div
+                        id={id + '-errors'}
                         className={bem.element('invalid-feedback')}
                         role='alert'
                     >

@@ -16,7 +16,7 @@
         cursor: pointer;
     }
 
-    &__track, &__bio button, &__types button {
+    &__track, &__bio button {
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -172,26 +172,7 @@
         margin: 14px 0 20px;
     }
 
-    &__types {
-        display: flex;
-        padding: 4px;
-        border-radius: 12px;
-        background: colors.$newBackground2;
-
-        button {
-            padding-inline: 16px;
-            border-radius: 9px;
-            color: colors.$newText2;
-
-            &:hover { color: colors.$newText3; }
-            &[aria-pressed='true'] {
-                color: colors.$accentText;
-                background: colors.alpha(colors.$newAccent2, 0.18);
-            }
-        }
-
-        span { font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
-    }
+    &__types button span { font-size: .8125rem; font-variant-numeric: tabular-nums; }
 
     &__filters {
         label { min-height: 40px; }

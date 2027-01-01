@@ -1,3 +1,4 @@
+@use 'style/controls';
 @use 'style/colors';
 @use 'style/mixins';
 
@@ -33,12 +34,8 @@
     &__filters { min-width: 0; gap: 8px; }
 
     &__search, &__year {
-        background: colors.$surfaceInput;
-        border: 1px solid colors.alpha(colors.$ink, .16);
-        border-radius: 10px;
-        min-height: 44px;
+        @include controls.field;
         color: colors.$newText2;
-        &:focus-within { outline: 2px solid colors.$accentText; outline-offset: 1px; }
         svg { flex: none; width: 18px; height: 18px; }
     }
 
@@ -62,7 +59,7 @@
     }
 
     &__filters input, &__filters select {
-        height: 42px;
+        height: 40px;
         border: 0;
         background: transparent;
         font: inherit;

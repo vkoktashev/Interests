@@ -1,39 +1,14 @@
+@use 'style/controls';
 @use "style/colors";
 
 .AppTextFieldView {
-  $root: &;
-
-  --textarea-min-height: 112px;
-  --textarea-radius: 14px;
-  --textarea-font-size: 15px;
-  --textarea-line-height: 1.45;
-  --textarea-padding: 12px 40px 12px 12px;
-
+  @include controls.sizes;
   position: relative;
   width: 100%;
+  --textarea-min-height: 112px;
 
-  &_size {
-    &_sm {
-      --textarea-min-height: 88px;
-      --textarea-radius: 12px;
-      --textarea-font-size: 14px;
-      --textarea-padding: 10px 36px 10px 10px;
-    }
-
-    &_md {
-      --textarea-min-height: 112px;
-      --textarea-radius: 14px;
-      --textarea-font-size: 15px;
-      --textarea-padding: 12px 40px 12px 12px;
-    }
-
-    &_lg {
-      --textarea-min-height: 148px;
-      --textarea-radius: 16px;
-      --textarea-font-size: 16px;
-      --textarea-padding: 14px 42px 14px 14px;
-    }
-  }
+  &_size_sm { --textarea-min-height: 88px; }
+  &_size_lg { --textarea-min-height: 148px; }
 
   &__textarea {
     width: 100%;
@@ -42,22 +17,8 @@
     min-height: var(--textarea-min-height);
     height: var(--textarea-min-height);
     resize: vertical;
-    border-radius: var(--textarea-radius);
-    border: 1px solid colors.alpha(colors.$ink, 0.1);
-    background:
-      linear-gradient(180deg, colors.alpha(colors.$newAccent2, 0.05), colors.alpha(colors.$newAccent1, 0.02)),
-      colors.alpha(colors.$newBackground2, 0.88);
-    color: colors.$newText3;
-    padding: var(--textarea-padding);
-    outline: none;
-    font-size: var(--textarea-font-size);
-    line-height: var(--textarea-line-height);
-    box-shadow: inset 0 1px 0 colors.alpha(colors.$ink, 0.03);
-    transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
-
-    &::placeholder {
-      color: colors.alpha(colors.$newText2, 0.9);
-    }
+    @include controls.surface;
+    padding: var(--control-padding, 12px) 40px var(--control-padding, 12px) var(--control-padding, 12px);
 
     &::-webkit-scrollbar {
       width: 10px;
@@ -72,59 +33,12 @@
   }
 
   &__clear {
+    @include controls.icon-button;
     position: absolute;
-    top: 12px;
-    right: 12px;
-    width: 18px;
-    height: 18px;
-    color: colors.$newText2;
-    cursor: pointer;
-    opacity: 0.75;
-    transition: opacity 0.15s ease, color 0.15s ease;
-
-    &:hover {
-      opacity: 1;
-      color: colors.$newText3;
-    }
+    top: 4px;
+    right: 4px;
   }
 
-  &_disabled {
-    #{$root}__textarea {
-      resize: none;
-      cursor: not-allowed;
-      opacity: 0.75;
-      background: colors.alpha(colors.$newBackground2, 0.55);
-      border-color: colors.alpha(colors.$ink, 0.06);
-    }
-  }
-
-  &_hasError {
-    #{$root}__textarea {
-      border-color: rgba(239, 68, 68, 0.38);
-      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.08);
-    }
-  }
-
-  &:not(&_disabled):focus-within {
-    #{$root}__textarea {
-      border-color: colors.alpha(colors.$newAccent2, 0.38);
-      box-shadow: 0 0 0 3px colors.alpha(colors.$newAccent2, 0.1);
-      background:
-        linear-gradient(180deg, colors.alpha(colors.$newAccent2, 0.09), colors.alpha(colors.$newAccent1, 0.04)),
-        colors.alpha(colors.$newBackground2, 0.92);
-    }
-
-    #{$root}__clear {
-      color: colors.$newText3;
-      opacity: 0.95;
-    }
-  }
-
-  @media (max-width: 767px) {
-    --textarea-min-height: 100px;
-
-    &__textarea {
-      font-size: 16px;
-    }
-  }
+  &_disabled &__textarea { resize: none; }
+  &_hasError &__textarea { @include controls.invalid; }
 }

@@ -1,3 +1,4 @@
+@use 'style/controls';
 @use 'style/colors';
 @use 'style/project-fonts' as fonts;
 @use 'style/mixins';
@@ -142,18 +143,14 @@
 
     &__search {
         width: min(100%, 320px);
+        @include controls.field;
         padding-inline: 12px;
-        border: 1px solid colors.alpha(colors.$ink, 0.16);
-        border-radius: 10px;
-        background: colors.$surfaceInput;
         color: colors.$newText2;
-
-        &:focus-within { border-color: colors.$accentText; }
 
         input {
             flex: 1;
             min-width: 0;
-            min-height: 42px;
+            min-height: 40px;
             padding: 0;
             border: 0;
             outline: none;

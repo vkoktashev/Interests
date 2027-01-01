@@ -27,7 +27,7 @@ function RadioFieldView(props: TRadioFieldViewProps) {
 		<div
 			className={bem(bem.block({
 				size: props.size,
-				hasError: !!props.errors,
+				hasError: Boolean(props.errors?.length),
 				disabled: !!props.disabled,
 				checked: isChecked,
 			}), props.className)}

@@ -28,7 +28,7 @@ function CheckboxFieldView(props: TCheckboxFieldViewProps) {
 		<div
 			className={bem(bem.block({
 				size: props.size,
-				hasErrors: !!props.errors,
+				hasErrors: Boolean(props.errors?.length),
 				disabled: !!props.disabled,
 				checked: !!props.inputProps?.checked,
 				indeterminate: !!(props.inputProps as any)?.indeterminate,

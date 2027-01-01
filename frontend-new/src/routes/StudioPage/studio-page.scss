@@ -50,7 +50,7 @@
         }
     }
 
-    &__facts, &__facts span, &__toolbar, &__toolbar label, &__filters button, &__about button {
+    &__facts, &__facts span, &__toolbar, &__toolbar label, &__about button {
         display: flex;
         align-items: center;
         gap: 6px;
@@ -65,7 +65,7 @@
         svg { color: colors.$accentText; flex: none; }
     }
 
-    &__filters button, &__about button {
+    &__about button {
         min-height: 44px;
         border: 0;
         background: none;
@@ -105,26 +105,7 @@
         font-size: 0.9375rem;
     }
 
-    &__filters {
-        display: flex;
-        padding: 4px;
-        border-radius: 12px;
-        background: colors.$newBackground2;
-
-        button {
-            justify-content: center;
-            padding-inline: 16px;
-            border-radius: 9px;
-            color: colors.$newText2;
-            &:hover { color: colors.$newText3; }
-            &[aria-pressed='true'] {
-                color: colors.$accentText;
-                background: colors.alpha(colors.$newAccent2, 0.18);
-            }
-        }
-
-        span { font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
-    }
+    &__filters button span { font-size: .8125rem; font-variant-numeric: tabular-nums; }
 
     &__grid {
         @include tile-grid.grid;

@@ -4,7 +4,7 @@ import {LuChevronDown, LuCircleHelp, LuFilm, LuGamepad2, LuTrophy, LuTv} from 'r
 import {Link} from 'react-router';
 
 import type {ITmdbMediaCardItem} from 'shared/TmdbMediaCard/TmdbMediaCard';
-import TabIndicator, {useTabContentMotion} from 'shared/CategoriesTab/TabIndicator';
+import CategoriesTab from 'shared/CategoriesTab';
 import {useBem} from 'application/hooks';
 import {getGameReleaseStatusBadge, getUserStatusBadge, type TMediaType} from 'shared/mediaStatus';
 import pluralizeRu from 'shared/pluralizeRu';
@@ -15,9 +15,9 @@ import {Rows, Skeleton} from 'ui/Skeleton/Skeleton';
 import './media-ranking.scss';
 
 const CATEGORIES = [
-	{type: 'game', label: 'Игры', icon: LuGamepad2},
-	{type: 'movie', label: 'Фильмы', icon: LuFilm},
-	{type: 'show', label: 'Сериалы', icon: LuTv},
+	{key: 'game', label: 'Игры', icon: LuGamepad2},
+	{key: 'movie', label: 'Фильмы', icon: LuFilm},
+	{key: 'show', label: 'Сериалы', icon: LuTv},
 ] as const;
 
 function formatScore(value?: number, digits = 2) {
@@ -111,7 +111,6 @@ export default function MediaRanking({
 }: MediaRankingProps) {
 	const bem = useBem('media-ranking');
 	const header = useRef<HTMLElement>(null);
-	const panel = useTabContentMotion(active);
 	const community = Boolean(items[0]?.community);
 
 	const renderRanking = () => {
@@ -166,15 +165,16 @@ export default function MediaRanking({
 					</Popover.Portal>
 				</Popover.Root>
 			</header>
-			<div className={bem.element('tabs')} role='group' aria-label='Категория рейтинга'>
-				{CATEGORIES.map(({type, label, icon: Icon}) => (
-					<button type='button' key={type} aria-pressed={active === type} onClick={() => onChange(type)}>
-						<Icon aria-hidden />{label}
-					</button>
-				))}
-				<TabIndicator active={active} />
-			</div>
-			<div ref={panel}>{renderRanking()}</div>
+			<CategoriesTab
+				className={bem.element('tabs')}
+				label='Категория рейтинга'
+				categories={CATEGORIES}
+				activeCategory={active}
+				onChangeCategory={onChange}
+				plain
+			>
+				{renderRanking()}
+			</CategoriesTab>
 		</div>
 	);
 }

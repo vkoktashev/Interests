@@ -1,3 +1,4 @@
+import SegmentedControl from 'shared/SegmentedControl/SegmentedControl';
 import {useState} from 'react';
 import {Link} from 'react-router';
 import {useBem} from 'application/hooks';
@@ -134,11 +135,13 @@ export default function ScoreComparison({userId}: {userId: number}) {
 					<h3>Сравнение с аудиторией</h3>
 					<p className={bem.element('comparison-note')}>Игры — IGDB, фильмы и сериалы — TMDB. Учитываются только пары оценок.</p>
 				</div>
-				<div className={bem.element('switch')} role='group' aria-label='Категория сравнения'>
-					{filters.map(([key, title]) => (
-						<button key={key} type='button' aria-pressed={key === filter} onClick={() => setFilter(key)}>{title}</button>
-					))}
-				</div>
+				<SegmentedControl
+					className={bem.element('switch')}
+					label='Категория сравнения'
+					value={filter}
+					options={filters.map(([value, label]) => ({value, label}))}
+					onChange={setFilter}
+				/>
 			</div>
 			{isError ? <RequestState status='error' message='Не удалось сравнить оценки' onRetry={refetch} />
 				: !items ? <div role='status'>Сравниваем оценки…</div>

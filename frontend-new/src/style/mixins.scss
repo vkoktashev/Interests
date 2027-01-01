@@ -69,16 +69,6 @@
 }
 
 
-@mixin default-input {
-    max-width: 100%;
-    color: colors.$newText3;
-    background-color: colors.$newBackground3;
-    border: none;
-    border-radius: 8px;
-    outline: none;
-    padding-left: 0.5rem;
-}
-
 @mixin toggle-switch {
     appearance: none;
     flex: none;

@@ -1,3 +1,4 @@
+@use 'style/controls';
 @use "style/colors";
 
 .AppRadioFieldView {
@@ -47,7 +48,7 @@
     min-width: var(--radio-size);
     border-radius: 50%;
     border: 1px solid colors.alpha(colors.$ink, 0.2);
-    background: colors.alpha(colors.$ink, 0.02);
+    background: colors.$surfaceInput;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -77,7 +78,7 @@
     }
   }
 
-  &:hover:not(&_disabled) {
+  &:hover:not(&_disabled, &_checked) {
     #{$root}__control {
       border-color: colors.alpha(colors.$ink, 0.3);
       background: colors.alpha(colors.$ink, 0.04);
@@ -86,8 +87,7 @@
 
   &:focus-within:not(&_disabled) {
     #{$root}__control {
-      border-color: colors.alpha(colors.$newAccent2, 0.4);
-      box-shadow: 0 0 0 3px colors.alpha(colors.$newAccent2, 0.12);
+      @include controls.ring;
     }
   }
 
@@ -105,7 +105,7 @@
 
   &_hasError {
     #{$root}__control {
-      border-color: rgba(239, 68, 68, 0.32);
+      @include controls.invalid;
     }
   }
 

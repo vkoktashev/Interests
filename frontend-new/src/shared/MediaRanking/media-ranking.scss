@@ -28,7 +28,7 @@
         text-wrap: balance;
     }
 
-    &__tabs button, &__toggle, &__help {
+    &__toggle, &__help {
         display: flex;
         align-items: center;
         justify-content: center;
@@ -69,20 +69,14 @@
         line-height: 1.5;
     }
 
-    &__tabs {
-        position: relative;
-        display: flex;
-        border-bottom: 1px solid var(--line);
+    &__tabs .categories-tabs__body {
+        border-color: var(--line);
         gap: 28px;
 
-        button {
+        .categories-tabs__tab {
             padding: 0 4px 10px;
-            font-weight: 600;
             margin-bottom: -1px;
-            border-bottom: 3px solid transparent;
-            &[aria-pressed=true] {
-                color: colors.$accentText;
-            }
+            svg { width: 19px; height: 19px; }
         }
     }
 
@@ -210,9 +204,9 @@
 
     @container (max-width: 540px) {
         &__header { margin-bottom: 12px; }
-        &__tabs {
+        &__tabs .categories-tabs__body {
             gap: 0;
-            button { flex: 1; padding-inline: 0; font-size: .9375rem; gap: 5px; }
+            .categories-tabs__tab { flex: 1; padding-inline: 0; font-size: .9375rem; gap: 5px; }
         }
         &__row {
             grid-template-columns: 26px minmax(0, 1fr) 66px;
@@ -234,7 +228,7 @@
     }
 
     @container (max-width: 315px) {
-        &__tabs svg { display: none; }
+        &__tabs .categories-tabs__tab svg { display: none; }
         &__poster { width: 40px; }
     }
 }
