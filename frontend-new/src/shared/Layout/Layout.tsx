@@ -40,7 +40,9 @@ export default function Layout() {
     const {pathname} = useLocation();
     const previousPathname = useRef(pathname);
     const layoutRef = useRef<HTMLDivElement>(null);
+    const contentRef = useRef<HTMLDivElement>(null);
     const navigation = useNavigation();
+    const leaving = navigation.location && navigation.location.pathname !== pathname;
     const handle = route?.handle as {title?: string, waitForSession?: boolean,};
     const documentTitle = getDocumentTitle(routeId, handle?.title, searchParams.get('query'), pathname);
     const {initialization, retry} = useSessionInitialization();
@@ -54,13 +56,18 @@ export default function Layout() {
     }, [documentTitle]);
 
     useLayoutEffect(() => {
-        if (previousPathname.current !== pathname) {
-            previousPathname.current = pathname;
-            layoutRef.current?.scrollTo({
-                top: 0,
-                behavior: 'instant',
-            });
-        }
+        if (previousPathname.current === pathname) return;
+        previousPathname.current = pathname;
+        layoutRef.current?.scrollTo({top: 0, behavior: 'instant'});
+
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+        // A transform here would make fixed page backdrops scroll with the content.
+        const animation = contentRef.current?.animate(
+            [{opacity: .3, top: '6px'}, {opacity: 1, top: '0px'}],
+            {duration: 240, easing: 'cubic-bezier(.22, .75, .25, 1)'},
+        );
+        return () => animation?.cancel();
     }, [pathname]);
 
     const sessionError = 'Не удалось проверить сессию.';
@@ -93,7 +100,11 @@ export default function Layout() {
             <TitleContextMenu />
             <Navigation scrollRef={layoutRef} />
             <QueryParamProvider adapter={QueryAdapter}>
-                <div className={bem.element('content')} aria-busy={navigation.state !== 'idle'}>
+                <div
+                    ref={contentRef}
+                    className={bem.element('content', {leaving})}
+                    aria-busy={navigation.state !== 'idle'}
+                >
                     {connectionError}
                     {waitsForSession ? (
                         initialization === 'error' ? (

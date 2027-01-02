@@ -47,7 +47,7 @@ export default function ShowReviews({
 	}
 
 	if (loading) {
-		return <div className={bem.element('pending')}><TrackingSkeleton compact /></div>;
+		return <TrackingSkeleton compact className={bem.element('pending')} />;
 	}
 
 	return (

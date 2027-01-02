@@ -1,11 +1,12 @@
 import {useBem} from 'application/hooks';
+import {Skeleton} from 'ui/Skeleton/Skeleton';
 
 export default function ReleasesSkeleton() {
 	const day = useBem('day-info');
 	const bem = useBem('CalendarPage');
 
 	return (
-		<div role='status' aria-label='Загрузка релизов'>
+		<Skeleton label='Загрузка релизов'>
 			<div className={day.block()} aria-hidden='true'>
 				<div className={day.element('header')}>
 					<span className={bem.element('placeholder', {date: true})} />
@@ -23,6 +24,6 @@ export default function ReleasesSkeleton() {
 					</div>
 				))}
 			</div>
-		</div>
+		</Skeleton>
 	);
 }

@@ -83,14 +83,14 @@ function Studio({id, authorized}: {id: string, authorized: boolean}) {
 				onRetry={refetch} />;
 		}
 		return (
-			<div className={bem.block()}>
+			<article className={bem.block()}>
 				<Skeleton label='Загрузка студии'
 					className={bem.element('header')}>
 					<Block ratio='1' />
 					<Lines count={5} />
 				</Skeleton>
 				{loading}
-			</div>
+			</article>
 		);
 	}
 
