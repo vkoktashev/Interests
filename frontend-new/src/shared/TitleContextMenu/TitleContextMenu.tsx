@@ -118,7 +118,7 @@ function TitleMenu({context, close}: {context: TitleContext, close: () => void})
 	const name = currentData?.name || link.title || link.getAttribute('aria-label') || link.querySelector('img')?.alt;
 	const placeholder = isError ? 'Недоступно' : '…';
 	const score = currentData ? (currentData.score > 0 ? `${currentData.score} / 10` : 'Без оценки') : placeholder;
-	const container = link.closest<HTMLElement>('dialog[open], [role="dialog"]') || undefined;
+	const container = link.closest<HTMLElement>('[role="dialog"]') || undefined;
 	const isEpisodeOrSeason = target.type === 'show' && link.pathname.includes('/season/');
 
 	async function copyLink() {

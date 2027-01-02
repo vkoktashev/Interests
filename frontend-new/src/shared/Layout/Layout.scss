@@ -54,8 +54,7 @@
         grid-template-areas: "content" "footer";
     }
 
-    &:has(.profile-menu__sheet[open]),
-    #root:has(> .mobile-navigation .search-input__dialog[open]) & {
+    .body-hide-scroll & {
         overflow-y: hidden;
     }
 

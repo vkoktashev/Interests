@@ -11,16 +11,46 @@
         overflow: auto;
         overscroll-behavior: contain;
         background: rgba(0, 0, 0, 0.7);
-        opacity: 0;
-        transition: opacity 0.3s ease-in-out;
 
         @media (max-width: breakpoints.$mobile-width) {
             padding: 12px;
         }
     }
 
-    &_overlay-after { opacity: 1; }
-    &_overlay-before { opacity: 0; }
+    @media (prefers-reduced-motion: no-preference) {
+        &_overlay {
+            --modal-offset: translateY(10px) scale(.975);
+            opacity: 0;
+            transition: opacity 200ms ease-out;
+
+            @media (max-width: breakpoints.$mobile-width) {
+                --modal-offset: translateY(20px);
+            }
+
+            > .ModalView__body {
+                transform: var(--modal-offset);
+                transition: transform 240ms cubic-bezier(.22, .75, .25, 1);
+            }
+        }
+
+        &_overlay-after:not(&_overlay-before) {
+            opacity: 1;
+            > .ModalView__body { transform: none; }
+
+            @starting-style {
+                opacity: 0;
+                > .ModalView__body { transform: var(--modal-offset); }
+            }
+        }
+
+        &_overlay-before {
+            &, > .ModalView__body {
+                // Allow the last frame to paint before the portal is removed.
+                transition-duration: max(0ms, calc(var(--modal-close-duration) - 32ms));
+                transition-timing-function: ease-in-out;
+            }
+        }
+    }
 
     &__body {
         --modal-padding: 20px;
@@ -54,5 +84,91 @@
         flex-shrink: 0;
 
         svg path { stroke: currentColor; }
+    }
+}
+
+.ModalView {
+    &__dismiss {
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+        width: 44px;
+        height: 44px;
+        border: none;
+        border-radius: 12px;
+        background: colors.alpha(colors.$ink, .06);
+        color: inherit;
+        font-size: 1.375rem;
+        cursor: pointer;
+    }
+
+    &_sheet, &_fullscreen {
+        padding: 0;
+        overflow: hidden;
+
+        > .ModalView__body {
+            --modal-padding: 0px;
+            width: 100%;
+            background: colors.$newBackground2;
+        }
+
+        .ModalView__title { font-size: 1.125rem; }
+    }
+
+    &_sheet {
+        --modal-offset: translateY(100%);
+        background: colors.alpha(colors.$shadow, .6);
+
+        > .ModalView__body {
+            margin: auto 0 0;
+            max-height: 90dvh;
+            overflow-y: auto;
+            padding: 12px 12px calc(12px + env(safe-area-inset-bottom));
+            border-radius: 20px 20px 0 0;
+        }
+
+        .ModalView__header {
+            padding-left: 10px;
+            margin-bottom: 8px;
+        }
+    }
+
+    &_fullscreen {
+        --modal-offset: translateY(12px);
+        bottom: auto;
+        height: 100dvh;
+        background: colors.alpha(colors.$newBackground2, .88);
+        backdrop-filter: blur(14px);
+
+        > .ModalView__body {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            margin: 0;
+            padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+            border-radius: 0;
+            background: transparent;
+            box-shadow: none;
+        }
+
+        .ModalView__header {
+            flex: none;
+            justify-content: flex-start;
+            gap: 6px;
+            padding: 4px 8px;
+        }
+
+        .ModalView__dismiss {
+            order: -1;
+            background: transparent;
+            font-size: 19px;
+        }
+
+        .ModalView__content {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            min-height: 0;
+        }
     }
 }
