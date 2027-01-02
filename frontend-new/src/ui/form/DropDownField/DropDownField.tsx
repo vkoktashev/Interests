@@ -90,7 +90,6 @@ function Select<T extends TOptionId>({
     const close = (ids = selectedIds) => {
         if (opened) {
             setOpened(false);
-            setQuery('');
             field.onBlur?.();
             onClose?.(ids);
         }
@@ -111,7 +110,10 @@ function Select<T extends TOptionId>({
             searchValue={query}
             status={loadError ? __('Не удалось загрузить варианты') : (loading ? __('Загрузка…') : undefined)}
             onSearch={setQuery}
-            onOpen={() => setOpened(true)}
+            onOpen={() => {
+                setQuery('');
+                setOpened(true);
+            }}
             onClose={() => close()}
             onReset={() => {
                 setSelectedRemote(null);

@@ -1,3 +1,4 @@
+@use "style/controls";
 @use "style/colors";
 @use "style/breakpoints";
 
@@ -53,6 +54,7 @@
     }
 
     &__picker {
+        @include controls.menu-motion;
         position: fixed;
         z-index: 1100;
         display: grid;

@@ -1,5 +1,6 @@
 import React, {useLayoutEffect, useRef, useState} from 'react';
 import {createPortal} from 'react-dom';
+import afterMenuExit from './afterMenuExit';
 
 interface IDropDownProps {
     visible: boolean,
@@ -21,12 +22,11 @@ export default function DropDown({visible, onClose, onVisibleChange, content, ch
         onClose,
         onVisibleChange,
     };
-    const [position, setPosition] = useState<{left: number, top: number,} | null>(null);
+    const [position, setPosition] = useState<{left: number, top: number, above: boolean,} | null>(null);
 
     useLayoutEffect(() => {
         if (!visible) {
-            setPosition(null);
-            return undefined;
+            return afterMenuExit(menu.current, () => setPosition(null));
         }
 
         const anchorElement = anchor.current;
@@ -46,10 +46,11 @@ export default function DropDown({visible, onClose, onVisibleChange, content, ch
             const above = bottom < panel.height + gap && trigger.top > bottom;
             const top = above ? trigger.top - panel.height - gap : trigger.bottom + gap;
             const next = {
+                above,
                 left: Math.max(padding, Math.min(trigger.left, viewportWidth - panel.width - padding)),
                 top: Math.max(padding, Math.min(top, viewportHeight - panel.height - padding)),
             };
-            setPosition(previous => previous?.left === next.left && previous.top === next.top ? previous : next);
+            setPosition(previous => previous?.left === next.left && previous.top === next.top && previous.above === above ? previous : next);
         };
 
         const onOutside = (event: PointerEvent) => {
@@ -79,9 +80,12 @@ export default function DropDown({visible, onClose, onVisibleChange, content, ch
     return (
         <div ref={anchor}>
             {children}
-            {visible && createPortal(
+            {(visible || position) && createPortal(
                 <div
                     ref={menu}
+                    data-state={visible ? 'open' : 'closed'}
+                    data-side={position?.above ? 'top' : 'bottom'}
+                    inert={!visible}
                     className={className}
                     style={{
                         position: 'fixed',

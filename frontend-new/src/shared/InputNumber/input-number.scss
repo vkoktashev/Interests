@@ -44,7 +44,6 @@
         background: transparent;
         font-size: 1rem;
         &:disabled { cursor: default; }
-        &[data-state='open'] svg { transform: rotate(180deg); }
     }
 
     &__option {

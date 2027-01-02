@@ -33,7 +33,7 @@
     h2 { font-size: clamp(1.25rem, 2.2cqi, 1.625rem); }
     &__filters { min-width: 0; gap: 8px; }
 
-    &__search, &__year {
+    &__search {
         @include controls.field;
         color: colors.$newText2;
         svg { flex: none; width: 18px; height: 18px; }
@@ -51,14 +51,9 @@
         }
     }
 
-    &__year {
-        position: relative;
-        select { appearance: none; padding: 0 36px 0 12px; cursor: pointer; }
-        option { background: colors.$surfaceInput; }
-        svg { position: absolute; top: 12px; right: 10px; pointer-events: none; }
-    }
+    &__year { flex: none; }
 
-    &__filters input, &__filters select {
+    &__filters input {
         height: 40px;
         border: 0;
         background: transparent;

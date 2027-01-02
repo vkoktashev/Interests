@@ -7,6 +7,7 @@ import {useBem} from 'application/hooks';
 import CollectionCard, {type ICollection} from 'shared/CollectionCard/CollectionCard';
 import pluralizeRu from 'shared/pluralizeRu';
 import RequestState from 'ui/RequestState/RequestState';
+import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from 'ui/Select/Select';
 import {CollectionCardsSkeleton} from 'ui/Skeleton/Skeleton';
 import './editorial-collections-page.scss';
 
@@ -144,13 +145,15 @@ export default function EditorialCollectionsPage() {
 						<input type='search' aria-label='Поиск по названию' placeholder='Найти подборку'
 							value={query} onChange={event => filter(event.target.value, year)} />
 					</label>
-					<label className={bem.element('year')}>
-						<select aria-label='Год выпуска' value={year} onChange={event => filter(query, event.target.value)}>
-							<option value=''>Все годы</option>
-							{years.map(value => <option key={value}>{value}</option>)}
-						</select>
-						<LuChevronDown aria-hidden />
-					</label>
+					<Select value={year || 'all'} onValueChange={value => filter(query, value === 'all' ? '' : value)}>
+						<SelectTrigger className={bem.element('year')} aria-label='Год выпуска'>
+							<SelectValue />
+						</SelectTrigger>
+						<SelectContent>
+							<SelectItem value='all'>Все годы</SelectItem>
+							{years.map(value => <SelectItem key={value} value={value}>{value}</SelectItem>)}
+						</SelectContent>
+					</Select>
 				</div>
 			</header>
 
