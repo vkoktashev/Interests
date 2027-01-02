@@ -29,7 +29,7 @@ export default function ListFilterMenu({label, resetLabel, options, selectedIds,
 		<DropdownMenu>
 			<DropdownMenuTrigger className={bem.block({active: hasSelection})}>
 				{hasSelection ? `${label} · ${selectedIds.length}` : label}
-				<LuChevronDown aria-hidden='true' />
+				<LuChevronDown data-slot='trigger-chevron' aria-hidden='true' />
 			</DropdownMenuTrigger>
 			<DropdownMenuContent align='start'>
 				{options.map(option => (

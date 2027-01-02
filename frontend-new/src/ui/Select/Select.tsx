@@ -21,7 +21,7 @@ export function SelectTrigger({children, className, ...props}: ComponentProps<ty
 		>
 			{children}
 			<SelectPrimitive.Icon asChild>
-				<LuChevronDown aria-hidden='true' />
+				<LuChevronDown data-slot='trigger-chevron' aria-hidden='true' />
 			</SelectPrimitive.Icon>
 		</SelectPrimitive.Trigger>
 	);

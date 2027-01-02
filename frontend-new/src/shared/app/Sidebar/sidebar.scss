@@ -68,7 +68,7 @@
     }
 }
 
-.sidebar__panel, .profile-menu__sheet nav, .sidebar__bottom {
+.sidebar__panel, .profile-menu__links, .sidebar__bottom {
     display: flex;
     flex-direction: column;
     gap: 3px;
@@ -116,7 +116,7 @@
 .profile-menu {
     margin-left: auto;
 
-    > button, header button {
+    > button {
         display: grid;
         place-items: center;
         width: 44px;
@@ -128,41 +128,8 @@
         font-size: 1.375rem;
     }
 
-    &__sheet {
-        position: fixed;
-        inset: auto 0 0;
-        margin: 0;
-        width: 100%;
-        max-width: none;
-        max-height: 90dvh;
-        padding: 12px 12px calc(12px + env(safe-area-inset-bottom));
-        border: none;
-        border-radius: 20px 20px 0 0;
-        background: colors.$newBackground2;
-        color: colors.$newText3;
-
-        &::backdrop { background: colors.alpha(colors.$shadow, 0.6); }
-
-        header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding-left: 10px;
-            margin-bottom: 8px;
-            font-size: 1.125rem;
-        }
-
-        nav :is(a, button) {
-            min-height: 48px;
-            font-size: 1rem;
-        }
-
-        @media (prefers-reduced-motion: no-preference) {
-            &[open] { animation: profile-menu-in 180ms ease-out; }
-        }
+    &__links :is(a, button) {
+        min-height: 48px;
+        font-size: 1rem;
     }
-}
-
-@keyframes profile-menu-in {
-    from { transform: translateY(100%); }
 }

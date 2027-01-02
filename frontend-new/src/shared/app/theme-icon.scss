@@ -1,0 +1,24 @@
+.theme-icon {
+    &__rays {
+        transform-origin: center;
+    }
+
+    &_moon &__rays {
+        opacity: 0;
+        transform: rotate(45deg) scale(.6);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        &__disc {
+            transition: d 380ms cubic-bezier(.35, 0, .2, 1);
+        }
+
+        &__rays {
+            transition: transform 320ms ease-out 90ms, opacity 180ms ease-out 140ms;
+        }
+
+        &_moon &__rays {
+            transition-delay: 0ms;
+        }
+    }
+}

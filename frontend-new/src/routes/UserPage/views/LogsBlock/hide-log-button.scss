@@ -1,0 +1,23 @@
+@use 'style/colors';
+@use 'style/controls';
+
+.hide-log-confirm {
+    @include controls.menu;
+    @include controls.menu-motion;
+    z-index: 1150;
+    width: min(292px, calc(100vw - 24px));
+    padding: 14px;
+    line-height: 1.4;
+
+    &__description {
+        margin: 4px 0 14px;
+        color: colors.$newText2;
+        font-size: .875rem;
+    }
+
+    &__actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+    }
+}

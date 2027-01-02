@@ -188,12 +188,6 @@ function LogsBlock({userId, showUsername = false}: ILogsBlockProps) {
 		if (showUsername || deletedLogKeysRef.current.has(key)) {
 			return;
 		}
-		const message = logType.startsWith('source_')
-			? 'Убрать это действие из обеих лент? История и статистика сохранятся.'
-			: 'Скрыть эту запись из ленты? История действий и статистика сохранятся.';
-		if (!window.confirm(message)) {
-			return;
-		}
 		const hiddenKeys = new Set(deletedLogKeysRef.current)
 			.add(key);
 		deletedLogKeysRef.current = hiddenKeys;

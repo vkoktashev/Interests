@@ -41,16 +41,17 @@ function resolveTitle(element: EventTarget | null, x: number, y: number, touch: 
 
 // Title links also appear in portals, quick search and dynamically loaded lists.
 export default function useTitleContext() {
-	const [context, setContext] = useState<TitleContext | null>(null);
+	const [context, setContext] = useState<(TitleContext & {key: number}) | null>(null);
 	const location = useLocation();
 
 	useEffect(() => {
 		setContext(null);
 		let press: {pointerId: number, title: TitleContext, timer: number} | undefined;
 		let held: HTMLAnchorElement | undefined;
+		let sequence = 0;
 
 		function openMenu(title: TitleContext) {
-			setContext(title);
+			setContext({...title, key: ++sequence});
 			if (title.touch) {navigator.vibrate?.(12);}
 		}
 

@@ -44,10 +44,11 @@
     &__score {
         display: inline-flex;
         align-items: center;
+        gap: 4px;
         padding: 2px 7px;
         border-radius: 999px;
-        background: colors.alpha(colors.$metacriticYellow, 0.14);
-        color: colors.$metacriticYellow;
+        background: colors.alpha(colors.$warningText, 0.14);
+        color: colors.$warningText;
         font-size: 12px;
         font-weight: 600;
         line-height: 1.35;
@@ -105,7 +106,7 @@
     }
 
     @media (hover: hover) and (pointer: fine) and (min-width: 541px) {
-        &:not(:hover):not(:focus-within) &__hide {
+        &:not(:hover):not(:focus-within) &__hide:not([data-state='open']) {
             opacity: 0;
         }
     }

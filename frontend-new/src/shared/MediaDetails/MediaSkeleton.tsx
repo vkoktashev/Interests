@@ -6,10 +6,10 @@ import './media-skeleton.scss';
 
 import type {ReactNode} from 'react';
 
-export function TrackingSkeleton({compact = false}: {compact?: boolean}) {
+export function TrackingSkeleton({compact = false, className}: {compact?: boolean, className?: string}) {
 	const bem = useBem('tracking-skeleton');
 	return (
-		<Skeleton className={bem.block()}
+		<Skeleton className={bem(bem.block(), className)}
 			label='Загрузка оценок и отзывов'>
 			<div>
 				{!compact && <Block height={44} />}

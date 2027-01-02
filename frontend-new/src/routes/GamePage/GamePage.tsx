@@ -2,12 +2,13 @@ import {skipToken} from '@reduxjs/toolkit/query';
 import {Fragment, useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {FaTwitch, FaYoutube} from 'react-icons/fa';
 import {GiTigerHead} from 'react-icons/gi';
-import {LuClock, LuGamepad2, LuStar} from 'react-icons/lu';
+import {LuClock, LuGamepad2} from 'react-icons/lu';
 import {SiIgdb} from 'react-icons/si';
 import {Link, useParams} from 'react-router';
 
 import {useMediaDetailQuery, useMediaUserInfoQuery, useGameTimeQuery, useGamePricesQuery} from 'api/mediaApi';
 import {useBem, useDispatch, useSelector} from 'application/hooks';
+import RatingStar from 'shared/Rating/RatingStar';
 import useSavedValues from 'hooks/useSavedValues';
 import useSerialUpdates from 'hooks/useSerialUpdates';
 import useUnsavedChanges, {STATUS_RESET_MESSAGE} from 'hooks/useUnsavedChanges';
@@ -429,7 +430,7 @@ function GamePageContent() {
 					<MediaHeading model='game' objectId={game.id}>{game.name}</MediaHeading>
 					<div className={bem.element('facts')}>
 						{game.metacritic > 0 && (
-							<span className={bem.element('score')}><LuStar aria-hidden /><strong>{game.metacritic}</strong> Metascore</span>
+							<span className={bem.element('score')}><RatingStar /><strong>{game.metacritic}</strong> Metascore</span>
 						)}
 						{releaseDateText && <span>{releaseDateText}</span>}
 						{age && <span className={bem.element('age')}>PEGI {/^\d+$/.test(age) ? age + '+' : age}</span>}

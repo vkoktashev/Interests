@@ -13,6 +13,7 @@
         padding: 4px;
         overflow: auto;
         @include controls.menu;
+        @include controls.menu-motion;
     }
 
     &__item {

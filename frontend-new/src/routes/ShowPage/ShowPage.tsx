@@ -7,8 +7,9 @@ import useUnsavedChanges, {STATUS_RESET_MESSAGE} from 'hooks/useUnsavedChanges';
 import useSerialUpdates from 'hooks/useSerialUpdates';
 import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import MediaSkeleton, {TrackingContent} from '../../shared/MediaDetails/MediaSkeleton';
-import {LuArrowUpRight, LuClock, LuStar, LuTv} from 'react-icons/lu';
+import {LuArrowUpRight, LuClock, LuTv} from 'react-icons/lu';
 import {useBem, useDispatch, useSelector} from 'application/hooks';
+import RatingStar from 'shared/Rating/RatingStar';
 import ProfileBackgroundButton from 'shared/ProfileBackgroundButton';
 import MediaHeading from 'shared/MediaHeading';
 import {getUser} from 'reducers/auth';
@@ -276,7 +277,7 @@ function ShowPage() {
 					<div className={bem.element('facts')}>
 						{show.score > 0 && (
 							<span className={bem.element('score')}>
-								<LuStar aria-hidden /> <strong>{scoreLabel}</strong> TMDB
+								<RatingStar /> <strong>{scoreLabel}</strong> TMDB
 							</span>
 						)}
 						{show.status && <span>{show.status}</span>}

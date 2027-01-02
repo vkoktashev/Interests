@@ -1,6 +1,6 @@
-import React, {useEffect, useId, useLayoutEffect, useRef, useState} from 'react';
+import React, {useCallback, useEffect, useId, useRef, useState} from 'react';
 import {skipToken} from '@reduxjs/toolkit/query';
-import {LuArrowLeft, LuArrowRight, LuDatabase, LuSearch, LuX} from 'react-icons/lu';
+import {LuArrowRight, LuDatabase, LuSearch, LuX} from 'react-icons/lu';
 import {MdLiveTv, MdLocalMovies, MdPerson, MdVideogameAsset} from 'react-icons/md';
 import type {IconType} from 'react-icons';
 import {Link} from 'react-router';
@@ -13,6 +13,7 @@ import {ROUTE_PERSON, ROUTE_SEARCH} from 'routing/paths';
 import {SEARCH_CATEGORY_SLUGS} from 'routes/SearchPage/views/searchTypes';
 import type {TCatalogSearchCategory} from 'routes/SearchPage/views/searchTypes';
 
+import Modal from 'ui/Modal/Modal';
 import StatusBadge from '../../../../StatusBadge';
 import {getGameReleaseStatusBadge, getUserStatusBadge} from '../../../../mediaStatus';
 import type {IMediaStatusBadge} from '../../../../mediaStatus';
@@ -46,14 +47,27 @@ function getReleaseYear(date?: string, displayDate?: string) {
 	return (displayDate || date || '').match(/\d{4}/)?.[0] || '';
 }
 
+function observeResults(content: HTMLDivElement | null) {
+	const results = content?.parentElement;
+	if (!results) return;
+
+	const observer = new ResizeObserver(() => {
+		results.style.height = `${content.offsetHeight}px`;
+	});
+	observer.observe(content, {box: 'border-box'});
+	return () => observer.disconnect();
+}
+
 export function SearchInput({isMobile, triggerClassName, active}: ISearchInputProps) {
 	const bem = useBem('search-input');
 	const searchId = useId();
 	const formRef = useRef<HTMLFormElement>(null);
 	const inputRef = useRef<HTMLInputElement>(null);
-	const dialogRef = useRef<HTMLDialogElement>(null);
 	const resultsRef = useRef<HTMLDivElement>(null);
-	const contentRef = useRef<HTMLDivElement>(null);
+	const attachInput = useCallback((input: HTMLInputElement | null) => {
+		inputRef.current = input;
+		if (isMobile) input?.focus({preventScroll: true});
+	}, [isMobile]);
 
 	const goToRoute = useGoToRoute();
 	const isAuthenticated = useSelector(state => Boolean(getUser(state)));
@@ -85,37 +99,6 @@ export function SearchInput({isMobile, triggerClassName, active}: ISearchInputPr
 		document.addEventListener('pointerdown', closeOnOutsideClick);
 		return () => document.removeEventListener('pointerdown', closeOnOutsideClick);
 	}, [isOpen, isMobile]);
-
-	useEffect(() => {
-		const viewport = window.visualViewport;
-		const dialog = dialogRef.current;
-		if (!isOpen || !dialog || !viewport) {
-			return;
-		}
-		const fitDialog = () => {
-			dialog.style.setProperty('--search-viewport-height', `${viewport.height}px`);
-			dialog.style.setProperty('--search-viewport-top', `${viewport.offsetTop}px`);
-		};
-		fitDialog();
-		viewport.addEventListener('resize', fitDialog);
-		viewport.addEventListener('scroll', fitDialog);
-		return () => {
-			viewport.removeEventListener('resize', fitDialog);
-			viewport.removeEventListener('scroll', fitDialog);
-		};
-	}, [isOpen]);
-
-	useLayoutEffect(() => {
-		const results = resultsRef.current;
-		const content = contentRef.current;
-		if (!isOpen || !results || !content) return;
-
-		const observer = new ResizeObserver(() => {
-			results.style.height = `${content.offsetHeight}px`;
-		});
-		observer.observe(content, {box: 'border-box'});
-		return () => observer.disconnect();
-	}, [isOpen]);
 
 	const sections: IQuickSearchSection[] = [
 		{
@@ -160,15 +143,8 @@ export function SearchInput({isMobile, triggerClassName, active}: ISearchInputPr
 	const stale = isLoading && !sections.length && previous.length > 0;
 	const visibleSections = stale ? previous : sections;
 
-	const openMobileSearch = () => {
-		dialogRef.current?.showModal();
-		inputRef.current?.focus();
-		setIsOpen(true);
-	};
-
 	const closeSearch = () => {
 		setPrevious([]);
-		dialogRef.current?.close();
 		setIsOpen(false);
 	};
 
@@ -190,8 +166,10 @@ export function SearchInput({isMobile, triggerClassName, active}: ISearchInputPr
 		if (event.nativeEvent.isComposing) {
 			return;
 		}
-		if (event.key === 'Escape' && !isMobile && isOpen) {
+		if (event.key === 'Escape' && isOpen) {
+			// Native search inputs clear on Escape, which would reopen the search via onChange.
 			event.preventDefault();
+			if (isMobile) return;
 			inputRef.current?.focus();
 			closeSearch();
 			return;
@@ -238,7 +216,7 @@ export function SearchInput({isMobile, triggerClassName, active}: ISearchInputPr
 			<div className={bem.element('field')}>
 				<LuSearch className={bem.element('field-icon')} aria-hidden='true' />
 				<input
-					ref={inputRef}
+					ref={attachInput}
 					type='search'
 					enterKeyHint='search'
 					autoComplete='off'
@@ -279,7 +257,7 @@ export function SearchInput({isMobile, triggerClassName, active}: ISearchInputPr
 					</button>
 				)}
 			</div>
-			{isOpen && (
+			{(isOpen || isMobile) && (
 				<div className={bem.element('panel')}>
 					<div className={bem.element('scope')}>
 						<span className={bem.element('scope-label')} id={`${searchId}-scope`}>
@@ -292,7 +270,7 @@ export function SearchInput({isMobile, triggerClassName, active}: ISearchInputPr
 						</button>
 					</div>
 					<div ref={resultsRef} className={bem.element('results')} aria-busy={isLoading}>
-						<div ref={contentRef} className={bem.element('results-content')} inert={stale}>
+						<div ref={observeResults} className={bem.element('results-content')} inert={stale}>
 							{normalizedQuery && visibleSections.length === 0 && (
 								<p role='status' className={bem.element('message')}>
 									{isLoading ? 'Ищем в локальной базе…' : isError || isPeopleError
@@ -373,34 +351,21 @@ export function SearchInput({isMobile, triggerClassName, active}: ISearchInputPr
 				aria-label='Открыть быстрый поиск'
 				aria-haspopup='dialog'
 				aria-controls={searchId}
-				onClick={openMobileSearch}
+				onClick={() => setIsOpen(true)}
 			>
 				<LuSearch aria-hidden='true' />
 				Поиск
 			</button>
-			<dialog
-				ref={dialogRef}
-				className={bem.element('dialog')}
+			<Modal
 				id={searchId}
-				aria-labelledby={`${searchId}-title`}
-				onCancel={event => {
-					event.preventDefault();
-					closeSearch();
-				}}
+				isOpen={isOpen}
+				onClose={closeSearch}
+				variant='fullscreen'
+				title='Быстрый поиск'
+				closeLabel='Закрыть быстрый поиск'
 			>
-				<header className={bem.element('dialog-header')}>
-					<button
-						type='button'
-						className={bem.element('back')}
-						aria-label='Закрыть быстрый поиск'
-						onClick={closeSearch}
-					>
-						<LuArrowLeft aria-hidden='true' />
-					</button>
-					<h2 id={`${searchId}-title`}>Быстрый поиск</h2>
-				</header>
 				{form}
-			</dialog>
+			</Modal>
 		</>
 	);
 }

@@ -10,9 +10,37 @@ interface SkeletonProps {
 	children: ReactNode,
 }
 
+const pendingReveals = new WeakSet<Element>();
+
+function revealOnReplace(skeleton: HTMLDivElement | null) {
+	if (!skeleton) return;
+	const pathname = window.location.pathname;
+
+	return () => {
+		const parent = skeleton.parentElement;
+		if (!parent || pendingReveals.has(parent) || window.location.pathname !== pathname) return;
+		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+		// React detaches the ref before replacing the nodes. Wait for the commit,
+		// then reveal only new siblings, leaving persistent headers and controls alone.
+		pendingReveals.add(parent);
+		const existing = new Set(parent.children);
+		queueMicrotask(() => {
+			pendingReveals.delete(parent);
+			if (!parent.isConnected || skeleton.isConnected) return;
+			for (const child of parent.children) {
+				if (existing.has(child) || child.hasAttribute('data-skeleton')) continue;
+				child.animate([{opacity: .15}, {}], {duration: 240, easing: 'ease-out'});
+			}
+		});
+	};
+}
+
 export function Skeleton({className, label = 'Загрузка', children}: SkeletonProps) {
 	return (
-		<div className={className}
+		<div ref={revealOnReplace}
+			data-skeleton=''
+			className={className}
 			role='status'
 			aria-label={label}>
 			{children}

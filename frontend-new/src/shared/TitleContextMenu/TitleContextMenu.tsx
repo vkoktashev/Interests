@@ -1,8 +1,9 @@
-import {useEffect, useRef, useState} from 'react';
-import {LuArrowLeft, LuChevronRight, LuCircleCheck, LuCopy, LuExternalLink, LuListPlus, LuStar, LuX} from 'react-icons/lu';
+import {type ReactNode, useLayoutEffect, useRef, useState} from 'react';
+import {LuArrowLeft, LuChevronRight, LuCircleCheck, LuCopy, LuExternalLink, LuListPlus, LuX} from 'react-icons/lu';
 
 import {useTitleContextQuery} from 'api/mediaApi';
 import {useBem, useDispatch, useSelector} from 'application/hooks';
+import RatingStar from 'shared/Rating/RatingStar';
 import useSerialUpdates from 'hooks/useSerialUpdates';
 import LoginForm from 'modals/LoginForm';
 import {getUser} from 'reducers/auth';
@@ -99,26 +100,56 @@ function TrackingChoices({target, panel, close, current, score}: {
 	);
 }
 
-function TitleMenu({context, close}: {context: TitleContext, close: () => void}) {
+function TitleMenu({context, onClosed}: {context: TitleContext, onClosed: () => void}) {
 	const bem = useBem('title-context-menu');
 	const dispatch = useDispatch();
 	const user = useSelector(getUser);
 	const mobile = useMobileNavigation();
 	const sheet = mobile || context.touch;
+	const [open, setOpen] = useState(true);
+	const close = () => setOpen(false);
 	const [panel, setPanel] = useState<Panel>();
+	const previousHeight = useRef(0);
+	const panelBody = useRef<HTMLDivElement>(null);
 	const panelTap = useRef<{x: number, y: number, time: number} | null>(null);
 	const content = useRef<HTMLDivElement>(null);
-	useEffect(() => {
+
+	function switchPanel(next?: Panel) {
+		previousHeight.current = content.current?.offsetHeight ?? 0;
+		setPanel(next);
+	}
+
+	useLayoutEffect(() => {
+		const menu = content.current;
+		const body = panelBody.current;
+		if (!menu || !body || !previousHeight.current) return;
+
 		// Changing panels removes the focused item. Keep arrow navigation in the menu.
-		content.current?.scrollTo(0, 0);
-		content.current?.focus({preventScroll: true});
+		menu.scrollTo(0, 0);
+		menu.focus({preventScroll: true});
+		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+		const timing = {duration: 200, easing: 'cubic-bezier(.22, .75, .25, 1)'};
+		const resize = menu.animate(
+			[{height: `${previousHeight.current}px`}, {height: `${menu.offsetHeight}px`}],
+			timing,
+		);
+		const slide = body.animate(
+			[{opacity: 0, transform: `translateX(${panel ? 18 : -18}px)`}, {opacity: 1, transform: 'none'}],
+			timing,
+		);
+		return () => {
+			resize.cancel();
+			slide.cancel();
+		};
 	}, [panel]);
+
 	const {link, href, x, y, target} = context;
 	const {currentData, isError, refetch} = useTitleContextQuery(target, {skip: !user?.id});
 	const name = currentData?.name || link.title || link.getAttribute('aria-label') || link.querySelector('img')?.alt;
 	const placeholder = isError ? 'Недоступно' : '…';
 	const score = currentData ? (currentData.score > 0 ? `${currentData.score} / 10` : 'Без оценки') : placeholder;
-	const container = link.closest<HTMLElement>('dialog[open], [role="dialog"]') || undefined;
+	const container = link.closest<HTMLElement>('[role="dialog"]') || undefined;
 	const isEpisodeOrSeason = target.type === 'show' && link.pathname.includes('/season/');
 
 	async function copyLink() {
@@ -143,10 +174,10 @@ function TitleMenu({context, close}: {context: TitleContext, close: () => void})
 		);
 	}
 
-	function renderAction(action: Panel, label: string, Icon: typeof LuListPlus, value?: string) {
+	function renderAction(action: Panel, label: string, icon: ReactNode, value?: string) {
 		const trigger = (
 			<>
-				<Icon aria-hidden />
+				{icon}
 				<span className={bem.element('label')}>{label}</span>
 				{user?.id && value && <span className={bem.element('value')}>{value}</span>}
 				{user?.id && <LuChevronRight className={bem.element('arrow')} aria-hidden />}
@@ -169,7 +200,7 @@ function TitleMenu({context, close}: {context: TitleContext, close: () => void})
 				<DropdownMenuItem onClick={event => {
 					event.preventDefault();
 					panelTap.current = {x: event.clientX, y: event.clientY, time: event.timeStamp};
-					setPanel(action);
+					switchPanel(action);
 				}}>
 					{trigger}
 				</DropdownMenuItem>
@@ -195,7 +226,7 @@ function TitleMenu({context, close}: {context: TitleContext, close: () => void})
 	}
 
 	return (
-		<DropdownMenu open modal={sheet} onOpenChange={open => {if (!open) {close();}}}>
+		<DropdownMenu open={open} modal={sheet} onOpenChange={setOpen}>
 			<DropdownMenuTrigger asChild>
 				<span className={bem.element('anchor')} style={sheet ? {left: '50%', bottom: 0} : {left: x, top: y}} aria-hidden='true' />
 			</DropdownMenuTrigger>
@@ -226,14 +257,17 @@ function TitleMenu({context, close}: {context: TitleContext, close: () => void})
 					}
 				}}
 				onEscapeKeyDown={() => link.focus({preventScroll: true})}
-				onCloseAutoFocus={event => event.preventDefault()}
+				onCloseAutoFocus={event => {
+					event.preventDefault();
+					onClosed();
+				}}
 			>
 				{sheet && (
 					<div className={bem.element('header')}>
 						{panel && (
 							<DropdownMenuItem aria-label='Назад' onClick={event => {
 								event.preventDefault();
-								setPanel(undefined);
+								switchPanel();
 							}}>
 								<LuArrowLeft aria-hidden />
 							</DropdownMenuItem>
@@ -244,22 +278,24 @@ function TitleMenu({context, close}: {context: TitleContext, close: () => void})
 						</DropdownMenuItem>
 					</div>
 				)}
-				{sheet && panel ? renderPanel(panel) : (
-					<>
-						<DropdownMenuItem asChild>
-							<a href={href} target='_blank' rel='noopener noreferrer'>
-								<LuExternalLink aria-hidden /> Открыть в новой вкладке
-							</a>
-						</DropdownMenuItem>
-						<DropdownMenuItem onSelect={copyLink}>
-							<LuCopy aria-hidden /> Копировать ссылку
-						</DropdownMenuItem>
-						<DropdownMenuSeparator />
-						{renderAction('status', isEpisodeOrSeason ? 'Сменить статус сериала' : 'Сменить статус', LuCircleCheck, currentData?.status ?? placeholder)}
-						{renderAction('score', isEpisodeOrSeason ? 'Оценить сериал' : 'Поставить оценку', LuStar, score)}
-						{renderAction('collections', isEpisodeOrSeason ? 'Добавить сериал в подборку' : 'Добавить в подборку', LuListPlus)}
-					</>
-				)}
+				<div ref={panelBody}>
+					{sheet && panel ? renderPanel(panel) : (
+						<>
+							<DropdownMenuItem asChild>
+								<a href={href} target='_blank' rel='noopener noreferrer'>
+									<LuExternalLink aria-hidden /> Открыть в новой вкладке
+								</a>
+							</DropdownMenuItem>
+							<DropdownMenuItem onSelect={copyLink}>
+								<LuCopy aria-hidden /> Копировать ссылку
+							</DropdownMenuItem>
+							<DropdownMenuSeparator />
+							{renderAction('status', isEpisodeOrSeason ? 'Сменить статус сериала' : 'Сменить статус', <LuCircleCheck aria-hidden />, currentData?.status ?? placeholder)}
+							{renderAction('score', isEpisodeOrSeason ? 'Оценить сериал' : 'Поставить оценку', <RatingStar filled={currentData?.score > 0} />, score)}
+							{renderAction('collections', isEpisodeOrSeason ? 'Добавить сериал в подборку' : 'Добавить в подборку', <LuListPlus aria-hidden />)}
+						</>
+					)}
+				</div>
 			</DropdownMenuContent>
 		</DropdownMenu>
 	);
@@ -267,5 +303,5 @@ function TitleMenu({context, close}: {context: TitleContext, close: () => void})
 
 export default function TitleContextMenu() {
 	const {context, close} = useTitleContext();
-	return context ? <TitleMenu key={context.href} context={context} close={close} /> : null;
+	return context ? <TitleMenu key={context.key} context={context} onClosed={close} /> : null;
 }

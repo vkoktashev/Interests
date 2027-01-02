@@ -81,7 +81,7 @@ export function InputNumber({
 						aria-label={optionsLabel}
 						title={optionsLabel}
 						className={bem.element('trigger')}>
-						<LuChevronDown aria-hidden />
+						<LuChevronDown data-slot='trigger-chevron' aria-hidden />
 					</DropdownMenuTrigger>
 					<DropdownMenuContent align='end'
 						aria-label={optionsLabel}>

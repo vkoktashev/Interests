@@ -54,7 +54,7 @@
         }
     }
 
-    &_hidden:not(:has(:focus-visible, dialog[open])) {
+    &_hidden:not(:has(:focus-visible)) {
         transform: translate3d(0, 100%, 0);
     }
 

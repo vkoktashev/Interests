@@ -1,4 +1,5 @@
 import {useBem} from 'application/hooks';
+import {Skeleton} from 'ui/Skeleton/Skeleton';
 
 export default function UnwatchedSkeleton() {
 	const bem = useBem('UnwatchedPage');
@@ -6,7 +7,7 @@ export default function UnwatchedSkeleton() {
 	const episode = useBem('UnwatchedEpisode');
 
 	return (
-		<div role='status' aria-label='Загрузка непросмотренных серий'>
+		<Skeleton label='Загрузка непросмотренных серий'>
 			<div className={show.block()} aria-hidden='true'>
 				<div className={show.element('head')}>
 					<span className={bem(show.element('poster'), bem.element('placeholder'))} />
@@ -36,6 +37,6 @@ export default function UnwatchedSkeleton() {
 					))}
 				</div>
 			</div>
-		</div>
+		</Skeleton>
 	);
 }

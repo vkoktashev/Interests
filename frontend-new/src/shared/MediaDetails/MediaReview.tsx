@@ -1,7 +1,7 @@
-import {LuStar} from 'react-icons/lu';
 import {Link} from 'react-router';
 
 import {useBem} from 'application/hooks';
+import RatingStar from 'shared/Rating/RatingStar';
 import {getRouteHref} from 'routing/navigation';
 import {ROUTE_USER} from 'routing/paths';
 
@@ -74,7 +74,7 @@ export default function MediaReview({info, onRead, onClose}: MediaReviewProps) {
 			{meta && <span className={bem.element('meta')}>{meta}</span>}
 			{typeof score === 'number' && score > 0 && (
 				<span className={bem.element('score')}>
-					<LuStar aria-hidden />
+					<RatingStar />
 					<strong>{score}</strong>/10
 				</span>
 			)}

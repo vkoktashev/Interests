@@ -1,4 +1,4 @@
-import {useSyncExternalStore} from 'react';
+import {type MouseEvent, useSyncExternalStore} from 'react';
 
 type Theme = 'dark' | 'light';
 
@@ -37,7 +37,7 @@ export function initializeTheme() {
     }
 }
 
-export function toggleTheme() {
+function switchTheme() {
     const theme = getTheme() === 'dark' ? 'light' : 'dark';
     applyTheme(theme);
     try {
@@ -45,6 +45,23 @@ export function toggleTheme() {
     } catch {
         // The current page still uses the selected theme when storage is unavailable.
     }
+}
+
+export function toggleTheme(event: MouseEvent<HTMLButtonElement>) {
+    if (!document.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        switchTheme();
+        return;
+    }
+
+    const rect = event.currentTarget.getBoundingClientRect();
+    const x = rect.left + rect.width / 2;
+    const y = rect.top + rect.height / 2;
+    const radius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+    const {style} = document.documentElement;
+    style.setProperty('--theme-origin', `${x}px ${y}px`);
+    style.setProperty('--theme-radius', `${Math.ceil(radius)}px`);
+    const transition = document.startViewTransition(switchTheme);
+    transition.types?.add('theme');
 }
 
 export function useTheme() {

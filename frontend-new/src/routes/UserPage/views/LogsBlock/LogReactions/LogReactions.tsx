@@ -5,6 +5,7 @@ import {LuSmilePlus} from 'react-icons/lu';
 import {useBem, useDispatch, useSelector} from 'application/hooks';
 import {getUser} from 'reducers/auth';
 import {openModal} from 'reducers/dialogs';
+import afterMenuExit from 'ui/DropDown/afterMenuExit';
 
 import LoginForm from '../../../../../modals/LoginForm';
 import {useSetLogReactionMutation} from '../../../profileApi';
@@ -97,7 +98,7 @@ function LogReactions({log}: ILogReactionsProps) {
     const [usersEmoji, setUsersEmoji] = useState<string | null>(null);
     const [isSaving, setSaving] = useState(false);
     const [error, setError] = useState('');
-    const [position, setPosition] = useState<{left: number, top: number} | null>(null);
+    const [position, setPosition] = useState<{left: number, top: number, above: boolean} | null>(null);
 
     useEffect(() => {
         if (!savingRef.current) {
@@ -106,15 +107,20 @@ function LogReactions({log}: ILogReactionsProps) {
     }, [log.reactions]);
 
     useLayoutEffect(() => {
-        if (!isOpen || !pickerRef.current || !triggerRef.current) {
+        if (!isOpen) {
+            return afterMenuExit(pickerRef.current, () => setPosition(null));
+        }
+        if (!pickerRef.current || !triggerRef.current) {
             return;
         }
         const anchor = triggerRef.current.getBoundingClientRect();
         const picker = pickerRef.current.getBoundingClientRect();
-        const top = anchor.top >= picker.height + 20
+        const above = anchor.top >= picker.height + 20;
+        const top = above
             ? anchor.top - picker.height - 8
             : anchor.bottom + 8;
         setPosition({
+            above,
             left: Math.max(12, Math.min(anchor.right - picker.width, window.innerWidth - picker.width - 12)),
             top: Math.max(12, Math.min(top, window.innerHeight - picker.height - 12)),
         });
@@ -230,9 +236,6 @@ function LogReactions({log}: ILogReactionsProps) {
     const openPickerOnHover = () => {
         if (isFinePointer()) {
             cancelPickerClose();
-            if (!isOpen) {
-                setPosition(null);
-            }
             setUsersEmoji(null);
             setPickerOpenedByHover(true);
             setOpen(true);
@@ -295,7 +298,6 @@ function LogReactions({log}: ILogReactionsProps) {
                             return;
                         }
                         cancelPickerClose();
-                        setPosition(null);
                         setUsersEmoji(null);
                         setPickerOpenedByHover(false);
                         setOpen(!isOpen);
@@ -312,14 +314,17 @@ function LogReactions({log}: ILogReactionsProps) {
                     {error}
                 </div>
             )}
-            {isOpen && createPortal(
+            {(isOpen || position) && createPortal(
                 <div
                     ref={pickerRef}
                     id={pickerId}
                     role='dialog'
                     aria-label='Выбрать реакцию'
                     className={bem.element('picker')}
-                    style={position || {visibility: 'hidden'}}
+                    data-state={isOpen ? 'open' : 'closed'}
+                    data-side={position?.above ? 'top' : 'bottom'}
+                    inert={!isOpen}
+                    style={position ? {left: position.left, top: position.top} : {visibility: 'hidden'}}
                     onMouseEnter={() => {
                         cancelPickerClose();
                     }}

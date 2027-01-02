@@ -54,8 +54,7 @@
         grid-template-areas: "content" "footer";
     }
 
-    &:has(.profile-menu__sheet[open]),
-    #root:has(> .mobile-navigation .search-input__dialog[open]) & {
+    .body-hide-scroll & {
         overflow-y: hidden;
     }
 
@@ -83,10 +82,18 @@
     }
 
     &__content {
+        position: relative;
+        top: 0;
         grid-area: content;
         padding: 15px;
         display: flex;
         justify-content: center;
+
+        @media (prefers-reduced-motion: no-preference) {
+            transition: opacity 140ms ease-out;
+
+            &_leaving { opacity: .65; }
+        }
 
         @media (max-width: breakpoints.$tablet-width) {
             padding: 8px;

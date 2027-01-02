@@ -1,9 +1,10 @@
-import {LuLogOut, LuMoon, LuSettings, LuShieldCheck, LuShuffle, LuSun, LuUsers} from 'react-icons/lu';
+import {LuLogOut, LuSettings, LuShieldCheck, LuShuffle, LuUsers} from 'react-icons/lu';
 import {Link, useLocation} from 'react-router';
 
 import {logout} from 'actions/auth';
 import {useBem, useDispatch} from 'application/hooks';
 import {toggleTheme, useTheme} from 'application/theme';
+import ThemeIcon from '../ThemeIcon';
 import type {IAuthUser} from 'reducers/auth';
 import {getRouteHref, useGoToRoute} from 'routing/navigation';
 import {ROUTE_RANDOMIZER, ROUTE_ROOT, ROUTE_SETTINGS, ROUTE_USER, routePaths} from 'routing/paths';
@@ -33,7 +34,7 @@ export default function AccountLinks({user, onClose, collapsed}: {user: IAuthUse
 			<div className={bem.element('bottom')}>
 				{onClose && (
 					<button type='button' onClick={toggleTheme}>
-						{dark ? <LuSun /> : <LuMoon />}<span>{dark ? 'Светлая тема' : 'Тёмная тема'}</span>
+						<ThemeIcon dark={dark} /><span>{dark ? 'Светлая тема' : 'Тёмная тема'}</span>
 					</button>
 				)}
 				<Link to={routePaths[ROUTE_SETTINGS]} title='Настройки' aria-current={pathname === routePaths[ROUTE_SETTINGS] ? 'page' : undefined} onClick={onClose}>

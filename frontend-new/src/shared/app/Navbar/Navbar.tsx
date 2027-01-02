@@ -1,8 +1,9 @@
-import {LuLogIn, LuMenu, LuMoon, LuSun} from 'react-icons/lu';
+import {LuLogIn, LuMenu} from 'react-icons/lu';
 import {Link} from 'react-router';
 
 import {useBem, useDispatch, useSelector} from 'application/hooks';
 import {toggleTheme, useTheme} from 'application/theme';
+import ThemeIcon from '../ThemeIcon';
 import {getUser} from 'reducers/auth';
 import {openModal} from 'reducers/dialogs';
 import {getRouteHref} from 'routing/navigation';
@@ -52,7 +53,7 @@ export function Navbar({menuOpen, onToggleMenu}: NavbarProps) {
 					title={themeAction}
 					onClick={toggleTheme}
 				>
-					{dark ? <LuSun /> : <LuMoon />}
+					<ThemeIcon dark={dark} />
 				</button>
 				{user ? (
 					<Link

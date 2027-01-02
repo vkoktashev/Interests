@@ -129,6 +129,7 @@ export default function MediaReviews({friends, users, mediaType = 'movie'}: Revi
 
 	return (
 		<CategoriesTab
+			plain
 			categories={['Друзья', 'Пользователи']}
 			activeCategory={category}
 			onChangeCategory={setTab}

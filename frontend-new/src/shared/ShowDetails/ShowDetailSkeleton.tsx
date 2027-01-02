@@ -1,4 +1,5 @@
 import {useBem, useSelector} from 'application/hooks';
+import {Skeleton} from 'ui/Skeleton/Skeleton';
 import {getUser} from 'reducers/auth';
 
 import './show-detail-skeleton.scss';
@@ -21,10 +22,9 @@ export default function ShowDetailSkeleton({page}: IShowDetailSkeletonProps) {
 	);
 
 	return (
-		<div
+		<Skeleton
 			className={bem(layout.block(), bem.block())}
-			role='status'
-			aria-label={isSeason ? 'Загрузка сезона' : 'Загрузка серии'}
+			label={isSeason ? 'Загрузка сезона' : 'Загрузка серии'}
 		>
 			<div aria-hidden='true'>
 				<div className={layout.element('path')}>
@@ -86,6 +86,6 @@ export default function ShowDetailSkeleton({page}: IShowDetailSkeletonProps) {
 					</div>
 				)}
 			</div>
-		</div>
+		</Skeleton>
 	);
 }

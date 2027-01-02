@@ -5,6 +5,7 @@ import {useParams, useSearchParams} from 'react-router';
 
 import {type StudioRole, useStudioQuery} from 'api/studioApi';
 import {useBem, useSelector} from 'application/hooks';
+import RatingStar from 'shared/Rating/RatingStar';
 import {getUser} from 'reducers/auth';
 import {getRouteHref} from 'routing/navigation';
 import {ROUTE_GAME} from 'routing/paths';
@@ -83,14 +84,14 @@ function Studio({id, authorized}: {id: string, authorized: boolean}) {
 				onRetry={refetch} />;
 		}
 		return (
-			<div className={bem.block()}>
+			<article className={bem.block()}>
 				<Skeleton label='Загрузка студии'
 					className={bem.element('header')}>
 					<Block ratio='1' />
 					<Lines count={5} />
 				</Skeleton>
 				{loading}
-			</div>
+			</article>
 		);
 	}
 
@@ -183,7 +184,7 @@ function Studio({id, authorized}: {id: string, authorized: boolean}) {
 									to={getRouteHref(ROUTE_GAME, {gameId: game.slug})}
 									title={game.name}
 									poster={game.poster}
-									score={game.rating ? '★ ' + (game.rating / 10).toFixed(1) : undefined}
+									score={game.rating ? <><RatingStar />{(game.rating / 10).toFixed(1)}</> : undefined}
 									status={game.user_status}
 									detail={game.user_score ? 'Моя оценка ' + game.user_score : undefined}
 									comment={[game.year, credit].filter(Boolean)
