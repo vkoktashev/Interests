@@ -1,6 +1,6 @@
 import type * as React from 'react';
 
-// Nivo, react-rating, react-responsive-carousel and use-query-params still use the global JSX type.
+// Nivo, react-responsive-carousel and use-query-params still use the global JSX type.
 declare global {
     namespace JSX {
         type Element = React.JSX.Element;

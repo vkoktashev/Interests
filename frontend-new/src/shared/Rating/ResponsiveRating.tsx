@@ -1,6 +1,7 @@
-import {LuEye, LuStar} from 'react-icons/lu';
+import {LuEye} from 'react-icons/lu';
 
 import {useBem} from 'application/hooks';
+import RatingStar from './RatingStar';
 import {DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger} from 'ui/DropdownMenu/DropdownMenu';
 import Rating from './index';
 
@@ -65,7 +66,7 @@ export default function ResponsiveRating({className, label, withEye = false, sco
 					title={withEye ? 'Отметить просмотр и поставить оценку' : 'Оценить сезон'}
 					disabled={disabled || readonly}
 				>
-					<LuStar aria-hidden />
+					<RatingStar filled={score > 0} />
 					{score > 0 && score}
 				</DropdownMenuTrigger>
 				<DropdownMenuContent align='end'>

@@ -1,10 +1,11 @@
 import {skipToken} from '@reduxjs/toolkit/query';
 import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
-import {LuArrowUpRight, LuClock, LuFilm, LuStar} from 'react-icons/lu';
+import {LuArrowUpRight, LuClock, LuFilm} from 'react-icons/lu';
 import {useParams} from 'react-router';
 
 import {useMediaDetailQuery, useMediaUserInfoQuery} from 'api/mediaApi';
 import {useBem, useDispatch, useSelector} from 'application/hooks';
+import RatingStar from 'shared/Rating/RatingStar';
 import useSavedValues from 'hooks/useSavedValues';
 import useSerialUpdates from 'hooks/useSerialUpdates';
 import useUnsavedChanges, {STATUS_RESET_MESSAGE} from 'hooks/useUnsavedChanges';
@@ -260,7 +261,7 @@ export function MoviePage() {
 					<div className={bem.element('facts')}>
 						{movie.score > 0 && (
 							<span className={bem.element('score')}>
-								<LuStar aria-hidden /> <strong>{scoreLabel}</strong> TMDB
+								<RatingStar /> <strong>{scoreLabel}</strong> TMDB
 							</span>
 						)}
 						{movie.runtime > 0 && <span><LuClock aria-hidden />{formatDuration(movie.runtime)}</span>}

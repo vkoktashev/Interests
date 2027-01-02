@@ -65,7 +65,7 @@
         font-variant-numeric: tabular-nums;
 
         strong { color: colors.$newText3; font-size: 1rem; margin-right: 2px; }
-        svg { color: colors.$warningText; fill: currentColor; margin-right: 5px; font-size: 0.95rem; }
+        svg { margin-right: 5px; font-size: 0.95rem; }
     }
 
     &__body {

@@ -15,7 +15,7 @@ interface IMediaTileProps {
 	poster?: string,
 	href?: string,
 	to?: string,
-	score?: string,
+	score?: ReactNode,
 	status?: string,
 	detail?: string,
 	releaseStatus?: IMediaStatusBadge | null,

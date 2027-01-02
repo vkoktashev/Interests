@@ -1,8 +1,9 @@
 import {type CSSProperties, memo, useId, useMemo, useRef, useState} from 'react';
 import EpisodeListPanel from 'shared/ShowDetails/EpisodeListPanel';
 import {ResponsiveLine} from '@nivo/line';
-import {LuChartLine, LuChevronDown, LuStar} from 'react-icons/lu';
+import {LuChartLine, LuChevronDown} from 'react-icons/lu';
 import {useBem} from 'application/hooks';
+import RatingStar from 'shared/Rating/RatingStar';
 import {Link} from 'ui/Link';
 import {DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger} from 'ui/DropdownMenu/DropdownMenu';
 import {ROUTE_SHOW_EPISODE} from 'routing/paths';
@@ -168,7 +169,7 @@ function SeasonEpisodes({showId, episodes, canTrack, disabled, userInfo, overrid
 										<span className={bem.element('meta')}>
 											<span>{episode.air_date || 'Дата неизвестна'}</span>
 											{episode.runtime > 0 && <span>{episode.runtime} мин</span>}
-											{episode.score > 0 && <span title='Оценка TMDB'><LuStar aria-hidden />{scoreLabel(episode.score)}</span>}
+											{episode.score > 0 && <span title='Оценка TMDB'><RatingStar />{scoreLabel(episode.score)}</span>}
 										</span>
 									</span>
 								</Link>
@@ -183,7 +184,7 @@ function SeasonEpisodes({showId, episodes, canTrack, disabled, userInfo, overrid
 												aria-label={`Оценить — ${label}`}
 												disabled={disabled}
 											>
-												<LuStar aria-hidden />{score > 0 && score}
+												<RatingStar filled={score > 0} />{score > 0 && score}
 											</DropdownMenuTrigger>
 											<DropdownMenuContent align='end' className={bem.element('scores')}>
 												<DropdownMenuItem onSelect={() => rate(0)}>Просмотрено без оценки</DropdownMenuItem>

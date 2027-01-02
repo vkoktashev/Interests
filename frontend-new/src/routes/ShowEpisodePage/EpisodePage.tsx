@@ -11,12 +11,13 @@ import ShowCast from '../../shared/ShowDetails/ShowCast';
 import ShowReviews from '../../shared/ShowDetails/ShowReviews';
 import ShowDetailSkeleton from '../../shared/ShowDetails/ShowDetailSkeleton';
 import {useBem, useSelector} from 'application/hooks';
+import RatingStar from 'shared/Rating/RatingStar';
 import MediaHeading from 'shared/MediaHeading';
 import {getUser} from 'reducers/auth';
 import {useParams} from 'react-router';
 import {Link} from 'ui/Link';
 
-import {LuCalendarDays, LuChevronRight, LuClock, LuStar} from 'react-icons/lu';
+import {LuCalendarDays, LuChevronRight, LuClock} from 'react-icons/lu';
 import LazyTrailersBlock from '../../shared/LazyTrailersBlock';
 import {ROUTE_SHOW, ROUTE_SHOW_SEASON} from 'routing/paths';
 import SaveDock from '../../shared/SaveDock';
@@ -171,7 +172,7 @@ function EpisodePage() {
 							<div className={bem.element('facts')}>
 								{score > 0 && (
 									<span className={bem.element('score')}>
-										<LuStar aria-hidden />
+										<RatingStar />
 										<strong>{(score / 10).toFixed(1).replace('.', ',')}</strong> TMDB
 									</span>
 								)}

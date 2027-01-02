@@ -6,6 +6,7 @@ import {useParams} from 'react-router';
 
 import {type TCreditRole, useMediaDetailQuery, useMediaUserInfoQuery, useUpdateMediaTrackingMutation} from 'api/mediaApi';
 import {useBem, useSelector} from 'application/hooks';
+import RatingStar from 'shared/Rating/RatingStar';
 import MediaHeading from 'shared/MediaHeading';
 import {getUser} from 'reducers/auth';
 import pluralizeRu from 'shared/pluralizeRu';
@@ -291,7 +292,7 @@ export function PersonPage() {
 											))}
 										</div>
 									)}
-									score={work.score ? '★ ' + (work.score / 10).toFixed(1) : undefined}
+									score={work.score ? <><RatingStar />{(work.score / 10).toFixed(1)}</> : undefined}
 									status={work.user_status || undefined}
 									detail={work.user_score ? 'Моя оценка ' + work.user_score : undefined}
 									comment={[

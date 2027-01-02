@@ -220,11 +220,6 @@
         span {
             gap: 4px;
         }
-
-        svg {
-            fill: currentColor;
-            color: colors.$warningText;
-        }
     }
 
     .show-review-button { flex: none; margin-left: 10px; }

@@ -1,0 +1,14 @@
+@use 'style/colors';
+
+.rating-star {
+    flex: none;
+    stroke-width: 1.8;
+    fill: transparent;
+
+    &_filled {
+        stroke: colors.$warningText;
+        fill: colors.$warningText;
+
+        :root[data-theme='light'] & { fill: colors.$ratingGold; }
+    }
+}

@@ -1,9 +1,10 @@
 import {useLayoutEffect, useRef, useState} from 'react';
-import {LuClock, LuStar} from 'react-icons/lu';
+import {LuClock} from 'react-icons/lu';
 import {MdLocalMovies, MdLiveTv, MdPerson, MdVideogameAsset} from 'react-icons/md';
 import {Link} from 'react-router';
 
 import {useBem} from 'application/hooks';
+import RatingStar from 'shared/Rating/RatingStar';
 import {getRouteHref} from 'routing/navigation';
 import {ROUTE_USER} from 'routing/paths';
 import MovieCreditLikes from 'shared/MediaDetails/MovieCreditLikes';
@@ -154,7 +155,7 @@ function ActivityMedia({
 					{score?.to > 0 && (
 						<span className={bem.element('score')}>
 							{score.from > 0 && score.from !== score.to && <del>{score.from}</del>}
-							<LuStar aria-hidden /> {score.to}
+							<RatingStar /> {score.to}
 							<small>/10</small>
 						</span>
 					)}

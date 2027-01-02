@@ -3,6 +3,7 @@ import {LuClock} from 'react-icons/lu';
 import {Link} from 'react-router';
 
 import {useBem} from 'application/hooks';
+import RatingStar from 'shared/Rating/RatingStar';
 import {getRouteHref} from 'routing/navigation';
 import {ROUTE_PERSON, ROUTE_USER} from 'routing/paths';
 import formatHours from 'shared/formatHours';
@@ -150,7 +151,7 @@ export default function CompactAction({event, item, showAuthor}: IProps) {
 			)}
 			{showAuthor ? action.charAt(0).toLowerCase() + action.slice(1) : action}{' '}
 			{renderTarget(event, item)}
-			{changes.score && changes.score.to > 0 && <> <span className={bem.element('score')}>☆ {changes.score.to}</span></>}
+			{changes.score && changes.score.to > 0 && <> <span className={bem.element('score')}><RatingStar />{changes.score.to}</span></>}
 			{changes.spent_time && (
 				<>
 					{' '}

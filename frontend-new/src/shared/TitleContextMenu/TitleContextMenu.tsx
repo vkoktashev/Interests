@@ -1,8 +1,9 @@
-import {useLayoutEffect, useRef, useState} from 'react';
-import {LuArrowLeft, LuChevronRight, LuCircleCheck, LuCopy, LuExternalLink, LuListPlus, LuStar, LuX} from 'react-icons/lu';
+import {type ReactNode, useLayoutEffect, useRef, useState} from 'react';
+import {LuArrowLeft, LuChevronRight, LuCircleCheck, LuCopy, LuExternalLink, LuListPlus, LuX} from 'react-icons/lu';
 
 import {useTitleContextQuery} from 'api/mediaApi';
 import {useBem, useDispatch, useSelector} from 'application/hooks';
+import RatingStar from 'shared/Rating/RatingStar';
 import useSerialUpdates from 'hooks/useSerialUpdates';
 import LoginForm from 'modals/LoginForm';
 import {getUser} from 'reducers/auth';
@@ -173,10 +174,10 @@ function TitleMenu({context, onClosed}: {context: TitleContext, onClosed: () => 
 		);
 	}
 
-	function renderAction(action: Panel, label: string, Icon: typeof LuListPlus, value?: string) {
+	function renderAction(action: Panel, label: string, icon: ReactNode, value?: string) {
 		const trigger = (
 			<>
-				<Icon aria-hidden />
+				{icon}
 				<span className={bem.element('label')}>{label}</span>
 				{user?.id && value && <span className={bem.element('value')}>{value}</span>}
 				{user?.id && <LuChevronRight className={bem.element('arrow')} aria-hidden />}
@@ -289,9 +290,9 @@ function TitleMenu({context, onClosed}: {context: TitleContext, onClosed: () => 
 								<LuCopy aria-hidden /> Копировать ссылку
 							</DropdownMenuItem>
 							<DropdownMenuSeparator />
-							{renderAction('status', isEpisodeOrSeason ? 'Сменить статус сериала' : 'Сменить статус', LuCircleCheck, currentData?.status ?? placeholder)}
-							{renderAction('score', isEpisodeOrSeason ? 'Оценить сериал' : 'Поставить оценку', LuStar, score)}
-							{renderAction('collections', isEpisodeOrSeason ? 'Добавить сериал в подборку' : 'Добавить в подборку', LuListPlus)}
+							{renderAction('status', isEpisodeOrSeason ? 'Сменить статус сериала' : 'Сменить статус', <LuCircleCheck aria-hidden />, currentData?.status ?? placeholder)}
+							{renderAction('score', isEpisodeOrSeason ? 'Оценить сериал' : 'Поставить оценку', <RatingStar filled={currentData?.score > 0} />, score)}
+							{renderAction('collections', isEpisodeOrSeason ? 'Добавить сериал в подборку' : 'Добавить в подборку', <LuListPlus aria-hidden />)}
 						</>
 					)}
 				</div>
