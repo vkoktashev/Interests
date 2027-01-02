@@ -105,7 +105,7 @@
     }
 
     @media (hover: hover) and (pointer: fine) and (min-width: 541px) {
-        &:not(:hover):not(:focus-within) &__hide {
+        &:not(:hover):not(:focus-within) &__hide:not([data-state='open']) {
             opacity: 0;
         }
     }

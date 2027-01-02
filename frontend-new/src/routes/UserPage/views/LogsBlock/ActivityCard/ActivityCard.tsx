@@ -1,16 +1,16 @@
 import {useLayoutEffect, useRef, useState} from 'react';
 import {LuClock, LuStar} from 'react-icons/lu';
-import {MdClose, MdLocalMovies, MdLiveTv, MdPerson, MdVideogameAsset} from 'react-icons/md';
+import {MdLocalMovies, MdLiveTv, MdPerson, MdVideogameAsset} from 'react-icons/md';
 import {Link} from 'react-router';
 
-import {useBem, useSelector} from 'application/hooks';
-import {getUser} from 'reducers/auth';
+import {useBem} from 'application/hooks';
 import {getRouteHref} from 'routing/navigation';
 import {ROUTE_USER} from 'routing/paths';
 import MovieCreditLikes from 'shared/MediaDetails/MovieCreditLikes';
 import {getDefaultAvatarUrl} from 'shared/avatar';
 import formatHours from 'shared/formatHours';
 
+import HideLogButton from '../HideLogButton';
 import LogReactions from '../LogReactions/LogReactions';
 import './activity-card.scss';
 import {describeActivity, episodeNumbers, targetHref} from './formatActivity';
@@ -249,7 +249,6 @@ function ActivityBackdrop({target}: {target: IActivityTarget}) {
 
 export default function ActivityCard({event, showAuthor, compact, mobile, onDelete}: ICardProps) {
 	const bem = useBem('activity-card');
-	const viewerId = useSelector(state => getUser(state)?.id);
 	const {user, items} = event;
 	const plans =
 		items.length > 1 &&
@@ -280,17 +279,7 @@ export default function ActivityCard({event, showAuthor, compact, mobile, onDele
 						minute: '2-digit',
 					})}
 				</time>
-				{onDelete && viewerId === user.id && (
-					<button
-						type='button'
-						className={bem.element('hide')}
-						aria-label='Скрыть из ленты'
-						title='Скрыть из ленты'
-						onClick={() => onDelete(event.type, event.id)}
-					>
-						<MdClose aria-hidden />
-					</button>
-				)}
+				{onDelete && <HideLogButton className={bem.element('hide')} event={event} onDelete={onDelete} />}
 			</div>
 		</>
 	);

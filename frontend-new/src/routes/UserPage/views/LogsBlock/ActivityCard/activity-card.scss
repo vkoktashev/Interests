@@ -165,13 +165,13 @@
         }
 
         &:hover &__hide,
-        &__hide:focus-visible {
+        &__hide:is(:focus-visible, [data-state='open']) {
             opacity: 1;
             pointer-events: auto;
         }
 
         &:hover &__meta:has(> &__hide) &__time,
-        &__meta:has(> &__hide:focus-visible) &__time {
+        &__meta:has(> &__hide:is(:focus-visible, [data-state='open'])) &__time {
             opacity: 0;
         }
     }
