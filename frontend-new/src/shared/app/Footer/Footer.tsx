@@ -1,9 +1,10 @@
 import {FaDiscord, FaTelegramPlane} from 'react-icons/fa';
-import {LuArrowUp, LuMoon, LuSun} from 'react-icons/lu';
+import {LuArrowUp} from 'react-icons/lu';
 import {Link} from 'react-router';
 
 import {useBem, useSelector} from 'application/hooks';
 import {toggleTheme, useTheme} from 'application/theme';
+import ThemeIcon from '../ThemeIcon';
 import {getUser} from 'reducers/auth';
 import {routePaths, ROUTE_CALENDAR, ROUTE_FAQ, ROUTE_ROOT, ROUTE_SEARCH, ROUTE_UNWATCHED} from 'routing/paths';
 import Icon from 'ui/Icon';
@@ -48,7 +49,7 @@ export default function Footer({className, onScrollTop}: FooterProps) {
 						</a>
 						{mobile && !user && (
 							<button type='button' onClick={toggleTheme} title={themeLabel} aria-label={themeLabel}>
-								{dark ? <LuSun /> : <LuMoon />}
+								<ThemeIcon dark={dark} />
 							</button>
 						)}
 						<button type='button' onClick={onScrollTop} title='Наверх' aria-label='Наверх'>
